@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), dan langkah 6 (approval engine). Modul bisnis belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), dan langkah 7 (kerangka web dan Approval Inbox). Modul bisnis belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -233,9 +233,9 @@ withdraw(tx, ctx, docType, docId: string): Promise<void>
 
 1. Hasilkan `openapi.json` dari NestJS saat build, lalu generate `packages/api-client`. CI gagal bila hasil generate berbeda dari yang di-commit.
 2. Buat layout `(auth)` dan `(workspace)`: side menu, breadcrumb, menu user, dan menu yang disaring berdasarkan permission dari `GET /auth/me`.
-3. Server Component memuat data awal dengan meneruskan cookie. Form dan tabel interaktif memakai Client Component dan TanStack Query.
-4. Buat komponen bersama: `DataTable` (filter, sort, dan paging di server), `FormDrawer`, `StatusChip`, `ApprovalPanel`, `ConfirmCommandDialog`.
-5. Buat halaman Approval Inbox sebagai pemakai pertama komponen itu.
+3. Server Component memuat data awal dengan meneruskan cookie. Form memakai Client Component, lalu memuat ulang data dengan `router.refresh()`. TanStack Query baru dipasang saat ada layar yang perlu mengambil data sendiri di browser, misalnya pencarian item di baris transaksi.
+4. Buat komponen bersama: `PageHeader`, `DataTable` dengan paging di server, dan `ConfirmCommandDialog`. Komponen lain dibuat bersama pemakai pertamanya: sort dan `FormDrawer` di langkah 8, `StatusChip` dokumen dan `ApprovalPanel` (riwayat approval) di langkah 9.
+5. Buat halaman Approval Inbox dan Pengganti saya sebagai pemakai pertama komponen itu. Tautan ke isi dokumen ditambahkan bersama halaman dokumennya, mulai langkah 9.
 
 **Selesai bila** user bisa login, melihat menu sesuai role, dan mendapat 403 dari API saat memanggil endpoint yang tidak berhak, walau menunya disembunyikan.
 

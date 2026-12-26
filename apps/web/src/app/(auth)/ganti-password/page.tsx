@@ -16,7 +16,7 @@ export default async function ChangePasswordPage() {
       <Typography component="h1" variant="h5">
         Ganti password
       </Typography>
-      <Typography color="text.secondary" sx={{ mb: 4 }}>
+      <Typography color="textSecondary" sx={{ mb: 4 }}>
         {user.mustChangePassword
           ? 'Password Anda masih sementara. Buat password sendiri untuk melanjutkan.'
           : 'Setelah disimpan, perangkat lain harus masuk lagi.'}

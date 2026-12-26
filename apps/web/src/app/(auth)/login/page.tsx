@@ -14,7 +14,7 @@ export default async function LoginPage() {
       <Typography component="h1" variant="h4">
         MBMS
       </Typography>
-      <Typography color="text.secondary" sx={{ mb: 4 }}>
+      <Typography color="textSecondary" sx={{ mb: 4 }}>
         Masuk dengan akun yang dibuat admin
       </Typography>
       <LoginForm />
