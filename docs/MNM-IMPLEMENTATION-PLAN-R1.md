@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), dan langkah 4 bagian pertama (login dan sesi). Modul bisnis belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), dan langkah 4 (login, role, lingkup BU). Modul bisnis belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -55,6 +55,8 @@ Keputusan yang tidak bertentangan dengan R1 tetap dipakai: D-17 s.d. D-21, D-23 
 
 FRS pilot tetap menjadi spesifikasi Master Data dan Inventory, dengan perubahan ini:
 
+- REQ-3.2 dan REQ-3.4 s.d. REQ-3.9: hak ADMIN dihapus. Admin Sistem hanya mengelola user dan pengaturan, tidak ikut transaksi atau approval.
+- REQ-3.3: Admin Sistem dan Auditor tidak bisa membuat request item.
 - REQ-4.22: ledger mencatat kuantitas dan nilai, bukan kuantitas saja.
 - REQ-5.29 dan REQ-6.6: petunjuk ERP dan laporan “Transaksi untuk ERP” diganti aturan posting GL dan laporan rekonsiliasi stok ke GL.
 
@@ -175,11 +177,11 @@ run<T>(ctx: ActorContext, fn: (tx: Prisma.TransactionClient) => Promise<T>): Pro
 
 ### Langkah 4. Login, role, dan lingkup BU
 
-1. Tabel `core.organization` dan `business_unit` sudah dibuat di langkah 2. Bagian pertama menambahkan `app_user`, `session`, dan `audit.event`; bagian kedua menambahkan `role`, `permission`, `role_permission`, `user_role`, dan `user_bu_scope`.
+1. Tabel `core.organization` dan `business_unit` sudah dibuat di langkah 2. Bagian pertama menambahkan `app_user`, `session`, dan `audit.event`; bagian kedua menambahkan `user_role` dan `user_bu_scope`. Hak setiap role ditetapkan di kode, bukan di tabel, supaya admin tidak bisa memperluas haknya sendiri.
 2. Login memakai username dan password sendiri (diputuskan 26 Desember 2026), dengan sesi server-side: password di-hash Argon2id, token sesi acak yang disimpan dalam bentuk hash, cookie `HttpOnly; Secure; SameSite=Lax`.
 3. Layani web dan API dari satu origin lewat reverse proxy, sehingga token tidak pernah menyentuh JavaScript. Tolak request pengubah data yang header `Origin`-nya tidak dikenal.
 4. Pasang guard global yang menolak secara default. Endpoint terbuka hanya bila diberi `@Public()` atau `@RequirePermission('inventory.stock.post')`.
-5. Buat 11 role R1 (System Admin, Sales, Printing Manager, Production Operator, Project Manager, Engineering Manager, Procurement, Warehouse, Finance, Director, Auditor) ditambah role FRS yang belum tercakup: Master Data, PPIC, QC, Dept Supervisor, Dept User.
+5. Buat 11 role R1 (System Admin, Sales, Printing Manager, Production Operator, Project Manager, Engineering Manager, Procurement, Warehouse, Finance, Director, Auditor) ditambah role FRS yang belum tercakup: Master Data, PPIC, QC, Dept Supervisor, Dept User. Direktur dan Auditor membaca semua BU; Auditor hanya membaca. Admin Sistem dan Auditor tidak bisa digabung dengan role lain.
 6. Buat admin pertama lewat `pnpm create-admin`, yang menolak jalan bila sudah ada user.
 7. Kunci akun 15 menit setelah 5 kali gagal, batasi 50 kali gagal per IP per 15 menit, dan catat login ke audit. Sesi berakhir setelah 8 jam atau 30 menit tanpa aktivitas.
 

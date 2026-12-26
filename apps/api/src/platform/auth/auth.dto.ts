@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from './password.js';
+import { type Permission, PERMISSIONS, ROLE_CODES, type RoleCode } from './roles.js';
 
 export class LoginDto {
   @ApiProperty({ maxLength: 50 })
@@ -29,6 +30,14 @@ export class ChangePasswordDto {
   newPassword!: string;
 }
 
+export class RoleDto {
+  @ApiProperty({ enum: ROLE_CODES, enumName: 'RoleCode' })
+  code!: RoleCode;
+
+  @ApiProperty()
+  name!: string;
+}
+
 export class CurrentUserDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -41,6 +50,12 @@ export class CurrentUserDto {
 
   @ApiProperty()
   mustChangePassword!: boolean;
+
+  @ApiProperty({ type: [RoleDto] })
+  roles!: RoleDto[];
+
+  @ApiProperty({ enum: PERMISSIONS, enumName: 'Permission', isArray: true })
+  permissions!: Permission[];
 }
 
 export class ErrorDto {

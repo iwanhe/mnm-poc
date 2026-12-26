@@ -7,6 +7,7 @@ import { SessionService } from './session.service.js';
 
 @Module({
   controllers: [AuthController],
+  exports: [SessionService],
   providers: [AuthService, SessionService, { provide: APP_GUARD, useClass: SessionGuard }],
 })
 export class AuthModule {}

@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { APP_CONFIG, type AppConfig } from '../config/app-config.js';
 import type { TenantContext } from '../db/actor-context.js';
 import { DbService, type Tx } from '../db/db.service.js';
 import { SESSION_IDLE_MINUTES, SESSION_MAX_HOURS } from './auth.policy.js';
@@ -8,10 +7,7 @@ import type { AuthenticatedUser } from './auth.types.js';
 
 @Injectable()
 export class SessionService {
-  constructor(
-    @Inject(DbService) private readonly db: DbService,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
-  ) {}
+  constructor(@Inject(DbService) private readonly db: DbService) {}
 
   /** Mengembalikan token asli satu kali; database hanya menyimpan hash-nya. */
   async create(tx: Tx, ctx: TenantContext, userId: string): Promise<string> {
@@ -24,12 +20,17 @@ export class SessionService {
   }
 
   /** User pemilik sesi yang masih berlaku, atau undefined. */
-  async authenticate(token: string, correlationId: string): Promise<AuthenticatedUser | undefined> {
-    const ctx = { organizationId: this.config.organizationId, correlationId };
+  async authenticate(token: string, ctx: TenantContext): Promise<AuthenticatedUser | undefined> {
     return this.db.run(ctx, async (tx) => {
       const [session] = await tx.$queryRaw<(AuthenticatedUser & { stale: boolean })[]>`
         select s.id as "sessionId", u.id as "userId", u.username,
                u.display_name as "displayName", u.must_change_password as "mustChangePassword",
+               array(select r.role_code from core.user_role r
+                      where r.organization_id = u.organization_id and r.user_id = u.id
+                      order by r.role_code) as roles,
+               array(select b.business_unit_id::text from core.user_bu_scope b
+                      where b.organization_id = u.organization_id and b.user_id = u.id
+                      order by b.business_unit_id) as "buIds",
                s.last_seen_at < now() - interval '1 minute' as stale
           from core.session s
           join core.app_user u on u.organization_id = s.organization_id and u.id = s.user_id

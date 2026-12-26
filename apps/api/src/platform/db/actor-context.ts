@@ -2,12 +2,13 @@
 export interface TenantContext {
   organizationId: string;
   correlationId: string;
+  ip?: string | undefined;
 }
 
 /** Siapa yang menjalankan request ini, dan untuk organisasi mana. */
 export interface ActorContext extends TenantContext {
   userId: string;
   roles: readonly string[];
-  /** Business Unit yang boleh diakses user. Diperiksa di service, bukan oleh RLS. */
+  /** BU yang ditugaskan ke user. Pakai fungsi di `auth/bu-access.ts`, jangan dibaca langsung. */
   buIds: readonly string[];
 }

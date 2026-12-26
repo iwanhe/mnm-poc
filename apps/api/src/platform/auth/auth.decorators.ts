@@ -1,20 +1,39 @@
 import { createParamDecorator, type ExecutionContext, SetMetadata } from '@nestjs/common';
+import type { ActorContext } from '../db/actor-context.js';
 import type { AppRequest } from '../http/request-context.js';
 import type { AuthenticatedUser } from './auth.types.js';
+import type { Permission } from './roles.js';
 
-export const IS_PUBLIC = 'auth:public';
-export const ALLOWED_BEFORE_PASSWORD_CHANGE = 'auth:before-password-change';
+/*
+ * Setiap endpoint wajib memakai salah satu dari tiga decorator ini.
+ * Endpoint tanpa decorator selalu ditolak.
+ */
+export const ACCESS_RULE = 'auth:access-rule';
+export type AccessRule = 'public' | 'own-account' | { permission: Permission };
 
-/** Bisa diakses tanpa login. Tanpa decorator ini, semua endpoint menolak user tanpa sesi. */
-export const Public = () => SetMetadata(IS_PUBLIC, true);
+/** Bisa diakses tanpa login. */
+export const Public = () => SetMetadata(ACCESS_RULE, 'public' satisfies AccessRule);
 
-/** Tetap bisa dipakai user yang masih wajib mengganti password. */
-export const AllowedBeforePasswordChange = () => SetMetadata(ALLOWED_BEFORE_PASSWORD_CHANGE, true);
+/** Urusan akun sendiri: cukup login, walau belum punya role atau masih wajib ganti password. */
+export const OwnAccount = () => SetMetadata(ACCESS_RULE, 'own-account' satisfies AccessRule);
+
+/** Hanya untuk role yang punya hak ini di `roles.ts`. */
+export const RequirePermission = (permission: Permission) =>
+  SetMetadata(ACCESS_RULE, { permission } satisfies AccessRule);
 
 export const CurrentUser = createParamDecorator(
-  (_: unknown, context: ExecutionContext): AuthenticatedUser => {
-    const { user } = context.switchToHttp().getRequest<AppRequest>();
-    if (!user) throw new Error('CurrentUser dipakai di endpoint tanpa sesi');
-    return user;
-  },
+  (_: unknown, context: ExecutionContext): AuthenticatedUser => userOf(context),
 );
+
+/** Konteks untuk `DbService.run`, audit, dan pemeriksaan BU. */
+export const Actor = createParamDecorator((_: unknown, context: ExecutionContext): ActorContext => {
+  const { userId, roles, buIds } = userOf(context);
+  const { tenant } = context.switchToHttp().getRequest<AppRequest>();
+  return { ...tenant, userId, roles, buIds };
+});
+
+function userOf(context: ExecutionContext): AuthenticatedUser {
+  const { user } = context.switchToHttp().getRequest<AppRequest>();
+  if (!user) throw new Error('Endpoint ini tidak memeriksa sesi');
+  return user;
+}

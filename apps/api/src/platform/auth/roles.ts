@@ -1,0 +1,104 @@
+/**
+ * Matriks hak akses. Sengaja di kode, bukan di tabel: perubahan hak lewat review,
+ * dan admin sistem tidak bisa memperluas haknya sendiri dari aplikasi.
+ */
+
+/**
+ * - `none`: tidak memakai BU.
+ * - `assigned`: membaca dan bertindak hanya di BU yang ditugaskan.
+ * - `read-all`: membaca semua BU; bertindak tetap hanya di BU yang ditugaskan.
+ */
+type BuAccess = 'none' | 'assigned' | 'read-all';
+
+interface RoleDefinition {
+  name: string;
+  buAccess: BuAccess;
+  /** Tidak boleh digabung dengan role lain, supaya pembatasannya tidak bisa diakali. */
+  exclusive?: true;
+}
+
+const DEFINITIONS = {
+  SYSTEM_ADMIN: { name: 'Admin Sistem', buAccess: 'none', exclusive: true },
+  AUDITOR: { name: 'Auditor', buAccess: 'read-all', exclusive: true },
+  DIRECTOR: { name: 'Direktur', buAccess: 'read-all' },
+  MASTER_DATA: { name: 'Master Data', buAccess: 'assigned' },
+  SALES: { name: 'Sales', buAccess: 'assigned' },
+  PROCUREMENT: { name: 'Procurement', buAccess: 'assigned' },
+  WAREHOUSE: { name: 'Gudang', buAccess: 'assigned' },
+  PPIC: { name: 'PPIC', buAccess: 'assigned' },
+  PRINTING_MANAGER: { name: 'Manajer Printing', buAccess: 'assigned' },
+  PRODUCTION_OPERATOR: { name: 'Operator Produksi', buAccess: 'assigned' },
+  QC: { name: 'Quality Control', buAccess: 'assigned' },
+  PROJECT_MANAGER: { name: 'Manajer Proyek', buAccess: 'assigned' },
+  ENGINEERING_MANAGER: { name: 'Manajer Engineering', buAccess: 'assigned' },
+  FINANCE: { name: 'Finance', buAccess: 'assigned' },
+  DEPT_SUPERVISOR: { name: 'Supervisor Departemen', buAccess: 'assigned' },
+  DEPT_USER: { name: 'User Departemen', buAccess: 'assigned' },
+} as const satisfies Record<string, RoleDefinition>;
+
+export type RoleCode = keyof typeof DEFINITIONS;
+
+export const ROLES: Record<RoleCode, RoleDefinition> = DEFINITIONS;
+export const ROLE_CODES = Object.keys(DEFINITIONS) as RoleCode[];
+
+const BUSINESS_ROLES = ROLE_CODES.filter((role) => !ROLES[role].exclusive);
+
+/** Akhiran `.read` berarti hanya membaca. Test memastikan Auditor tidak punya hak selain itu. */
+const PERMISSION_ROLES = {
+  'user.read': ['SYSTEM_ADMIN', 'AUDITOR'],
+  'user.manage': ['SYSTEM_ADMIN'],
+  'master-data.read': ROLE_CODES,
+  'master-data.manage': ['MASTER_DATA'],
+  'item-request.create': BUSINESS_ROLES,
+  'customer-request.create': ['SALES', 'MASTER_DATA'],
+  'stock.read': ROLE_CODES,
+  'stock.post': ['WAREHOUSE'],
+  'stock-transfer.create': ['WAREHOUSE', 'PPIC', 'PRODUCTION_OPERATOR'],
+  'goods-request.create': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+  'stock-count.plan': ['FINANCE'],
+  'stock-count.snapshot': ['PPIC'],
+  'stock-count.enter': ['WAREHOUSE'],
+  'lot-quality.update': ['QC'],
+} as const satisfies Record<string, readonly RoleCode[]>;
+
+export type Permission = keyof typeof PERMISSION_ROLES;
+export const PERMISSIONS = Object.keys(PERMISSION_ROLES) as Permission[];
+
+/** Role yang tidak dikenal tidak memberi hak apa pun. */
+export function permissionsOf(roles: readonly string[]): Permission[] {
+  const effective = effectiveRoles(roles);
+  return PERMISSIONS.filter((permission) =>
+    (PERMISSION_ROLES[permission] as readonly RoleCode[]).some((role) => effective.includes(role)),
+  );
+}
+
+export function readsAllBusinessUnits(roles: readonly string[]): boolean {
+  return effectiveRoles(roles).some((role) => ROLES[role].buAccess === 'read-all');
+}
+
+/** Bila role eksklusif terlanjur tergabung dengan role lain, hanya role eksklusif yang berlaku. */
+function effectiveRoles(roles: readonly string[]): RoleCode[] {
+  const known = ROLE_CODES.filter((role) => roles.includes(role));
+  const exclusive = known.filter((role) => ROLES[role].exclusive);
+  return exclusive.length > 0 ? exclusive.slice(0, 1) : known;
+}
+
+/** Alasan penolakan, atau undefined bila kombinasi role dan BU sah. */
+export function accessProblem(
+  roles: readonly RoleCode[],
+  buIds: readonly string[],
+): string | undefined {
+  if (roles.length === 0) return 'Pilih minimal satu role';
+
+  const exclusive = roles.find((role) => ROLES[role].exclusive);
+  if (exclusive && roles.length > 1) {
+    return `Role ${ROLES[exclusive].name} tidak boleh digabung dengan role lain`;
+  }
+  if (exclusive && buIds.length > 0) {
+    return `Role ${ROLES[exclusive].name} tidak memakai penugasan Business Unit`;
+  }
+  if (roles.some((role) => ROLES[role].buAccess === 'assigned') && buIds.length === 0) {
+    return 'Pilih minimal satu Business Unit';
+  }
+  return undefined;
+}

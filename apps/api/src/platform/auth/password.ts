@@ -30,6 +30,11 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return timingSafeEqual(actual, expected);
 }
 
+/** Password acak untuk akun baru atau reset; pemiliknya wajib menggantinya. */
+export function temporaryPassword(): string {
+  return randomBytes(12).toString('base64url');
+}
+
 /** Alasan penolakan, atau undefined bila password memenuhi aturan. */
 export function passwordProblem(password: string, username: string): string | undefined {
   if (password.length < PASSWORD_MIN_LENGTH) {

@@ -37,6 +37,7 @@ Port 5432 sudah terpakai? Jalankan `MBMS_DB_PORT=5433 pnpm dev`, dan pakai varia
 | `pnpm test:integration` | Test dengan PostgreSQL sungguhan lewat Testcontainers (perlu Docker) |
 | `pnpm api-client:generate` | Membuat ulang klien API setelah endpoint berubah |
 | `pnpm db:setup` | Menyiapkan role database dan menjalankan migrasi yang belum terpasang |
+| `pnpm db:reset` | Mengosongkan database lokal, lalu menyiapkannya lagi |
 | `pnpm db:down` | Mematikan database lokal; data tetap tersimpan |
 
 ### Login dan sesi
@@ -50,9 +51,22 @@ Port 5432 sudah terpakai? Jalankan `MBMS_DB_PORT=5433 pnpm dev`, dan pakai varia
 
 Angkanya ada di `apps/api/src/platform/auth/auth.policy.ts`.
 
-- Semua endpoint tertutup kecuali diberi `@Public()`. Ambil user dengan `@CurrentUser()`.
 - Request selain GET wajib membawa header `Origin` yang sama dengan `WEB_ORIGIN`. Browser mengirimnya sendiri; di curl atau Postman, tambahkan manual.
 - Di UAT dan produksi, satu reverse proxy melayani web dan meneruskan `/api` ke API. Proxy harus memakai HTTPS, dan alamatnya diisi di `TRUST_PROXY`.
+
+### Role dan lingkup BU
+
+Matriks 16 role ada di `apps/api/src/platform/auth/roles.ts`. Sengaja di kode, bukan di tabel: perubahan hak lewat review, dan admin tidak bisa memperluas haknya sendiri.
+
+- Admin Sistem hanya mengelola user. Auditor hanya membaca. Keduanya tidak bisa digabung dengan role lain.
+- Direktur dan Auditor membaca semua BU. Untuk bertindak, termasuk approval, Direktur tetap harus ditugaskan ke BU-nya.
+- Role lain membaca dan bertindak hanya di BU yang ditugaskan.
+
+Menambah endpoint:
+
+1. Beri tepat satu aturan akses: `@RequirePermission('...')`, `@OwnAccount()`, atau `@Public()`. Endpoint tanpa aturan selalu ditolak.
+2. Ambil konteks dengan `@Actor()`. Saring data dengan `readableBusinessUnits(ctx)`, dan panggil `assertCanActIn(ctx, buId)` sebelum mengubah data.
+3. Daftarkan endpoint di matriks `apps/api/test/users.int-spec.ts`. Test mencoba setiap role ke setiap endpoint.
 
 ### Database
 

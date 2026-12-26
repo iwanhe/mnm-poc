@@ -9,13 +9,14 @@ import {
 import { Reflector } from '@nestjs/core';
 import { APP_CONFIG, type AppConfig } from '../config/app-config.js';
 import type { AppRequest } from '../http/request-context.js';
-import { ALLOWED_BEFORE_PASSWORD_CHANGE, IS_PUBLIC } from './auth.decorators.js';
+import { ACCESS_RULE, type AccessRule } from './auth.decorators.js';
+import { permissionsOf } from './roles.js';
 import { readSessionCookie } from './session-cookie.js';
 import { SessionService } from './session.service.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-/** Dipasang global: endpoint tertutup kecuali diberi @Public(). */
+/** Dipasang global: endpoint tanpa aturan akses selalu ditolak. */
 @Injectable()
 export class SessionGuard implements CanActivate {
   constructor(
@@ -35,10 +36,14 @@ export class SessionGuard implements CanActivate {
       });
     }
 
-    if (this.has(context, IS_PUBLIC)) return true;
+    const rule = this.reflector.getAllAndOverride<AccessRule | undefined>(ACCESS_RULE, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (rule === 'public') return true;
 
     const token = readSessionCookie(request, this.config);
-    const user = token && (await this.sessions.authenticate(token, request.correlationId));
+    const user = token && (await this.sessions.authenticate(token, request.tenant));
     if (!user) {
       throw new UnauthorizedException({
         code: 'SESSION_REQUIRED',
@@ -46,21 +51,22 @@ export class SessionGuard implements CanActivate {
       });
     }
 
-    if (user.mustChangePassword && !this.has(context, ALLOWED_BEFORE_PASSWORD_CHANGE)) {
+    request.user = user;
+    if (rule === 'own-account') return true;
+
+    if (user.mustChangePassword) {
       throw new ForbiddenException({
         code: 'PASSWORD_CHANGE_REQUIRED',
         message: 'Ganti password dulu sebelum melanjutkan',
       });
     }
 
-    request.user = user;
+    if (!rule || !permissionsOf(user.roles).includes(rule.permission)) {
+      throw new ForbiddenException({
+        code: 'PERMISSION_DENIED',
+        message: 'Anda tidak punya hak untuk tindakan ini',
+      });
+    }
     return true;
-  }
-
-  private has(context: ExecutionContext, key: string): boolean {
-    return (
-      this.reflector.getAllAndOverride<boolean>(key, [context.getHandler(), context.getClass()]) ??
-      false
-    );
   }
 }

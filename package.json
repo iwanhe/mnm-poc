@@ -10,6 +10,7 @@
     "db:up": "docker compose -f infrastructure/compose/dev.yml up -d --wait",
     "db:setup": "pnpm --filter @mbms/api db:setup",
     "db:down": "docker compose -f infrastructure/compose/dev.yml down",
+    "db:reset": "docker compose -f infrastructure/compose/dev.yml down -v && pnpm db:up && pnpm db:setup",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",

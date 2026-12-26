@@ -4,17 +4,21 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 import { useAuthForm } from './use-auth-form';
 
 export function ChangePasswordForm({ username }: { username: string }) {
   const { error, pending, onSubmit } = useAuthForm(async (form) => {
     const newPassword = String(form.get('newPassword'));
-    if (newPassword !== form.get('confirmation'))
-      return 'Ulangi password baru dengan isi yang sama';
-    return browserApi.POST('/api/v1/auth/change-password', {
-      body: { currentPassword: String(form.get('currentPassword')), newPassword },
-    });
+    if (newPassword !== form.get('confirmation')) {
+      return { ok: false, problem: 'Ulangi password baru dengan isi yang sama' };
+    }
+    return outcomeOf(
+      browserApi.POST('/api/v1/auth/change-password', {
+        body: { currentPassword: String(form.get('currentPassword')), newPassword },
+      }),
+    );
   });
 
   return (

@@ -4,14 +4,17 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 import { useAuthForm } from './use-auth-form';
 
 export function LoginForm() {
   const { error, pending, onSubmit } = useAuthForm((form) =>
-    browserApi.POST('/api/v1/auth/login', {
-      body: { username: String(form.get('username')), password: String(form.get('password')) },
-    }),
+    outcomeOf(
+      browserApi.POST('/api/v1/auth/login', {
+        body: { username: String(form.get('username')), password: String(form.get('password')) },
+      }),
+    ),
   );
 
   return (

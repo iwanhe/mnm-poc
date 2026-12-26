@@ -11,15 +11,16 @@ import {
 import type { Response } from 'express';
 import { APP_CONFIG, type AppConfig } from '../config/app-config.js';
 import type { AppRequest } from '../http/request-context.js';
-import { AllowedBeforePasswordChange, CurrentUser, Public } from './auth.decorators.js';
+import { CurrentUser, OwnAccount, Public } from './auth.decorators.js';
 import { ChangePasswordDto, CurrentUserDto, ErrorDto, LoginDto } from './auth.dto.js';
-import { AuthService, type RequestOrigin } from './auth.service.js';
+import { AuthService } from './auth.service.js';
 import type { AuthenticatedUser } from './auth.types.js';
+import { permissionsOf, ROLE_CODES, ROLES } from './roles.js';
 import { clearSessionCookie, setSessionCookie } from './session-cookie.js';
 
 @ApiTags('auth')
 @Controller('auth')
-@AllowedBeforePasswordChange()
+@OwnAccount()
 export class AuthController {
   constructor(
     @Inject(AuthService) private readonly auth: AuthService,
@@ -38,7 +39,7 @@ export class AuthController {
     @Req() request: AppRequest,
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
-    const token = await this.auth.login(body.username, body.password, originOf(request));
+    const token = await this.auth.login(body.username, body.password, request.tenant);
     setSessionCookie(response, this.config, token);
   }
 
@@ -52,7 +53,7 @@ export class AuthController {
     @Req() request: AppRequest,
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
-    await this.auth.logout(user, originOf(request));
+    await this.auth.logout(user, request.tenant);
     clearSessionCookie(response, this.config);
   }
 
@@ -61,8 +62,18 @@ export class AuthController {
   @ApiOkResponse({ type: CurrentUserDto })
   @ApiUnauthorizedResponse({ type: ErrorDto })
   me(@CurrentUser() user: AuthenticatedUser): CurrentUserDto {
-    const { userId: id, username, displayName, mustChangePassword } = user;
-    return { id, username, displayName, mustChangePassword };
+    const { userId: id, username, displayName, mustChangePassword, roles } = user;
+    return {
+      id,
+      username,
+      displayName,
+      mustChangePassword,
+      roles: ROLE_CODES.filter((role) => roles.includes(role)).map((code) => ({
+        code,
+        name: ROLES[code].name,
+      })),
+      permissions: permissionsOf(roles),
+    };
   }
 
   @Post('change-password')
@@ -84,12 +95,8 @@ export class AuthController {
       user,
       body.currentPassword,
       body.newPassword,
-      originOf(request),
+      request.tenant,
     );
     setSessionCookie(response, this.config, token);
   }
-}
-
-function originOf(request: AppRequest): RequestOrigin {
-  return { ip: request.ip, correlationId: request.correlationId };
 }

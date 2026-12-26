@@ -4,4 +4,6 @@ export interface AuthenticatedUser {
   username: string;
   displayName: string;
   mustChangePassword: boolean;
+  roles: string[];
+  buIds: string[];
 }

@@ -1,22 +1,29 @@
 import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
-import { requireUser } from '@/features/auth/current-user';
+import { can, requireUser } from '@/features/auth/current-user';
 import { LogoutButton } from '@/features/auth/logout-button';
 
 export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
-  await requireUser();
+  const user = await requireUser();
 
   return (
     <>
       <AppBar position="static">
         <Toolbar>
-          <Typography variant="h6" component="span" sx={{ flexGrow: 1 }}>
+          <Button color="inherit" href="/" sx={{ typography: 'h6', minWidth: 0 }}>
             MBMS
-          </Typography>
+          </Button>
+          <Box component="nav" sx={{ flexGrow: 1 }}>
+            {can(user, 'user.read') && (
+              <Button color="inherit" href="/user">
+                User
+              </Button>
+            )}
+          </Box>
           <Button color="inherit" href="/ganti-password">
             Ganti password
           </Button>

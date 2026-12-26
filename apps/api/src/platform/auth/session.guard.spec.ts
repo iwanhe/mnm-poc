@@ -2,18 +2,24 @@ import type { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/app-config.js';
-import { AllowedBeforePasswordChange } from './auth.decorators.js';
+import { OwnAccount, RequirePermission } from './auth.decorators.js';
+import type { AuthenticatedUser } from './auth.types.js';
 import { SessionGuard } from './session.guard.js';
 import type { SessionService } from './session.service.js';
 
 class Endpoints {
-  business() {}
-  @AllowedBeforePasswordChange()
+  @RequirePermission('stock.post')
+  postStock() {}
+  @OwnAccount()
   profile() {}
+  forgotten() {}
 }
+const { postStock, profile, forgotten } = Endpoints.prototype;
 
-const call = (handler: () => void, mustChangePassword: boolean) => {
-  const sessions = { authenticate: async () => ({ mustChangePassword }) };
+const call = (handler: () => void, user: Partial<AuthenticatedUser>) => {
+  const sessions = {
+    authenticate: async () => ({ mustChangePassword: false, roles: [], ...user }),
+  };
   const guard = new SessionGuard(
     new Reflector(),
     sessions as unknown as SessionService,
@@ -26,18 +32,29 @@ const call = (handler: () => void, mustChangePassword: boolean) => {
     switchToHttp: () => ({ getRequest: () => request }),
   } as unknown as ExecutionContext);
 };
+const rejection = (code: string) => ({ response: { code } });
 
-describe('SessionGuard untuk user yang wajib ganti password', () => {
-  const { business, profile } = Endpoints.prototype;
-
-  it('menutup endpoint bisnis', async () => {
-    await expect(call(business, true)).rejects.toMatchObject({
-      response: { code: 'PASSWORD_CHANGE_REQUIRED' },
-    });
-    await expect(call(business, false)).resolves.toBe(true);
+describe('SessionGuard', () => {
+  it('membuka endpoint hanya untuk role yang berhak', async () => {
+    await expect(call(postStock, { roles: ['WAREHOUSE'] })).resolves.toBe(true);
+    for (const roles of [[], ['QC'], ['SYSTEM_ADMIN'], ['AUDITOR'], ['TIDAK_DIKENAL']]) {
+      await expect(call(postStock, { roles })).rejects.toMatchObject(
+        rejection('PERMISSION_DENIED'),
+      );
+    }
   });
 
-  it('tetap membuka endpoint yang ditandai', async () => {
-    await expect(call(profile, true)).resolves.toBe(true);
+  it('menolak endpoint yang lupa diberi aturan akses', async () => {
+    await expect(call(forgotten, { roles: ['WAREHOUSE'] })).rejects.toMatchObject(
+      rejection('PERMISSION_DENIED'),
+    );
+  });
+
+  it('menutup endpoint bisnis sampai password sementara diganti', async () => {
+    const user = { mustChangePassword: true, roles: ['WAREHOUSE'] };
+    await expect(call(postStock, user)).rejects.toMatchObject(
+      rejection('PASSWORD_CHANGE_REQUIRED'),
+    );
+    await expect(call(profile, user)).resolves.toBe(true);
   });
 });
