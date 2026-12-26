@@ -17,12 +17,18 @@ pnpm install
 pnpm dev        # menyalakan PostgreSQL, menyiapkan role dan migrasi, lalu API dan web
 ```
 
+Buat user pertama di terminal lain. Password sementaranya hanya tampil sekali:
+
+```bash
+pnpm create-admin
+```
+
 | Alamat | Isi |
 | --- | --- |
 | http://localhost:3000 | Web (Next.js) |
 | http://localhost:3001/api/v1/health/ready | API (NestJS), termasuk cek database |
 
-Port 5432 sudah terpakai? Jalankan `MBMS_DB_PORT=5433 pnpm dev`.
+Port 5432 sudah terpakai? Jalankan `MBMS_DB_PORT=5433 pnpm dev`, dan pakai variabel yang sama untuk `pnpm create-admin`.
 
 | Perintah | Fungsi |
 | --- | --- |
@@ -32,6 +38,21 @@ Port 5432 sudah terpakai? Jalankan `MBMS_DB_PORT=5433 pnpm dev`.
 | `pnpm api-client:generate` | Membuat ulang klien API setelah endpoint berubah |
 | `pnpm db:setup` | Menyiapkan role database dan menjalankan migrasi yang belum terpasang |
 | `pnpm db:down` | Mematikan database lokal; data tetap tersimpan |
+
+### Login dan sesi
+
+| Aturan | Nilai |
+| --- | --- |
+| Password | Minimal 12 karakter, tidak memuat username, tidak wajib ganti berkala |
+| Password sementara | Wajib diganti saat login pertama |
+| Salah password | Akun dikunci 15 menit setelah 5 kali gagal; satu alamat IP dibatasi 50 kali gagal per 15 menit |
+| Sesi | Berakhir setelah 8 jam, atau 30 menit tanpa aktivitas |
+
+Angkanya ada di `apps/api/src/platform/auth/auth.policy.ts`.
+
+- Semua endpoint tertutup kecuali diberi `@Public()`. Ambil user dengan `@CurrentUser()`.
+- Request selain GET wajib membawa header `Origin` yang sama dengan `WEB_ORIGIN`. Browser mengirimnya sendiri; di curl atau Postman, tambahkan manual.
+- Di UAT dan produksi, satu reverse proxy melayani web dan meneruskan `/api` ke API. Proxy harus memakai HTTPS, dan alamatnya diisi di `TRUST_PROXY`.
 
 ### Database
 

@@ -1,0 +1,20 @@
+model AuditEvent {
+  id             String   @id(map: "event_pkey") @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  action         String
+  actorUserId    String?  @map("actor_user_id") @db.Uuid
+  entityType     String?  @map("entity_type")
+  entityId       String?  @map("entity_id") @db.Uuid
+  details        Json     @default("{}")
+  ip             String?  @db.Inet
+  correlationId  String   @map("correlation_id") @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "event_organization_fk")
+  actor        AppUser?     @relation(fields: [organizationId, actorUserId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "event_actor_fk")
+
+  @@index([organizationId, occurredAt], map: "event_occurred_ix")
+  @@index([organizationId, action, ip, occurredAt], map: "event_action_ip_ix")
+  @@map("event")
+  @@schema("audit")
+}

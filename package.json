@@ -17,7 +17,8 @@
     "test:integration": "turbo run test:integration",
     "api-client:generate": "turbo run generate --filter=@mbms/api-client",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "create-admin": "pnpm --filter @mbms/api create-admin"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

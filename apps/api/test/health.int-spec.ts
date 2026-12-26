@@ -1,11 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/app.setup.js';
-import { APP_CONFIG } from '../src/platform/config/app-config.js';
+import { startTestApp } from './support/test-app.ts';
 import { createTestDatabase } from './support/test-database.ts';
 
 describe('health', () => {
@@ -18,13 +15,7 @@ describe('health', () => {
   afterEach(() => app.close());
 
   async function start(url: string): Promise<void> {
-    const module = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(APP_CONFIG)
-      .useValue({ port: 0, databaseUrl: url })
-      .compile();
-    app = module.createNestApplication({ logger: false });
-    configureApp(app);
-    await app.init();
+    app = await startTestApp(url);
   }
 
   it('siap bila database terhubung', async () => {
