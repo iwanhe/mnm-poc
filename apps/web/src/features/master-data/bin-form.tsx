@@ -3,6 +3,7 @@
 import type { Option } from '@/components/list-filter';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
+import { onlyOption } from '@/lib/options';
 import { codeField, MasterFormButton } from './master-form-button';
 
 interface Props {
@@ -21,7 +22,7 @@ export function BinForm({ locations, locationId }: Props) {
           type: 'select',
           name: 'locationId',
           label: 'Lokasi',
-          value: locationId || (locations.length === 1 ? locations[0]!.value : ''),
+          value: locationId || onlyOption(locations),
           options: locations,
           required: true,
           helperText: 'Hanya lokasi aktif yang memakai bin',

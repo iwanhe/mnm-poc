@@ -1974,6 +1974,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchase-requisitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PR sendiri, departemennya, atau semua di BU sesuai role */
+        get: operations["listPurchaseRequisitions"];
+        put?: never;
+        /** Simpan draft */
+        post: operations["createPurchaseRequisition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-requisitions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PR beserta baris, commitment, dan riwayat approval */
+        get: operations["getPurchaseRequisition"];
+        /** Ubah draft atau yang ditolak; semua baris diganti */
+        put: operations["updatePurchaseRequisition"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-requisitions/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajukan ke supervisor departemen, dan Direktur bila nilainya besar */
+        post: operations["submitPurchaseRequisition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-requisitions/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik kembali menjadi draft */
+        post: operations["withdrawPurchaseRequisition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-requisitions/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tutup sisa yang tidak jadi dibeli */
+        post: operations["closePurchaseRequisition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -2107,7 +2194,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -3560,6 +3647,94 @@ export interface components {
             needDate: string | null;
             notes: string | null;
             lines: components["schemas"]["TransferLineInput"][];
+            version: number;
+        };
+        /** @enum {string} */
+        RequisitionStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "APPROVED" | "ORDERED" | "CLOSED";
+        RequisitionRowDto: {
+            /** Format: uuid */
+            id: string;
+            prNo: string;
+            status: components["schemas"]["RequisitionStatus"];
+            department: components["schemas"]["ReferenceDto"];
+            warehouse: components["schemas"]["ReferenceDto"];
+            purpose: string;
+            /** Format: date */
+            needDate: string;
+            /** @description Perkiraan nilai, tanpa PPN dan ongkos kirim */
+            amount: string;
+            requestedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+        };
+        RequisitionPageDto: {
+            items: components["schemas"]["RequisitionRowDto"][];
+            total: number;
+        };
+        RequisitionLineDto: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItemDto"];
+            qty: string;
+            estPrice: string;
+            amount: string;
+            /** @description Sudah dimasukkan ke PO */
+            qtyOrdered: string;
+            notes: string | null;
+        };
+        RequisitionDetailDto: {
+            /** Format: uuid */
+            id: string;
+            prNo: string;
+            status: components["schemas"]["RequisitionStatus"];
+            department: components["schemas"]["ReferenceDto"];
+            warehouse: components["schemas"]["ReferenceDto"];
+            purpose: string;
+            /** Format: date */
+            needDate: string;
+            /** @description Perkiraan nilai, tanpa PPN dan ongkos kirim */
+            amount: string;
+            requestedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            lines: components["schemas"]["RequisitionLineDto"][];
+            /** @description Nilai yang masih dicadangkan: diajukan dan belum masuk PO */
+            openCommitment: string;
+            commands: ("update" | "submit" | "withdraw" | "close")[];
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
+        };
+        RequisitionLineInput: {
+            /** Format: uuid */
+            itemId: string;
+            /** @example 12.5 */
+            qty: string;
+            /** @example 12.5 */
+            estPrice: string;
+            notes: string | null;
+        };
+        CreateRequisitionDto: {
+            /** Format: uuid */
+            departmentId: string;
+            /** Format: uuid */
+            warehouseId: string;
+            /** Format: date */
+            needDate: string;
+            purpose: string;
+            lines: components["schemas"]["RequisitionLineInput"][];
+        };
+        UpdateRequisitionDto: {
+            /** Format: uuid */
+            departmentId: string;
+            /** Format: uuid */
+            warehouseId: string;
+            /** Format: date */
+            needDate: string;
+            purpose: string;
+            lines: components["schemas"]["RequisitionLineInput"][];
             version: number;
         };
         UserDto: {
@@ -10350,6 +10525,356 @@ export interface operations {
         };
     };
     cancelStockTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listPurchaseRequisitions: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["RequisitionStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequisitionPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createPurchaseRequisition: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRequisitionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getPurchaseRequisition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequisitionDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updatePurchaseRequisition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRequisitionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    submitPurchaseRequisition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawPurchaseRequisition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    closePurchaseRequisition: {
         parameters: {
             query?: never;
             header?: never;

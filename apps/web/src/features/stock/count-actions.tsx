@@ -7,6 +7,7 @@ import type { Option } from '@/components/list-filter';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 import { today } from '@/lib/format';
+import { onlyOption } from '@/lib/options';
 import type { StockCount } from './count-types';
 
 export function CountActions({ count }: { count: StockCount }) {
@@ -64,7 +65,7 @@ export function PlanCountButton(props: { warehouses: Option[]; locations: Option
           type: 'select',
           name: 'warehouseId',
           label: 'Gudang',
-          value: warehouses.length === 1 ? warehouses[0]!.value : '',
+          value: onlyOption(warehouses),
           options: warehouses,
           required: true,
         },

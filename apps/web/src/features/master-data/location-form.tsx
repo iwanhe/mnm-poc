@@ -3,6 +3,7 @@
 import type { Option } from '@/components/list-filter';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
+import { onlyOption } from '@/lib/options';
 import { codeField, MasterFormButton, nameField } from './master-form-button';
 import { type Location, LOCATION_TYPES, type LocationType, optionsOf } from './types';
 
@@ -30,7 +31,7 @@ export function LocationForm({ record, warehouses }: Props) {
               type: 'select',
               name: 'warehouseId',
               label: 'Gudang',
-              value: warehouses.length === 1 ? warehouses[0]!.value : '',
+              value: onlyOption(warehouses),
               options: warehouses,
               required: true,
               helperText: 'Tidak bisa diubah setelah disimpan',

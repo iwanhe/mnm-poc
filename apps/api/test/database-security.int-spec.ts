@@ -3,7 +3,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bootstrapRoles } from '../scripts/bootstrap-roles.ts';
 import { createTestDatabase, prisma, type TestDatabase } from './support/test-database.ts';
 
-const SCHEMAS = ['core', 'mdm', 'inventory', 'finance', 'workflow', 'audit', 'integration'];
+const SCHEMAS = [
+  'core',
+  'mdm',
+  'inventory',
+  'finance',
+  'workflow',
+  'audit',
+  'integration',
+  'procurement',
+];
 const PERMISSION_DENIED = '42501';
 
 let db: TestDatabase;
@@ -166,6 +175,16 @@ describe('katalog database', () => {
     const units = await migrator.query('select 1 from core.business_unit');
     await migrator.end();
     expect(units.rowCount).toBe(0);
+  });
+
+  it('semua view berjalan dengan hak pemanggilnya, jadi RLS tetap berlaku', async () => {
+    const { rows } = await admin.query(
+      `select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where c.relkind in ('v', 'm') and n.nspname = any($1)
+          and not coalesce('security_invoker=true' = any(c.reloptions), false)`,
+      [SCHEMAS],
+    );
+    expect(rows).toEqual([]);
   });
 
   it('schema.prisma sama dengan hasil migrasi', async () => {

@@ -83,6 +83,14 @@ describe('matriks role x endpoint', () => {
   const TRANSFER_MAKERS: RoleCode[] = ['WAREHOUSE', 'PPIC', 'PRODUCTION_OPERATOR'];
   const GOODS_READERS_ACTIVE: RoleCode[] = ['DEPT_USER', 'DEPT_SUPERVISOR', 'WAREHOUSE'];
   const GOODS_READERS: RoleCode[] = [...GOODS_READERS_ACTIVE, 'FINANCE', 'DIRECTOR', 'AUDITOR'];
+  const PR_READERS: RoleCode[] = [
+    'DEPT_USER',
+    'DEPT_SUPERVISOR',
+    'PROCUREMENT',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ];
   const COUNT_READERS: RoleCode[] = ['FINANCE', 'PPIC', 'WAREHOUSE', 'DIRECTOR', 'AUDITOR'];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
@@ -225,6 +233,17 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/stock-counts/{id}/snapshot': ['PPIC'],
     'post /api/v1/stock-counts/{id}/submit': ['WAREHOUSE'],
     'post /api/v1/stock-counts/{id}/withdraw': ['WAREHOUSE'],
+    'get /api/v1/purchase-requisitions': PR_READERS,
+    'post /api/v1/purchase-requisitions': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'get /api/v1/purchase-requisitions/{id}': PR_READERS,
+    'put /api/v1/purchase-requisitions/{id}': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'post /api/v1/purchase-requisitions/{id}/close': [
+      'DEPT_USER',
+      'DEPT_SUPERVISOR',
+      'PROCUREMENT',
+    ],
+    'post /api/v1/purchase-requisitions/{id}/submit': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'post /api/v1/purchase-requisitions/{id}/withdraw': ['DEPT_USER', 'DEPT_SUPERVISOR'],
     'get /api/v1/users': ['SYSTEM_ADMIN', 'AUDITOR'],
     'post /api/v1/users': ['SYSTEM_ADMIN'],
     'get /api/v1/users/form-options': ['SYSTEM_ADMIN'],

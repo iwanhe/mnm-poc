@@ -52,6 +52,8 @@ describe('matriks hak akses', () => {
     ['REQ-3.8 snapshot', 'stock-count.snapshot', ['PPIC']],
     ['REQ-3.8 hitung', 'stock-count.enter', ['WAREHOUSE']],
     ['REQ-3.9', 'lot-quality.update', ['QC']],
+    ['PR', 'purchase-requisition.create', ['DEPT_SUPERVISOR', 'DEPT_USER']],
+    ['PR lain', 'purchase-requisition-all.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'PROCUREMENT']],
     ['REQ-3.10', 'user.manage', ['SYSTEM_ADMIN']],
     ['REQ-3.11', 'stock.read', everyoneExcept()],
   ])('%s: %s', (_, permission, expected) => {

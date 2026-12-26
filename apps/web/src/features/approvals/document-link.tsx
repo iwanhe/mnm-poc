@@ -8,6 +8,7 @@ const PATHS: Record<string, string> = {
   IQ: '/permintaan-barang',
   TL: '/pinjam-tools',
   SC: '/stok/opname',
+  PR: '/pembelian/pr',
 };
 
 export function DocumentLink(props: { docType: string; docId: string; docNo: string }) {

@@ -90,6 +90,19 @@ const PERMISSION_ROLES = {
   'stock-count.snapshot': ['PPIC'],
   'stock-count.enter': ['WAREHOUSE'],
   'lot-quality.update': ['QC'],
+  // Milik sendiri dan departemennya; melihat semuanya butuh `purchase-requisition-all.read`.
+  'purchase-requisition.read': [
+    'DEPT_USER',
+    'DEPT_SUPERVISOR',
+    'PROCUREMENT',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ],
+  'purchase-requisition-all.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'purchase-requisition.create': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+  // Menutup sisa yang tidak jadi dibeli.
+  'purchase-requisition.close': ['DEPT_USER', 'DEPT_SUPERVISOR', 'PROCUREMENT'],
 } as const satisfies Record<string, readonly RoleCode[]>;
 
 export type Permission = keyof typeof PERMISSION_ROLES;

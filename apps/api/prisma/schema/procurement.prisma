@@ -1,0 +1,50 @@
+model PurchaseRequisition {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  prNo String @map("pr_no")
+  status String @default("DRAFT")
+  departmentId String @map("department_id") @db.Uuid
+  warehouseId String @map("warehouse_id") @db.Uuid
+  purpose String
+  needDate DateTime @map("need_date") @db.Date
+  requestedBy String @map("requested_by") @db.Uuid
+  version Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  department Department @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_department_fk")
+  warehouse Warehouse @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_warehouse_fk")
+  requester AppUser @relation(fields: [organizationId, requestedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_requested_by_fk")
+  lines PurchaseRequisitionLine[]
+
+  @@unique([organizationId, prNo], map: "purchase_requisition_pr_no_uk")
+  @@unique([organizationId, id], map: "purchase_requisition_organization_id_uk")
+  @@index([organizationId, departmentId], map: "purchase_requisition_department_ix")
+  @@index([organizationId, warehouseId], map: "purchase_requisition_warehouse_ix")
+  @@index([organizationId, requestedBy], map: "purchase_requisition_requested_by_ix")
+  @@index([organizationId, status], map: "purchase_requisition_status_ix")
+  @@map("purchase_requisition")
+  @@schema("procurement")
+}
+
+model PurchaseRequisitionLine {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  requisitionId String @map("requisition_id") @db.Uuid
+  lineNo Int @map("line_no")
+  itemId String @map("item_id") @db.Uuid
+  qty Decimal @db.Decimal(18, 6)
+  estPrice Decimal @map("est_price") @db.Decimal(18, 6)
+  qtyOrdered Decimal @default(0) @map("qty_ordered") @db.Decimal(18, 6)
+  notes String?
+
+  requisition PurchaseRequisition @relation(fields: [organizationId, requisitionId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_line_requisition_fk")
+  item Item @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_line_item_fk")
+
+  @@unique([organizationId, requisitionId, lineNo], map: "purchase_requisition_line_line_no_uk")
+  @@unique([organizationId, requisitionId, itemId], map: "purchase_requisition_line_item_uk")
+  @@unique([organizationId, id], map: "purchase_requisition_line_organization_id_uk")
+  @@index([organizationId, itemId], map: "purchase_requisition_line_item_ix")
+  @@map("purchase_requisition_line")
+  @@schema("procurement")
+}

@@ -3,6 +3,7 @@
 import type { Option } from '@/components/list-filter';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
+import { onlyOption } from '@/lib/options';
 import { codeField, MasterFormButton, nameField } from './master-form-button';
 import type { Warehouse } from './types';
 
@@ -30,7 +31,7 @@ export function WarehouseForm({ record, businessUnits }: Props) {
               type: 'select',
               name: 'businessUnitId',
               label: 'Business Unit',
-              value: businessUnits.length === 1 ? businessUnits[0]!.value : '',
+              value: onlyOption(businessUnits),
               options: businessUnits,
               required: true,
               helperText: 'Tidak bisa diubah setelah disimpan',
