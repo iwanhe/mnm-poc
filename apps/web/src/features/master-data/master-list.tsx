@@ -33,11 +33,14 @@ interface Props<R extends Row> {
   columns?: { header: string; render: (row: R) => ReactNode }[];
   /** Kosong bila user hanya boleh membaca. */
   manage?: { add: ReactNode; edit?: (row: R) => ReactNode } | undefined;
+  /** Tombol per baris untuk user yang bukan pengelola. */
+  rowAction?: ((row: R) => ReactNode) | undefined;
 }
 
 /** Kerangka yang sama untuk semua halaman daftar master. */
 export function MasterList<R extends Row>(props: Props<R>) {
   const { path, title, noun, resource, params, data, filters = [], columns = [], manage } = props;
+  const { rowAction } = props;
   const { codeHeader = 'Kode', named = true } = props;
   return (
     <>
@@ -81,6 +84,7 @@ export function MasterList<R extends Row>(props: Props<R>) {
           ...columns,
           { header: 'Status', render: (row) => <ActiveChip active={row.active} /> },
         ]}
+        {...(!manage && rowAction && { actions: rowAction })}
         {...(manage && {
           actions: (row: R) => (
             <Stack

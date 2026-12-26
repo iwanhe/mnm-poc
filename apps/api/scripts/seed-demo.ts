@@ -81,6 +81,10 @@ const VENDORS = [
   ['V-KERTAS', 'Vendor Kertas Contoh', 'GOODS', 'Kudus', 'NET30'],
   ['V-BUBUT', 'Bengkel Bubut Contoh', 'SUBCON', 'Semarang', 'TUNAI'],
 ];
+const CUSTOMERS = [
+  ['C-00001', 'Customer Kemasan Contoh', 'Kudus', 'NET30'],
+  ['C-00002', 'Customer Mesin Contoh', 'Semarang', 'NET60'],
+];
 // Nomor urut 1 di setiap kategori.
 const ITEMS = [
   ['RM', 'HVS', 'Kertas HVS 80 gsm A3', 'RIM'],
@@ -174,6 +178,12 @@ try {
     VENDORS,
     `insert into mdm.vendor (organization_id, code, name, type, city, payment_term_id)
      select organization_id, $1, $2, $3, $4, id from mdm.payment_term where code = $5
+     on conflict (organization_id, code) do nothing`,
+  );
+  await insert(
+    CUSTOMERS,
+    `insert into mdm.customer (organization_id, code, name, city, payment_term_id)
+     select organization_id, $1, $2, $3, id from mdm.payment_term where code = $4
      on conflict (organization_id, code) do nothing`,
   );
   await insert(

@@ -229,8 +229,10 @@ model PaymentTerm {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "payment_term_organization_fk")
-  vendors      Vendor[]
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "payment_term_organization_fk")
+  vendors          Vendor[]
+  customers        Customer[]
+  customerRequests CustomerRequest[]
 
   @@unique([organizationId, code], map: "payment_term_code_uk")
   @@unique([organizationId, id], map: "payment_term_organization_id_uk")
@@ -334,5 +336,69 @@ model ItemRequest {
   @@index([organizationId, requestedBy], map: "item_request_requested_by_ix")
   @@index([organizationId, itemCategoryId], map: "item_request_item_category_ix")
   @@map("item_request")
+  @@schema("mdm")
+}
+
+model Customer {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  npwp           String?
+  nitku          String?
+  address        String?
+  city           String?
+  contactPerson  String?  @map("contact_person")
+  phone          String?
+  email          String?
+  paymentTermId  String   @map("payment_term_id") @db.Uuid
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "customer_organization_fk")
+  paymentTerm  PaymentTerm       @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_payment_term_fk")
+  requests     CustomerRequest[]
+
+  @@unique([organizationId, code], map: "customer_code_uk")
+  @@unique([organizationId, id], map: "customer_organization_id_uk")
+  @@index([organizationId, paymentTermId], map: "customer_payment_term_ix")
+  @@map("customer")
+  @@schema("mdm")
+}
+
+model CustomerRequest {
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  requestNo       String   @map("request_no")
+  type            String
+  status          String   @default("DRAFT")
+  customerId      String?  @map("customer_id") @db.Uuid
+  customerVersion Int?     @map("customer_version")
+  name            String
+  npwp            String?
+  nitku           String?
+  address         String?
+  city            String?
+  contactPerson   String?  @map("contact_person")
+  phone           String?
+  email           String?
+  paymentTermId   String   @map("payment_term_id") @db.Uuid
+  requestedBy     String   @map("requested_by") @db.Uuid
+  version         Int      @default(1)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  customer    Customer?   @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_request_customer_fk")
+  paymentTerm PaymentTerm @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_request_payment_term_fk")
+  requester   AppUser     @relation(fields: [organizationId, requestedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_request_requested_by_fk")
+
+  @@unique([organizationId, requestNo], map: "customer_request_request_no_uk")
+  @@unique([organizationId, id], map: "customer_request_organization_id_uk")
+  @@index([organizationId, customerId], map: "customer_request_customer_ix")
+  @@index([organizationId, paymentTermId], map: "customer_request_payment_term_ix")
+  @@index([organizationId, requestedBy], map: "customer_request_requested_by_ix")
+  @@map("customer_request")
   @@schema("mdm")
 }

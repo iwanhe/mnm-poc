@@ -276,9 +276,7 @@ describe('Request item', () => {
     expect((await detail(requestId, finance)).decidableStepId).toBeNull();
     expect((await decide(master, requestId)).status).toBe(204);
     expect((await detail(requestId)).status).toBe('SUBMITTED');
-    expect((await command(master, requestId, 'create-item')).body.code).toBe(
-      'REQUEST_NOT_APPROVED',
-    );
+    expect((await command(master, requestId, 'create-item')).body.code).toBe('WRONG_STATUS');
     expect((await decide(finance, requestId, 'approve', { note: 'Beban jasa' })).status).toBe(204);
     expect((await detail(requestId)).status).toBe('APPROVED');
 
@@ -363,7 +361,7 @@ describe('Request item', () => {
       ...change,
       version: 2,
     });
-    expect(locked.body.code).toBe('REQUEST_LOCKED');
+    expect(locked.body.code).toBe('WRONG_STATUS');
     await decide(master, requestId, 'reject', { reason: 'Nama kurang jelas' });
     const { version, status } = await detail(requestId);
     expect(status).toBe('REJECTED');

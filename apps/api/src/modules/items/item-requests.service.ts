@@ -1,18 +1,15 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  Inject,
-  Injectable,
-  NotFoundException,
-  type OnModuleInit,
-} from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { ApprovalService } from '../../platform/approval/approval.service.js';
-import { AuditService } from '../../platform/audit/audit.service.js';
 import { permissionsOf } from '../../platform/auth/roles.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import type { Tx } from '../../platform/db/db.service.js';
-import { NumberingService } from '../../platform/numbering/numbering.service.js';
+import {
+  assertEditable,
+  documentNotFound,
+  DocumentsService,
+  wrongStatus,
+} from '../../platform/documents/documents.service.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
 import type {
   CreatedItemDto,
@@ -48,10 +45,9 @@ type Row = Prisma.ItemRequestGetPayload<{ select: typeof fields }>;
 export class ItemRequestsService implements OnModuleInit {
   constructor(
     @Inject(ApprovalService) private readonly approvals: ApprovalService,
-    @Inject(NumberingService) private readonly numbering: NumberingService,
+    @Inject(DocumentsService) private readonly documents: DocumentsService,
     @Inject(MasterRecords) private readonly masters: MasterRecords,
     @Inject(ItemsService) private readonly items: ItemsService,
-    @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
   onModuleInit(): void {
@@ -92,7 +88,7 @@ export class ItemRequestsService implements OnModuleInit {
       where: { id },
       select: { ...fields, requestedBy: true, itemCategoryId: true, item: reference },
     });
-    if (!row || (row.requestedBy !== ctx.userId && !readsAll(ctx))) throw notFound();
+    if (!row || (row.requestedBy !== ctx.userId && !readsAll(ctx))) throw documentNotFound();
     const { requestedBy, itemCategoryId, item, ...request } = row;
     return {
       ...toDto(request),
@@ -106,16 +102,12 @@ export class ItemRequestsService implements OnModuleInit {
 
   async create(tx: Tx, ctx: ActorContext, input: SaveItemRequestDto): Promise<CreatedRequestDto> {
     await this.requireMasters(tx, input);
-    const [today] = await tx.$queryRaw<{ date: string; org: string }[]>`
-      select (now() at time zone 'Asia/Jakarta')::date::text as date, code as org
-        from core.organization where id = ${ctx.organizationId}::uuid`;
-    // Request item tidak milik satu BU, jadi nomornya memakai kode organisasi.
-    const requestNo = await this.numbering.next(tx, ctx, 'IR', today!.org, today!.date);
+    const requestNo = await this.documents.nextNumber(tx, ctx, 'IR');
     const { id } = await tx.itemRequest.create({
       data: { ...input, requestNo, organizationId: ctx.organizationId, requestedBy: ctx.userId },
       select: { id: true },
     });
-    await this.record(tx, ctx, 'created', id, { requestNo, ...input });
+    await this.documents.record(tx, ctx, 'item_request', 'created', id, { requestNo, ...input });
     return { id, requestNo };
   }
 
@@ -132,7 +124,7 @@ export class ItemRequestsService implements OnModuleInit {
       where: { id },
       data: { ...input, version: { increment: 1 } },
     });
-    await this.record(tx, ctx, 'updated', id, { ...input });
+    await this.documents.record(tx, ctx, 'item_request', 'updated', id, { ...input });
   }
 
   /** REQ-4.12: Master Data, lalu Finance bila item tidak masuk stok. */
@@ -167,12 +159,10 @@ export class ItemRequestsService implements OnModuleInit {
     id: string,
     version: number,
   ): Promise<CreatedItemDto> {
-    const request = await this.lock(tx, id, version);
+    await this.documents.lock(tx, 'item_request', id, version);
+    const request = await tx.itemRequest.findUniqueOrThrow({ where: { id } });
     if (request.status !== 'APPROVED') {
-      throw new ConflictException({
-        code: 'REQUEST_NOT_APPROVED',
-        message: 'Item hanya bisa dibuat dari request yang sudah disetujui',
-      });
+      throw wrongStatus('Item hanya bisa dibuat dari request yang sudah disetujui');
     }
     const item = await this.items.create(tx, ctx, {
       name: request.itemName,
@@ -186,7 +176,10 @@ export class ItemRequestsService implements OnModuleInit {
       where: { id },
       data: { status: 'ITEM_CREATED', itemId: item.id, version: { increment: 1 } },
     });
-    await this.record(tx, ctx, 'item_created', id, { itemId: item.id, itemCode: item.code });
+    await this.documents.record(tx, ctx, 'item_request', 'item_created', id, {
+      itemId: item.id,
+      itemCode: item.code,
+    });
     return item;
   }
 
@@ -196,59 +189,21 @@ export class ItemRequestsService implements OnModuleInit {
   }
 
   private async lockOwnDraft(tx: Tx, ctx: ActorContext, id: string, version: number) {
-    const request = await this.lock(tx, id, version, ctx);
-    if (request.status !== 'DRAFT' && request.status !== 'REJECTED') {
-      throw new ConflictException({
-        code: 'REQUEST_LOCKED',
-        message: 'Request hanya bisa diubah atau diajukan saat masih draft atau setelah ditolak',
-      });
-    }
-    return request;
-  }
-
-  /** Mengunci request sampai transaksi selesai. `owner` diisi bila hanya pembuatnya yang boleh. */
-  private async lock(tx: Tx, id: string, version: number, owner?: ActorContext) {
-    await tx.$queryRaw`select 1 from mdm.item_request where id = ${id}::uuid for update`;
-    const request = await tx.itemRequest.findUnique({ where: { id } });
-    if (!request) throw notFound();
-    if (owner && request.requestedBy !== owner.userId) {
-      if (!readsAll(owner)) throw notFound();
+    await this.documents.lock(tx, 'item_request', id, version);
+    const request = await tx.itemRequest.findUniqueOrThrow({ where: { id } });
+    if (request.requestedBy !== ctx.userId) {
+      if (!readsAll(ctx)) throw documentNotFound();
       throw new ForbiddenException({
         code: 'NOT_REQUESTER',
         message: 'Hanya pembuat request yang bisa melakukan ini',
       });
     }
-    if (request.version !== version) {
-      throw new ConflictException({
-        code: 'VERSION_CONFLICT',
-        message: 'Request sudah berubah sejak dibuka. Muat ulang, lalu coba lagi.',
-      });
-    }
+    assertEditable(request.status);
     return request;
-  }
-
-  private record(
-    tx: Tx,
-    ctx: ActorContext,
-    change: string,
-    entityId: string,
-    details: Prisma.InputJsonObject,
-  ): Promise<void> {
-    return this.audit.record(tx, ctx, {
-      action: `item_request.${change}`,
-      actorUserId: ctx.userId,
-      entityType: 'item_request',
-      entityId,
-      details,
-    });
   }
 }
 
 const readsAll = (ctx: ActorContext) => permissionsOf(ctx.roles).includes('item-request-all.read');
-
-function notFound(): NotFoundException {
-  return new NotFoundException({ code: 'REQUEST_NOT_FOUND', message: 'Request tidak ditemukan' });
-}
 
 function toDto({
   itemCategory: { itemType, ...itemCategory },

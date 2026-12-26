@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { CustomersModule } from './modules/customers/customers.module.js';
 import { ItemsModule } from './modules/items/items.module.js';
 import { MasterDataModule } from './modules/master-data/master-data.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -7,6 +8,7 @@ import { AuditModule } from './platform/audit/audit.module.js';
 import { AuthModule } from './platform/auth/auth.module.js';
 import { ConfigModule } from './platform/config/config.module.js';
 import { DatabaseModule } from './platform/db/database.module.js';
+import { DocumentsModule } from './platform/documents/documents.module.js';
 import { HealthModule } from './platform/health/health.module.js';
 import { IdempotencyModule } from './platform/idempotency/idempotency.module.js';
 import { NumberingModule } from './platform/numbering/numbering.module.js';
@@ -21,8 +23,10 @@ import { NumberingModule } from './platform/numbering/numbering.module.js';
     NumberingModule,
     IdempotencyModule,
     ApprovalModule,
+    DocumentsModule,
     MasterDataModule,
     ItemsModule,
+    CustomersModule,
     UsersModule,
   ],
 })

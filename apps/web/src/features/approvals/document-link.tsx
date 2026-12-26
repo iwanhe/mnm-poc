@@ -2,7 +2,10 @@ import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
 /** Halaman setiap jenis dokumen. Daftarkan di sini saat modulnya dibuat. */
-const PATHS: Record<string, string> = { IR: '/request-item' };
+const PATHS: Record<string, string> = {
+  IR: '/request-item',
+  CR: '/request-customer',
+};
 
 export function DocumentLink(props: { docType: string; docId: string; docNo: string }) {
   const { docType, docId, docNo } = props;
