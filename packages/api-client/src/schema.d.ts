@@ -1353,6 +1353,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/aval-conversions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Konversi aval di BU user, dari yang terbaru */
+        get: operations["listAvalConversions"];
+        put?: never;
+        /** Konversi waste menjadi aval; langsung diposting hari ini */
+        post: operations["createAvalConversion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opname di BU user */
+        get: operations["listStockCounts"];
+        put?: never;
+        /** Rencanakan opname satu gudang atau satu lokasi */
+        post: operations["createStockCount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-counts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opname beserta baris dan riwayat approval */
+        get: operations["getStockCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-counts/{id}/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Salin saldo sistem dan bekukan stoknya (REQ-5.23) */
+        post: operations["snapshotStockCount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-counts/{id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Simpan hasil hitung, boleh bertahap */
+        put: operations["enterStockCount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-counts/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajukan ke Finance (REQ-5.25) */
+        post: operations["submitStockCount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-counts/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik untuk dihitung ulang */
+        post: operations["withdrawStockCount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-counts/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan dan buka lagi stoknya */
+        post: operations["cancelStockCount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/issue-requests": {
         parameters: {
             query?: never;
@@ -1969,7 +2107,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -2850,6 +2988,162 @@ export interface components {
             /** Format: uuid */
             accountId: string;
         };
+        StockItemDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** @description Kode satuan stok */
+            uom: string;
+        };
+        AvalConversionDto: {
+            /** Format: uuid */
+            id: string;
+            conversionNo: string;
+            /** Format: date */
+            conversionDate: string;
+            sourceItem: components["schemas"]["StockItemDto"];
+            sourceQty: string;
+            sourceLocation: components["schemas"]["ReferenceDto"];
+            targetItem: components["schemas"]["StockItemDto"];
+            weightKg: string;
+            targetLocation: components["schemas"]["ReferenceDto"];
+            baNo: string;
+            createdBy: string;
+        };
+        AvalConversionPageDto: {
+            items: components["schemas"]["AvalConversionDto"][];
+            total: number;
+        };
+        CreateAvalConversionDto: {
+            /** Format: uuid */
+            sourceBalanceId: string;
+            /** @example 12.5 */
+            sourceQty: string;
+            /** Format: uuid */
+            targetItemId: string;
+            /** Format: uuid */
+            targetLocationId: string;
+            /** Format: uuid */
+            targetBinId: string | null;
+            targetLotNo: string | null;
+            /** @example 12.5 */
+            weightKg: string;
+            baNo: string;
+        };
+        CreatedDocumentDto: {
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+        };
+        /** @enum {string} */
+        StockCountStatus: "DRAFT" | "COUNTING" | "SUBMITTED" | "REJECTED" | "POSTED" | "CANCELLED";
+        StockCountRowDto: {
+            /** Format: uuid */
+            id: string;
+            countNo: string;
+            status: components["schemas"]["StockCountStatus"];
+            /**
+             * Format: date
+             * @description Tanggal 1 bulan opname
+             */
+            month: string;
+            warehouse: components["schemas"]["ReferenceDto"];
+            /** @description Null berarti semua lokasi */
+            location: components["schemas"]["ReferenceDto"] | null;
+            baNo: string | null;
+            createdBy: string;
+            version: number;
+        };
+        StockCountPageDto: {
+            items: components["schemas"]["StockCountRowDto"][];
+            total: number;
+        };
+        StockBinDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+        };
+        /** @enum {string} */
+        LotQualityStatus: "QUARANTINE" | "PASS" | "HOLD" | "REWORK" | "REJECT";
+        StockLotDto: {
+            /** Format: uuid */
+            id: string;
+            lotNo: string;
+            qualityStatus: components["schemas"]["LotQualityStatus"];
+        };
+        StockBalanceDto: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItemDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            location: components["schemas"]["ReferenceDto"];
+            bin: components["schemas"]["StockBinDto"] | null;
+            lot: components["schemas"]["StockLotDto"] | null;
+            /** @description Null berarti perusahaan */
+            owner: components["schemas"]["ReferenceDto"] | null;
+            qtyOnHand: string;
+            /** @description Dikurangi yang dipesan; nol bila lotnya belum lolos QC */
+            qtyAvailable: string;
+        };
+        StockCountLineDto: {
+            /** Format: uuid */
+            id: string;
+            tagNo: string;
+            balance: components["schemas"]["StockBalanceDto"];
+            systemQty: string;
+            countedQty: string | null;
+            varianceQty: string | null;
+            /** @description Perkiraan dengan rata-rata saat ini. Null bila tidak berhak atau tanpa nilai */
+            varianceValue: string | null;
+            varianceNote: string | null;
+        };
+        StockCountDetailDto: {
+            /** Format: uuid */
+            id: string;
+            countNo: string;
+            status: components["schemas"]["StockCountStatus"];
+            /**
+             * Format: date
+             * @description Tanggal 1 bulan opname
+             */
+            month: string;
+            warehouse: components["schemas"]["ReferenceDto"];
+            /** @description Null berarti semua lokasi */
+            location: components["schemas"]["ReferenceDto"] | null;
+            baNo: string | null;
+            createdBy: string;
+            version: number;
+            /** Format: date-time */
+            snapshotAt: string | null;
+            lines: components["schemas"]["StockCountLineDto"][];
+            commands: ("snapshot" | "enter" | "submit" | "withdraw" | "cancel")[];
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
+        };
+        CreateStockCountDto: {
+            /** @example 2026-12 */
+            month: string;
+            /** Format: uuid */
+            warehouseId: string;
+            /** Format: uuid */
+            locationId: string | null;
+        };
+        CountedLineInput: {
+            /** Format: uuid */
+            lineId: string;
+            /** @description Null: belum dihitung */
+            countedQty: string | null;
+            varianceNote: string | null;
+        };
+        EnterCountDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            baNo: string | null;
+            /** @description Boleh sebagian; sisanya tidak berubah */
+            lines: components["schemas"]["CountedLineInput"][];
+        };
         /** @enum {string} */
         IssueRequestStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "APPROVED" | "ISSUED" | "CLOSED";
         IssueRequestRowDto: {
@@ -2870,14 +3164,6 @@ export interface components {
         IssueRequestPageDto: {
             items: components["schemas"]["IssueRequestRowDto"][];
             total: number;
-        };
-        StockItemDto: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            name: string;
-            /** @description Kode satuan stok */
-            uom: string;
         };
         IssueRequestLineDto: {
             /** Format: uuid */
@@ -2939,11 +3225,6 @@ export interface components {
             needDate: string | null;
             purpose: string;
             lines: components["schemas"]["IssueRequestLineInput"][];
-        };
-        CreatedDocumentDto: {
-            /** Format: uuid */
-            id: string;
-            docNo: string;
         };
         UpdateIssueRequestDto: {
             /** Format: uuid */
@@ -3015,33 +3296,6 @@ export interface components {
         ToolLoanPageDto: {
             items: components["schemas"]["ToolLoanRowDto"][];
             total: number;
-        };
-        StockBinDto: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-        };
-        /** @enum {string} */
-        LotQualityStatus: "QUARANTINE" | "PASS" | "HOLD" | "REWORK" | "REJECT";
-        StockLotDto: {
-            /** Format: uuid */
-            id: string;
-            lotNo: string;
-            qualityStatus: components["schemas"]["LotQualityStatus"];
-        };
-        StockBalanceDto: {
-            /** Format: uuid */
-            id: string;
-            item: components["schemas"]["StockItemDto"];
-            businessUnit: components["schemas"]["ReferenceDto"];
-            location: components["schemas"]["ReferenceDto"];
-            bin: components["schemas"]["StockBinDto"] | null;
-            lot: components["schemas"]["StockLotDto"] | null;
-            /** @description Null berarti perusahaan */
-            owner: components["schemas"]["ReferenceDto"] | null;
-            qtyOnHand: string;
-            /** @description Dikurangi yang dipesan; nol bila lotnya belum lolos QC */
-            qtyAvailable: string;
         };
         ToolLoanLineDto: {
             balance: components["schemas"]["StockBalanceDto"];
@@ -7890,6 +8144,499 @@ export interface operations {
             };
         };
     };
+    listAvalConversions: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvalConversionPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createAvalConversion: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAvalConversionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listStockCounts: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["StockCountStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockCountPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createStockCount: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStockCountDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getStockCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockCountDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    snapshotStockCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    enterStockCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnterCountDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    submitStockCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawStockCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelStockCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     listIssueRequests: {
         parameters: {
             query?: {
@@ -9021,6 +9768,7 @@ export interface operations {
                 warehouseId?: string;
                 /** @description Hanya lokasi ini */
                 locationId?: string;
+                locationType?: components["schemas"]["LocationType"];
                 /** @description Hanya item ini */
                 itemId?: string;
                 /** @description Milik customer, atau milik perusahaan */

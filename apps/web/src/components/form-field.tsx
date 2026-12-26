@@ -34,6 +34,8 @@ export type FormField =
   | (BaseField & { type: 'select'; value: string; options: Option[]; required?: boolean })
   | (BaseField & { type: 'switch'; value: boolean })
   | (BaseField & { type: 'date'; value: string; required?: boolean; min?: string; max?: string })
+  /** Bulan `YYYY-MM`. */
+  | (BaseField & { type: 'month'; value: string })
   /** Mencari item aktif di server; nilainya id item, atau kosong. */
   | (BaseField & { type: 'item'; stockable?: boolean; value?: PickedItem })
   /** Baris saldo stok; nilainya id saldo. */
@@ -87,6 +89,19 @@ export function Field({ field, problem }: Props) {
           error={error}
           initial={field.value}
           filter={field.filter}
+        />
+      );
+    case 'month':
+      return (
+        <TextField
+          type="month"
+          name={name}
+          label={label}
+          defaultValue={field.value}
+          required
+          error={error}
+          helperText={helperText}
+          slotProps={{ inputLabel: { shrink: true }, htmlInput: { placeholder: 'YYYY-MM' } }}
         />
       );
     case 'date':

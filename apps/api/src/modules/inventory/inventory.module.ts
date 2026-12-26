@@ -8,6 +8,9 @@ import { IssueRequestsController } from './issue-requests.controller.js';
 import { IssueRequestsService } from './issue-requests.service.js';
 import { ToolLoansController } from './tool-loans.controller.js';
 import { ToolLoansService } from './tool-loans.service.js';
+import { AvalConversionsController } from './aval-conversions.controller.js';
+import { StockCountsController } from './stock-counts.controller.js';
+import { StockCountsService } from './stock-counts.service.js';
 import { LotsController } from './lots.controller.js';
 import { StockController } from './stock.controller.js';
 import { StockPostingService } from './stock-posting.service.js';
@@ -15,6 +18,8 @@ import { StockPostingService } from './stock-posting.service.js';
 @Module({
   imports: [FinanceModule, MasterDataModule],
   controllers: [
+    AvalConversionsController,
+    StockCountsController,
     IssueRequestsController,
     ToolLoansController,
     LotsController,
@@ -22,6 +27,7 @@ import { StockPostingService } from './stock-posting.service.js';
     TransfersController,
   ],
   providers: [
+    StockCountsService,
     IssueRequestsService,
     ToolLoansService,
     ReservationService,

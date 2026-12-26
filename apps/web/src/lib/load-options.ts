@@ -38,6 +38,9 @@ export const loadOptions = {
   departments: async (api: Api) =>
     (await loadAll((page) => api.GET('/api/v1/departments', firstHundred(page)))).map(optionOf),
 
+  locations: async (api: Api) =>
+    (await loadAll((page) => api.GET('/api/v1/locations', firstHundred(page)))).map(optionOf),
+
   /**
    * Lokasi, atau bin bila lokasinya memakai bin. Nilainya `lokasi/bin`; baca dengan `placeOf`.
    */

@@ -6797,6 +6797,721 @@
         ]
       }
     },
+    "/api/v1/aval-conversions": {
+      "get": {
+        "operationId": "listAvalConversions",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvalConversionPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Konversi aval di BU user, dari yang terbaru",
+        "tags": [
+          "aval-conversions"
+        ]
+      },
+      "post": {
+        "operationId": "createAvalConversion",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAvalConversionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Konversi waste menjadi aval; langsung diposting hari ini",
+        "tags": [
+          "aval-conversions"
+        ]
+      }
+    },
+    "/api/v1/stock-counts": {
+      "get": {
+        "operationId": "listStockCounts",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/StockCountStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockCountPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Opname di BU user",
+        "tags": [
+          "stock-counts"
+        ]
+      },
+      "post": {
+        "operationId": "createStockCount",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStockCountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rencanakan opname satu gudang atau satu lokasi",
+        "tags": [
+          "stock-counts"
+        ]
+      }
+    },
+    "/api/v1/stock-counts/{id}": {
+      "get": {
+        "operationId": "getStockCount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockCountDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Opname beserta baris dan riwayat approval",
+        "tags": [
+          "stock-counts"
+        ]
+      }
+    },
+    "/api/v1/stock-counts/{id}/snapshot": {
+      "post": {
+        "operationId": "snapshotStockCount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Salin saldo sistem dan bekukan stoknya (REQ-5.23)",
+        "tags": [
+          "stock-counts"
+        ]
+      }
+    },
+    "/api/v1/stock-counts/{id}/lines": {
+      "put": {
+        "operationId": "enterStockCount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnterCountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Simpan hasil hitung, boleh bertahap",
+        "tags": [
+          "stock-counts"
+        ]
+      }
+    },
+    "/api/v1/stock-counts/{id}/submit": {
+      "post": {
+        "operationId": "submitStockCount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan ke Finance (REQ-5.25)",
+        "tags": [
+          "stock-counts"
+        ]
+      }
+    },
+    "/api/v1/stock-counts/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawStockCount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik untuk dihitung ulang",
+        "tags": [
+          "stock-counts"
+        ]
+      }
+    },
+    "/api/v1/stock-counts/{id}/cancel": {
+      "post": {
+        "operationId": "cancelStockCount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan dan buka lagi stoknya",
+        "tags": [
+          "stock-counts"
+        ]
+      }
+    },
     "/api/v1/issue-requests": {
       "get": {
         "operationId": "listIssueRequests",
@@ -8459,6 +9174,14 @@
             }
           },
           {
+            "name": "locationType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/LocationType"
+            }
+          },
+          {
             "name": "itemId",
             "required": false,
             "in": "query",
@@ -9936,6 +10659,7 @@
           "goods-request-all.read",
           "goods-request.create",
           "goods-request.close",
+          "stock-count.read",
           "stock-count.plan",
           "stock-count.snapshot",
           "stock-count.enter",
@@ -13264,6 +13988,588 @@
           "accountId"
         ]
       },
+      "StockItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string",
+            "description": "Kode satuan stok"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "uom"
+        ]
+      },
+      "AvalConversionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversionNo": {
+            "type": "string"
+          },
+          "conversionDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "sourceItem": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "sourceQty": {
+            "type": "string"
+          },
+          "sourceLocation": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "targetItem": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "weightKg": {
+            "type": "string"
+          },
+          "targetLocation": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "baNo": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "conversionNo",
+          "conversionDate",
+          "sourceItem",
+          "sourceQty",
+          "sourceLocation",
+          "targetItem",
+          "weightKg",
+          "targetLocation",
+          "baNo",
+          "createdBy"
+        ]
+      },
+      "AvalConversionPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvalConversionDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateAvalConversionDto": {
+        "type": "object",
+        "properties": {
+          "sourceBalanceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceQty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "targetItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetBinId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "targetLotNo": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          },
+          "weightKg": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "baNo": {
+            "type": "string",
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "sourceBalanceId",
+          "sourceQty",
+          "targetItemId",
+          "targetLocationId",
+          "targetBinId",
+          "targetLotNo",
+          "weightKg",
+          "baNo"
+        ]
+      },
+      "CreatedDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo"
+        ]
+      },
+      "StockCountStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "COUNTING",
+          "SUBMITTED",
+          "REJECTED",
+          "POSTED",
+          "CANCELLED"
+        ]
+      },
+      "StockCountRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "countNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockCountStatus"
+              }
+            ]
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "description": "Tanggal 1 bulan opname"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "location": {
+            "nullable": true,
+            "description": "Null berarti semua lokasi",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "baNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "countNo",
+          "status",
+          "month",
+          "warehouse",
+          "location",
+          "baNo",
+          "createdBy",
+          "version"
+        ]
+      },
+      "StockCountPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockCountRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "StockBinDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code"
+        ]
+      },
+      "LotQualityStatus": {
+        "type": "string",
+        "enum": [
+          "QUARANTINE",
+          "PASS",
+          "HOLD",
+          "REWORK",
+          "REJECT"
+        ]
+      },
+      "StockLotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lotNo": {
+            "type": "string"
+          },
+          "qualityStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LotQualityStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "lotNo",
+          "qualityStatus"
+        ]
+      },
+      "StockBalanceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "location": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "bin": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockBinDto"
+              }
+            ]
+          },
+          "lot": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockLotDto"
+              }
+            ]
+          },
+          "owner": {
+            "nullable": true,
+            "description": "Null berarti perusahaan",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "qtyOnHand": {
+            "type": "string"
+          },
+          "qtyAvailable": {
+            "type": "string",
+            "description": "Dikurangi yang dipesan; nol bila lotnya belum lolos QC"
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "businessUnit",
+          "location",
+          "bin",
+          "lot",
+          "owner",
+          "qtyOnHand",
+          "qtyAvailable"
+        ]
+      },
+      "StockCountLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tagNo": {
+            "type": "string"
+          },
+          "balance": {
+            "$ref": "#/components/schemas/StockBalanceDto"
+          },
+          "systemQty": {
+            "type": "string"
+          },
+          "countedQty": {
+            "type": "string",
+            "nullable": true
+          },
+          "varianceQty": {
+            "type": "string",
+            "nullable": true
+          },
+          "varianceValue": {
+            "type": "string",
+            "nullable": true,
+            "description": "Perkiraan dengan rata-rata saat ini. Null bila tidak berhak atau tanpa nilai"
+          },
+          "varianceNote": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "tagNo",
+          "balance",
+          "systemQty",
+          "countedQty",
+          "varianceQty",
+          "varianceValue",
+          "varianceNote"
+        ]
+      },
+      "StockCountDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "countNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockCountStatus"
+              }
+            ]
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "description": "Tanggal 1 bulan opname"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "location": {
+            "nullable": true,
+            "description": "Null berarti semua lokasi",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "baNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          },
+          "snapshotAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockCountLineDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "snapshot",
+                "enter",
+                "submit",
+                "withdraw",
+                "cancel"
+              ]
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "countNo",
+          "status",
+          "month",
+          "warehouse",
+          "location",
+          "baNo",
+          "createdBy",
+          "version",
+          "snapshotAt",
+          "lines",
+          "commands",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "CreateStockCountDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
+            "example": "2026-12"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "month",
+          "warehouseId",
+          "locationId"
+        ]
+      },
+      "CountedLineInput": {
+        "type": "object",
+        "properties": {
+          "lineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "countedQty": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "description": "Null: belum dihitung"
+          },
+          "varianceNote": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "lineId",
+          "countedQty",
+          "varianceNote"
+        ]
+      },
+      "EnterCountDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "baNo": {
+            "type": "string",
+            "maxLength": 50,
+            "nullable": true
+          },
+          "lines": {
+            "description": "Boleh sebagian; sisanya tidak berubah",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CountedLineInput"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "baNo",
+          "lines"
+        ]
+      },
       "IssueRequestStatus": {
         "type": "string",
         "enum": [
@@ -13346,31 +14652,6 @@
         "required": [
           "items",
           "total"
-        ]
-      },
-      "StockItemDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "uom": {
-            "type": "string",
-            "description": "Kode satuan stok"
-          }
-        },
-        "required": [
-          "id",
-          "code",
-          "name",
-          "uom"
         ]
       },
       "IssueRequestLineDto": {
@@ -13601,22 +14882,6 @@
           "needDate",
           "purpose",
           "lines"
-        ]
-      },
-      "CreatedDocumentDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "docNo": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "docNo"
         ]
       },
       "UpdateIssueRequestDto": {
@@ -13862,120 +15127,6 @@
         "required": [
           "items",
           "total"
-        ]
-      },
-      "StockBinDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "code"
-        ]
-      },
-      "LotQualityStatus": {
-        "type": "string",
-        "enum": [
-          "QUARANTINE",
-          "PASS",
-          "HOLD",
-          "REWORK",
-          "REJECT"
-        ]
-      },
-      "StockLotDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "lotNo": {
-            "type": "string"
-          },
-          "qualityStatus": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LotQualityStatus"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "lotNo",
-          "qualityStatus"
-        ]
-      },
-      "StockBalanceDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "item": {
-            "$ref": "#/components/schemas/StockItemDto"
-          },
-          "businessUnit": {
-            "$ref": "#/components/schemas/ReferenceDto"
-          },
-          "location": {
-            "$ref": "#/components/schemas/ReferenceDto"
-          },
-          "bin": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StockBinDto"
-              }
-            ]
-          },
-          "lot": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StockLotDto"
-              }
-            ]
-          },
-          "owner": {
-            "nullable": true,
-            "description": "Null berarti perusahaan",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ReferenceDto"
-              }
-            ]
-          },
-          "qtyOnHand": {
-            "type": "string"
-          },
-          "qtyAvailable": {
-            "type": "string",
-            "description": "Dikurangi yang dipesan; nol bila lotnya belum lolos QC"
-          }
-        },
-        "required": [
-          "id",
-          "item",
-          "businessUnit",
-          "location",
-          "bin",
-          "lot",
-          "owner",
-          "qtyOnHand",
-          "qtyAvailable"
         ]
       },
       "ToolLoanLineDto": {

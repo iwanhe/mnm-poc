@@ -21,6 +21,7 @@ export interface BalanceFilter {
   locationId?: string;
   warehouseId?: string;
   itemId?: string;
+  locationType?: components['schemas']['LocationType'];
   customerOwned?: boolean;
 }
 

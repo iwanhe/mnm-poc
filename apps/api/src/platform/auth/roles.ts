@@ -85,6 +85,7 @@ const PERMISSION_ROLES = {
   'goods-request.create': ['DEPT_USER', 'DEPT_SUPERVISOR'],
   // Menutup permintaan yang tidak dipenuhi penuh (REQ-5.18).
   'goods-request.close': ['DEPT_USER', 'DEPT_SUPERVISOR', 'WAREHOUSE'],
+  'stock-count.read': ['FINANCE', 'PPIC', 'WAREHOUSE', 'DIRECTOR', 'AUDITOR'],
   'stock-count.plan': ['FINANCE'],
   'stock-count.snapshot': ['PPIC'],
   'stock-count.enter': ['WAREHOUSE'],

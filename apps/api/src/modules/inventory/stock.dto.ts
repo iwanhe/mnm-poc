@@ -15,7 +15,11 @@ import {
   TextField,
   VersionDto,
 } from '../../platform/http/fields.js';
-import { ReferenceDto } from '../master-data/organization.dto.js';
+import {
+  LOCATION_TYPES,
+  type LocationType,
+  ReferenceDto,
+} from '../master-data/organization.dto.js';
 import {
   LOT_QUALITY_STATUSES,
   type LotQualityStatus,
@@ -129,6 +133,11 @@ export class ListStockBalancesQuery extends PageQuery {
 
   @IdFilter('Hanya lokasi ini')
   locationId?: string;
+
+  @ApiPropertyOptional({ enum: LOCATION_TYPES, enumName: 'LocationType' })
+  @IsOptional()
+  @IsIn(LOCATION_TYPES)
+  locationType?: LocationType;
 
   @IdFilter('Hanya item ini')
   itemId?: string;

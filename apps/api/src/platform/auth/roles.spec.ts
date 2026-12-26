@@ -47,6 +47,7 @@ describe('matriks hak akses', () => {
       'goods-request-all.read',
       ['AUDITOR', 'DIRECTOR', 'FINANCE', 'WAREHOUSE'],
     ],
+    ['opname', 'stock-count.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'PPIC', 'WAREHOUSE']],
     ['REQ-3.8 rencana', 'stock-count.plan', ['FINANCE']],
     ['REQ-3.8 snapshot', 'stock-count.snapshot', ['PPIC']],
     ['REQ-3.8 hitung', 'stock-count.enter', ['WAREHOUSE']],

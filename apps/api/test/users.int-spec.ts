@@ -83,6 +83,7 @@ describe('matriks role x endpoint', () => {
   const TRANSFER_MAKERS: RoleCode[] = ['WAREHOUSE', 'PPIC', 'PRODUCTION_OPERATOR'];
   const GOODS_READERS_ACTIVE: RoleCode[] = ['DEPT_USER', 'DEPT_SUPERVISOR', 'WAREHOUSE'];
   const GOODS_READERS: RoleCode[] = [...GOODS_READERS_ACTIVE, 'FINANCE', 'DIRECTOR', 'AUDITOR'];
+  const COUNT_READERS: RoleCode[] = ['FINANCE', 'PPIC', 'WAREHOUSE', 'DIRECTOR', 'AUDITOR'];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
     'get /api/v1/approvals/delegations/candidates': BUSINESS_ROLES,
@@ -214,6 +215,16 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/tool-loans/{id}/return': ['WAREHOUSE'],
     'post /api/v1/tool-loans/{id}/submit': ['DEPT_USER', 'DEPT_SUPERVISOR'],
     'post /api/v1/tool-loans/{id}/withdraw': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'get /api/v1/aval-conversions': ROLE_CODES,
+    'post /api/v1/aval-conversions': ['WAREHOUSE'],
+    'get /api/v1/stock-counts': COUNT_READERS,
+    'post /api/v1/stock-counts': ['FINANCE'],
+    'get /api/v1/stock-counts/{id}': COUNT_READERS,
+    'post /api/v1/stock-counts/{id}/cancel': ['FINANCE'],
+    'put /api/v1/stock-counts/{id}/lines': ['WAREHOUSE'],
+    'post /api/v1/stock-counts/{id}/snapshot': ['PPIC'],
+    'post /api/v1/stock-counts/{id}/submit': ['WAREHOUSE'],
+    'post /api/v1/stock-counts/{id}/withdraw': ['WAREHOUSE'],
     'get /api/v1/users': ['SYSTEM_ADMIN', 'AUDITOR'],
     'post /api/v1/users': ['SYSTEM_ADMIN'],
     'get /api/v1/users/form-options': ['SYSTEM_ADMIN'],

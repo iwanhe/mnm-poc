@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), dan langkah 13a (permintaan barang dan peminjaman tools).
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), dan langkah 13 (permintaan barang, tools, opname, dan aval).
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -352,8 +352,11 @@ Dikerjakan dua PR: 13a untuk poin 0, 1, 2, dan 5; 13b untuk opname dan aval.
 
 1. Permintaan barang: `submit`, approval DEPT\_SUPERVISOR, lalu `issue` per baris, boleh sebagian. Header dikunci dengan `for update` sebelum membandingkan qty (REQ-5.16 s.d. REQ-5.18). Gudangnya harus di BU departemen, kecuali departemen bersama. Pengeluaran yang salah bisa dibatalkan sebagian, dan permintaannya terbuka lagi.
 2. Peminjaman tools: `lend` dan `return` memindahkan stok ke dan dari `DEPT_LOAN` tanpa jurnal (REQ-5.20, REQ-5.21). Semua tools kembali bersamaan; yang hilang atau rusak dikeluarkan terpisah dengan kode alasan.
-3. Opname: `snapshot` sekali per dokumen, `submit` ditolak bila hasil hitung atau nomor berita acara belum lengkap, `post` membuat adjustment beserta jurnal selisih stok (REQ-5.23 s.d. REQ-5.26).
-4. Konversi aval memposting `CONV_OUT` dan `CONV_IN` dalam satu transaksi (REQ-5.27).
+3. Opname: `snapshot` sekali per dokumen, `submit` ditolak bila hasil hitung atau nomor berita acara belum lengkap, persetujuan Finance langsung membuat adjustment beserta jurnalnya (REQ-5.23 s.d. REQ-5.26).
+   - Stok dibekukan per lokasi sejak snapshot sampai opname selesai atau dibatalkan. Snapshot mengunci lokasi yang sama dengan posting, jadi tidak ada transaksi yang lolos di antaranya.
+   - Opname satu gudang tidak memuat lokasi `IN_TRANSIT` dan `DEPT_LOAN`, karena barangnya tidak ada di gudang.
+   - Barang yang ditemukan tetapi tidak ada di snapshot dicatat setelah opname selesai sebagai barang masuk dengan kode alasan.
+4. Konversi aval memposting `CONV_OUT` dan `CONV_IN` dalam satu transaksi (REQ-5.27). Item aval harus bersatuan KG.
 5. Sparepart bekas diterima sebagai `MISC_IN` bernilai nol (REQ-5.19).
 
 **Selesai bila** skenario FRS 5 dan 8 lolos, dan opname dengan selisih plus dan minus menghasilkan saldo sama dengan hasil hitung.
