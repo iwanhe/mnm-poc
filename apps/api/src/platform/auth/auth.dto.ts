@@ -57,11 +57,3 @@ export class CurrentUserDto {
   @ApiProperty({ enum: PERMISSIONS, enumName: 'Permission', isArray: true })
   permissions!: Permission[];
 }
-
-export class ErrorDto {
-  @ApiProperty()
-  code!: string;
-
-  @ApiProperty()
-  message!: string;
-}

@@ -10,9 +10,10 @@ import {
 } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { APP_CONFIG, type AppConfig } from '../config/app-config.js';
+import { ErrorDto } from '../http/error.dto.js';
 import type { AppRequest } from '../http/request-context.js';
 import { CurrentUser, OwnAccount, Public } from './auth.decorators.js';
-import { ChangePasswordDto, CurrentUserDto, ErrorDto, LoginDto } from './auth.dto.js';
+import { ChangePasswordDto, CurrentUserDto, LoginDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 import type { AuthenticatedUser } from './auth.types.js';
 import { permissionsOf, ROLE_CODES, ROLES } from './roles.js';

@@ -39,7 +39,10 @@ export class HealthController {
     } catch (error) {
       // Detail koneksi hanya untuk log, tidak dikirim ke klien.
       this.logger.error(error instanceof Error ? error.message : String(error));
-      throw new ServiceUnavailableException('Database tidak bisa dihubungi');
+      throw new ServiceUnavailableException({
+        code: 'DATABASE_UNAVAILABLE',
+        message: 'Database tidak bisa dihubungi',
+      });
     }
     return { status: 'ok' };
   }

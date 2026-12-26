@@ -68,6 +68,27 @@ Menambah endpoint:
 2. Ambil konteks dengan `@Actor()`. Saring data dengan `readableBusinessUnits(ctx)`, dan panggil `assertCanActIn(ctx, buId)` sebelum mengubah data.
 3. Daftarkan endpoint di matriks `apps/api/test/users.int-spec.ts`. Test mencoba setiap role ke setiap endpoint.
 
+### Command, nomor dokumen, dan error
+
+```ts
+@Post()
+@RequirePermission('goods-request.create')
+@ApiIdempotencyKey()
+create(@Actor() ctx: ActorContext, @IdempotencyKey() key: string, @Body() body: CreateDto) {
+  return this.db.run(ctx, (tx) =>
+    this.idempotency.run(tx, ctx, { operation: 'goods-request.create', key, request: { ...body } }, async () => {
+      // simpan data lebih dulu, ambil nomor paling akhir
+      const no = await this.numbering.next(tx, ctx, 'IQ', 'LEM', body.date);
+      return { no };
+    }),
+  );
+}
+```
+
+- Pakai `Idempotency-Key` di setiap command yang membuat dokumen atau memposting transaksi, supaya klik ganda dan kirim ulang tidak menggandakan data. Jangan pakai bila jawabannya berisi rahasia, karena jawaban ikut disimpan.
+- Nomor berbentuk `PR-LEM-2026-0001`, dihitung per jenis, BU, dan tahun. Jenis dokumen ada di `numbering.service.ts`.
+- Semua error berbentuk `{ code, message, details, correlationId }`. Untuk aturan bisnis, lempar `new ConflictException({ code: 'STOCK_INSUFFICIENT', message: '...', details })`. Error yang tidak dikenal dijawab 500 tanpa detail teknis; cari `correlationId`-nya di log API.
+
 ### Database
 
 | Role | Dipakai oleh | Hak |

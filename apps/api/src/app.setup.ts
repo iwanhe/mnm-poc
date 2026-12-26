@@ -2,7 +2,9 @@ import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { APP_CONFIG, type AppConfig } from './platform/config/app-config.js';
+import { ApiExceptionFilter } from './platform/http/api-exception.filter.js';
 import { requestContext } from './platform/http/request-context.js';
+import { validationException } from './platform/http/validation-exception.js';
 
 /** Konfigurasi yang harus sama di server, test, dan generator OpenAPI. */
 export function configureApp(app: INestApplication): void {
@@ -11,8 +13,14 @@ export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api/v1');
   app.use(helmet());
   app.use(requestContext(organizationId));
+  app.useGlobalFilters(new ApiExceptionFilter());
   app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      exceptionFactory: validationException,
+    }),
   );
   app.enableShutdownHooks();
 }

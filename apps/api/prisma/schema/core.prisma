@@ -8,6 +8,7 @@ model Organization {
   businessUnits BusinessUnit[]
   users         AppUser[]
   auditEvents   AuditEvent[]
+  docSequences  DocSequence[]
 
   @@map("organization")
   @@schema("core")
@@ -52,6 +53,7 @@ model AppUser {
   sessions     Session[]
   roles        UserRole[]
   buScopes     UserBuScope[]
+  idempotencyKeys IdempotencyKey[]
   auditEvents  AuditEvent[]
 
   @@unique([organizationId, username], map: "app_user_username_uk")
@@ -100,5 +102,20 @@ model UserBuScope {
 
   @@id([organizationId, userId, businessUnitId])
   @@map("user_bu_scope")
+  @@schema("core")
+}
+
+/// Hanya diubah lewat NumberingService.
+model DocSequence {
+  organizationId String @map("organization_id") @db.Uuid
+  buCode         String @map("bu_code")
+  docType        String @map("doc_type")
+  period         String
+  lastNo         Int    @map("last_no")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "doc_sequence_organization_fk")
+
+  @@id([organizationId, buCode, docType, period])
+  @@map("doc_sequence")
   @@schema("core")
 }

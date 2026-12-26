@@ -1,0 +1,16 @@
+/// Hanya diubah lewat IdempotencyService.
+model IdempotencyKey {
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  operation      String
+  key            String
+  requestHash    Bytes    @map("request_hash")
+  response       Json?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user AppUser @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "idempotency_key_user_fk")
+
+  @@id([organizationId, userId, operation, key])
+  @@map("idempotency_key")
+  @@schema("integration")
+}

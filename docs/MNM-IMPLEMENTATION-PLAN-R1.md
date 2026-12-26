@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), dan langkah 4 (login, role, lingkup BU). Modul bisnis belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), dan langkah 5 (penomoran, idempotency, format error). Modul bisnis belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -181,7 +181,7 @@ run<T>(ctx: ActorContext, fn: (tx: Prisma.TransactionClient) => Promise<T>): Pro
 2. Login memakai username dan password sendiri (diputuskan 26 Desember 2026), dengan sesi server-side: password di-hash Argon2id, token sesi acak yang disimpan dalam bentuk hash, cookie `HttpOnly; Secure; SameSite=Lax`.
 3. Layani web dan API dari satu origin lewat reverse proxy, sehingga token tidak pernah menyentuh JavaScript. Tolak request pengubah data yang header `Origin`-nya tidak dikenal.
 4. Pasang guard global yang menolak secara default. Endpoint terbuka hanya bila diberi `@Public()` atau `@RequirePermission('inventory.stock.post')`.
-5. Buat 11 role R1 (System Admin, Sales, Printing Manager, Production Operator, Project Manager, Engineering Manager, Procurement, Warehouse, Finance, Director, Auditor) ditambah role FRS yang belum tercakup: Master Data, PPIC, QC, Dept Supervisor, Dept User. Direktur dan Auditor membaca semua BU; Auditor hanya membaca. Admin Sistem dan Auditor tidak bisa digabung dengan role lain.
+5. Buat 11 role R1 (System Admin, Sales, Printing Manager, Production Operator, Project Manager, Engineering Manager, Procurement, Warehouse, Finance, Director, Auditor) ditambah role FRS yang belum tercakup: Master Data, PPIC, QC, Dept Supervisor, Dept User. Direktur dan Auditor membaca semua BU; Auditor hanya membaca, dan Direktur memberi approval hanya di BU yang ditugaskan. Admin Sistem dan Auditor tidak bisa digabung dengan role lain.
 6. Buat admin pertama lewat `pnpm create-admin`, yang menolak jalan bila sudah ada user.
 7. Kunci akun 15 menit setelah 5 kali gagal, batasi 50 kali gagal per IP per 15 menit, dan catat login ke audit. Sesi berakhir setelah 8 jam atau 30 menit tanpa aktivitas.
 
@@ -191,7 +191,7 @@ Bila nanti beralih ke SSO kantor, ganti butir 2 dengan OIDC; guard dan permissio
 
 ### Langkah 5. Penomoran, audit, idempotency, dan format error
 
-1. `NumberingService.next(tx, docType, buCode, date)` menaikkan nomor secara atomik dan menghasilkan `PREFIX-BU-YYYY-NNNN`:
+1. `NumberingService.next(tx, ctx, docType, buCode, date)` menaikkan nomor secara atomik dan menghasilkan `PREFIX-BU-YYYY-NNNN`:
 
 ```sql
 insert into core.doc_sequence as s (organization_id, bu_code, doc_type, period, last_no)
