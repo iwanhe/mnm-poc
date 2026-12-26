@@ -3,7 +3,7 @@
   "globalDependencies": ["tsconfig.base.json", "eslint.config.base.mjs"],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "generate:prisma"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "generate": {
@@ -14,19 +14,29 @@
       "dependsOn": ["build"],
       "outputs": ["../../packages/api-client/openapi.json"]
     },
-    "lint": {},
-    "typecheck": {
-      "dependsOn": ["^build"]
+    "lint": {
+      "dependsOn": ["generate:prisma"]
     },
-    "test": {},
+    "typecheck": {
+      "dependsOn": ["^build", "generate:prisma"]
+    },
+    "test": {
+      "dependsOn": ["generate:prisma"]
+    },
     "test:integration": {
       "cache": false,
-      "passThroughEnv": ["DOCKER_HOST"]
+      "passThroughEnv": ["DOCKER_HOST"],
+      "dependsOn": ["generate:prisma"]
     },
     "dev": {
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["MBMS_DB_PORT", "DATABASE_URL", "PORT", "API_INTERNAL_URL"]
+      "passThroughEnv": ["MBMS_DB_PORT", "DATABASE_URL", "PORT", "API_INTERNAL_URL"],
+      "dependsOn": ["generate:prisma"]
+    },
+    "generate:prisma": {
+      "inputs": ["prisma/schema/**", "prisma.config.ts", "package.json"],
+      "outputs": ["src/generated/**"]
     }
   }
 }

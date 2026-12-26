@@ -1,5 +1,12 @@
 // Satu file per domain di folder ini. Objek yang tidak dikenal Prisma (RLS, grant,
 // trigger, check constraint) ditulis langsung di prisma/migrations.
+generator client {
+  provider            = "prisma-client"
+  output              = "../../src/generated/prisma"
+  importFileExtension = "js"
+  moduleFormat        = "esm"
+}
+
 datasource db {
   provider = "postgresql"
   schemas  = ["core", "mdm", "inventory", "workflow", "audit", "integration"]

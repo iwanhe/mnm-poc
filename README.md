@@ -48,6 +48,19 @@ Menambah tabel:
 3. Lengkapi file SQL-nya: check constraint, grant untuk `mbms_app`, dan `call core.enable_organization_rls('schema.tabel');`.
 4. Jalankan `pnpm db:setup`, lalu `pnpm test:integration`. Test gagal bila tabel belum memakai RLS atau schema tidak sama dengan migrasi.
 
+Membaca dan menulis data dari service:
+
+```ts
+await this.db.run(ctx, async (tx) => {
+  await tx.businessUnit.findMany();
+  await this.audit.record(tx, event); // service lain menerima tx yang sama
+});
+```
+
+- `DbService.run` memasang konteks organisasi dan membuka transaksi. Tidak ada jalan lain ke database; ESLint menolak impor `pg` atau `PrismaClient` di luar `src/platform/db`.
+- Isi `run` bisa diulang sampai 3 kali bila terjadi deadlock. Jangan kirim email atau panggil layanan luar di dalamnya.
+- `run` tidak boleh bersarang. Teruskan `tx`.
+
 `mbms_owner` juga tunduk pada RLS. Migrasi yang mengisi atau mengubah data harus lebih dulu menjalankan `select set_config('app.organization_id', '<id>', true);`.
 
 Di UAT dan produksi, jalankan `db:bootstrap` sekali dengan `ADMIN_DATABASE_URL`, lalu `db:migrate` sebagai job terpisah sebelum versi baru API dinyalakan. Daftar variabel ada di `apps/api/.env.example`.
