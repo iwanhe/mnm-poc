@@ -383,6 +383,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/departments/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Departemen tempat user ini boleh mengajukan permintaan */
+        get: operations["listMyDepartments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/departments/{id}": {
         parameters: {
             query?: never;
@@ -1336,6 +1353,265 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issue-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Permintaan sendiri, departemennya, atau semua di BU sesuai role */
+        get: operations["listIssueRequests"];
+        put?: never;
+        /** Simpan draft */
+        post: operations["createIssueRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issue-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Permintaan beserta baris, pengeluaran, dan riwayat approval */
+        get: operations["getIssueRequest"];
+        /** Ubah draft atau yang ditolak; semua baris diganti */
+        put: operations["updateIssueRequest"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issue-requests/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajukan ke supervisor departemen (REQ-5.14) */
+        post: operations["submitIssueRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issue-requests/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik kembali menjadi draft */
+        post: operations["withdrawIssueRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issue-requests/{id}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keluarkan barang, sebagian atau penuh (REQ-5.16) */
+        post: operations["issueGoods"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issue-requests/{id}/reverse-issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan pengeluaran, sebagian atau penuh */
+        post: operations["reverseIssue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issue-requests/{id}/return-old-part": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terima sparepart bekas (REQ-5.19) */
+        post: operations["returnOldPart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issue-requests/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tutup sisa yang tidak dipenuhi (REQ-5.18) */
+        post: operations["closeIssueRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tool-loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Peminjaman sendiri, departemennya, atau semua di BU sesuai role */
+        get: operations["listToolLoans"];
+        put?: never;
+        /** Simpan draft */
+        post: operations["createToolLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tool-loans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Peminjaman beserta baris dan riwayat approval */
+        get: operations["getToolLoan"];
+        /** Ubah draft atau yang ditolak; semua baris diganti */
+        put: operations["updateToolLoan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tool-loans/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajukan ke supervisor departemen */
+        post: operations["submitToolLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tool-loans/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik kembali menjadi draft */
+        post: operations["withdrawToolLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tool-loans/{id}/lend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Serahkan tools ke peminjam (REQ-5.20) */
+        post: operations["lendTools"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tool-loans/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terima kembali semua tools (REQ-5.21) */
+        post: operations["returnTools"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tool-loans/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan sebelum diserahkan */
+        post: operations["cancelToolLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lots": {
         parameters: {
             query?: never;
@@ -1693,7 +1969,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.create" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -1850,6 +2126,17 @@ export interface components {
         DepartmentPageDto: {
             items: components["schemas"]["DepartmentDto"][];
             total: number;
+        };
+        MyDepartmentDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /**
+             * Format: uuid
+             * @description Null = semua BU
+             */
+            businessUnitId: string | null;
         };
         CreateDepartmentDto: {
             code: string;
@@ -2564,7 +2851,26 @@ export interface components {
             accountId: string;
         };
         /** @enum {string} */
-        LotQualityStatus: "QUARANTINE" | "PASS" | "HOLD" | "REWORK" | "REJECT";
+        IssueRequestStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "APPROVED" | "ISSUED" | "CLOSED";
+        IssueRequestRowDto: {
+            /** Format: uuid */
+            id: string;
+            requestNo: string;
+            status: components["schemas"]["IssueRequestStatus"];
+            department: components["schemas"]["ReferenceDto"];
+            warehouse: components["schemas"]["ReferenceDto"];
+            purpose: string;
+            /** Format: date */
+            needDate: string | null;
+            requestedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+        };
+        IssueRequestPageDto: {
+            items: components["schemas"]["IssueRequestRowDto"][];
+            total: number;
+        };
         StockItemDto: {
             /** Format: uuid */
             id: string;
@@ -2572,6 +2878,227 @@ export interface components {
             name: string;
             /** @description Kode satuan stok */
             uom: string;
+        };
+        IssueRequestLineDto: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItemDto"];
+            qtyRequested: string;
+            qtyIssued: string;
+            /** @description Sparepart bekasnya wajib dikembalikan */
+            oldPartReturn: boolean;
+            qtyOldReturned: string;
+            notes: string | null;
+        };
+        IssueTransactionDto: {
+            /** Format: uuid */
+            id: string;
+            txnNo: string;
+            /** Format: date */
+            txnDate: string;
+            item: components["schemas"]["StockItemDto"];
+            /** @description Yang masih berlaku, setelah dikurangi yang dibatalkan */
+            qty: string;
+        };
+        IssueRequestDetailDto: {
+            /** Format: uuid */
+            id: string;
+            requestNo: string;
+            status: components["schemas"]["IssueRequestStatus"];
+            department: components["schemas"]["ReferenceDto"];
+            warehouse: components["schemas"]["ReferenceDto"];
+            purpose: string;
+            /** Format: date */
+            needDate: string | null;
+            requestedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            lines: components["schemas"]["IssueRequestLineDto"][];
+            /** @description Pengeluaran yang bisa dibatalkan */
+            issues: components["schemas"]["IssueTransactionDto"][];
+            commands: ("update" | "submit" | "withdraw" | "issue" | "return-old-part" | "reverse-issue" | "close")[];
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
+        };
+        IssueRequestLineInput: {
+            /** Format: uuid */
+            itemId: string;
+            /** @example 12.5 */
+            qtyRequested: string;
+            oldPartReturn: boolean;
+            notes: string | null;
+        };
+        CreateIssueRequestDto: {
+            /** Format: uuid */
+            departmentId: string;
+            /** Format: uuid */
+            warehouseId: string;
+            /** Format: date */
+            needDate: string | null;
+            purpose: string;
+            lines: components["schemas"]["IssueRequestLineInput"][];
+        };
+        CreatedDocumentDto: {
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+        };
+        UpdateIssueRequestDto: {
+            /** Format: uuid */
+            departmentId: string;
+            /** Format: uuid */
+            warehouseId: string;
+            /** Format: date */
+            needDate: string | null;
+            purpose: string;
+            lines: components["schemas"]["IssueRequestLineInput"][];
+            version: number;
+        };
+        IssueLineInput: {
+            /** Format: uuid */
+            lineId: string;
+            /** Format: uuid */
+            balanceId: string;
+            /** @example 12.5 */
+            qty: string;
+        };
+        IssueGoodsDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** @description Satu baris bisa dari beberapa lokasi */
+            lines: components["schemas"]["IssueLineInput"][];
+        };
+        ReverseIssueDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** Format: uuid */
+            transactionId: string;
+            /** @example 12.5 */
+            qty: string;
+            reason: string;
+        };
+        ReturnOldPartDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** Format: uuid */
+            lineId: string;
+            /** @example 12.5 */
+            qty: string;
+            /** Format: uuid */
+            locationId: string;
+            /** Format: uuid */
+            binId: string | null;
+            lotNo: string | null;
+            reference: string;
+        };
+        /** @enum {string} */
+        ToolLoanStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "APPROVED" | "BORROWED" | "RETURNED" | "CANCELLED";
+        ToolLoanRowDto: {
+            /** Format: uuid */
+            id: string;
+            loanNo: string;
+            status: components["schemas"]["ToolLoanStatus"];
+            department: components["schemas"]["ReferenceDto"];
+            fromLocation: components["schemas"]["ReferenceDto"];
+            borrowerName: string;
+            /** Format: date */
+            plannedReturnDate: string;
+            /** Format: date */
+            actualReturnDate: string | null;
+            /** @description Masih dipinjam dan lewat tanggal rencana kembali (REQ-5.22) */
+            overdue: boolean;
+            requestedBy: string;
+            version: number;
+        };
+        ToolLoanPageDto: {
+            items: components["schemas"]["ToolLoanRowDto"][];
+            total: number;
+        };
+        StockBinDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+        };
+        /** @enum {string} */
+        LotQualityStatus: "QUARANTINE" | "PASS" | "HOLD" | "REWORK" | "REJECT";
+        StockLotDto: {
+            /** Format: uuid */
+            id: string;
+            lotNo: string;
+            qualityStatus: components["schemas"]["LotQualityStatus"];
+        };
+        StockBalanceDto: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItemDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            location: components["schemas"]["ReferenceDto"];
+            bin: components["schemas"]["StockBinDto"] | null;
+            lot: components["schemas"]["StockLotDto"] | null;
+            /** @description Null berarti perusahaan */
+            owner: components["schemas"]["ReferenceDto"] | null;
+            qtyOnHand: string;
+            /** @description Dikurangi yang dipesan; nol bila lotnya belum lolos QC */
+            qtyAvailable: string;
+        };
+        ToolLoanLineDto: {
+            balance: components["schemas"]["StockBalanceDto"];
+            qty: string;
+            conditionNote: string | null;
+        };
+        ToolLoanDetailDto: {
+            /** Format: uuid */
+            id: string;
+            loanNo: string;
+            status: components["schemas"]["ToolLoanStatus"];
+            department: components["schemas"]["ReferenceDto"];
+            fromLocation: components["schemas"]["ReferenceDto"];
+            borrowerName: string;
+            /** Format: date */
+            plannedReturnDate: string;
+            /** Format: date */
+            actualReturnDate: string | null;
+            /** @description Masih dipinjam dan lewat tanggal rencana kembali (REQ-5.22) */
+            overdue: boolean;
+            requestedBy: string;
+            version: number;
+            returnNote: string | null;
+            lines: components["schemas"]["ToolLoanLineDto"][];
+            commands: ("update" | "submit" | "withdraw" | "lend" | "return" | "cancel")[];
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
+        };
+        ToolLoanLineInput: {
+            /** Format: uuid */
+            balanceId: string;
+            /** @example 12.5 */
+            qty: string;
+            conditionNote: string | null;
+        };
+        CreateToolLoanDto: {
+            /** Format: uuid */
+            departmentId: string;
+            borrowerName: string;
+            /** Format: date */
+            plannedReturnDate: string;
+            lines: components["schemas"]["ToolLoanLineInput"][];
+        };
+        UpdateToolLoanDto: {
+            /** Format: uuid */
+            departmentId: string;
+            borrowerName: string;
+            /** Format: date */
+            plannedReturnDate: string;
+            lines: components["schemas"]["ToolLoanLineInput"][];
+            version: number;
+        };
+        ReturnToolsDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            note: string | null;
         };
         LotDto: {
             /** Format: uuid */
@@ -2615,31 +3142,6 @@ export interface components {
             version: number;
             status: components["schemas"]["LotQualityStatus"];
             note: string | null;
-        };
-        StockBinDto: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-        };
-        StockLotDto: {
-            /** Format: uuid */
-            id: string;
-            lotNo: string;
-            qualityStatus: components["schemas"]["LotQualityStatus"];
-        };
-        StockBalanceDto: {
-            /** Format: uuid */
-            id: string;
-            item: components["schemas"]["StockItemDto"];
-            businessUnit: components["schemas"]["ReferenceDto"];
-            location: components["schemas"]["ReferenceDto"];
-            bin: components["schemas"]["StockBinDto"] | null;
-            lot: components["schemas"]["StockLotDto"] | null;
-            /** @description Null berarti perusahaan */
-            owner: components["schemas"]["ReferenceDto"] | null;
-            qtyOnHand: string;
-            /** @description Dikurangi yang dipesan; nol bila lotnya belum lolos QC */
-            qtyAvailable: string;
         };
         StockBalancePageDto: {
             items: components["schemas"]["StockBalanceDto"][];
@@ -2794,11 +3296,6 @@ export interface components {
             notes: string | null;
             lines: components["schemas"]["TransferLineInput"][];
         };
-        CreatedDocumentDto: {
-            /** Format: uuid */
-            id: string;
-            docNo: string;
-        };
         UpdateTransferDto: {
             type: components["schemas"]["TransferType"];
             /** Format: uuid */
@@ -2820,6 +3317,7 @@ export interface components {
             version: number;
             roles: components["schemas"]["RoleDto"][];
             businessUnits: components["schemas"]["BusinessUnitDto"][];
+            departments: components["schemas"]["ReferenceDto"][];
         };
         UserPageDto: {
             items: components["schemas"]["UserDto"][];
@@ -2833,14 +3331,28 @@ export interface components {
             /** @description Tidak boleh digabung dengan role lain */
             exclusive: boolean;
         };
+        DepartmentOptionDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /**
+             * Format: uuid
+             * @description Null = semua BU
+             */
+            businessUnitId: string | null;
+        };
         UserFormOptionsDto: {
             roles: components["schemas"]["RoleOptionDto"][];
             businessUnits: components["schemas"]["BusinessUnitDto"][];
+            departments: components["schemas"]["DepartmentOptionDto"][];
         };
         CreateUserDto: {
             displayName: string;
             roles: components["schemas"]["RoleCode"][];
             businessUnitIds: string[];
+            /** @description Tempat user mengajukan permintaan; untuk supervisor, departemen yang ia setujui */
+            departmentIds?: string[];
             username: string;
         };
         TemporaryPasswordDto: {
@@ -2851,6 +3363,8 @@ export interface components {
             displayName: string;
             roles: components["schemas"]["RoleCode"][];
             businessUnitIds: string[];
+            /** @description Tempat user mengajukan permintaan; untuk supervisor, departemen yang ia setujui */
+            departmentIds?: string[];
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
         };
@@ -3904,6 +4418,41 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listMyDepartments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDepartmentDto"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7298,6 +7847,983 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SetActiveDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listIssueRequests: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["IssueRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueRequestPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createIssueRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIssueRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getIssueRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueRequestDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateIssueRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateIssueRequestDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    submitIssueRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawIssueRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    issueGoods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueGoodsDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    reverseIssue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseIssueDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    returnOldPart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnOldPartDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    closeIssueRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listToolLoans: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["ToolLoanStatus"];
+                /** @description Hanya yang terlambat kembali */
+                overdue?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolLoanPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createToolLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateToolLoanDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getToolLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolLoanDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateToolLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateToolLoanDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    submitToolLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawToolLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    lendTools: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    returnTools: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnToolsDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelToolLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
             };
         };
         responses: {

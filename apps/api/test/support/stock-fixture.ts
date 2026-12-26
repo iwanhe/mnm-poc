@@ -182,6 +182,16 @@ export function stockFixture() {
     users.fina = await user('fina', ['FINANCE'], ['PRT', 'LEM', 'ENG']);
   });
 
+  const join = (as: SignedInUser, code: string) =>
+    insert('core.user_department', { user_id: as.userId, department_id: dept[code] });
+
+  /** Menyetujui langkah approval yang menunggu, sebagai user itu. */
+  const approve = async (docId: string, as: SignedInUser) => {
+    const { body } = await http(as, 'get', 'approvals/inbox').expect(200);
+    const step = body.find((row: { docId: string }) => row.docId === docId);
+    return http(as, 'post', `approvals/steps/${step?.stepId ?? docId}/approve`, {});
+  };
+
   const db = () => app.get(DbService);
 
   /** Memposting langsung lewat service, seperti modul lain. */
@@ -247,6 +257,8 @@ export function stockFixture() {
     http,
     user,
     users,
+    join,
+    approve,
     insert,
     post,
     receive,

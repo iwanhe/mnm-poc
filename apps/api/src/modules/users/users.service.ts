@@ -35,6 +35,10 @@ const userFields = {
     select: { businessUnit: { select: businessUnitFields } },
     orderBy: { businessUnit: { code: 'asc' } },
   },
+  departments: {
+    select: { department: { select: businessUnitFields } },
+    orderBy: { department: { code: 'asc' } },
+  },
 } satisfies Prisma.AppUserSelect;
 
 type UserRow = Prisma.AppUserGetPayload<{ select: typeof userFields }>;
@@ -79,6 +83,11 @@ export class UsersService {
         select: businessUnitFields,
         orderBy: { code: 'asc' },
       }),
+      departments: await tx.department.findMany({
+        where: { active: true },
+        select: { ...businessUnitFields, businessUnitId: true },
+        orderBy: { code: 'asc' },
+      }),
     }));
   }
 
@@ -88,6 +97,7 @@ export class UsersService {
     const passwordHash = await hashPassword(password);
 
     await this.db.run(ctx, async (tx) => {
+      await lockUsers(tx);
       const [user] = await tx.appUser.createManyAndReturn({
         data: {
           organizationId: ctx.organizationId,
@@ -104,11 +114,12 @@ export class UsersService {
           message: `Username ${input.username} sudah dipakai`,
         });
       }
-      await this.replaceAccess(tx, ctx, user.id, input.roles, input.businessUnitIds);
+      await this.replaceAccess(tx, ctx, user.id, input);
       await this.record(tx, ctx, 'user.created', user.id, {
         username: input.username,
         roles: input.roles,
         businessUnitIds: input.businessUnitIds,
+        departmentIds: input.departmentIds,
       });
     });
     return password;
@@ -124,18 +135,20 @@ export class UsersService {
         where: { id },
         data: { displayName: input.displayName, version: { increment: 1 } },
       });
-      await this.replaceAccess(tx, ctx, id, input.roles, input.businessUnitIds);
+      await this.replaceAccess(tx, ctx, id, input);
       await this.assertAdminRemains(tx);
       await this.record(tx, ctx, 'user.updated', id, {
         before: {
           displayName: before.displayName,
           roles: before.roles.map((role) => role.roleCode),
           businessUnitIds: before.buScopes.map((scope) => scope.businessUnit.id),
+          departmentIds: before.departments.map((row) => row.department.id),
         },
         after: {
           displayName: input.displayName,
           roles: input.roles,
           businessUnitIds: input.businessUnitIds,
+          departmentIds: input.departmentIds,
         },
       });
     });
@@ -144,7 +157,14 @@ export class UsersService {
   async setActive(ctx: ActorContext, id: string, version: number, active: boolean): Promise<void> {
     assertNotSelf(ctx, id);
     await this.db.run(ctx, async (tx) => {
-      await this.lockForChange(tx, id, version);
+      const user = await this.lockForChange(tx, id, version);
+      if (active) {
+        await this.assertDepartments(tx, id, {
+          roles: user.roles.map((role) => role.roleCode as RoleCode),
+          businessUnitIds: user.buScopes.map((scope) => scope.businessUnit.id),
+          departmentIds: user.departments.map((row) => row.department.id),
+        });
+      }
       await tx.appUser.update({ where: { id }, data: { active, version: { increment: 1 } } });
       if (!active) await this.sessions.revokeAll(tx, id);
       await this.assertAdminRemains(tx);
@@ -174,9 +194,8 @@ export class UsersService {
     return password;
   }
 
-  /** Perubahan user dijalankan bergantian, supaya pemeriksaan admin terakhir selalu tepat. */
   private async lockForChange(tx: Tx, id: string, version: number): Promise<UserRow> {
-    await tx.$executeRaw`select pg_advisory_xact_lock(hashtext('mbms-users'))`;
+    await lockUsers(tx);
     const user = await tx.appUser.findUnique({ where: { id }, select: userFields });
     if (!user) {
       throw new NotFoundException({ code: 'USER_NOT_FOUND', message: 'User tidak ditemukan' });
@@ -194,8 +213,7 @@ export class UsersService {
     tx: Tx,
     ctx: ActorContext,
     userId: string,
-    roles: RoleCode[],
-    businessUnitIds: string[],
+    { roles, businessUnitIds, departmentIds }: CreateUserDto | UpdateUserDto,
   ): Promise<void> {
     const known = await tx.businessUnit.count({ where: { id: { in: businessUnitIds } } });
     if (known !== businessUnitIds.length) {
@@ -213,6 +231,53 @@ export class UsersService {
     await tx.userBuScope.createMany({
       data: businessUnitIds.map((businessUnitId) => ({ organizationId, userId, businessUnitId })),
     });
+    await this.assertDepartments(tx, userId, { roles, businessUnitIds, departmentIds });
+    await tx.userDepartment.deleteMany({ where: { userId } });
+    await tx.userDepartment.createMany({
+      data: departmentIds.map((departmentId) => ({ organizationId, userId, departmentId })),
+    });
+  }
+
+  private async assertDepartments(
+    tx: Tx,
+    userId: string,
+    {
+      roles,
+      businessUnitIds,
+      departmentIds,
+    }: Pick<CreateUserDto, 'roles' | 'businessUnitIds' | 'departmentIds'>,
+  ): Promise<void> {
+    const departments = await tx.department.findMany({ where: { id: { in: departmentIds } } });
+    const outside = departments.find(
+      ({ businessUnitId }) => businessUnitId && !businessUnitIds.includes(businessUnitId),
+    );
+    if (departments.length !== departmentIds.length || outside) {
+      throw new BadRequestException({
+        code: 'DEPARTMENT_INVALID',
+        message: outside
+          ? `Departemen ${outside.name} ada di Business Unit yang tidak ditugaskan ke user ini`
+          : 'Departemen tidak dikenal',
+      });
+    }
+    if (!roles.includes('DEPT_SUPERVISOR')) return;
+    // Approval ditujukan ke satu orang, supaya ia bisa menunjuk pengganti.
+    const taken = await tx.userDepartment.findFirst({
+      where: {
+        departmentId: { in: departmentIds },
+        userId: { not: userId },
+        user: { active: true, roles: { some: { roleCode: 'DEPT_SUPERVISOR' } } },
+      },
+      select: {
+        department: { select: { name: true } },
+        user: { select: { displayName: true } },
+      },
+    });
+    if (taken) {
+      throw new ConflictException({
+        code: 'SUPERVISOR_EXISTS',
+        message: `Supervisor ${taken.department.name} sudah ada: ${taken.user.displayName}`,
+      });
+    }
   }
 
   private async assertAdminRemains(tx: Tx): Promise<void> {
@@ -244,6 +309,11 @@ export class UsersService {
   }
 }
 
+/** Perubahan akses berjalan bergantian, supaya aturan antar user selalu tepat. */
+async function lockUsers(tx: Tx): Promise<void> {
+  await tx.$executeRaw`select pg_advisory_xact_lock(hashtext('mbms-users'))`;
+}
+
 function assertValidAccess(roles: RoleCode[], businessUnitIds: string[]): void {
   const message = accessProblem(roles, businessUnitIds);
   if (message) throw new BadRequestException({ code: 'ACCESS_INVALID', message });
@@ -258,7 +328,7 @@ function assertNotSelf(ctx: ActorContext, id: string): void {
   }
 }
 
-function toDto({ roles, buScopes, ...user }: UserRow): UserDto {
+function toDto({ roles, buScopes, departments, ...user }: UserRow): UserDto {
   const codes = roles.map((role) => role.roleCode);
   return {
     ...user,
@@ -267,5 +337,6 @@ function toDto({ roles, buScopes, ...user }: UserRow): UserDto {
       name: ROLES[code].name,
     })),
     businessUnits: buScopes.map((scope) => scope.businessUnit),
+    departments: departments.map((row) => row.department),
   };
 }

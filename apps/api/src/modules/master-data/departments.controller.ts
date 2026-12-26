@@ -4,12 +4,14 @@ import { Actor } from '../../platform/auth/auth.decorators.js';
 import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-access.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService, type Tx } from '../../platform/db/db.service.js';
+import { ReadEndpoint } from '../../platform/http/endpoints.js';
 import { CreateMaster, ListMaster, SetMasterActive, UpdateMaster } from './master-endpoints.js';
 import { MasterRecords, matching, pageOf } from './master-records.service.js';
 import {
   ByBusinessUnitQuery,
   CreateDepartmentDto,
   DepartmentPageDto,
+  MyDepartmentDto,
   SetActiveDto,
   UpdateNameDto,
 } from './organization.dto.js';
@@ -51,6 +53,22 @@ export class DepartmentsController {
       }),
       total: await tx.department.count({ where }),
     }));
+  }
+
+  @ReadEndpoint('mine', {
+    operationId: 'listMyDepartments',
+    summary: 'Departemen tempat user ini boleh mengajukan permintaan',
+    permission: 'master-data.read',
+    type: [MyDepartmentDto],
+  })
+  mine(@Actor() ctx: ActorContext): Promise<MyDepartmentDto[]> {
+    return this.db.run(ctx, (tx) =>
+      tx.department.findMany({
+        where: { active: true, users: { some: { userId: ctx.userId } } },
+        select: { id: true, code: true, name: true, businessUnitId: true },
+        orderBy: { code: 'asc' },
+      }),
+    );
   }
 
   @CreateMaster('Department')

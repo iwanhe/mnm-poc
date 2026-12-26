@@ -82,6 +82,10 @@ export default async function UsersPage({ searchParams }: Props) {
             render: (user) => user.businessUnits.map((unit) => unit.code).join(', ') || '-',
           },
           {
+            header: 'Departemen',
+            render: (user) => user.departments.map((row) => row.name).join(', ') || '-',
+          },
+          {
             header: 'Status',
             render: (user) => <ActiveChip active={user.active} />,
           },

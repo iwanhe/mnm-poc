@@ -35,6 +35,13 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Permintaan',
+    items: [
+      { href: '/permintaan-barang', label: 'Permintaan barang', permission: 'goods-request.read' },
+      { href: '/pinjam-tools', label: 'Peminjaman tools', permission: 'goods-request.read' },
+    ],
+  },
+  {
     label: 'Item',
     items: [
       { href: '/item', label: 'Daftar item', permission: 'master-data.read' },

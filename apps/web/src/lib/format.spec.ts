@@ -5,6 +5,7 @@ import {
   formatDecimal,
   formatRupiah,
   parseDecimal,
+  subtractDecimal,
   today,
 } from './format';
 
@@ -36,5 +37,17 @@ describe('format', () => {
   it('tidak membulatkan nilai besar', () => {
     expect(plain(formatRupiah('123456789012345678.91'))).toBe('Rp 123.456.789.012.345.678,91');
     expect(plain(formatRupiah('7400000.00'))).toBe('Rp 7.400.000');
+  });
+});
+
+describe('subtractDecimal', () => {
+  it.each([
+    ['10', '4', '6'],
+    ['0.3', '0.1', '0.2'],
+    ['10', '10', '0'],
+    ['1', '1.5', '-0.5'],
+    ['100000000000.000001', '0.000001', '100000000000'],
+  ])('%s - %s = %s', (a, b, expected) => {
+    expect(subtractDecimal(a, b)).toBe(expected);
   });
 });

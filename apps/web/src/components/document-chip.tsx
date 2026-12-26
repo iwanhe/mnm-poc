@@ -11,6 +11,9 @@ const COLORS: Record<string, ChipProps['color']> = {
   IN_TRANSIT: 'warning',
   POSTED: 'success',
   RECEIVED: 'success',
+  ISSUED: 'success',
+  BORROWED: 'warning',
+  RETURNED: 'success',
 };
 
 export function DocumentChip({

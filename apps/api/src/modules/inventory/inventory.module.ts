@@ -3,14 +3,31 @@ import { FinanceModule } from '../finance/finance.module.js';
 import { ReservationService } from './reservation.service.js';
 import { TransfersController } from './transfers.controller.js';
 import { TransfersService } from './transfers.service.js';
+import { MasterDataModule } from '../master-data/master-data.module.js';
+import { IssueRequestsController } from './issue-requests.controller.js';
+import { IssueRequestsService } from './issue-requests.service.js';
+import { ToolLoansController } from './tool-loans.controller.js';
+import { ToolLoansService } from './tool-loans.service.js';
 import { LotsController } from './lots.controller.js';
 import { StockController } from './stock.controller.js';
 import { StockPostingService } from './stock-posting.service.js';
 
 @Module({
-  imports: [FinanceModule],
-  controllers: [LotsController, StockController, TransfersController],
-  providers: [ReservationService, StockPostingService, TransfersService],
+  imports: [FinanceModule, MasterDataModule],
+  controllers: [
+    IssueRequestsController,
+    ToolLoansController,
+    LotsController,
+    StockController,
+    TransfersController,
+  ],
+  providers: [
+    IssueRequestsService,
+    ToolLoansService,
+    ReservationService,
+    StockPostingService,
+    TransfersService,
+  ],
   exports: [ReservationService, StockPostingService],
 })
 export class InventoryModule {}
