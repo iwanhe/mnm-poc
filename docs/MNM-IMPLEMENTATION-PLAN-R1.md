@@ -6,7 +6,7 @@ MBMS dibangun dengan Next.js, NestJS, dan PostgreSQL menggantikan Oracle APEX, d
 
 Urutan kerja mengikuti roadmap R1:
 
-1. **Fase 0, desain:** tutup keputusan yang masih terbuka, terutama COA, aturan posting, dan posisi Lem.
+1. **Fase 0, desain:** tutup keputusan yang masih terbuka, terutama COA dan aturan posting.
 2. **Fase 1, platform dan master data:** langkah 1–9.
 3. **Fase 2, GL inti, Inventory, dan Procurement:** langkah 10–16.
 4. **Fase 3, Sales dan Printing:** langkah 17–19.
@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang utuh dan Blueprint R1. Kode Next.js, NestJS, atau PostgreSQL belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, dan kerangka monorepo hasil langkah 1. Modul bisnis belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -47,29 +47,28 @@ Blueprint R1 menggantikan keputusan 8 November 2026 bila keduanya berbeda.
 | Topik | Berlaku sekarang | Keputusan lama yang gugur |
 | --- | --- | --- |
 | Platform | Next.js, NestJS, PostgreSQL | D-31 (pilot APEX dulu) |
-| Business Unit | 2 BU: Printing dan Engineering | D-17 (Lem sebagai BU ketiga) |
+| Business Unit | 3 BU: Printing, Engineering, dan Lem (mengubah angka 2 BU di R1) | Tidak ada; D-17 tetap berlaku |
 | Finance | GL, AP, AR, dan Cash di aplikasi, satu buku perusahaan | D-15, D-26 (jurnal di ERP) |
 | Costing | Standard dan actual costing di aplikasi | D-22 (standard costing di ERP) |
 
-Keputusan yang tidak bertentangan dengan R1 tetap dipakai: D-18 s.d. D-21, D-23 s.d. D-25, D-27, D-29, dan D-30. D-16 (rata-rata tertimbang dan biaya aktual per Job) dipakai sebagai usulan metode valuasi, karena R1 meminta metode itu ditetapkan secara formal.
+Keputusan yang tidak bertentangan dengan R1 tetap dipakai: D-17 s.d. D-21, D-23 s.d. D-25, D-27, D-29, dan D-30. D-16 (rata-rata tertimbang dan biaya aktual per Job) dipakai sebagai usulan metode valuasi, karena R1 meminta metode itu ditetapkan secara formal.
 
 FRS pilot tetap menjadi spesifikasi Master Data dan Inventory, dengan perubahan ini:
 
-- REQ-4.1: dua BU, bukan tiga.
 - REQ-4.22: ledger mencatat kuantitas dan nilai, bukan kuantitas saja.
 - REQ-5.29 dan REQ-6.6: petunjuk ERP dan laporan “Transaksi untuk ERP” diganti aturan posting GL dan laporan rekonsiliasi stok ke GL.
+
+Sales, yang masuk lingkup R1 tetapi tidak punya fase, dikerjakan di awal Fase 3.
 
 ## Fase 0 – Keputusan sebelum langkah terkait
 
 | Keputusan | Usulan | Menahan langkah |
 | --- | --- | --- |
-| Posisi Lem dalam 2 BU | Lini produksi dan lokasi tersendiri di BU Printing | 8 |
 | Daftar resmi tipe, kategori, dan item ber-lot | Dummy sampai daftar ada | 8 |
-| COA, dimensi, periode fiskal, dan matriks posting | Disusun Finance; mulai dari akun persediaan, GR/IR, WIP, dan selisih stok | 10 |
+| COA, dimensi, periode fiskal, dan matriks posting | Disusun PIC Finance yang sudah ditunjuk; mulai dari akun persediaan, GR/IR, WIP, dan selisih stok | 10 |
 | Metode valuasi | Moving average per BU | 11 |
 | Approver per departemen, pembekuan saat opname | Supervisor departemen; mutasi dibekukan per lokasi | 13 |
 | Toleransi penerimaan dan batas approval PO | Dikonfigurasi per tipe dokumen | 15 |
-| Penempatan Sales di roadmap | R1 memasukkan Sales ke lingkup tetapi tidak ke fase mana pun; ditaruh di awal Fase 3 | 17 |
 | Dasar alokasi tenaga kerja, mesin, dan overhead | Tarif per jam mesin dan jam orang | 19 |
 | Pengakuan pendapatan proyek dan pajak | Ditetapkan Finance bersama auditor | 21–23 |
 
@@ -244,7 +243,7 @@ reject(tx, ctx, stepId: string, note: string): Promise<void>
 3. Tolak bin pada lokasi dengan `bin_control = false` (REQ-4.5), dan faktor konversi ≤ 0 (REQ-4.6).
 4. Pakai kolom `version` untuk optimistic lock; versi yang tidak cocok dijawab 409.
 5. Master tidak dihapus, hanya dinonaktifkan.
-6. Isi data awal dummy: BU `PRT` dan `ENG`; gudang `WH-PRINT` dan `WH-ENG`; lokasi Lem di bawah `WH-PRINT`; 7 kode alasan FRS.
+6. Isi data awal dummy: BU `PRT`, `ENG`, dan `LEM`; gudang `WH-PRINT`, `WH-ENG`, dan `WH-LEM`; 7 kode alasan FRS.
 
 **Selesai bila** REQ-4.1 s.d. REQ-4.7 dan REQ-4.17 punya test yang menyebut ID-nya.
 
@@ -479,7 +478,7 @@ Pola POC diuji ulang di PostgreSQL, bukan di Oracle. Kesimpulan untuk Oracle ber
 | Risiko | Mitigasi |
 | --- | --- |
 | Lingkup R1 jauh lebih besar dari pilot, terutama Finance | Rilis per fase dengan kriteria selesai; fase berikutnya tidak mulai sebelum fase ini lolos |
-| COA dan matriks posting terlambat dari Finance | Tetapkan pemilik dan tenggat di Fase 0; langkah 10 tidak mulai tanpa itu |
+| COA dan matriks posting terlambat dari Finance | Sepakati tenggat dengan PIC Finance di Fase 0; langkah 10 tidak mulai tanpa itu |
 | Developer melewati `DbService.run` | Aturan ESLint, dan RLS yang mengembalikan nol baris tanpa konteks |
 | Prisma `migrate dev` membuang objek SQL manual | Selalu `--create-only`, tinjau SQL di PR, test katalog di CI |
 | Data nyata masuk ke repo publik | Seed dummy saja, pemindaian secret di CI, atau jadikan repo privat |

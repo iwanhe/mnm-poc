@@ -17,7 +17,7 @@ Bangun **Modular Monolith** dengan domain boundaries yang jelas, REST API, satu 
 | Area | Baseline |
 |---|---|
 | Entitas legal | 1 legal entity pada fase awal; desain siap ekspansi |
-| Business unit | 2 BU |
+| Business unit | 3 BU: Printing, Engineering, Lem (diubah dari 2 BU, 26 Desember 2026) |
 | Accounting book | 1 company-wide book |
 | Warehouse | Terpisah per BU |
 | Industri/proses | Printing mass production & make-to-order; engineering fabrication, installation, maintenance |
@@ -273,7 +273,7 @@ ERD is a deliverable for the next design iteration; table list above is logical 
 
 ### 6.1 Organization and BU context
 
-Even though the initial deployment has one legal entity and two BUs, every tenant-scoped business transaction carries `organization_id`; BU-scoped records also carry `business_unit_id`. RLS enforces organization isolation. A separate authorization policy enforces user's allowed BU set and business action permissions.
+Even though the initial deployment has one legal entity and three BUs, every tenant-scoped business transaction carries `organization_id`; BU-scoped records also carry `business_unit_id`. RLS enforces organization isolation. A separate authorization policy enforces user's allowed BU set and business action permissions.
 
 ### 6.2 PostgreSQL RLS baseline
 
