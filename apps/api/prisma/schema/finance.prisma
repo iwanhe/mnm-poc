@@ -12,6 +12,7 @@ model Account {
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "account_organization_fk")
   journalLines JournalLine[]
   postingRules PostingRule[]
+  stockLedgers StockLedger[]
 
   @@unique([organizationId, code], map: "account_code_uk")
   @@unique([organizationId, id], map: "account_organization_id_uk")

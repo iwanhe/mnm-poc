@@ -1,0 +1,84 @@
+import type { LocationType } from '../master-data/organization.dto.js';
+
+export const STOCK_TXN_TYPES = [
+  'RECEIPT',
+  'PROD_RECEIPT',
+  'ISSUE',
+  'RETURN',
+  'MISC_IN',
+  'MISC_OUT',
+  'TRANSFER_OUT',
+  'TRANSFER_IN',
+  'CONV_OUT',
+  'CONV_IN',
+  'COUNT_ADJ_IN',
+  'COUNT_ADJ_OUT',
+  'REVERSAL',
+] as const;
+export type StockTxnType = (typeof STOCK_TXN_TYPES)[number];
+
+export const LOT_QUALITY_STATUSES = ['QUARANTINE', 'PASS', 'HOLD', 'REWORK', 'REJECT'] as const;
+export type LotQualityStatus = (typeof LOT_QUALITY_STATUSES)[number];
+
+/**
+ * Lokasi yang isinya tidak bernilai. Barang di sini tidak ikut rata-rata harga, jadi sparepart
+ * bekas tidak menurunkan harga sparepart baru. Stok bernilai tidak bisa dipindah ke atau dari sini;
+ * keluarkan dulu dengan alasan, supaya nilainya dibebankan.
+ */
+const UNVALUED_LOCATIONS: readonly string[] = [
+  'WASTE',
+  'AVAL',
+  'SPAREPART_2ND',
+] satisfies LocationType[];
+
+export const isValued = (locationType: string, ownerCustomerId: string | null): boolean =>
+  ownerCustomerId === null && !UNVALUED_LOCATIONS.includes(locationType);
+
+/** Jenis transaksi yang bisa diminta modul lain. Transfer selalu dua baris, lihat `to`. */
+export type StockMoveType = Exclude<StockTxnType, 'TRANSFER_IN' | 'REVERSAL'>;
+
+export interface StockPlace {
+  locationId: string;
+  binId?: string | null | undefined;
+}
+
+export interface StockMove extends StockPlace {
+  txnType: StockMoveType;
+  itemId: string;
+  /** Selalu positif, dalam satuan stok item. */
+  qty: string;
+  lotId?: string | null | undefined;
+  /** Untuk barang masuk, sebagai ganti `lotId`. Lot baru dibuat bila belum ada. */
+  lotNo?: string | null | undefined;
+  /** Kosong berarti milik perusahaan. */
+  ownerCustomerId?: string | null | undefined;
+  /** Tujuan; wajib untuk `TRANSFER_OUT` dan hanya untuk itu. */
+  to?: StockPlace;
+  /** Hanya untuk barang masuk. Kosong berarti memakai rata-rata saat ini. */
+  unitCost?: string | null | undefined;
+  reasonCodeId?: string | null | undefined;
+  departmentId?: string | null | undefined;
+  reference?: string | null | undefined;
+}
+
+export interface StockSource {
+  type: string;
+  id: string;
+  /** Nomor dokumen, untuk keterangan jurnal. */
+  no: string;
+}
+
+export interface StockPosting {
+  /** `YYYY-MM-DD` menurut kalender Jakarta. */
+  txnDate: string;
+  source?: StockSource;
+  moves: StockMove[];
+}
+
+export interface PostedStock {
+  id: string;
+  txnNo: string;
+  lotId: string | null;
+  /** Nilai yang keluar atau masuk, selalu positif. */
+  value: string;
+}

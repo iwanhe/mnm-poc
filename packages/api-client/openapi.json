@@ -6752,6 +6752,615 @@
         ]
       }
     },
+    "/api/v1/lots": {
+      "get": {
+        "operationId": "listLots",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/LotQualityStatus"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": false,
+            "in": "query",
+            "description": "Hanya item ini",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lot yang pernah disimpan di BU user",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/lots/{id}": {
+      "get": {
+        "operationId": "getLot",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lot beserta riwayat status mutunya",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/lots/{id}/status": {
+      "post": {
+        "operationId": "changeLotStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeLotStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah status mutu lot (REQ-5.9)",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock-balances": {
+      "get": {
+        "operationId": "listStockBalances",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "businessUnitId",
+            "required": false,
+            "in": "query",
+            "description": "Hanya BU ini",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": false,
+            "in": "query",
+            "description": "Hanya lokasi ini",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": false,
+            "in": "query",
+            "description": "Hanya item ini",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerOwned",
+            "required": false,
+            "in": "query",
+            "description": "Milik customer, atau milik perusahaan",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockBalancePageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Saldo per lokasi, bin, item, lot, dan pemilik; yang kosong tidak ditampilkan",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock-transactions": {
+      "get": {
+        "operationId": "listStockTransactions",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/StockTxnType"
+            }
+          },
+          {
+            "name": "businessUnitId",
+            "required": false,
+            "in": "query",
+            "description": "Hanya BU ini",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Tanggal transaksi mulai",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Tanggal transaksi sampai",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockTransactionPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ledger stok dari yang terbaru",
+        "tags": [
+          "stock"
+        ]
+      },
+      "post": {
+        "operationId": "createMiscTransaction",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMiscTransactionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedTransactionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Barang masuk atau keluar lain-lain, dengan kode alasan (REQ-5.4)",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock-transactions/{id}/reverse": {
+      "post": {
+        "operationId": "reverseMiscTransaction",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReverseTransactionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedTransactionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Membalik transaksi lain-lain bertanggal hari ini. Dokumen lain dibalik dari modulnya",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
     "/api/v1/users": {
       "get": {
         "operationId": "listUsers",
@@ -7267,6 +7876,7 @@
           "finance-setup.manage",
           "approval.decide",
           "stock.read",
+          "stock-value.read",
           "stock.post",
           "stock-transfer.create",
           "goods-request.create",
@@ -10429,7 +11039,8 @@
           "MISC_IN",
           "MISC_OUT",
           "COUNT_ADJ_IN",
-          "COUNT_ADJ_OUT"
+          "COUNT_ADJ_OUT",
+          "COST_VARIANCE"
         ]
       },
       "PostingRuleDto": {
@@ -10568,6 +11179,590 @@
         "required": [
           "version",
           "accountId"
+        ]
+      },
+      "LotQualityStatus": {
+        "type": "string",
+        "enum": [
+          "QUARANTINE",
+          "PASS",
+          "HOLD",
+          "REWORK",
+          "REJECT"
+        ]
+      },
+      "StockItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string",
+            "description": "Kode satuan stok"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "uom"
+        ]
+      },
+      "LotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lotNo": {
+            "type": "string"
+          },
+          "qualityStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LotQualityStatus"
+              }
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qtyOnHand": {
+            "type": "string",
+            "description": "Jumlah di semua lokasi yang boleh dibaca user"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "lotNo",
+          "qualityStatus",
+          "item",
+          "qtyOnHand",
+          "createdAt",
+          "version"
+        ]
+      },
+      "LotPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LotDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "LotStatusChangeDto": {
+        "type": "object",
+        "properties": {
+          "oldStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LotQualityStatus"
+              }
+            ]
+          },
+          "newStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LotQualityStatus"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "changedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "oldStatus",
+          "newStatus",
+          "note",
+          "changedBy",
+          "createdAt"
+        ]
+      },
+      "LotDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lotNo": {
+            "type": "string"
+          },
+          "qualityStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LotQualityStatus"
+              }
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qtyOnHand": {
+            "type": "string",
+            "description": "Jumlah di semua lokasi yang boleh dibaca user"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LotStatusChangeDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "lotNo",
+          "qualityStatus",
+          "item",
+          "qtyOnHand",
+          "createdAt",
+          "version",
+          "history"
+        ]
+      },
+      "ChangeLotStatusDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LotQualityStatus"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "note"
+        ]
+      },
+      "StockBinDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code"
+        ]
+      },
+      "StockLotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lotNo": {
+            "type": "string"
+          },
+          "qualityStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LotQualityStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "lotNo",
+          "qualityStatus"
+        ]
+      },
+      "StockBalanceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "location": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "bin": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockBinDto"
+              }
+            ]
+          },
+          "lot": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockLotDto"
+              }
+            ]
+          },
+          "owner": {
+            "nullable": true,
+            "description": "Null berarti perusahaan",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "qtyOnHand": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "businessUnit",
+          "location",
+          "bin",
+          "lot",
+          "owner",
+          "qtyOnHand"
+        ]
+      },
+      "StockBalancePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockBalanceDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "StockTxnType": {
+        "type": "string",
+        "enum": [
+          "RECEIPT",
+          "PROD_RECEIPT",
+          "ISSUE",
+          "RETURN",
+          "MISC_IN",
+          "MISC_OUT",
+          "TRANSFER_OUT",
+          "TRANSFER_IN",
+          "CONV_OUT",
+          "CONV_IN",
+          "COUNT_ADJ_IN",
+          "COUNT_ADJ_OUT",
+          "REVERSAL"
+        ]
+      },
+      "StockTransactionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "location": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "bin": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockBinDto"
+              }
+            ]
+          },
+          "lot": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockLotDto"
+              }
+            ]
+          },
+          "owner": {
+            "nullable": true,
+            "description": "Null berarti perusahaan",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "txnNo": {
+            "type": "string"
+          },
+          "txnType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockTxnType"
+              }
+            ]
+          },
+          "txnDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "qty": {
+            "type": "string",
+            "description": "Positif masuk, negatif keluar"
+          },
+          "value": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null bila user tidak boleh melihat"
+          },
+          "reasonCode": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reversible": {
+            "type": "boolean",
+            "description": "User ini bisa membaliknya"
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "businessUnit",
+          "location",
+          "bin",
+          "lot",
+          "owner",
+          "txnNo",
+          "txnType",
+          "txnDate",
+          "qty",
+          "value",
+          "reasonCode",
+          "reference",
+          "createdBy",
+          "createdAt",
+          "reversible"
+        ]
+      },
+      "StockTransactionPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockTransactionDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateMiscTransactionDto": {
+        "type": "object",
+        "properties": {
+          "txnType": {
+            "type": "string",
+            "enum": [
+              "MISC_IN",
+              "MISC_OUT"
+            ]
+          },
+          "txnDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "binId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "lotId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "lotNo": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          },
+          "ownerCustomerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "reasonCodeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitCost": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "description": "Barang masuk bernilai. Kosong berarti memakai harga rata-rata saat ini"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          }
+        },
+        "required": [
+          "txnType",
+          "txnDate",
+          "itemId",
+          "qty",
+          "locationId",
+          "binId",
+          "lotId",
+          "lotNo",
+          "ownerCustomerId",
+          "reasonCodeId",
+          "unitCost",
+          "departmentId",
+          "reference"
+        ]
+      },
+      "CreatedTransactionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "txnNo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "txnNo"
+        ]
+      },
+      "ReverseTransactionDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "UserDto": {

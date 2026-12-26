@@ -4,6 +4,10 @@ import type { serverApi } from './server-api';
 
 type Api = Awaited<ReturnType<typeof serverApi>>;
 
+/** Kode alasan beserta aturannya, untuk form barang masuk dan keluar. */
+export const loadReasons = (api: Api) =>
+  loadAll((page) => api.GET('/api/v1/reason-codes', firstHundred(page)));
+
 const firstHundred = (page: number) => ({
   params: { query: { active: true, page, pageSize: 100 } },
 });
@@ -26,6 +30,29 @@ export const loadOptions = {
         label: `${itemType.code}.${code} - ${name}`,
       }))
       .sort((a, b) => a.label.localeCompare(b.label)),
+
+  customers: async (api: Api) =>
+    (await loadAll((page) => api.GET('/api/v1/customers', firstHundred(page)))).map(optionOf),
+
+  departments: async (api: Api) =>
+    (await loadAll((page) => api.GET('/api/v1/departments', firstHundred(page)))).map(optionOf),
+
+  /**
+   * Lokasi, atau bin bila lokasinya memakai bin. Nilainya `lokasi/bin`; baca dengan `placeOf`.
+   */
+  places: async (api: Api) => {
+    const [locations, bins] = await Promise.all([
+      loadAll((page) => api.GET('/api/v1/locations', firstHundred(page))),
+      loadAll((page) => api.GET('/api/v1/bins', firstHundred(page))),
+    ]);
+    return locations.flatMap(({ id, code, name, binControl }) =>
+      binControl
+        ? bins
+            .filter(({ location }) => location.id === id)
+            .map((bin) => ({ value: `${id}/${bin.id}`, label: `${code} / ${bin.code} - ${name}` }))
+        : [{ value: `${id}/`, label: `${code} - ${name}` }],
+    );
+  },
 
   /** BU yang boleh dibaca user. */
   businessUnits: async (api: Api) => {

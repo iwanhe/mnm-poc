@@ -25,9 +25,11 @@ export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
   MISC_OUT: 'Barang keluar lain-lain',
   COUNT_ADJ_IN: 'Selisih lebih opname',
   COUNT_ADJ_OUT: 'Selisih kurang opname',
+  COST_VARIANCE: 'Selisih harga persediaan',
 };
 
 /** Nama sumber jurnal. Tambahkan saat modul sumbernya dibuat. */
 export const JOURNAL_SOURCES: Record<string, string> = {
+  STOCK_POSTING: 'Transaksi stok',
   JOURNAL_REVERSAL: 'Jurnal balik',
 };

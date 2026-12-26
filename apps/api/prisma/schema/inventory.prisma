@@ -1,0 +1,151 @@
+model ItemLot {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  itemId         String   @map("item_id") @db.Uuid
+  lotNo          String   @map("lot_no")
+  qualityStatus  String   @map("quality_status")
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  item             Item              @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_lot_item_fk")
+  lotStatusChanges LotStatusChange[]
+  stockBalances    StockBalance[]
+  stockLedgers     StockLedger[]
+
+  @@unique([organizationId, itemId, lotNo], map: "item_lot_lot_no_uk")
+  @@unique([organizationId, id], map: "item_lot_organization_id_uk")
+  @@map("item_lot")
+  @@schema("inventory")
+}
+
+/// Riwayat status mutu lot (REQ-5.9).
+model LotStatusChange {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  lotId          String   @map("lot_id") @db.Uuid
+  oldStatus      String   @map("old_status")
+  newStatus      String   @map("new_status")
+  note           String?
+  changedBy      String   @map("changed_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  lot     ItemLot @relation(fields: [organizationId, lotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "lot_status_change_lot_fk")
+  changer AppUser @relation(fields: [organizationId, changedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "lot_status_change_changed_by_fk")
+
+  @@unique([organizationId, id], map: "lot_status_change_organization_id_uk")
+  @@index([organizationId, lotId], map: "lot_status_change_lot_ix")
+  @@index([organizationId, changedBy], map: "lot_status_change_changed_by_ix")
+  @@map("lot_status_change")
+  @@schema("inventory")
+}
+
+/// Hanya diubah lewat StockPostingService.
+model StockBalance {
+  id              String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId  String  @map("organization_id") @db.Uuid
+  locationId      String  @map("location_id") @db.Uuid
+  binId           String? @map("bin_id") @db.Uuid
+  itemId          String  @map("item_id") @db.Uuid
+  lotId           String? @map("lot_id") @db.Uuid
+  ownerCustomerId String? @map("owner_customer_id") @db.Uuid
+  qtyOnHand       Decimal @map("qty_on_hand") @db.Decimal(18, 6)
+
+  location      Location  @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_location_fk")
+  bin           Bin?      @relation(fields: [organizationId, binId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_bin_fk")
+  item          Item      @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_item_fk")
+  lot           ItemLot?  @relation(fields: [organizationId, lotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_lot_fk")
+  ownerCustomer Customer? @relation(fields: [organizationId, ownerCustomerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_owner_customer_fk")
+
+  @@unique([organizationId, itemId, locationId, binId, lotId, ownerCustomerId], map: "stock_balance_key_uk")
+  @@unique([organizationId, id], map: "stock_balance_organization_id_uk")
+  @@index([organizationId, locationId], map: "stock_balance_location_ix")
+  @@index([organizationId, binId], map: "stock_balance_bin_ix")
+  @@index([organizationId, lotId], map: "stock_balance_lot_ix")
+  @@index([organizationId, ownerCustomerId], map: "stock_balance_owner_customer_ix")
+  @@map("stock_balance")
+  @@schema("inventory")
+}
+
+/// Jumlah dan nilai stok perusahaan per BU. Rata-rata = total_value / qty.
+model ItemValuation {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  businessUnitId String  @map("business_unit_id") @db.Uuid
+  itemId         String  @map("item_id") @db.Uuid
+  qty            Decimal @db.Decimal(18, 6)
+  totalValue     Decimal @map("total_value") @db.Decimal(18, 2)
+
+  businessUnit BusinessUnit @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_valuation_business_unit_fk")
+  item         Item         @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_valuation_item_fk")
+
+  @@unique([organizationId, businessUnitId, itemId], map: "item_valuation_key_uk")
+  @@unique([organizationId, id], map: "item_valuation_organization_id_uk")
+  @@index([organizationId, itemId], map: "item_valuation_item_ix")
+  @@map("item_valuation")
+  @@schema("inventory")
+}
+
+/// Hanya ditulis lewat StockPostingService.
+model StockLedger {
+  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  txnNo            String   @map("txn_no")
+  txnType          String   @map("txn_type")
+  txnDate          DateTime @map("txn_date") @db.Date
+  postingId        String   @map("posting_id") @db.Uuid
+  itemId           String   @map("item_id") @db.Uuid
+  businessUnitId   String   @map("business_unit_id") @db.Uuid
+  warehouseId      String   @map("warehouse_id") @db.Uuid
+  locationId       String   @map("location_id") @db.Uuid
+  binId            String?  @map("bin_id") @db.Uuid
+  lotId            String?  @map("lot_id") @db.Uuid
+  ownerCustomerId  String?  @map("owner_customer_id") @db.Uuid
+  qty              Decimal  @db.Decimal(18, 6)
+  value            Decimal  @db.Decimal(18, 2)
+  contraValue      Decimal  @map("contra_value") @db.Decimal(18, 2)
+  valued           Boolean
+  reasonCodeId     String?  @map("reason_code_id") @db.Uuid
+  departmentId     String?  @map("department_id") @db.Uuid
+  contraAccountId  String?  @map("contra_account_id") @db.Uuid
+  reference        String?
+  sourceType       String?  @map("source_type")
+  sourceId         String?  @map("source_id") @db.Uuid
+  reversedLedgerId String?  @map("reversed_ledger_id") @db.Uuid
+  createdBy        String   @map("created_by") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  item           Item          @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_item_fk")
+  businessUnit   BusinessUnit  @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_business_unit_fk")
+  warehouse      Warehouse     @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_warehouse_fk")
+  location       Location      @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_location_fk")
+  bin            Bin?          @relation(fields: [organizationId, binId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_bin_fk")
+  lot            ItemLot?      @relation(fields: [organizationId, lotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_lot_fk")
+  ownerCustomer  Customer?     @relation(fields: [organizationId, ownerCustomerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_owner_customer_fk")
+  reasonCode     ReasonCode?   @relation(fields: [organizationId, reasonCodeId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_reason_code_fk")
+  department     Department?   @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_department_fk")
+  contraAccount  Account?      @relation(fields: [organizationId, contraAccountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_contra_account_fk")
+  reversedLedger StockLedger?  @relation("stockLedgerReversedLedger", fields: [organizationId, reversedLedgerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_reversed_ledger_fk")
+  creator        AppUser       @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_created_by_fk")
+  reversals      StockLedger[] @relation("stockLedgerReversedLedger")
+
+  @@unique([organizationId, txnNo], map: "stock_ledger_txn_no_uk")
+  @@unique([organizationId, id], map: "stock_ledger_organization_id_uk")
+  @@index([organizationId, businessUnitId], map: "stock_ledger_business_unit_ix")
+  @@index([organizationId, warehouseId], map: "stock_ledger_warehouse_ix")
+  @@index([organizationId, locationId], map: "stock_ledger_location_ix")
+  @@index([organizationId, binId], map: "stock_ledger_bin_ix")
+  @@index([organizationId, lotId], map: "stock_ledger_lot_ix")
+  @@index([organizationId, ownerCustomerId], map: "stock_ledger_owner_customer_ix")
+  @@index([organizationId, reasonCodeId], map: "stock_ledger_reason_code_ix")
+  @@index([organizationId, departmentId], map: "stock_ledger_department_ix")
+  @@index([organizationId, contraAccountId], map: "stock_ledger_contra_account_ix")
+  @@index([organizationId, reversedLedgerId], map: "stock_ledger_reversed_ledger_ix")
+  @@index([organizationId, createdBy], map: "stock_ledger_created_by_ix")
+  @@index([organizationId, itemId, createdAt, id], map: "stock_ledger_card_ix")
+  @@index([organizationId, postingId], map: "stock_ledger_posting_ix")
+  @@index([organizationId, sourceType, sourceId], map: "stock_ledger_source_ix")
+  @@index([organizationId, txnDate], map: "stock_ledger_date_ix")
+  @@map("stock_ledger")
+  @@schema("inventory")
+}

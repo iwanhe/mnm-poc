@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), dan langkah 10 (GL inti dan aturan posting). Modul transaksi belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), dan langkah 11 (posting stok).
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -309,50 +309,27 @@ post(tx, ctx, input: {
 
 Ini langkah paling kritis. Semua modul lain hanya memanggil service ini.
 
-1. Buat `inventory.item_lot`, `stock_ledger`, `stock_balance`, dan `item_valuation`. Kunci saldo: lokasi, bin, item, lot, dan pemilik. Pemilik kosong berarti stok perusahaan.
-
-```sql
-constraint stock_balance_nonneg_ck check (qty_on_hand >= 0),
-constraint stock_balance_key_uk unique nulls not distinct
-  (organization_id, location_id, bin_id, item_id, lot_id, owner_customer_id)
-```
-
-2. Sediakan satu fungsi:
+1. Buat `inventory.item_lot`, `lot_status_change`, `stock_ledger`, `stock_balance`, dan `item_valuation`. Kunci saldo: lokasi, bin, item, lot, dan pemilik (`unique nulls not distinct`). Pemilik kosong berarti stok perusahaan.
+2. Sediakan `StockPostingService` dengan dua fungsi. Bentuk lengkapnya ada di `stock.types.ts`:
 
 ```ts
-type StockMove = {
-  txnType: 'RECEIPT'|'PROD_RECEIPT'|'ISSUE'|'RETURN'|'MISC_IN'|'MISC_OUT'
-         | 'TRANSFER_OUT'|'TRANSFER_IN'|'LOAN_OUT'|'LOAN_RETURN'
-         | 'CONV_OUT'|'CONV_IN'|'COUNT_ADJ_IN'|'COUNT_ADJ_OUT'|'REVERSAL';
-  txnDate: string; itemId: string; qty: string;
-  unitCost?: string;                       // hanya untuk penerimaan
-  locationId: string; binId: string|null; lotId: string|null; ownerCustomerId: string|null;
-  reasonId?: string; departmentId?: string; jobId?: string; wbsId?: string; reference?: string;
-  source?: { type: string; id: string };
-};
-post(tx, ctx, moves: StockMove[]): Promise<{ id: string; txnNo: string; cost: string }[]>
+post(tx, ctx, { txnDate, source?, moves: StockMove[] }): Promise<PostedStock[]>
+reverse(tx, ctx, { txnDate, source?, entries: { ledgerId, qty? }[] }): Promise<PostedStock[]>
 ```
 
-3. Urutan di dalam `post`: validasi REQ-5.2 s.d. REQ-5.8, kunci valuasi lalu saldo dalam urutan kunci yang tetap (mencegah deadlock), hitung biaya, ambil nomor, tulis ledger, panggil `postJournal`, tulis audit. Semuanya dalam satu transaksi.
-4. Barang keluar memakai update bersyarat. Nol baris terubah berarti `STOCK_INSUFFICIENT`:
+   - Transfer adalah satu gerakan dengan tujuan (`to`), dicatat sebagai `TRANSFER_OUT` dan `TRANSFER_IN`. Peminjaman tools memakai transfer yang sama ke lokasi `DEPT_LOAN`.
+   - Satu panggilan `post` menghasilkan paling banyak satu jurnal, dengan sumber `STOCK_POSTING`.
+3. Urutan kunci di dalam `post` tetap, supaya tidak saling menunggu: master, valuasi, saldo, lalu nomor. Semuanya dalam satu transaksi dengan ledger dan jurnal.
+4. Barang keluar memakai update bersyarat (`qty_on_hand >= $1`). Nol baris terubah berarti `STOCK_INSUFFICIENT`. Barang masuk memakai `insert ... on conflict ... do update`.
+5. `item_valuation` menyimpan total qty dan total nilai per BU dan item. Biaya keluar = nilai x qty keluar / qty, dibulatkan 2 desimal; pengeluaran yang menghabiskan stok membawa seluruh sisa nilai. User tidak bisa mengisi biaya barang keluar.
+6. Transfer dalam satu BU tidak mengubah nilai dan tanpa jurnal. Transfer antar BU memindahkan nilai dan mencatat jurnal antar dimensi BU.
+7. Stok milik customer hanya dicatat kuantitasnya (D-23). Lokasi `WASTE`, `AVAL`, dan `SPAREPART_2ND` juga tanpa nilai, supaya barang bekas tidak menurunkan harga rata-rata barang baru. Stok bernilai tidak bisa ditransfer ke atau dari lokasi itu; keluarkan dengan kode alasan supaya nilainya dibebankan.
+8. Transaksi balik memakai nilai dan akun lawan asalnya. Bila rata-rata sudah bergeser, selisihnya masuk akun dengan kegunaan `COST_VARIANCE`.
+9. Lot yang belum `PASS` tidak bisa dipakai atau dipindah kecuali ke lokasi `HOLD`. Lot berstatus `REJECT` boleh dikeluarkan dengan kode alasan, untuk pemusnahan.
+10. Ledger tidak bisa diubah: `mbms_app` hanya diberi `SELECT` dan `INSERT`, ditambah trigger yang menolak update dan delete.
+11. Item, lokasi, bin, dan customer yang masih menyimpan stok tidak bisa dinonaktifkan. Akun persediaan tidak bisa dipindah selama stoknya masih bernilai.
 
-```sql
-update inventory.stock_balance
-   set qty_on_hand = qty_on_hand - $1
- where organization_id = $2 and location_id = $3 and item_id = $4
-   and bin_id is not distinct from $5
-   and lot_id is not distinct from $6
-   and owner_customer_id is not distinct from $7
-   and qty_on_hand >= $1
-returning qty_on_hand;
-```
-
-5. Barang masuk memakai `insert ... on conflict ... do update`. Jangan pakai cara ini untuk barang keluar: constraint `>= 0` menolak nilai minus yang diajukan sebelum konflik diperiksa, walau saldonya cukup.
-6. `item_valuation` menyimpan total qty dan total nilai per BU dan item. Biaya keluar = nilai × qty keluar ÷ qty, dibulatkan 2 desimal; pengeluaran yang menghabiskan stok membawa seluruh sisa nilai.
-7. User tidak bisa mengisi biaya barang keluar. Transfer dalam satu BU tidak mengubah nilai; transfer antar BU memindahkan nilai dan mencatat jurnal antar dimensi BU.
-8. Stok milik customer hanya dicatat kuantitasnya, tanpa valuasi dan jurnal (D-23).
-9. Ledger tidak bisa diubah: `mbms_app` hanya diberi `SELECT` dan `INSERT`, ditambah trigger yang menolak update dan delete.
-10. Jalankan rekonsiliasi harian tiga arah: ledger, saldo dan valuasi, serta akun persediaan di GL. Selisih memicu alert.
+Rekonsiliasi harian tiga arah dikerjakan bersama laporannya di langkah 16.
 
 **Selesai bila** 50 pengeluaran paralel @3 dari saldo 100 menghasilkan tepat 33 berhasil dan 17 ditolak, serta nilai ledger, valuasi, dan GL sama persis setelah penerimaan dan pengeluaran paralel.
 

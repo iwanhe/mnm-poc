@@ -140,7 +140,6 @@ Menambah master baru: tabel di `mdm`, daftarkan di `MASTERS` (`master-records.se
 
 Untuk menghitung antar satuan, selalu pakai `UomConverter.convert`; konversi khusus item didahulukan atas konversi standar.
 
-
 ### Jurnal dan aturan posting
 
 Kode ada di `apps/api/src/modules/finance/`. Modul lain tidak menulis tabel `finance` langsung:
@@ -150,6 +149,16 @@ Kode ada di `apps/api/src/modules/finance/`. Modul lain tidak menulis tabel `fin
 - Trigger database menolak jurnal yang tidak seimbang, tanggal di periode tertutup, dan perubahan jurnal, juga bila service-nya terlewati.
 
 COA dan aturan posting dari `pnpm seed-demo` adalah data dummy. Jangan dipakai untuk pembukuan.
+
+### Posting stok
+
+Kode ada di `apps/api/src/modules/inventory/`. Tabel stok hanya ditulis `StockPostingService`:
+
+- `post` memeriksa aturan, mengubah saldo dan nilai rata-rata, menulis ledger, dan membuat jurnalnya dalam satu transaksi.
+- `reverse` membalik transaksi seluruhnya atau sebagian, dengan nilai asalnya.
+- Hak user atas BU diperiksa pemanggil, karena transfer dan approval bisa menyentuh BU lain.
+
+Test modul yang memakai stok cukup memanggil `stockFixture()` dari `test/support/stock-fixture.ts`. Akhiri dengan `expectReconciled()`: ledger, nilai, dan akun persediaan di GL harus selalu sama.
 
 ### Halaman web
 

@@ -1,0 +1,57 @@
+import Typography from '@mui/material/Typography';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { AccessDenied } from '@/components/access-denied';
+import { DataTable } from '@/components/data-table';
+import { FactList } from '@/components/fact-list';
+import { PageHeader } from '@/components/page-header';
+import { can, requireUser } from '@/features/auth/current-user';
+import { LotChip } from '@/features/stock/lot-chip';
+import { LotStatusForm } from '@/features/stock/lot-status-form';
+import { formatDateTime, formatDecimal } from '@/lib/format';
+import { serverApi } from '@/lib/server-api';
+
+export const metadata: Metadata = { title: 'Lot' };
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser();
+  if (!can(user, 'stock.read')) return <AccessDenied />;
+
+  const { id } = await params;
+  const api = await serverApi();
+  const { data: lot, response } = await api.GET('/api/v1/lots/{id}', { params: { path: { id } } });
+  if (response.status === 404 || response.status === 400) notFound();
+  if (!lot) throw new Error('Gagal memuat lot');
+
+  return (
+    <>
+      <PageHeader
+        title={`Lot ${lot.lotNo}`}
+        action={can(user, 'lot-quality.update') && <LotStatusForm lot={lot} />}
+      />
+      <FactList
+        facts={[
+          ['Status mutu', <LotChip key="status" status={lot.qualityStatus} />],
+          ['Item', `${lot.item.code} ${lot.item.name}`],
+          ['Saldo', `${formatDecimal(lot.qtyOnHand)} ${lot.item.uom}`],
+          ['Dibuat', formatDateTime(lot.createdAt)],
+        ]}
+      />
+      <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+        Riwayat status
+      </Typography>
+      <DataTable
+        rows={lot.history.map((change, index) => ({ ...change, index }))}
+        rowKey={(row) => String(row.index)}
+        emptyText="Status belum pernah diubah."
+        columns={[
+          { header: 'Waktu', render: (row) => formatDateTime(row.createdAt) },
+          { header: 'Dari', render: (row) => <LotChip status={row.oldStatus} /> },
+          { header: 'Menjadi', render: (row) => <LotChip status={row.newStatus} /> },
+          { header: 'Oleh', render: (row) => row.changedBy },
+          { header: 'Catatan', render: (row) => row.note ?? '-' },
+        ]}
+      />
+    </>
+  );
+}

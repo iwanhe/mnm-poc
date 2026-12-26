@@ -40,6 +40,7 @@ import {
   UpdateItemDto,
 } from './items.dto.js';
 import { assertLotRule, erpCodeUnique, ItemsService } from './items.service.js';
+import { assertNoStock } from '../master-data/stock-guard.js';
 
 const reference = { select: { id: true, code: true, name: true } } as const;
 
@@ -132,6 +133,14 @@ export class ItemsController {
     assertLotRule(changes);
     return this.db.run(ctx, async (tx) => {
       await this.records.lock(tx, 'item', id, version);
+      const item = await tx.item.findUniqueOrThrow({ where: { id } });
+      const rulesChanged =
+        item.stockable !== changes.stockable || item.lotControl !== changes.lotControl;
+      if (rulesChanged && (await tx.stockLedger.count({ where: { itemId: id } }))) {
+        throw stillInUse(
+          'Pengaturan stok dan lot tidak bisa diubah karena item ini sudah punya transaksi stok',
+        );
+      }
       await this.records.update(tx, ctx, 'item', id, { ...changes }, (data) =>
         erpCodeUnique(() => tx.item.update({ where: { id }, data })),
       );
@@ -152,6 +161,8 @@ export class ItemsController {
         await this.records.requireActive(tx, 'uom', uomId);
       } else if (await tx.uomConversion.count({ where: { itemId: id, active: true } })) {
         throw stillInUse('Item ini masih punya konversi satuan khusus yang aktif');
+      } else {
+        await assertNoStock(tx, { itemId: id }, 'Item ini masih punya stok');
       }
       await this.records.setActive(tx, ctx, 'item', id, active);
     });

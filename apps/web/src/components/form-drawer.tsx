@@ -36,8 +36,9 @@ export type FormField =
     })
   | (BaseField & { type: 'select'; value: string; options: Option[]; required?: boolean })
   | (BaseField & { type: 'switch'; value: boolean })
+  | (BaseField & { type: 'date'; value: string; required?: boolean; min?: string; max?: string })
   /** Mencari item aktif di server; nilainya id item, atau kosong. */
-  | (BaseField & { type: 'item' })
+  | (BaseField & { type: 'item'; stockable?: boolean })
   /** Hanya ditampilkan, tidak dikirim. */
   | (BaseField & { type: 'fixed'; value: string });
 
@@ -52,13 +53,15 @@ export interface FormValues {
 
 interface Props {
   title: string;
+  /** Penjelasan singkat di atas isian. */
+  note?: string;
   fields: FormField[];
   save: (values: FormValues) => Promise<Outcome<unknown>>;
   onClose: () => void;
 }
 
 /** Form tambah dan ubah yang terbuka di sisi kanan. Data halaman dimuat ulang saat ditutup. */
-export function FormDrawer({ title, fields, save, onClose }: Props) {
+export function FormDrawer({ title, note, fields, save, onClose }: Props) {
   const router = useRouter();
   const titleId = useId();
   const [problem, setProblem] = useState<{ message: string; fields: Record<string, string> }>();
@@ -107,6 +110,7 @@ export function FormDrawer({ title, fields, save, onClose }: Props) {
         <Typography id={titleId} component="h2" variant="h6">
           {title}
         </Typography>
+        {note && <Typography variant="body2">{note}</Typography>}
         {problem && <Alert severity="error">{problem.message}</Alert>}
         {fields.map((field) => (
           <Field key={field.name} field={field} problem={problem?.fields[field.name]} />
@@ -141,7 +145,31 @@ function Field({ field, problem }: { field: FormField; problem: string | undefin
         />
       );
     case 'item':
-      return <ItemPicker name={name} label={label} helperText={helperText} error={error} />;
+      return (
+        <ItemPicker
+          name={name}
+          label={label}
+          helperText={helperText}
+          error={error}
+          stockable={field.stockable}
+        />
+      );
+    case 'date':
+      return (
+        <TextField
+          type="date"
+          name={name}
+          label={label}
+          defaultValue={field.value}
+          required={field.required ?? false}
+          error={error}
+          helperText={helperText}
+          slotProps={{
+            inputLabel: { shrink: true },
+            htmlInput: { min: field.min, max: field.max },
+          }}
+        />
+      );
     case 'switch':
       return (
         <div>

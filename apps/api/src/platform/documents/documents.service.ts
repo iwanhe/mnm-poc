@@ -6,10 +6,11 @@ import type { Tx } from '../db/db.service.js';
 import { constantSql, sql } from '../db/sql.js';
 import { type DocType, NumberingService } from '../numbering/numbering.service.js';
 
-/** Tabel header setiap jenis dokumen. Semuanya punya kolom `status` dan `version`. */
+/** Tabel yang dikunci dengan kolom `version`. */
 const TABLES = {
   item_request: 'mdm.item_request',
   customer_request: 'mdm.customer_request',
+  item_lot: 'inventory.item_lot',
 } as const;
 
 export type DocumentTable = keyof typeof TABLES;

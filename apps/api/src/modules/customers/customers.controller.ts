@@ -14,6 +14,7 @@ import { MasterRecords, matching, pageOf } from '../master-data/master-records.s
 import { SetActiveDto } from '../master-data/organization.dto.js';
 import { CreateCustomerDto, CustomerPageDto, UpdateCustomerDto } from './customers.dto.js';
 import { customerData, CustomersService } from './customers.service.js';
+import { assertNoStock } from '../master-data/stock-guard.js';
 
 @ApiTags('customers')
 @Controller('customers')
@@ -67,6 +68,8 @@ export class CustomersController {
       if (active) {
         const { paymentTermId } = await tx.customer.findUniqueOrThrow({ where: { id } });
         await this.records.requireActive(tx, 'payment_term', paymentTermId);
+      } else {
+        await assertNoStock(tx, { ownerCustomerId: id }, 'Customer ini masih punya stok titipan');
       }
       await this.records.setActive(tx, ctx, 'customer', id, active);
     });
