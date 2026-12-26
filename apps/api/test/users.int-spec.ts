@@ -1,0 +1,342 @@
+import type { INestApplication } from '@nestjs/common';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
+import { Client } from 'pg';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { createFirstAdmin } from '../scripts/create-first-admin.ts';
+import { createOpenApiDocument } from '../src/app.setup.js';
+import { hashPassword } from '../src/platform/auth/password.js';
+import { ROLE_CODES, type RoleCode } from '../src/platform/auth/roles.js';
+import { loadConfig } from '../src/platform/config/app-config.js';
+import { startTestApp, WEB_ORIGIN } from './support/test-app.ts';
+import { createTestDatabase } from './support/test-database.ts';
+
+const { organizationId } = loadConfig({});
+
+let admin: Client;
+let app: INestApplication<Server>;
+let passwordHash: string;
+let bu: Record<'PRT' | 'ENG' | 'LEM', string>;
+let root: { id: string; cookie: string };
+
+beforeAll(async () => {
+  const db = await createTestDatabase();
+  await createFirstAdmin(db.migration, {
+    organizationId,
+    organizationCode: 'MNM',
+    organizationName: 'Organisasi Uji',
+    username: 'admin',
+    displayName: 'Admin Uji',
+  });
+  passwordHash = await hashPassword('kopi pagi di gudang');
+  admin = new Client({ connectionString: db.admin });
+  await admin.connect();
+  const { rows } = await admin.query('select code, id from core.business_unit');
+  bu = Object.fromEntries(rows.map((row) => [row.code, row.id])) as typeof bu;
+  app = await startTestApp(db.app);
+});
+
+afterAll(async () => {
+  await app?.close();
+  await admin?.end();
+});
+
+beforeEach(async () => {
+  await admin.query('truncate audit.event, core.session, core.app_user cascade');
+  root = await signedIn('root', ['SYSTEM_ADMIN']);
+});
+
+/** User beserta sesinya, dibuat langsung di database. */
+async function signedIn(username: string, roles: RoleCode[], buIds: string[] = []) {
+  const { rows } = await admin.query<{ id: string }>(
+    `insert into core.app_user
+       (organization_id, username, display_name, password_hash, must_change_password)
+     values ($1, $2, $2, $3, false) returning id`,
+    [organizationId, username, passwordHash],
+  );
+  const id = rows[0]!.id;
+  await admin.query(
+    `insert into core.user_role (organization_id, user_id, role_code) select $1, $2, unnest($3::text[])`,
+    [organizationId, id, roles],
+  );
+  await admin.query(
+    `insert into core.user_bu_scope (organization_id, user_id, business_unit_id)
+     select $1, $2, unnest($3::uuid[])`,
+    [organizationId, id, buIds],
+  );
+  const token = randomBytes(32).toString('base64url');
+  await admin.query(
+    `insert into core.session (organization_id, user_id, token_hash, expires_at)
+     values ($1, $2, $3, now() + interval '1 hour')`,
+    [organizationId, id, createHash('sha256').update(token).digest()],
+  );
+  return { id, cookie: `mbms_session=${token}` };
+}
+
+type Method = 'get' | 'post' | 'put';
+const call = (cookie: string, method: Method, path: string, body?: object) =>
+  request(app.getHttpServer())
+    [method](`/api/v1/${path}`)
+    .set('Origin', WEB_ORIGIN)
+    .set('Cookie', cookie)
+    .send(body);
+
+const newUser = {
+  username: 'siti',
+  displayName: 'Siti Uji',
+  roles: ['WAREHOUSE'],
+  get businessUnitIds() {
+    return [bu.PRT];
+  },
+};
+const listed = async (username: string) => {
+  const { body } = await call(root.cookie, 'get', `users?search=${username}`).expect(200);
+  return body.items[0];
+};
+
+describe('matriks role x endpoint', () => {
+  // Endpoint baru wajib ditambahkan di sini; test gagal bila ada yang belum terdaftar.
+  const ALLOWED: Record<string, readonly RoleCode[]> = {
+    'get /api/v1/business-units': ROLE_CODES,
+    'get /api/v1/users': ['SYSTEM_ADMIN', 'AUDITOR'],
+    'post /api/v1/users': ['SYSTEM_ADMIN'],
+    'get /api/v1/users/form-options': ['SYSTEM_ADMIN'],
+    'put /api/v1/users/{id}': ['SYSTEM_ADMIN'],
+    'post /api/v1/users/{id}/activate': ['SYSTEM_ADMIN'],
+    'post /api/v1/users/{id}/deactivate': ['SYSTEM_ADMIN'],
+    'post /api/v1/users/{id}/reset-password': ['SYSTEM_ADMIN'],
+  };
+  const OWN_ACCOUNT_OR_PUBLIC = /\/(auth|health)\//;
+
+  it('setiap endpoint hanya terbuka untuk role yang terdaftar', async () => {
+    const endpoints = Object.entries(createOpenApiDocument(app).paths)
+      .flatMap(([path, methods]) => Object.keys(methods).map((method) => `${method} ${path}`))
+      .filter((endpoint) => !OWN_ACCOUNT_OR_PUBLIC.test(endpoint));
+    expect(endpoints.sort()).toEqual(Object.keys(ALLOWED).sort());
+
+    for (const role of ROLE_CODES) {
+      const { cookie } = await signedIn(`uji-${role.toLowerCase().replaceAll('_', '-')}`, [role]);
+      for (const endpoint of endpoints) {
+        const [method, path] = endpoint.split(' ') as [Method, string];
+        const target = path.replace('/api/v1/', '').replace('{id}', randomUUID());
+        const { status, body } = await call(cookie, method, target, {});
+        const denied = status === 403 && body.code === 'PERMISSION_DENIED';
+        expect({ role, endpoint, denied }).toEqual({
+          role,
+          endpoint,
+          denied: !ALLOWED[endpoint]!.includes(role),
+        });
+      }
+    }
+  });
+
+  it('daftar role di database sama dengan di kode', async () => {
+    const { rows } = await admin.query(
+      `select pg_get_constraintdef(oid) as def from pg_constraint where conname = 'user_role_code_ck'`,
+    );
+    const codes = [...rows[0].def.matchAll(/'([A-Z_]+)'/g)].map((match) => match[1]);
+    expect(codes.sort()).toEqual([...ROLE_CODES].sort());
+  });
+});
+
+describe('lingkup BU', () => {
+  it.each<[RoleCode, ('PRT' | 'LEM')[], string[]]>([
+    ['WAREHOUSE', ['LEM', 'PRT'], ['LEM', 'PRT']],
+    ['WAREHOUSE', [], []],
+    ['DIRECTOR', [], ['ENG', 'LEM', 'PRT']],
+    ['AUDITOR', [], ['ENG', 'LEM', 'PRT']],
+    ['SYSTEM_ADMIN', [], []],
+  ])('%s dengan penugasan %j membaca %j', async (role, assigned, expected) => {
+    const { cookie } = await signedIn(
+      'budi',
+      [role],
+      assigned.map((code) => bu[code]),
+    );
+    const { body } = await call(cookie, 'get', 'business-units').expect(200);
+    expect(body.map((unit: { code: string }) => unit.code)).toEqual(expected);
+  });
+
+  it('perubahan role dan BU langsung berlaku di sesi yang sedang berjalan', async () => {
+    const budi = await signedIn('budi', ['WAREHOUSE'], [bu.PRT]);
+    await call(root.cookie, 'put', `users/${budi.id}`, {
+      displayName: 'Budi',
+      roles: ['AUDITOR'],
+      businessUnitIds: [],
+      version: 1,
+    }).expect(204);
+    const { body } = await call(budi.cookie, 'get', 'business-units').expect(200);
+    expect(body).toHaveLength(3);
+    await call(budi.cookie, 'get', 'users').expect(200);
+  });
+});
+
+describe('kelola user', () => {
+  it('user baru bisa login dengan password sementara dan wajib menggantinya', async () => {
+    const { body } = await call(root.cookie, 'post', 'users', newUser).expect(201);
+    const response = await call('', 'post', 'auth/login', {
+      username: 'siti',
+      password: body.temporaryPassword,
+    }).expect(204);
+    const cookie = response.get('Set-Cookie')![0]!.split(';')[0]!;
+    const denied = await call(cookie, 'get', 'business-units').expect(403);
+    expect(denied.body.code).toBe('PASSWORD_CHANGE_REQUIRED');
+
+    expect(await listed('SITI')).toMatchObject({
+      username: 'siti',
+      displayName: 'Siti Uji',
+      active: true,
+      roles: [{ code: 'WAREHOUSE', name: 'Gudang' }],
+      businessUnits: [{ code: 'PRT' }],
+    });
+  });
+
+  it('mencatat siapa mengubah apa, tanpa password', async () => {
+    const { body } = await call(root.cookie, 'post', 'users', newUser).expect(201);
+    const { id, version } = await listed('siti');
+    await call(root.cookie, 'put', `users/${id}`, {
+      displayName: 'Siti',
+      roles: ['PPIC'],
+      businessUnitIds: [bu.LEM],
+      version,
+    }).expect(204);
+
+    const { rows } = await admin.query(
+      `select action, actor_user_id, entity_id, details, ip from audit.event order by id`,
+    );
+    expect(rows).toMatchObject([
+      { action: 'user.created', actor_user_id: root.id, entity_id: id },
+      {
+        action: 'user.updated',
+        actor_user_id: root.id,
+        entity_id: id,
+        details: {
+          before: { roles: ['WAREHOUSE'], businessUnitIds: [bu.PRT] },
+          after: { roles: ['PPIC'], businessUnitIds: [bu.LEM] },
+        },
+      },
+    ]);
+    expect(rows[0].ip).toBeTruthy();
+    expect(JSON.stringify(rows)).not.toContain(body.temporaryPassword);
+  });
+
+  it('menolak username yang sudah dipakai, juga bila dibuat bersamaan', async () => {
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, () => call(root.cookie, 'post', 'users', newUser)),
+    );
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 409, 409, 409, 409]);
+  });
+
+  it.each([
+    ['admin digabung role lain', { roles: ['SYSTEM_ADMIN', 'FINANCE'] }],
+    ['auditor digabung role lain', { roles: ['AUDITOR', 'FINANCE'] }],
+    ['tanpa role', { roles: [] }],
+    ['tanpa BU', { businessUnitIds: [] }],
+    ['BU tidak dikenal', { businessUnitIds: [randomUUID()] }],
+    ['role tidak dikenal', { roles: ['SUPERUSER'] }],
+    ['username tidak sah', { username: 'si ti' }],
+    ['field tambahan', { active: false }],
+  ])('menolak data tidak sah: %s', async (_, change) => {
+    await call(root.cookie, 'post', 'users', {
+      ...newUser,
+      businessUnitIds: [bu.PRT],
+      ...change,
+    }).expect(400);
+    expect(await listed('siti')).toBeUndefined();
+  });
+
+  it('nonaktif dan reset password langsung mengakhiri sesi', async () => {
+    const budi = await signedIn('budi', ['WAREHOUSE'], [bu.PRT]);
+    await call(root.cookie, 'post', `users/${budi.id}/deactivate`, { version: 1 }).expect(204);
+    await call(budi.cookie, 'get', 'auth/me').expect(401);
+    await call(root.cookie, 'post', `users/${budi.id}/activate`, { version: 2 }).expect(204);
+    await call(budi.cookie, 'get', 'auth/me').expect(401);
+
+    const siti = await signedIn('siti', ['WAREHOUSE'], [bu.PRT]);
+    await call(root.cookie, 'post', `users/${siti.id}/reset-password`, { version: 1 }).expect(200);
+    await call(siti.cookie, 'get', 'auth/me').expect(401);
+  });
+
+  it('reset password membuka akun yang terkunci', async () => {
+    const budi = await signedIn('budi', ['WAREHOUSE'], [bu.PRT]);
+    await admin.query(
+      `update core.app_user set failed_login_count = 5, locked_until = now() + interval '9 minutes'
+        where id = $1`,
+      [budi.id],
+    );
+    const { body } = await call(root.cookie, 'post', `users/${budi.id}/reset-password`, {
+      version: 1,
+    }).expect(200);
+    await call('', 'post', 'auth/login', {
+      username: 'budi',
+      password: body.temporaryPassword,
+    }).expect(204);
+  });
+
+  it('menolak perubahan dari data yang sudah usang', async () => {
+    const budi = await signedIn('budi', ['WAREHOUSE'], [bu.PRT]);
+    const responses = await Promise.all(
+      ['PPIC', 'QC', 'SALES'].map((role) =>
+        call(root.cookie, 'put', `users/${budi.id}`, {
+          displayName: 'Budi',
+          roles: [role],
+          businessUnitIds: [bu.PRT],
+          version: 1,
+        }),
+      ),
+    );
+    expect(responses.map((response) => response.status).sort()).toEqual([204, 409, 409]);
+    expect((await listed('budi')).roles).toHaveLength(1);
+  });
+
+  it('user yang mengganti password sendiri tidak menggagalkan perubahan oleh admin', async () => {
+    const budi = await signedIn('budi', ['WAREHOUSE'], [bu.PRT]);
+    await call(budi.cookie, 'post', 'auth/change-password', {
+      currentPassword: 'kopi pagi di gudang',
+      newPassword: 'teh sore di kantor',
+    }).expect(204);
+    await call(root.cookie, 'put', `users/${budi.id}`, {
+      displayName: 'Budi',
+      roles: ['PPIC'],
+      businessUnitIds: [bu.PRT],
+      version: 1,
+    }).expect(204);
+  });
+
+  it('admin tidak bisa mengubah akunnya sendiri', async () => {
+    const change = { displayName: 'x', roles: ['DIRECTOR'], businessUnitIds: [], version: 1 };
+    for (const [method, path, body] of [
+      ['put', `users/${root.id}`, change],
+      ['post', `users/${root.id}/deactivate`, { version: 1 }],
+      ['post', `users/${root.id}/reset-password`, { version: 1 }],
+    ] as const) {
+      const response = await call(root.cookie, method, path, body).expect(403);
+      expect(response.body.code).toBe('OWN_ACCOUNT');
+    }
+  });
+
+  it('dua admin yang saling menonaktifkan tetap menyisakan satu admin aktif', async () => {
+    for (let round = 0; round < 5; round++) {
+      await admin.query('truncate audit.event, core.session, core.app_user cascade');
+      const [first, second] = [
+        await signedIn('admin-1', ['SYSTEM_ADMIN']),
+        await signedIn('admin-2', ['SYSTEM_ADMIN']),
+      ];
+      await Promise.all([
+        call(first.cookie, 'post', `users/${second.id}/deactivate`, { version: 1 }),
+        call(second.cookie, 'post', `users/${first.id}/deactivate`, { version: 1 }),
+      ]);
+      const { rows } = await admin.query('select username from core.app_user where active');
+      expect(rows).toHaveLength(1);
+    }
+  });
+
+  it('daftar dibagi per halaman dan menampilkan jumlah semuanya', async () => {
+    for (const name of ['ani', 'budi', 'cici']) await signedIn(name, ['DIRECTOR']);
+    const { body } = await call(root.cookie, 'get', 'users?page=2&pageSize=2').expect(200);
+    expect(body.total).toBe(4);
+    expect(body.items.map((user: { username: string }) => user.username)).toEqual(['cici', 'root']);
+    await call(root.cookie, 'get', 'users?pageSize=1000').expect(400);
+    await call(root.cookie, 'get', 'users?page=0').expect(400);
+  });
+});

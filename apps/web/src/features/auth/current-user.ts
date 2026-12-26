@@ -5,6 +5,11 @@ import { cache } from 'react';
 import { serverApi } from '@/lib/server-api';
 
 export type CurrentUser = components['schemas']['CurrentUserDto'];
+export type Permission = components['schemas']['Permission'];
+
+/** Hanya untuk menampilkan menu dan tombol. Yang menolak akses adalah API. */
+export const can = (user: CurrentUser, permission: Permission) =>
+  user.permissions.includes(permission);
 
 /** User yang sedang login, atau null. Satu request ke API per halaman. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {

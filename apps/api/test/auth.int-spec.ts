@@ -44,7 +44,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await admin.query('truncate audit.event, core.session, core.app_user');
+  await admin.query('truncate audit.event, core.session, core.app_user cascade');
   const { rows } = await admin.query<{ id: string }>(
     `insert into core.app_user
        (organization_id, username, display_name, password_hash, must_change_password)
@@ -91,6 +91,8 @@ describe('login dan sesi', () => {
       username: 'budi',
       displayName: 'Budi Uji',
       mustChangePassword: false,
+      roles: [],
+      permissions: [],
     });
     expect(await auditActions()).toEqual(['auth.login.succeeded']);
   });
@@ -236,7 +238,7 @@ describe('perlindungan bawaan', () => {
   it('semua endpoint menolak request tanpa sesi, kecuali yang sengaja dibuka', async () => {
     const open: string[] = [];
     for (const [path, methods] of Object.entries(createOpenApiDocument(app).paths)) {
-      for (const method of Object.keys(methods) as ('get' | 'post')[]) {
+      for (const method of Object.keys(methods) as ('get' | 'post' | 'put')[]) {
         const response = await request(app.getHttpServer())
           [method](path)
           .set('Origin', WEB_ORIGIN)
@@ -274,7 +276,7 @@ describe('perlindungan bawaan', () => {
 
 describe('admin pertama', () => {
   it('wajib ganti password sebelum memakai endpoint lain, dan hanya bisa dibuat sekali', async () => {
-    await admin.query('truncate audit.event, core.session, core.app_user');
+    await admin.query('truncate audit.event, core.session, core.app_user cascade');
     const attempts = await Promise.allSettled(
       Array.from({ length: 3 }, () => createFirstAdmin(db.migration, firstAdmin)),
     );
@@ -284,6 +286,10 @@ describe('admin pertama', () => {
 
     const response = await login(created[0]!.value, 'admin').expect(204);
     const { body } = await me(cookieOf(response).split(';')[0]).expect(200);
-    expect(body).toMatchObject({ username: 'admin', mustChangePassword: true });
+    expect(body).toMatchObject({
+      username: 'admin',
+      mustChangePassword: true,
+      roles: [{ code: 'SYSTEM_ADMIN', name: 'Admin Sistem' }],
+    });
   });
 });

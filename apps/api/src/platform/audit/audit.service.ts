@@ -10,7 +10,6 @@ export interface AuditRecord {
   entityId?: string | undefined;
   /** Jangan pernah berisi password, token, atau hash. */
   details?: Prisma.InputJsonObject;
-  ip?: string | undefined;
 }
 
 @Injectable()
@@ -22,6 +21,7 @@ export class AuditService {
         ...record,
         organizationId: ctx.organizationId,
         correlationId: ctx.correlationId,
+        ip: ctx.ip,
       },
     });
   }

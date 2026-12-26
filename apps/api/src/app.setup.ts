@@ -6,11 +6,11 @@ import { requestContext } from './platform/http/request-context.js';
 
 /** Konfigurasi yang harus sama di server, test, dan generator OpenAPI. */
 export function configureApp(app: INestApplication): void {
-  const { trustProxy } = app.get<AppConfig>(APP_CONFIG);
+  const { trustProxy, organizationId } = app.get<AppConfig>(APP_CONFIG);
   app.getHttpAdapter().getInstance().set('trust proxy', trustProxy);
   app.setGlobalPrefix('api/v1');
   app.use(helmet());
-  app.use(requestContext);
+  app.use(requestContext(organizationId));
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
   );

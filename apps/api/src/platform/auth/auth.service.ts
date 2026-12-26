@@ -8,7 +8,6 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service.js';
-import { APP_CONFIG, type AppConfig } from '../config/app-config.js';
 import type { TenantContext } from '../db/actor-context.js';
 import { DbService, type Tx } from '../db/db.service.js';
 import {
@@ -20,11 +19,6 @@ import {
 import type { AuthenticatedUser } from './auth.types.js';
 import { hashPassword, passwordProblem, verifyPassword } from './password.js';
 import { SessionService } from './session.service.js';
-
-export interface RequestOrigin {
-  ip: string | undefined;
-  correlationId: string;
-}
 
 interface Attempt {
   id: string;
@@ -42,19 +36,17 @@ export class AuthService implements OnModuleInit {
     @Inject(DbService) private readonly db: DbService,
     @Inject(SessionService) private readonly sessions: SessionService,
     @Inject(AuditService) private readonly audit: AuditService,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async onModuleInit(): Promise<void> {
     this.decoyHash = await hashPassword('dipakai saat username tidak dikenal');
   }
 
-  async login(username: string, password: string, origin: RequestOrigin): Promise<string> {
-    const ctx = this.context(origin);
+  async login(username: string, password: string, ctx: TenantContext): Promise<string> {
     const name = username.trim().toLowerCase();
 
     const attempt = await this.db.run(ctx, async (tx) => {
-      await this.rejectBusyIp(tx, origin.ip);
+      await this.rejectBusyIp(tx, ctx.ip);
       return this.reserveAttempt(tx, { username: name });
     });
 
@@ -62,7 +54,7 @@ export class AuthService implements OnModuleInit {
     // prosesnya tidak membocorkan username mana yang terdaftar.
     const matches = await verifyPassword(password, attempt?.passwordHash ?? this.decoyHash);
     if (!attempt || !matches) {
-      await this.db.run(ctx, (tx) => this.recordFailure(tx, ctx, name, attempt, origin.ip));
+      await this.db.run(ctx, (tx) => this.recordFailure(tx, ctx, name, attempt));
       throw invalidCredentials();
     }
 
@@ -79,20 +71,17 @@ export class AuthService implements OnModuleInit {
       await this.audit.record(tx, ctx, {
         action: 'auth.login.succeeded',
         actorUserId: attempt.id,
-        ip: origin.ip,
       });
       return token;
     });
   }
 
-  async logout(user: AuthenticatedUser, origin: RequestOrigin): Promise<void> {
-    const ctx = this.context(origin);
+  async logout(user: AuthenticatedUser, ctx: TenantContext): Promise<void> {
     await this.db.run(ctx, async (tx) => {
       await this.sessions.revoke(tx, user.sessionId);
       await this.audit.record(tx, ctx, {
         action: 'auth.logout',
         actorUserId: user.userId,
-        ip: origin.ip,
       });
     });
   }
@@ -102,7 +91,7 @@ export class AuthService implements OnModuleInit {
     user: AuthenticatedUser,
     currentPassword: string,
     newPassword: string,
-    origin: RequestOrigin,
+    ctx: TenantContext,
   ): Promise<string> {
     const problem =
       currentPassword === newPassword
@@ -110,7 +99,6 @@ export class AuthService implements OnModuleInit {
         : passwordProblem(newPassword, user.username);
     if (problem) throw new BadRequestException({ code: 'PASSWORD_REJECTED', message: problem });
 
-    const ctx = this.context(origin);
     // Memakai batas percobaan yang sama dengan login, supaya sesi curian tidak bisa
     // dipakai menebak password tanpa batas.
     const attempt = await this.db.run(ctx, (tx) => this.reserveAttempt(tx, { id: user.userId }));
@@ -120,7 +108,6 @@ export class AuthService implements OnModuleInit {
         this.audit.record(tx, ctx, {
           action: 'auth.password.change_failed',
           actorUserId: user.userId,
-          ip: origin.ip,
         }),
       );
       throw new BadRequestException({
@@ -138,7 +125,6 @@ export class AuthService implements OnModuleInit {
           mustChangePassword: false,
           failedLoginCount: 0,
           lockedUntil: null,
-          version: { increment: 1 },
         },
       });
       if (count === 0) throw invalidCredentials();
@@ -148,14 +134,9 @@ export class AuthService implements OnModuleInit {
       await this.audit.record(tx, ctx, {
         action: 'auth.password.changed',
         actorUserId: user.userId,
-        ip: origin.ip,
       });
       return token;
     });
-  }
-
-  private context(origin: RequestOrigin): TenantContext {
-    return { organizationId: this.config.organizationId, correlationId: origin.correlationId };
   }
 
   /**
@@ -203,7 +184,6 @@ export class AuthService implements OnModuleInit {
     ctx: TenantContext,
     username: string,
     attempt: Attempt | undefined,
-    ip: string | undefined,
   ): Promise<void> {
     const user = await tx.appUser.findFirst({ where: { username }, select: { id: true } });
     await this.audit.record(tx, ctx, {
@@ -212,7 +192,6 @@ export class AuthService implements OnModuleInit {
       entityId: user?.id,
       // Username yang tidak dikenal tidak dicatat: bisa jadi itu password yang salah ketik kolom.
       details: { reason: attempt ? 'password' : user ? 'locked_or_inactive' : 'unknown_user' },
-      ip,
     });
   }
 }
