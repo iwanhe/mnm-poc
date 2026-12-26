@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo) dan langkah 2 (role, migrasi, RLS). Modul bisnis belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), dan langkah 3 (`DbService`). Modul bisnis belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -169,21 +169,21 @@ run<T>(ctx: ActorContext, fn: (tx: Prisma.TransactionClient) => Promise<T>): Pro
 
 2. `run` membuka transaksi interaktif, lalu memanggil `select set_config('app.organization_id', $1, true)` sebagai query pertama. Argumen `true` membuat nilainya hilang saat transaksi selesai, jadi aman dengan connection pool.
 3. Jangan ekspor `PrismaClient` ke modul bisnis. Tambahkan aturan ESLint `no-restricted-imports` untuk menjaganya.
-4. Ulangi transaksi otomatis maksimal 3 kali hanya untuk SQLSTATE `40P01` (deadlock) dan `40001` (serialization).
+4. Jalankan transaksi maksimal 3 kali secara otomatis, hanya untuk SQLSTATE `40P01` (deadlock) dan `40001` (serialization).
 
 **Selesai bila** 200 transaksi paralel dari dua organisasi tidak pernah saling melihat data.
 
 ### Langkah 4. Login, role, dan lingkup BU
 
 1. Tabel `core.organization` dan `business_unit` sudah dibuat di langkah 2. Tambahkan `app_user`, `role`, `permission`, `role_permission`, `user_role`, `user_bu_scope`, `session`.
-2. Pakai sesi server-side: password di-hash Argon2id, token sesi acak yang disimpan dalam bentuk hash, cookie `HttpOnly; Secure; SameSite=Lax`.
+2. Login memakai username dan password sendiri (diputuskan 26 Desember 2026), dengan sesi server-side: password di-hash Argon2id, token sesi acak yang disimpan dalam bentuk hash, cookie `HttpOnly; Secure; SameSite=Lax`.
 3. Layani web dan API dari satu origin lewat reverse proxy, sehingga token tidak pernah menyentuh JavaScript. Tolak request pengubah data yang header `Origin`-nya tidak dikenal.
 4. Pasang guard global yang menolak secara default. Endpoint terbuka hanya bila diberi `@Public()` atau `@RequirePermission('inventory.stock.post')`.
 5. Buat 11 role R1 (System Admin, Sales, Printing Manager, Production Operator, Project Manager, Engineering Manager, Procurement, Warehouse, Finance, Director, Auditor) ditambah role FRS yang belum tercakup: Master Data, PPIC, QC, Dept Supervisor, Dept User.
 6. Buat admin pertama lewat `pnpm --filter api cli create-admin`, yang menolak jalan bila admin sudah ada.
 7. Batasi percobaan login per akun dan per IP, dan catat login gagal ke audit.
 
-Bila kantor sudah punya identity provider, ganti butir 2 dengan OIDC; guard dan permission tidak berubah.
+Bila nanti beralih ke SSO kantor, ganti butir 2 dengan OIDC; guard dan permission tidak berubah.
 
 **Selesai bila** test matriks role × endpoint mencakup seluruh REQ-3.1 s.d. REQ-3.11, termasuk kasus yang harus ditolak.
 

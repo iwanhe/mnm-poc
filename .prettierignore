@@ -20,3 +20,4 @@ dist
 next-env.d.ts
 packages/api-client/openapi.json
 packages/api-client/src/schema.d.ts
+apps/api/src/generated

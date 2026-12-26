@@ -6,7 +6,7 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { Pool } from 'pg';
+import { DbService } from '../db/db.service.js';
 
 export class HealthDto {
   @ApiProperty({ enum: ['ok'] })
@@ -18,7 +18,7 @@ export class HealthDto {
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);
 
-  constructor(@Inject(Pool) private readonly pool: Pool) {}
+  constructor(@Inject(DbService) private readonly db: DbService) {}
 
   @Get('live')
   @ApiOperation({ operationId: 'getLiveness', summary: 'Proses API berjalan' })
@@ -33,7 +33,7 @@ export class HealthController {
   @ApiServiceUnavailableResponse({ description: 'Database tidak bisa dihubungi' })
   async ready(): Promise<HealthDto> {
     try {
-      await this.pool.query('select 1');
+      await this.db.ping();
     } catch (error) {
       // Detail koneksi hanya untuk log, tidak dikirim ke klien.
       this.logger.error(error instanceof Error ? error.message : String(error));

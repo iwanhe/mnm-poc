@@ -1,30 +1,33 @@
 import { Global, Inject, Logger, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { Pool } from 'pg';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../../generated/prisma/client.js';
 import { APP_CONFIG, type AppConfig } from '../config/app-config.js';
+import { DbService } from './db.service.js';
 
+/** Hanya mengekspor DbService. PrismaClient sengaja tidak bisa di-inject modul lain. */
 @Global()
 @Module({
   providers: [
     {
-      provide: Pool,
+      provide: PrismaClient,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) => {
-        const pool = new Pool({
-          connectionString: config.databaseUrl,
-          connectionTimeoutMillis: 2_000,
-        });
-        // Tanpa handler ini, koneksi idle yang diputus server mematikan proses.
-        pool.on('error', (error) => new Logger('Database').error(error.message));
-        return pool;
+        const logger = new Logger('Database');
+        const adapter = new PrismaPg(
+          { connectionString: config.databaseUrl, connectionTimeoutMillis: 2_000, max: 10 },
+          { onPoolError: (error) => logger.error(error.message) },
+        );
+        return new PrismaClient({ adapter });
       },
     },
+    DbService,
   ],
-  exports: [Pool],
+  exports: [DbService],
 })
 export class DatabaseModule implements OnApplicationShutdown {
-  constructor(@Inject(Pool) private readonly pool: Pool) {}
+  constructor(@Inject(PrismaClient) private readonly prisma: PrismaClient) {}
 
   async onApplicationShutdown(): Promise<void> {
-    await this.pool.end();
+    await this.prisma.$disconnect();
   }
 }

@@ -9,6 +9,7 @@ coverage/
 .turbo/
 *.tsbuildinfo
 next-env.d.ts
+apps/api/src/generated/
 
 # Artefak APEX yang memang di-commit
 !/dist/
