@@ -73,6 +73,8 @@ export interface StockPosting {
   txnDate: string;
   source?: StockSource;
   moves: StockMove[];
+  /** Stoknya sudah dipesan dokumen ini lewat ReservationService, dan pesanannya ikut terpakai. */
+  reserved?: boolean;
 }
 
 export interface PostedStock {

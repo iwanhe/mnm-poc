@@ -72,6 +72,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
             align: 'right',
             render: (row) => `${formatDecimal(row.qtyOnHand)} ${row.item.uom}`,
           },
+          {
+            header: 'Tersedia',
+            align: 'right',
+            render: (row) => formatDecimal(row.qtyAvailable),
+          },
         ]}
         actions={
           forms

@@ -29,29 +29,14 @@ import {
 } from './stock.dto.js';
 import { StockPostingService } from './stock-posting.service.js';
 import {
+  keyOf,
   readableLocation,
   reference,
-  stockItem,
-  stockLot,
-  toStockItem,
-  toStockLot,
+  stockBalance,
+  stockKey,
+  toBalance,
 } from './stock-select.js';
 import type { StockTxnType } from './stock.types.js';
-
-const where = {
-  item: stockItem,
-  location: {
-    select: {
-      id: true,
-      code: true,
-      name: true,
-      warehouse: { select: { businessUnit: reference } },
-    },
-  },
-  bin: { select: { id: true, code: true } },
-  lot: stockLot,
-  ownerCustomer: reference,
-} as const;
 
 @ApiTags('stock')
 @Controller()
@@ -72,11 +57,12 @@ export class StockController {
     @Actor() ctx: ActorContext,
     @Query() query: ListStockBalancesQuery,
   ): Promise<StockBalancePageDto> {
-    const { search, businessUnitId, locationId, itemId, customerOwned, page, pageSize } = query;
+    const { search, businessUnitId, warehouseId, locationId, itemId, customerOwned } = query;
+    const { page, pageSize } = query;
     const contains = { contains: search ?? '', mode: 'insensitive' } as const;
     const filter: Prisma.StockBalanceWhereInput = {
       qtyOnHand: { gt: 0 },
-      location: readableLocation(ctx, businessUnitId),
+      location: { ...readableLocation(ctx, businessUnitId), ...(warehouseId && { warehouseId }) },
       ...(locationId && { locationId }),
       ...(itemId && { itemId }),
       ...(customerOwned !== undefined && {
@@ -92,13 +78,13 @@ export class StockController {
     return this.db.run(ctx, async (tx) => {
       const rows = await tx.stockBalance.findMany({
         where: filter,
-        select: { id: true, qtyOnHand: true, ...where },
+        select: stockBalance,
         orderBy: [{ item: { code: 'asc' } }, { location: { code: 'asc' } }, { id: 'asc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
       });
       return {
-        items: rows.map((row) => ({ ...keyOf(row), qtyOnHand: row.qtyOnHand.toFixed() })),
+        items: rows.map(toBalance),
         total: await tx.stockBalance.count({ where: filter }),
       };
     });
@@ -148,7 +134,7 @@ export class StockController {
           createdAt: true,
           creator: { select: { displayName: true } },
           reversals: { select: { id: true }, take: 1 },
-          ...where,
+          ...stockKey,
         },
         orderBy: { id: 'desc' },
         skip: (page - 1) * pageSize,
@@ -240,16 +226,3 @@ export class StockController {
 /** Dicatat langsung oleh gudang, bukan bagian dari dokumen lain. */
 const isManual = (row: { txnType: string; sourceType: string | null }) =>
   row.sourceType === null && (row.txnType === 'MISC_IN' || row.txnType === 'MISC_OUT');
-
-function keyOf(row: { id: string } & Prisma.StockBalanceGetPayload<{ select: typeof where }>) {
-  const { warehouse, ...location } = row.location;
-  return {
-    id: row.id,
-    item: toStockItem(row.item),
-    businessUnit: warehouse.businessUnit,
-    location,
-    bin: row.bin,
-    lot: toStockLot(row.lot),
-    owner: row.ownerCustomer,
-  };
-}

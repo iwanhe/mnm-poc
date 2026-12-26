@@ -7,6 +7,10 @@ const COLORS: Record<string, ChipProps['color']> = {
   APPROVED: 'info',
   ITEM_CREATED: 'success',
   APPLIED: 'success',
+  RESERVED: 'info',
+  IN_TRANSIT: 'warning',
+  POSTED: 'success',
+  RECEIVED: 'success',
 };
 
 export function DocumentChip({

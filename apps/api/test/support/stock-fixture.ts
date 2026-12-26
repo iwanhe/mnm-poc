@@ -204,7 +204,7 @@ export function stockFixture() {
     ]);
 
   const number = async (query: string, values: unknown[] = []): Promise<string> =>
-    (await admin.query<{ n: string }>(query, values)).rows[0]!.n;
+    (await admin.query<{ n: string }>(query, values)).rows[0]?.n ?? '';
 
   const onHand = (code: string, location: string) =>
     number(

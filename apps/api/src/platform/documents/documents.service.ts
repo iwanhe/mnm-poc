@@ -10,6 +10,7 @@ import { type DocType, NumberingService } from '../numbering/numbering.service.j
 const TABLES = {
   item_request: 'mdm.item_request',
   customer_request: 'mdm.customer_request',
+  stock_transfer: 'inventory.stock_transfer',
   item_lot: 'inventory.item_lot',
 } as const;
 

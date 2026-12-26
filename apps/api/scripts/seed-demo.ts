@@ -28,6 +28,12 @@ const LOCATIONS = [
   ['ENG-SP', 'Sparepart Engineering', 'WH-ENG', 'SPAREPART', null, false],
   ['LEM-RM', 'Bahan baku Lem', 'WH-LEM', 'RM', null, false],
   ['LEM-FG', 'Barang jadi Lem', 'WH-LEM', 'FG', null, false],
+  ['PRT-JALAN', 'Dalam perjalanan dari Printing', 'WH-PRINT', 'IN_TRANSIT', null, false],
+  ['ENG-JALAN', 'Dalam perjalanan dari Engineering', 'WH-ENG', 'IN_TRANSIT', null, false],
+  ['LEM-JALAN', 'Dalam perjalanan dari Lem', 'WH-LEM', 'IN_TRANSIT', null, false],
+  ['PRT-HOLD', 'Penahanan Printing', 'WH-PRINT', 'HOLD', null, false],
+  ['ENG-HOLD', 'Penahanan Engineering', 'WH-ENG', 'HOLD', null, false],
+  ['LEM-HOLD', 'Penahanan Lem', 'WH-LEM', 'HOLD', null, false],
 ];
 const BINS = [
   ['PRT-RM-A01', 'PRT-RM'],

@@ -157,6 +157,9 @@ Kode ada di `apps/api/src/modules/inventory/`. Tabel stok hanya ditulis `StockPo
 - `post` memeriksa aturan, mengubah saldo dan nilai rata-rata, menulis ledger, dan membuat jurnalnya dalam satu transaksi.
 - `reverse` membalik transaksi seluruhnya atau sebagian, dengan nilai asalnya.
 - Hak user atas BU diperiksa pemanggil, karena transfer dan approval bisa menyentuh BU lain.
+- `ReservationService.reserve` menahan stok untuk satu dokumen. Posting dokumen itu memakai `reserved: true`, lalu memanggil `consume`.
+
+Form dokumen berbaris di web memakai `DocumentForm`; contohnya `features/stock/transfer-form.tsx`.
 
 Test modul yang memakai stok cukup memanggil `stockFixture()` dari `test/support/stock-fixture.ts`. Akhiri dengan `expectReconciled()`: ledger, nilai, dan akun persediaan di GL harus selalu sama.
 

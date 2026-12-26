@@ -6,9 +6,9 @@ import { useState } from 'react';
 import { FormDrawer, type FormField, type FormValues } from '@/components/form-drawer';
 import type { Option } from '@/components/list-filter';
 import { optionOf } from '@/features/master-data/types';
-import { type Outcome, outcomeOf } from '@/lib/api-problem';
+import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
-import { formatDecimal, parseDecimal, today } from '@/lib/format';
+import { formatDecimal, today } from '@/lib/format';
 import { placeName, placeOf, type StockBalance } from './types';
 
 type Reason = components['schemas']['ReasonCodeDto'];
@@ -25,15 +25,6 @@ const dateField = (): FormField => ({
   required: true,
 });
 
-/** Mengubah angka yang diketik, atau menandai isiannya bila tidak jelas. */
-export function numberProblem(name: string): Outcome<never> {
-  return {
-    ok: false,
-    problem: 'Ada angka yang belum sesuai.',
-    fields: { [name]: 'harus angka dengan koma sebagai desimal, misalnya 0,5 atau 1.000' },
-  };
-}
-
 interface ReceiveProps {
   places: Option[];
   reasons: Reason[];
@@ -43,11 +34,7 @@ interface ReceiveProps {
 export function MiscReceiptForm({ places, reasons, customers }: ReceiveProps) {
   const [open, setOpen] = useState(false);
 
-  async function save({ text, optional, idempotencyKey }: FormValues) {
-    const qty = parseDecimal(text('qty'));
-    if (!qty) return numberProblem('qty');
-    const unitCost = text('unitCost') ? parseDecimal(text('unitCost')) : null;
-    if (text('unitCost') && !unitCost) return numberProblem('unitCost');
+  async function save({ text, optional, decimal, optionalDecimal, idempotencyKey }: FormValues) {
     return outcomeOf(
       browserApi.POST('/api/v1/stock-transactions', {
         params: { header: { 'Idempotency-Key': idempotencyKey } },
@@ -55,13 +42,13 @@ export function MiscReceiptForm({ places, reasons, customers }: ReceiveProps) {
           txnType: 'MISC_IN',
           txnDate: text('txnDate'),
           itemId: text('itemId'),
-          qty,
+          qty: decimal('qty'),
           ...placeOf(text('locationId')),
           lotId: null,
           lotNo: optional('lotNo'),
           ownerCustomerId: optional('ownerCustomerId'),
           reasonCodeId: text('reasonCodeId'),
-          unitCost,
+          unitCost: optionalDecimal('unitCost'),
           departmentId: null,
           reference: optional('reference'),
         },
@@ -201,9 +188,7 @@ export function MiscIssueForm({ balance, reasons, departments }: IssueProps) {
             },
             { type: 'text', name: 'reference', label: 'Referensi', value: '', maxLength: 100 },
           ]}
-          save={async ({ text, optional, idempotencyKey }) => {
-            const qty = parseDecimal(text('qty'));
-            if (!qty) return numberProblem('qty');
+          save={async ({ text, optional, decimal, idempotencyKey }) => {
             return outcomeOf(
               browserApi.POST('/api/v1/stock-transactions', {
                 params: { header: { 'Idempotency-Key': idempotencyKey } },
@@ -211,7 +196,7 @@ export function MiscIssueForm({ balance, reasons, departments }: IssueProps) {
                   txnType: 'MISC_OUT',
                   txnDate: text('txnDate'),
                   itemId: item.id,
-                  qty,
+                  qty: decimal('qty'),
                   locationId: balance.location.id,
                   binId: balance.bin?.id ?? null,
                   lotId: lot?.id ?? null,

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { ActorContext } from '../db/actor-context.js';
-import type { Tx } from '../db/db.service.js';
+import { DbService, type Tx } from '../db/db.service.js';
 
 export interface IdempotentCommand {
   /** Nama tetap, misalnya `stock.post`. */
@@ -15,6 +15,23 @@ export interface IdempotentCommand {
 
 @Injectable()
 export class IdempotencyService {
+  constructor(@Inject(DbService) private readonly db: DbService) {}
+
+  /** Bentuk ringkas untuk endpoint pembuat dokumen: membuka transaksi, lalu `run`. */
+  document<T extends object>(
+    ctx: ActorContext,
+    operation: string,
+    key: string,
+    request: object,
+    fn: (tx: Tx) => Promise<T>,
+  ): Promise<T> {
+    // Isi DTO sudah divalidasi dan hanya berisi nilai JSON.
+    const command = { operation, key, request: { ...request } as Prisma.InputJsonObject };
+    return this.db.run(ctx, (tx) =>
+      this.run(tx, ctx, command, async () => ({ ...(await fn(tx)) }) as T & Prisma.InputJsonObject),
+    );
+  }
+
   /**
    * Menjalankan `fn` sekali untuk setiap key. Request ulang mendapat jawaban yang sama.
    *
