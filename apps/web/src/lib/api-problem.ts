@@ -11,14 +11,25 @@ interface ApiResult<T> {
   error?: unknown;
 }
 
-export type Outcome<T> = { ok: true; data: T | undefined } | { ok: false; problem: string };
+export type Outcome<T> =
+  | { ok: true; data: T | undefined }
+  | {
+      ok: false;
+      problem: string;
+      /** Masalah per isian, dari validasi API. */
+      fields?: Record<string, string>;
+    };
 
 /** Mengubah hasil panggilan API menjadi data, atau pesan yang bisa dibaca user. */
 export async function outcomeOf<T>(sending: Promise<ApiResult<T>>): Promise<Outcome<T>> {
   try {
     const { response, data, error } = await sending;
     if (response.ok) return { ok: true, data };
-    return { ok: false, problem: problemOf(response.status, error) };
+    return {
+      ok: false,
+      problem: problemOf(response.status, error),
+      fields: fieldProblemsOf(error),
+    };
   } catch {
     return { ok: false, problem: OFFLINE };
   }
@@ -31,4 +42,13 @@ function problemOf(status: number, error: unknown): string {
   ) as Partial<ApiError>;
   // Kode ini dicari tim IT di log API.
   return status >= 500 && correlationId ? `${message} Kode laporan: ${correlationId}` : message;
+}
+
+function fieldProblemsOf(error: unknown): Record<string, string> {
+  const { details } = (error && typeof error === 'object' ? error : {}) as Partial<ApiError>;
+  const fields = (details as { fields?: unknown } | undefined)?.fields;
+  if (!Array.isArray(fields)) return {};
+  return Object.fromEntries(
+    (fields as { field: string; problem: string }[]).map(({ field, problem }) => [field, problem]),
+  );
 }

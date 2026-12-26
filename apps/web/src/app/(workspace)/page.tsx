@@ -7,10 +7,10 @@ export default async function HomePage() {
   const user = await requireUser();
   const api = await serverApi();
   const [units, inbox] = await Promise.all([
-    api.GET('/api/v1/business-units'),
+    can(user, 'master-data.read') ? api.GET('/api/v1/business-units/readable') : undefined,
     can(user, 'approval.decide') ? api.GET('/api/v1/approvals/inbox') : undefined,
   ]);
-  if (!units.data || (inbox && !inbox.data)) throw new Error('Gagal memuat beranda');
+  if ((units && !units.data) || (inbox && !inbox.data)) throw new Error('Gagal memuat beranda');
   const waiting = inbox?.data?.length ?? 0;
 
   return (
@@ -19,7 +19,7 @@ export default async function HomePage() {
         Halo, {user.displayName}
       </Typography>
       <Typography>Role: {user.roles.map((role) => role.name).join(', ')}</Typography>
-      {units.data.length > 0 && (
+      {units?.data && units.data.length > 0 && (
         <Typography>Business Unit: {units.data.map((unit) => unit.name).join(', ')}</Typography>
       )}
       {inbox && (

@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), dan langkah 7 (kerangka web dan Approval Inbox). Modul bisnis belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), dan langkah 8a (Business Unit, departemen, gudang, lokasi, bin). Modul transaksi belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -243,11 +243,13 @@ withdraw(tx, ctx, docType, docId: string): Promise<void>
 
 ### Langkah 8. Master dasar
 
+Dikerjakan dalam dua PR: 8a untuk Business Unit, departemen, gudang, lokasi, dan bin; 8b untuk sisanya.
+
 1. Kerjakan `business_units` dari tabel sampai halaman lebih dulu sebagai pola acuan, lalu ulangi untuk department, gudang, lokasi, bin, satuan, konversi, tipe item, kategori item, kode alasan, vendor, mata uang, dan termin pembayaran.
 2. Pakai composite foreign key `(organization_id, id)` supaya referensi tidak bisa menyeberang organisasi.
 3. Tolak bin pada lokasi dengan `bin_control = false` (REQ-4.5), dan faktor konversi ≤ 0 (REQ-4.6).
 4. Pakai kolom `version` untuk optimistic lock; versi yang tidak cocok dijawab 409.
-5. Master tidak dihapus, hanya dinonaktifkan.
+5. Master tidak dihapus, hanya dinonaktifkan. Induk tidak bisa dinonaktifkan selama masih punya turunan aktif. Kode dan induk terkunci setelah disimpan.
 6. Isi data awal dummy: BU `PRT`, `ENG`, dan `LEM`; gudang `WH-PRINT`, `WH-ENG`, dan `WH-LEM`; 7 kode alasan FRS.
 
 **Selesai bila** REQ-4.1 s.d. REQ-4.7 dan REQ-4.17 punya test yang menyebut ID-nya.

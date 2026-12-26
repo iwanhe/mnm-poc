@@ -5,3 +5,9 @@ export const { sql, empty } = Prisma;
 
 /** Tanggal hari ini menurut kalender Jakarta. */
 export const TODAY = sql`(now() at time zone 'Asia/Jakarta')::date`;
+
+/**
+ * Nama tabel atau kolom yang tidak bisa dikirim sebagai parameter.
+ * Hanya untuk konstanta di kode; jangan pernah untuk nilai dari user.
+ */
+export const constantSql = (text: string) => Prisma.raw(text);

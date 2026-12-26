@@ -13,9 +13,9 @@ import { accessProblem, ROLE_CODES, type RoleCode, ROLES } from '../../platform/
 import { SessionService } from '../../platform/auth/session.service.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService, type Tx } from '../../platform/db/db.service.js';
+import type { PageQuery } from '../../platform/http/fields.js';
 import type {
   CreateUserDto,
-  ListUsersQuery,
   UpdateUserDto,
   UserDto,
   UserFormOptionsDto,
@@ -47,7 +47,7 @@ export class UsersService {
     @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
-  list(ctx: ActorContext, { search, page, pageSize }: ListUsersQuery): Promise<UserPageDto> {
+  list(ctx: ActorContext, { search, page, pageSize }: PageQuery): Promise<UserPageDto> {
     const where: Prisma.AppUserWhereInput = search
       ? {
           OR: [

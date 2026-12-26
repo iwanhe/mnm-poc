@@ -1,5 +1,4 @@
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -7,6 +6,7 @@ import type { Metadata } from 'next';
 import { AccessDenied } from '@/components/access-denied';
 import { DataTable, Pagination } from '@/components/data-table';
 import { PageHeader } from '@/components/page-header';
+import { ActiveChip } from '@/components/status-chip';
 import { can, requireUser } from '@/features/auth/current-user';
 import { AddUserButton } from '@/features/users/add-user-button';
 import { UserActions } from '@/features/users/user-actions';
@@ -83,14 +83,7 @@ export default async function UsersPage({ searchParams }: Props) {
           },
           {
             header: 'Status',
-            render: (user) => (
-              <Chip
-                size="small"
-                label={user.active ? 'Aktif' : 'Nonaktif'}
-                color={user.active ? 'success' : 'default'}
-                variant="outlined"
-              />
-            ),
+            render: (user) => <ActiveChip active={user.active} />,
           },
         ]}
         actions={

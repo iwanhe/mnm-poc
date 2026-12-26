@@ -26,8 +26,10 @@ model BusinessUnit {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "business_unit_organization_fk")
 
-  userScopes UserBuScope[]
-  approvals  ApprovalInstance[]
+  userScopes  UserBuScope[]
+  approvals   ApprovalInstance[]
+  departments Department[]
+  warehouses  Warehouse[]
 
   @@unique([organizationId, code], map: "business_unit_code_uk")
   // Target composite foreign key, supaya referensi tidak bisa menyeberang organisasi.

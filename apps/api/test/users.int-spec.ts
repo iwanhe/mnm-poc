@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
 import { Client } from 'pg';
 import request from 'supertest';
@@ -11,6 +11,7 @@ import { ROLE_CODES, type RoleCode } from '../src/platform/auth/roles.js';
 import { loadConfig } from '../src/platform/config/app-config.js';
 import { startTestApp, WEB_ORIGIN } from './support/test-app.ts';
 import { createTestDatabase } from './support/test-database.ts';
+import { createSignedInUser } from './support/test-users.ts';
 
 const { organizationId } = loadConfig({});
 
@@ -47,31 +48,10 @@ beforeEach(async () => {
   root = await signedIn('root', ['SYSTEM_ADMIN']);
 });
 
-/** User beserta sesinya, dibuat langsung di database. */
 async function signedIn(username: string, roles: RoleCode[], buIds: string[] = []) {
-  const { rows } = await admin.query<{ id: string }>(
-    `insert into core.app_user
-       (organization_id, username, display_name, password_hash, must_change_password)
-     values ($1, $2, $2, $3, false) returning id`,
-    [organizationId, username, passwordHash],
-  );
-  const id = rows[0]!.id;
-  await admin.query(
-    `insert into core.user_role (organization_id, user_id, role_code) select $1, $2, unnest($3::text[])`,
-    [organizationId, id, roles],
-  );
-  await admin.query(
-    `insert into core.user_bu_scope (organization_id, user_id, business_unit_id)
-     select $1, $2, unnest($3::uuid[])`,
-    [organizationId, id, buIds],
-  );
-  const token = randomBytes(32).toString('base64url');
-  await admin.query(
-    `insert into core.session (organization_id, user_id, token_hash, expires_at)
-     values ($1, $2, $3, now() + interval '1 hour')`,
-    [organizationId, id, createHash('sha256').update(token).digest()],
-  );
-  return { id, cookie: `mbms_session=${token}` };
+  const user = { username, roles, buIds, passwordHash };
+  const { userId: id, cookie } = await createSignedInUser(admin, organizationId, user);
+  return { id, cookie };
 }
 
 type Method = 'get' | 'post' | 'put';
@@ -98,6 +78,7 @@ const listed = async (username: string) => {
 describe('matriks role x endpoint', () => {
   // Endpoint baru wajib ditambahkan di sini; test gagal bila ada yang belum terdaftar.
   const BUSINESS_ROLES = ROLE_CODES.filter((role) => !['SYSTEM_ADMIN', 'AUDITOR'].includes(role));
+  const READERS = ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN');
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
     'get /api/v1/approvals/delegations/candidates': BUSINESS_ROLES,
@@ -106,7 +87,26 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/approvals/delegations/{id}/revoke': BUSINESS_ROLES,
     'post /api/v1/approvals/steps/{id}/approve': BUSINESS_ROLES,
     'post /api/v1/approvals/steps/{id}/reject': BUSINESS_ROLES,
-    'get /api/v1/business-units': ROLE_CODES,
+    'get /api/v1/bins': READERS,
+    'post /api/v1/bins': ['MASTER_DATA'],
+    'put /api/v1/bins/{id}/active': ['MASTER_DATA'],
+    'get /api/v1/business-units': READERS,
+    'post /api/v1/business-units': ['MASTER_DATA'],
+    'put /api/v1/business-units/{id}': ['MASTER_DATA'],
+    'put /api/v1/business-units/{id}/active': ['MASTER_DATA'],
+    'get /api/v1/departments': READERS,
+    'post /api/v1/departments': ['MASTER_DATA'],
+    'put /api/v1/departments/{id}': ['MASTER_DATA'],
+    'put /api/v1/departments/{id}/active': ['MASTER_DATA'],
+    'get /api/v1/locations': READERS,
+    'post /api/v1/locations': ['MASTER_DATA'],
+    'put /api/v1/locations/{id}': ['MASTER_DATA'],
+    'put /api/v1/locations/{id}/active': ['MASTER_DATA'],
+    'get /api/v1/warehouses': READERS,
+    'post /api/v1/warehouses': ['MASTER_DATA'],
+    'put /api/v1/warehouses/{id}': ['MASTER_DATA'],
+    'put /api/v1/warehouses/{id}/active': ['MASTER_DATA'],
+    'get /api/v1/business-units/readable': READERS,
     'get /api/v1/users': ['SYSTEM_ADMIN', 'AUDITOR'],
     'post /api/v1/users': ['SYSTEM_ADMIN'],
     'get /api/v1/users/form-options': ['SYSTEM_ADMIN'],
@@ -154,14 +154,13 @@ describe('lingkup BU', () => {
     ['WAREHOUSE', [], []],
     ['DIRECTOR', [], ['ENG', 'LEM', 'PRT']],
     ['AUDITOR', [], ['ENG', 'LEM', 'PRT']],
-    ['SYSTEM_ADMIN', [], []],
   ])('%s dengan penugasan %j membaca %j', async (role, assigned, expected) => {
     const { cookie } = await signedIn(
       'budi',
       [role],
       assigned.map((code) => bu[code]),
     );
-    const { body } = await call(cookie, 'get', 'business-units').expect(200);
+    const { body } = await call(cookie, 'get', 'business-units/readable').expect(200);
     expect(body.map((unit: { code: string }) => unit.code)).toEqual(expected);
   });
 
@@ -173,7 +172,7 @@ describe('lingkup BU', () => {
       businessUnitIds: [],
       version: 1,
     }).expect(204);
-    const { body } = await call(budi.cookie, 'get', 'business-units').expect(200);
+    const { body } = await call(budi.cookie, 'get', 'business-units/readable').expect(200);
     expect(body).toHaveLength(3);
     await call(budi.cookie, 'get', 'users').expect(200);
   });
@@ -187,7 +186,7 @@ describe('kelola user', () => {
       password: body.temporaryPassword,
     }).expect(204);
     const cookie = response.get('Set-Cookie')![0]!.split(';')[0]!;
-    const denied = await call(cookie, 'get', 'business-units').expect(403);
+    const denied = await call(cookie, 'get', 'business-units/readable').expect(403);
     expect(denied.body.code).toBe('PASSWORD_CHANGE_REQUIRED');
 
     expect(await listed('SITI')).toMatchObject({
