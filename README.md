@@ -89,6 +89,30 @@ create(@Actor() ctx: ActorContext, @IdempotencyKey() key: string, @Body() body: 
 - Nomor berbentuk `PR-LEM-2026-0001`, dihitung per jenis, BU, dan tahun. Jenis dokumen ada di `numbering.service.ts`.
 - Semua error berbentuk `{ code, message, details, correlationId }`. Untuk aturan bisnis, lempar `new ConflictException({ code: 'STOCK_INSUFFICIENT', message: '...', details })`. Error yang tidak dikenal dijawab 500 tanpa detail teknis; cari `correlationId`-nya di log API.
 
+### Approval
+
+Modul dokumen mendaftarkan handler, lalu mengajukan dokumennya. Status dokumen hanya diubah di handler, di transaksi yang sama dengan keputusannya.
+
+```ts
+onModuleInit() {
+  this.approvals.register('IR', { onApproved, onRejected, onWithdrawn });
+}
+
+await this.approvals.submit(tx, ctx, {
+  docType: 'IR',
+  docId,
+  docNo,
+  title: 'Kertas duplex 310 gsm',
+  businessUnitId: null, // null: berlaku di semua BU
+  steps: [{ role: 'MASTER_DATA' }, ...(nonStock ? [{ role: 'FINANCE' as const }] : [])],
+});
+```
+
+- Langkah dikerjakan berurutan. `assigneeId` membatasi satu langkah ke orang tertentu, misalnya supervisor departemen pemohon.
+- Pengaju tidak bisa memutuskan dokumennya sendiri, dan satu orang tidak bisa memutuskan dua langkah. Pengajuan ditolak dengan `NO_APPROVER` bila orangnya tidak cukup.
+- Approver bisa menunjuk pengganti untuk rentang tanggal tertentu. Pengganti harus punya semua role dan BU yang sama, dan hanya berpengaruh pada langkah yang memakai `assigneeId`. Untuk langkah lain, semua pemegang role di BU itu memang sudah bisa memutuskan.
+- `history()` tidak memeriksa hak baca. Periksa dulu bahwa user boleh membaca dokumennya.
+
 ### Database
 
 | Role | Dipakai oleh | Hak |

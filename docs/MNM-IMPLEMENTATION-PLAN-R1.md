@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), dan langkah 5 (penomoran, idempotency, format error). Modul bisnis belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), dan langkah 6 (approval engine). Modul bisnis belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -210,19 +210,22 @@ returning last_no;
 
 ### Langkah 6. Approval engine
 
-1. Buat `workflow.approval_definition`, `approval_instance`, `approval_step`, `approval_action`.
-2. Sediakan tiga fungsi:
+1. Buat `workflow.approval_instance`, `approval_step`, dan `approval_delegation`. Rute approval ditentukan modul dokumen di kode, sama seperti matriks role, sehingga tidak perlu tabel definisi. Keputusan tersimpan di langkahnya dan di audit.
+2. Sediakan empat fungsi:
 
 ```ts
-submit(tx, ctx, doc: { type: 'IR'|'CR'|'IQ'|'TL'|'SC'|'PR'|'PO'|'QT'|'JO'|'PRJ'|'JV'; id: string; no: string; amount?: string }): Promise<void>
+submit(tx, ctx, request: { docType; docId; docNo; title; amount?; businessUnitId; steps: { role; assigneeId? }[] }): Promise<void>
 approve(tx, ctx, stepId: string, note?: string): Promise<void>
-reject(tx, ctx, stepId: string, note: string): Promise<void>
+reject(tx, ctx, stepId: string, reason: string): Promise<void>
+withdraw(tx, ctx, docType, docId: string): Promise<void>
 ```
 
-3. Modul dokumen mendaftarkan handler `onApproved` dan `onRejected`. Engine tidak pernah menulis langsung ke tabel dokumen.
+3. Modul dokumen mendaftarkan handler `onApproved`, `onRejected`, dan `onWithdrawn`. Engine tidak pernah menulis langsung ke tabel dokumen.
 4. Keputusan diambil dengan `update ... where id = $1 and status = 'PENDING'`. Nol baris terubah berarti sudah diproses orang lain, jawab 409.
 5. Tolak pengaju yang menyetujui dokumennya sendiri, termasuk ADMIN. Tolak juga approver level 2 yang sama dengan level 1.
 6. Alasan wajib diisi saat menolak. Pengajuan ulang membuat instance baru; riwayat lama tetap ada.
+7. Approver menunjuk penggantinya sendiri untuk rentang tanggal tertentu. Pengganti harus user aktif dengan semua role dan BU yang sama, bisa dibatalkan, dan tercatat di audit atas nama siapa ia memutuskan.
+8. Tolak pengajuan bila approver yang memenuhi syarat tidak cukup, supaya dokumen tidak macet. Setiap role approver perlu minimal dua orang per BU agar pengajuan oleh salah satunya tetap bisa diputuskan.
 
 **Selesai bila** 10 keputusan bersamaan pada satu step menghasilkan tepat satu pemenang, dan REQ-5.15 lolos untuk semua role.
 

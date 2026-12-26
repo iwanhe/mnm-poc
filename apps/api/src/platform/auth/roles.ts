@@ -51,6 +51,8 @@ const PERMISSION_ROLES = {
   'master-data.manage': ['MASTER_DATA'],
   'item-request.create': BUSINESS_ROLES,
   'customer-request.create': ['SALES', 'MASTER_DATA'],
+  // Role mana yang memutuskan dokumen tertentu ditentukan langkah approval-nya.
+  'approval.decide': BUSINESS_ROLES,
   'stock.read': ROLE_CODES,
   'stock.post': ['WAREHOUSE'],
   'stock-transfer.create': ['WAREHOUSE', 'PPIC', 'PRODUCTION_OPERATOR'],
@@ -77,7 +79,7 @@ export function readsAllBusinessUnits(roles: readonly string[]): boolean {
 }
 
 /** Bila role eksklusif terlanjur tergabung dengan role lain, hanya role eksklusif yang berlaku. */
-function effectiveRoles(roles: readonly string[]): RoleCode[] {
+export function effectiveRoles(roles: readonly string[]): RoleCode[] {
   const known = ROLE_CODES.filter((role) => roles.includes(role));
   const exclusive = known.filter((role) => ROLES[role].exclusive);
   return exclusive.length > 0 ? exclusive.slice(0, 1) : known;

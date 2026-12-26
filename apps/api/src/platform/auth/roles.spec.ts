@@ -22,6 +22,7 @@ describe('matriks hak akses', () => {
   it.each<[string, Permission, RoleCode[]]>([
     ['REQ-3.2', 'master-data.manage', ['MASTER_DATA']],
     ['REQ-3.3', 'item-request.create', everyoneExcept('SYSTEM_ADMIN', 'AUDITOR')],
+    ['REQ-5.15', 'approval.decide', everyoneExcept('SYSTEM_ADMIN', 'AUDITOR')],
     ['REQ-3.4', 'customer-request.create', ['MASTER_DATA', 'SALES']],
     ['REQ-3.5', 'stock.post', ['WAREHOUSE']],
     ['REQ-3.6', 'stock-transfer.create', ['PPIC', 'PRODUCTION_OPERATOR', 'WAREHOUSE']],
