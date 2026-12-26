@@ -45,7 +45,8 @@ beforeAll(async () => {
   app = await startTestApp(urls.app);
   db = app.get(DbService);
   approvals = app.get(ApprovalService);
-  approvals.register('IQ', handler);
+  // Transaksi stok tidak pernah memakai approval, jadi jenisnya bebas dipakai di sini.
+  approvals.register('TX', handler);
 });
 
 afterAll(async () => {
@@ -81,9 +82,9 @@ async function submit(
 ) {
   await db.run(by, (tx) =>
     approvals.submit(tx, by, {
-      docType: 'IQ',
+      docType: 'TX',
       docId,
-      docNo: 'IQ-LEM-2026-0001',
+      docNo: 'TX-LEM-2026-0001',
       title: 'Permintaan lem kemasan',
       businessUnitId,
       steps,
@@ -125,7 +126,7 @@ describe('alur approval', () => {
     expect(await inbox(finance)).toEqual([]);
     expect(await inbox(supervisor)).toMatchObject([
       {
-        docNo: 'IQ-LEM-2026-0001',
+        docNo: 'TX-LEM-2026-0001',
         docId,
         submittedBy: 'maker',
         businessUnit: 'LEM',
@@ -144,7 +145,7 @@ describe('alur approval', () => {
     expect(handler.onApproved).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ userId: finance.userId }),
-      { docType: 'IQ', docId, docNo: 'IQ-LEM-2026-0001' },
+      { docType: 'TX', docId, docNo: 'TX-LEM-2026-0001' },
     );
     expect(await statuses()).toEqual([{ status: 'APPROVED', steps: ['APPROVED', 'APPROVED'] }]);
   });
@@ -167,7 +168,7 @@ describe('alur approval', () => {
       { status: 'REJECTED', steps: ['REJECTED', 'SKIPPED'] },
       { status: 'APPROVED', steps: ['APPROVED'] },
     ]);
-    const history = await db.run(maker, (tx) => approvals.history(tx, 'IQ', docId));
+    const history = await db.run(maker, (tx) => approvals.history(tx, 'TX', docId));
     expect(history).toMatchObject([
       { status: 'APPROVED' },
       {
@@ -200,7 +201,7 @@ describe('alur approval', () => {
   it('hanya pengaju yang bisa menarik dokumennya, selama belum diputuskan', async () => {
     const docId = await submit();
     const withdraw = (by: SignedInUser) =>
-      db.run(by, (tx) => approvals.withdraw(tx, by, 'IQ', docId));
+      db.run(by, (tx) => approvals.withdraw(tx, by, 'TX', docId));
     await expect(withdraw(supervisor)).rejects.toMatchObject({
       response: { code: 'NOT_SUBMITTER' },
     });
@@ -235,7 +236,7 @@ describe('keputusan bersamaan', () => {
       const step = await pendingStep();
       await Promise.allSettled([
         approve(supervisor, step),
-        db.run(maker, (tx) => approvals.withdraw(tx, maker, 'IQ', docId)),
+        db.run(maker, (tx) => approvals.withdraw(tx, maker, 'TX', docId)),
       ]);
       expect(handler.onApproved.mock.calls.length + handler.onWithdrawn.mock.calls.length).toBe(1);
     }
