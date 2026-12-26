@@ -22,9 +22,9 @@ import {
   UpdateUomConversionDto,
 } from './reference.dto.js';
 
-const uom = { select: { id: true, code: true, name: true } } as const;
+const reference = { select: { id: true, code: true, name: true } } as const;
 
-/** Konversi standar. Konversi khusus item ditambahkan bersama master item. */
+/** Tanpa item berarti konversi standar. Yang dipakai saat menghitung ditentukan UomConverter. */
 @ApiTags('master-data')
 @Controller('uom-conversions')
 export class UomConversionsController {
@@ -37,13 +37,24 @@ export class UomConversionsController {
   list(@Actor() ctx: ActorContext, @Query() query: MasterQuery): Promise<UomConversionPageDto> {
     const { page, pageSize, sort, active, search } = query;
     const either = matching({ ...query, active: undefined });
-    const where = { active, ...(search && { OR: [{ fromUom: either }, { toUom: either }] }) };
+    const where = {
+      active,
+      ...(search && { OR: [{ fromUom: either }, { toUom: either }, { item: either }] }),
+    };
     const direction = sort.startsWith('-') ? 'desc' : 'asc';
     return this.db.run(ctx, async (tx) => {
       const rows = await tx.uomConversion.findMany({
         where,
-        select: { id: true, fromUom: uom, toUom: uom, factor: true, active: true, version: true },
-        orderBy: [{ fromUom: { code: direction } }, { toUom: { code: direction } }],
+        select: {
+          id: true,
+          fromUom: reference,
+          toUom: reference,
+          item: reference,
+          factor: true,
+          active: true,
+          version: true,
+        },
+        orderBy: [{ fromUom: { code: direction } }, { toUom: { code: direction } }, { id: 'asc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
       });
@@ -65,6 +76,7 @@ export class UomConversionsController {
     return this.db.run(ctx, async (tx) => {
       await this.records.requireActive(tx, 'uom', body.fromUomId);
       await this.records.requireActive(tx, 'uom', body.toUomId);
+      if (body.itemId) await this.records.requireActive(tx, 'item', body.itemId);
       const [created] = await tx.uomConversion.createManyAndReturn({
         data: { ...body, organizationId: ctx.organizationId },
         select: { id: true },
@@ -106,6 +118,7 @@ export class UomConversionsController {
         const row = await tx.uomConversion.findUniqueOrThrow({ where: { id } });
         await this.records.requireActive(tx, 'uom', row.fromUomId);
         await this.records.requireActive(tx, 'uom', row.toUomId);
+        if (row.itemId) await this.records.requireActive(tx, 'item', row.itemId);
       }
       await this.records.setActive(tx, ctx, 'uom_conversion', id, active);
     });

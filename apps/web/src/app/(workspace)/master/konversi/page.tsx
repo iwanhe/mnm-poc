@@ -47,6 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
           header: 'Rumus',
           render: (row) => `1 ${row.fromUom.code} = ${formatDecimal(row.factor)} ${row.toUom.code}`,
         },
+        { header: 'Berlaku untuk', render: (row) => row.item?.code ?? 'Semua item' },
       ]}
       manage={
         can(user, 'master-data.manage')

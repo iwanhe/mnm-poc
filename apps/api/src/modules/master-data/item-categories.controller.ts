@@ -5,7 +5,7 @@ import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService } from '../../platform/db/db.service.js';
 
 import { CreateMaster, ListMaster, SetMasterActive, UpdateMaster } from './master-endpoints.js';
-import { MasterRecords, matching, pageOf } from './master-records.service.js';
+import { MasterRecords, matching, pageOf, stillInUse } from './master-records.service.js';
 import { SetActiveDto } from './organization.dto.js';
 import {
   CreateItemCategoryDto,
@@ -90,6 +90,8 @@ export class ItemCategoriesController {
       if (active) {
         const { itemTypeId } = await tx.itemCategory.findUniqueOrThrow({ where: { id } });
         await this.records.requireActive(tx, 'item_type', itemTypeId);
+      } else if (await tx.item.count({ where: { itemCategoryId: id, active: true } })) {
+        throw stillInUse('Kategori ini masih punya item yang aktif');
       }
       await this.records.setActive(tx, ctx, 'item_category', id, active);
     });

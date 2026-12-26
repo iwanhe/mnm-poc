@@ -27,6 +27,11 @@ describe('matriks hak akses', () => {
       'tax-id.read',
       ['AUDITOR', 'DIRECTOR', 'FINANCE', 'MASTER_DATA', 'PROCUREMENT'],
     ],
+    [
+      'request item lain',
+      'item-request-all.read',
+      ['AUDITOR', 'DIRECTOR', 'FINANCE', 'MASTER_DATA'],
+    ],
     ['REQ-5.15', 'approval.decide', everyoneExcept('SYSTEM_ADMIN', 'AUDITOR')],
     ['REQ-3.4', 'customer-request.create', ['MASTER_DATA', 'SALES']],
     ['REQ-3.5', 'stock.post', ['WAREHOUSE']],

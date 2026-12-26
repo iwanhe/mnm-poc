@@ -8,6 +8,7 @@ export type Warehouse = Schemas['WarehouseDto'];
 export type Location = Schemas['LocationDto'];
 export type LocationType = Schemas['LocationType'];
 export type Reference = Schemas['ReferenceDto'];
+export type Item = Schemas['ItemDto'];
 export type Uom = Schemas['MasterDto'];
 export type UomConversion = Schemas['UomConversionDto'];
 export type ItemType = Schemas['ItemTypeDto'];

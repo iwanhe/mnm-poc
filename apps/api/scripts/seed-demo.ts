@@ -81,6 +81,12 @@ const VENDORS = [
   ['V-KERTAS', 'Vendor Kertas Contoh', 'GOODS', 'Kudus', 'NET30'],
   ['V-BUBUT', 'Bengkel Bubut Contoh', 'SUBCON', 'Semarang', 'TUNAI'],
 ];
+// Nomor urut 1 di setiap kategori.
+const ITEMS = [
+  ['RM', 'HVS', 'Kertas HVS 80 gsm A3', 'RIM'],
+  ['RM', 'TNT', 'Tinta cetak hitam', 'KG'],
+  ['SU', 'SPR', 'Bearing 6204', 'PCS'],
+];
 
 if (process.env.NODE_ENV === 'production') {
   console.error('Data dummy tidak boleh diisi di produksi.');
@@ -169,6 +175,24 @@ try {
     `insert into mdm.vendor (organization_id, code, name, type, city, payment_term_id)
      select organization_id, $1, $2, $3, $4, id from mdm.payment_term where code = $5
      on conflict (organization_id, code) do nothing`,
+  );
+  await insert(
+    ITEMS,
+    `with category as (
+       select c.organization_id, c.id, t.code || '.' || c.code as prefix, c.cost_class,
+              t.stockable, t.lot_control
+         from mdm.item_category c join mdm.item_type t on t.id = c.item_type_id
+        where t.code = $1 and c.code = $2
+     ), started as (
+       insert into mdm.item_sequence (organization_id, item_category_id, last_no)
+       select organization_id, id, 1 from category on conflict do nothing
+       returning item_category_id
+     )
+     insert into mdm.item (organization_id, code, name, item_category_id, uom_id, stockable,
+                           lot_control, cost_class)
+     select c.organization_id, c.prefix || '.0000000001', $3, c.id, u.id, c.stockable,
+            c.lot_control, c.cost_class
+       from category c join started s on s.item_category_id = c.id join mdm.uom u on u.code = $4`,
   );
   await client.query('commit');
   console.log('Data dummy sudah diisi.');

@@ -48,8 +48,21 @@ export function UomConversionForm({ record, uoms }: Props) {
               options: uoms,
               required: true,
             },
+        record
+          ? {
+              type: 'fixed',
+              name: 'itemId',
+              label: 'Berlaku untuk',
+              value: record.item ? `${record.item.code} - ${record.item.name}` : 'Semua item',
+            }
+          : {
+              type: 'item',
+              name: 'itemId',
+              label: 'Khusus item',
+              helperText: 'Kosongkan untuk konversi standar. Konversi khusus item didahulukan',
+            },
       ]}
-      save={async ({ text }) => {
+      save={async ({ text, optional }) => {
         const factor = parseDecimal(text('factor'));
         if (!factor) {
           return {
@@ -67,7 +80,12 @@ export function UomConversionForm({ record, uoms }: Props) {
             )
           : outcomeOf(
               browserApi.POST('/api/v1/uom-conversions', {
-                body: { fromUomId: text('fromUomId'), toUomId: text('toUomId'), factor },
+                body: {
+                  fromUomId: text('fromUomId'),
+                  toUomId: text('toUomId'),
+                  factor,
+                  itemId: optional('itemId'),
+                },
               }),
             );
       }}

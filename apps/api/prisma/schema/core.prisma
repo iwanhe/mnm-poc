@@ -64,6 +64,7 @@ model AppUser {
   buScopes            UserBuScope[]
   idempotencyKeys     IdempotencyKey[]
   submittedApprovals  ApprovalInstance[]
+  itemRequests        ItemRequest[]
   assignedSteps       ApprovalStep[]       @relation("assignee")
   actedSteps          ApprovalStep[]       @relation("actedBy")
   representedSteps    ApprovalStep[]       @relation("onBehalfOf")

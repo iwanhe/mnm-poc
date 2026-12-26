@@ -52,6 +52,9 @@ const PERMISSION_ROLES = {
   'master-data.manage': ['MASTER_DATA'],
   // NPWP perorangan sama dengan NIK, jadi hanya untuk role yang memerlukannya.
   'tax-id.read': ['MASTER_DATA', 'PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  // Request item milik sendiri; melihat milik orang lain butuh `item-request-all.read`.
+  'item-request.read': ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN'),
+  'item-request-all.read': ['MASTER_DATA', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'item-request.create': BUSINESS_ROLES,
   'customer-request.create': ['SALES', 'MASTER_DATA'],
   // Role mana yang memutuskan dokumen tertentu ditentukan langkah approval-nya.

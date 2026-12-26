@@ -172,7 +172,7 @@ describe('alur approval', () => {
       { status: 'APPROVED' },
       {
         status: 'REJECTED',
-        steps: [{ note: 'Stok masih ada', actor: { displayName: 'supervisor' } }, {}],
+        steps: [{ note: 'Stok masih ada', actedBy: 'supervisor' }, {}],
       },
     ]);
   });

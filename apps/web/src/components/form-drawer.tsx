@@ -12,6 +12,7 @@ import Typography from '@mui/material/Typography';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useState } from 'react';
 import type { Outcome } from '@/lib/api-problem';
+import { ItemPicker } from './item-picker';
 import type { Option } from './list-filter';
 
 interface BaseField {
@@ -35,6 +36,8 @@ export type FormField =
     })
   | (BaseField & { type: 'select'; value: string; options: Option[]; required?: boolean })
   | (BaseField & { type: 'switch'; value: boolean })
+  /** Mencari item aktif di server; nilainya id item, atau kosong. */
+  | (BaseField & { type: 'item' })
   /** Hanya ditampilkan, tidak dikirim. */
   | (BaseField & { type: 'fixed'; value: string });
 
@@ -43,6 +46,8 @@ export interface FormValues {
   /** Null bila kosong. */
   optional: (name: string) => string | null;
   checked: (name: string) => boolean;
+  /** Sama selama form ini terbuka, supaya kirim ulang tidak membuat data ganda. */
+  idempotencyKey: string;
 }
 
 interface Props {
@@ -58,6 +63,7 @@ export function FormDrawer({ title, fields, save, onClose }: Props) {
   const titleId = useId();
   const [problem, setProblem] = useState<{ message: string; fields: Record<string, string> }>();
   const [pending, setPending] = useState(false);
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
 
   /** Juga dipakai saat batal, supaya penolakan karena data usang langsung teratasi. */
   function finish() {
@@ -75,6 +81,7 @@ export function FormDrawer({ title, fields, save, onClose }: Props) {
       text,
       optional: (name) => text(name) || null,
       checked: (name) => form.has(name),
+      idempotencyKey,
     });
     setPending(false);
     if (outcome.ok) return finish();
@@ -133,6 +140,8 @@ function Field({ field, problem }: { field: FormField; problem: string | undefin
           variant="filled"
         />
       );
+    case 'item':
+      return <ItemPicker name={name} label={label} helperText={helperText} error={error} />;
     case 'switch':
       return (
         <div>

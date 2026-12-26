@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), dan langkah 8 (master organisasi dan referensi). Modul transaksi belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), dan langkah 9a (item dan Request Item). Modul transaksi belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -256,10 +256,12 @@ Dikerjakan dalam dua PR: 8a untuk Business Unit, departemen, gudang, lokasi, dan
 
 ### Langkah 9. Item, customer, dan request-nya
 
+Dikerjakan dalam dua PR: 9a untuk butir 0 sampai 4, 9b untuk customer.
+
 0. Tambahkan konversi satuan khusus item, dipakai sebelum konversi standar (REQ-4.6).
 1. Bangkitkan kode item `AA.BBB.CCCCCCCCCC` dari tipe, kategori, dan nomor urut 10 digit per kombinasi (REQ-4.8).
-2. Kunci kode, tipe, dan kategori setelah item punya baris di ledger (REQ-4.9).
-3. Request Item (IR): approval MASTER\_DATA, ditambah FINANCE bila non-stock. Tampilkan item bernama mirip kepada approver (REQ-4.12, REQ-4.13).
+2. Kode, tipe, kategori, dan satuan stok terkunci sejak item dibuat, lebih ketat dari REQ-4.9. `stockable` dan `lot_control` masih bisa diubah; langkah 11 harus menguncinya setelah item punya baris di ledger.
+3. Request Item (IR): approval MASTER\_DATA, ditambah FINANCE bila non-stock. Tampilkan item bernama mirip kepada approver (REQ-4.12, REQ-4.13). Catatan akun dari Finance disimpan sebagai catatan approval, bukan kolom tersendiri.
 4. Command `create-item` mengubah request `APPROVED` menjadi `ITEM_CREATED` dan menautkan item, dalam satu transaksi (REQ-4.14).
 5. Request Customer (CR): persetujuan langsung membuat atau memperbarui customer, status `APPLIED` (REQ-4.15).
 

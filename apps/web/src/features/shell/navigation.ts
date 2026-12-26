@@ -26,6 +26,13 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Item',
+    items: [
+      { href: '/item', label: 'Daftar item', permission: 'master-data.read' },
+      { href: '/request-item', label: 'Request item', permission: 'item-request.read' },
+    ],
+  },
+  {
     label: 'Master organisasi',
     items: [
       { href: '/master/business-unit', label: 'Business Unit', permission: 'master-data.read' },

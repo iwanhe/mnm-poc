@@ -65,6 +65,9 @@ export class UomsController {
       if (!active && (await tx.uomConversion.count({ where: pairs }))) {
         throw stillInUse('Satuan ini masih dipakai konversi yang aktif');
       }
+      if (!active && (await tx.item.count({ where: { uomId: id, active: true } }))) {
+        throw stillInUse('Satuan ini masih dipakai item yang aktif');
+      }
       await this.records.setActive(tx, ctx, 'uom', id, active);
     });
   }

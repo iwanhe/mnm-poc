@@ -129,6 +129,17 @@ Kode ada di `apps/api/src/modules/master-data/` dan `apps/web/src/features/maste
 
 Menambah master baru: tabel di `mdm`, daftarkan di `MASTERS` (`master-records.service.ts`), buat controller dengan decorator di `master-endpoints.ts`, lalu halaman dengan `MasterList` dan `MasterFormButton`. `warehouses.controller.ts` dan halaman Gudang adalah contoh paling lengkap.
 
+### Dokumen dengan approval
+
+`apps/api/src/modules/items/item-requests.service.ts` (Request Item) adalah contoh untuk dokumen berikutnya:
+
+- Service mendaftarkan handler approval di `onModuleInit`, dan hanya service itu yang mengubah status dokumennya.
+- Dokumen dibuat sebagai draft dengan `Idempotency-Key`. Hanya pembuatnya yang bisa mengubah, mengajukan, dan menariknya.
+- Setiap command mengunci dokumen, memeriksa `version`, lalu memeriksa status.
+- Di web, daftarkan halaman dokumennya di `features/approvals/document-link.tsx` supaya Approval Inbox bisa membukanya, dan pasang `ApprovalPanel` di halaman detail.
+
+Untuk menghitung antar satuan, selalu pakai `UomConverter.convert`; konversi khusus item didahulukan atas konversi standar.
+
 ### Halaman web
 
 Menambah halaman:

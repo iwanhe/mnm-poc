@@ -7,11 +7,12 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AuditService } from '../audit/audit.service.js';
-import { effectiveRoles } from '../auth/roles.js';
+import { effectiveRoles, type RoleCode, ROLES } from '../auth/roles.js';
 import type { ActorContext } from '../db/actor-context.js';
 import type { Tx } from '../db/db.service.js';
 import { empty, sql, TODAY } from '../db/sql.js';
 import type { DocType } from '../numbering/numbering.service.js';
+import type { ApprovalHistoryDto, ApprovalHistoryStepDto } from './approvals.dto.js';
 import type { ApprovalHandler, ApprovalRequest, ApprovedDocument } from './approval.types.js';
 
 export interface InboxItem {
@@ -96,6 +97,12 @@ export class ApprovalService {
     return steps.map(({ instanceId, onBehalfOfId, ...item }) => item);
   }
 
+  /** Langkah dokumen ini yang bisa diputuskan user sekarang, untuk tombol di halaman dokumen. */
+  async decidableStepOf(tx: Tx, ctx: ActorContext, docId: string): Promise<string | null> {
+    const step = (await this.decidableSteps(tx, ctx)).find((item) => item.docId === docId);
+    return step?.stepId ?? null;
+  }
+
   async approve(tx: Tx, ctx: ActorContext, stepId: string, note?: string): Promise<void> {
     const step = await this.decide(tx, ctx, stepId, 'APPROVED', note);
     const { count: opened } = await tx.approvalStep.updateMany({
@@ -136,16 +143,15 @@ export class ApprovalService {
    * Semua pengajuan dokumen ini beserta keputusannya, yang terbaru lebih dulu.
    * Modul dokumen wajib memeriksa dulu bahwa user boleh membaca dokumennya.
    */
-  history(tx: Tx, docType: DocType, docId: string) {
+  async history(tx: Tx, docType: DocType, docId: string): Promise<ApprovalHistoryDto[]> {
     const name = { select: { displayName: true } } as const;
-    return tx.approvalInstance.findMany({
+    const instances = await tx.approvalInstance.findMany({
       where: { docType, docId },
       orderBy: { id: 'desc' },
       select: {
         id: true,
         status: true,
         submittedAt: true,
-        completedAt: true,
         submitter: name,
         steps: {
           orderBy: { level: 'asc' },
@@ -162,6 +168,24 @@ export class ApprovalService {
         },
       },
     });
+    // Isi status dan role dijamin check constraint.
+    return instances.map(({ submitter, steps, status, ...instance }) => ({
+      id: instance.id,
+      status: status as ApprovalHistoryDto['status'],
+      submittedBy: submitter.displayName,
+      submittedAt: instance.submittedAt,
+      steps: steps.map((step) => ({
+        level: step.level,
+        roleCode: step.roleCode as RoleCode,
+        roleName: ROLES[step.roleCode as RoleCode].name,
+        status: step.status as ApprovalHistoryStepDto['status'],
+        assignee: step.assignee?.displayName ?? null,
+        actedBy: step.actor?.displayName ?? null,
+        onBehalfOf: step.represented?.displayName ?? null,
+        actedAt: step.actedAt,
+        note: step.note,
+      })),
+    }));
   }
 
   private async decide(

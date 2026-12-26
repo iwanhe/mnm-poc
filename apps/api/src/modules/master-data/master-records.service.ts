@@ -26,6 +26,7 @@ const MASTERS = {
   currency: { table: 'mdm.currency', label: 'Mata uang' },
   payment_term: { table: 'mdm.payment_term', label: 'Termin pembayaran' },
   vendor: { table: 'mdm.vendor', label: 'Vendor' },
+  item: { table: 'mdm.item', label: 'Item' },
 } as const;
 
 export type Master = keyof typeof MASTERS;
