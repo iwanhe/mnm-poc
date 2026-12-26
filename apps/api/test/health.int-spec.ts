@@ -1,28 +1,21 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import type { Server } from 'node:http';
 import request from 'supertest';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { APP_CONFIG } from '../src/platform/config/app-config.js';
+import { createTestDatabase } from './support/test-database.ts';
 
 describe('health', () => {
-  let container: StartedPostgreSqlContainer | undefined;
   let databaseUrl: string;
   let app: INestApplication<Server>;
 
   beforeAll(async () => {
-    if (process.env.TEST_DATABASE_URL) {
-      databaseUrl = process.env.TEST_DATABASE_URL;
-    } else {
-      container = await new PostgreSqlContainer('postgres:18.7').start();
-      databaseUrl = container.getConnectionUri();
-    }
+    databaseUrl = (await createTestDatabase()).app;
   });
   afterEach(() => app.close());
-  afterAll(() => container?.stop());
 
   async function start(url: string): Promise<void> {
     const module = await Test.createTestingModule({ imports: [AppModule] })

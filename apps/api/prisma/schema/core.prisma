@@ -1,0 +1,31 @@
+model Organization {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  code      String   @unique(map: "organization_code_uk")
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  businessUnits BusinessUnit[]
+
+  @@map("organization")
+  @@schema("core")
+}
+
+model BusinessUnit {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "business_unit_organization_fk")
+
+  @@unique([organizationId, code], map: "business_unit_code_uk")
+  // Target composite foreign key, supaya referensi tidak bisa menyeberang organisasi.
+  @@unique([organizationId, id], map: "business_unit_organization_id_uk")
+  @@map("business_unit")
+  @@schema("core")
+}

@@ -12,6 +12,7 @@ export default defineConfig({
         plugins,
         test: {
           name: 'integration',
+          globalSetup: ['test/support/global-setup.ts'],
           include: ['test/**/*.int-spec.ts'],
           testTimeout: 30_000,
           hookTimeout: 120_000,

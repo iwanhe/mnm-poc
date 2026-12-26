@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, dan kerangka monorepo hasil langkah 1. Modul bisnis belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo) dan langkah 2 (role, migrasi, RLS). Modul bisnis belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -140,7 +140,7 @@ Migrasi PostgreSQL ditaruh di `apps/api/prisma`, bukan di `database/` seperti us
 1. Buat tiga role: `mbms_owner` (pemilik objek, tanpa login), `mbms_migrator` (login untuk migrasi, anggota `mbms_owner`), dan `mbms_app` (runtime, `NOSUPERUSER NOBYPASSRLS`, bukan pemilik tabel).
 2. Buat schema `core`, `mdm`, `inventory`, `workflow`, `audit`, `integration`. Schema lain dibuat saat modulnya mulai.
 3. Hasilkan migrasi dengan `prisma migrate dev --create-only`, lalu tambahkan RLS, grant, trigger, dan partial index ke file SQL yang sama.
-4. Pasang policy berikut di setiap tabel yang punya `organization_id`:
+4. Pasang policy berikut di setiap tabel yang punya `organization_id`. Di repo, cukup panggil `call core.enable_organization_rls('schema.tabel');`:
 
 ```sql
 alter table inventory.stock_ledger enable row level security;
@@ -175,7 +175,7 @@ run<T>(ctx: ActorContext, fn: (tx: Prisma.TransactionClient) => Promise<T>): Pro
 
 ### Langkah 4. Login, role, dan lingkup BU
 
-1. Buat tabel `core.organization`, `business_unit`, `app_user`, `role`, `permission`, `role_permission`, `user_role`, `user_bu_scope`, `session`.
+1. Tabel `core.organization` dan `business_unit` sudah dibuat di langkah 2. Tambahkan `app_user`, `role`, `permission`, `role_permission`, `user_role`, `user_bu_scope`, `session`.
 2. Pakai sesi server-side: password di-hash Argon2id, token sesi acak yang disimpan dalam bentuk hash, cookie `HttpOnly; Secure; SameSite=Lax`.
 3. Layani web dan API dari satu origin lewat reverse proxy, sehingga token tidak pernah menyentuh JavaScript. Tolak request pengubah data yang header `Origin`-nya tidak dikenal.
 4. Pasang guard global yang menolak secara default. Endpoint terbuka hanya bila diberi `@Public()` atau `@RequirePermission('inventory.stock.post')`.

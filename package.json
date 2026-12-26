@@ -6,8 +6,9 @@
     "node": ">=26 <27"
   },
   "scripts": {
-    "dev": "pnpm db:up && turbo run dev",
+    "dev": "pnpm db:up && pnpm db:setup && turbo run dev",
     "db:up": "docker compose -f infrastructure/compose/dev.yml up -d --wait",
+    "db:setup": "pnpm --filter @mbms/api db:setup",
     "db:down": "docker compose -f infrastructure/compose/dev.yml down",
     "build": "turbo run build",
     "lint": "turbo run lint",
