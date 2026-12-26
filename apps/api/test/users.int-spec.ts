@@ -91,6 +91,7 @@ describe('matriks role x endpoint', () => {
     'DIRECTOR',
     'AUDITOR',
   ];
+  const BUY_READERS: RoleCode[] = ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'];
   const COUNT_READERS: RoleCode[] = ['FINANCE', 'PPIC', 'WAREHOUSE', 'DIRECTOR', 'AUDITOR'];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
@@ -244,6 +245,21 @@ describe('matriks role x endpoint', () => {
     ],
     'post /api/v1/purchase-requisitions/{id}/submit': ['DEPT_USER', 'DEPT_SUPERVISOR'],
     'post /api/v1/purchase-requisitions/{id}/withdraw': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'get /api/v1/rfqs': BUY_READERS,
+    'post /api/v1/rfqs': ['PROCUREMENT'],
+    'get /api/v1/rfqs/{id}': BUY_READERS,
+    'put /api/v1/rfqs/{id}/quotations': ['PROCUREMENT'],
+    'post /api/v1/rfqs/{id}/award': ['PROCUREMENT'],
+    'post /api/v1/rfqs/{id}/cancel': ['PROCUREMENT'],
+    'get /api/v1/purchase-orders': BUY_READERS,
+    'post /api/v1/purchase-orders': ['PROCUREMENT'],
+    'get /api/v1/purchase-orders/open-lines': ['PROCUREMENT'],
+    'get /api/v1/purchase-orders/{id}': BUY_READERS,
+    'put /api/v1/purchase-orders/{id}': ['PROCUREMENT'],
+    'post /api/v1/purchase-orders/{id}/submit': ['PROCUREMENT'],
+    'post /api/v1/purchase-orders/{id}/withdraw': ['PROCUREMENT'],
+    'post /api/v1/purchase-orders/{id}/amend': ['PROCUREMENT'],
+    'post /api/v1/purchase-orders/{id}/cancel': ['PROCUREMENT'],
     'get /api/v1/users': ['SYSTEM_ADMIN', 'AUDITOR'],
     'post /api/v1/users': ['SYSTEM_ADMIN'],
     'get /api/v1/users/form-options': ['SYSTEM_ADMIN'],

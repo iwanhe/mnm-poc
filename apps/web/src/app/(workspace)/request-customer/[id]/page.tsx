@@ -10,7 +10,6 @@ import { FactList } from '@/components/fact-list';
 import { PageHeader } from '@/components/page-header';
 import { ApprovalPanel } from '@/features/approvals/approval-panel';
 import { can, requireUser } from '@/features/auth/current-user';
-import { loadPaymentTerms } from '@/features/customers/payment-terms';
 import { CustomerRequestActions } from '@/features/customers/request-actions';
 import { CustomerRequestForm } from '@/features/customers/request-form';
 import {
@@ -18,6 +17,7 @@ import {
   CUSTOMER_REQUEST_TYPES,
 } from '@/features/customers/request-status';
 import { formatDateTime } from '@/lib/format';
+import { loadOptions } from '@/lib/load-options';
 import { serverApi } from '@/lib/server-api';
 
 export const metadata: Metadata = { title: 'Request customer' };
@@ -58,7 +58,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         action={
           <Stack direction="row" spacing={1}>
             {editable && (
-              <CustomerRequestForm request={request} paymentTerms={await loadPaymentTerms(api)} />
+              <CustomerRequestForm
+                request={request}
+                paymentTerms={await loadOptions.paymentTerms(api)}
+              />
             )}
             <CustomerRequestActions
               request={{ id, requestNo: request.requestNo, version: request.version }}

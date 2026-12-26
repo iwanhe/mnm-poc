@@ -13,6 +13,7 @@ export const DOC_TYPES = {
   AV: 'Konversi aval',
   TX: 'Transaksi stok',
   PR: 'Purchase Requisition',
+  RFQ: 'Permintaan penawaran',
   PO: 'Purchase Order',
   GR: 'Goods Receipt',
   QT: 'Quotation',

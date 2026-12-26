@@ -40,11 +40,178 @@ model PurchaseRequisitionLine {
 
   requisition PurchaseRequisition @relation(fields: [organizationId, requisitionId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_line_requisition_fk")
   item Item @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_line_item_fk")
+  rfqLines RfqLine[]
+  orderLines PurchaseOrderLine[]
 
   @@unique([organizationId, requisitionId, lineNo], map: "purchase_requisition_line_line_no_uk")
   @@unique([organizationId, requisitionId, itemId], map: "purchase_requisition_line_item_uk")
   @@unique([organizationId, id], map: "purchase_requisition_line_organization_id_uk")
   @@index([organizationId, itemId], map: "purchase_requisition_line_item_ix")
   @@map("purchase_requisition_line")
+  @@schema("procurement")
+}
+
+model Rfq {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  rfqNo String @map("rfq_no")
+  status String @default("OPEN")
+  warehouseId String @map("warehouse_id") @db.Uuid
+  dueDate DateTime @map("due_date") @db.Date
+  notes String?
+  createdBy String @map("created_by") @db.Uuid
+  version Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  warehouse Warehouse @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "rfq_warehouse_fk")
+  creator AppUser @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "rfq_created_by_fk")
+  lines RfqLine[]
+  quotations VendorQuotation[]
+  purchaseOrder PurchaseOrder?
+
+  @@unique([organizationId, rfqNo], map: "rfq_rfq_no_uk")
+  @@unique([organizationId, id], map: "rfq_organization_id_uk")
+  @@index([organizationId, warehouseId], map: "rfq_warehouse_ix")
+  @@index([organizationId, createdBy], map: "rfq_created_by_ix")
+  @@map("rfq")
+  @@schema("procurement")
+}
+
+model RfqLine {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  rfqId String @map("rfq_id") @db.Uuid
+  lineNo Int @map("line_no")
+  requisitionLineId String @map("requisition_line_id") @db.Uuid
+  qty Decimal @db.Decimal(18, 6)
+
+  rfq Rfq @relation(fields: [organizationId, rfqId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "rfq_line_rfq_fk")
+  requisitionLine PurchaseRequisitionLine @relation(fields: [organizationId, requisitionLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "rfq_line_requisition_line_fk")
+  quotationLines VendorQuotationLine[]
+
+  @@unique([organizationId, rfqId, lineNo], map: "rfq_line_line_no_uk")
+  @@unique([organizationId, rfqId, requisitionLineId], map: "rfq_line_requisition_line_uk")
+  @@unique([organizationId, id], map: "rfq_line_organization_id_uk")
+  @@index([organizationId, requisitionLineId], map: "rfq_line_requisition_line_ix")
+  @@map("rfq_line")
+  @@schema("procurement")
+}
+
+model VendorQuotation {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  rfqId String @map("rfq_id") @db.Uuid
+  vendorId String @map("vendor_id") @db.Uuid
+  quoteNo String? @map("quote_no")
+  validUntil DateTime? @map("valid_until") @db.Date
+  notes String?
+  version Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  rfq Rfq @relation(fields: [organizationId, rfqId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_quotation_rfq_fk")
+  vendor Vendor @relation(fields: [organizationId, vendorId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_quotation_vendor_fk")
+  lines VendorQuotationLine[]
+
+  @@unique([organizationId, rfqId, vendorId], map: "vendor_quotation_vendor_uk")
+  @@unique([organizationId, id], map: "vendor_quotation_organization_id_uk")
+  @@index([organizationId, vendorId], map: "vendor_quotation_vendor_ix")
+  @@map("vendor_quotation")
+  @@schema("procurement")
+}
+
+model VendorQuotationLine {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  quotationId String @map("quotation_id") @db.Uuid
+  rfqLineId String @map("rfq_line_id") @db.Uuid
+  unitPrice Decimal @map("unit_price") @db.Decimal(18, 6)
+
+  quotation VendorQuotation @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_quotation_line_quotation_fk")
+  rfqLine RfqLine @relation(fields: [organizationId, rfqLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_quotation_line_rfq_line_fk")
+
+  @@unique([organizationId, quotationId, rfqLineId], map: "vendor_quotation_line_rfq_line_uk")
+  @@unique([organizationId, id], map: "vendor_quotation_line_organization_id_uk")
+  @@index([organizationId, rfqLineId], map: "vendor_quotation_line_rfq_line_ix")
+  @@map("vendor_quotation_line")
+  @@schema("procurement")
+}
+
+model PurchaseOrder {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  poNo String @map("po_no")
+  status String @default("DRAFT")
+  revision Int @default(0)
+  vendorId String @map("vendor_id") @db.Uuid
+  warehouseId String @map("warehouse_id") @db.Uuid
+  paymentTermId String @map("payment_term_id") @db.Uuid
+  expectedDate DateTime @map("expected_date") @db.Date
+  rfqId String? @map("rfq_id") @db.Uuid
+  vendorReason String? @map("vendor_reason")
+  notes String?
+  createdBy String @map("created_by") @db.Uuid
+  version Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  vendor Vendor @relation(fields: [organizationId, vendorId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_vendor_fk")
+  warehouse Warehouse @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_warehouse_fk")
+  paymentTerm PaymentTerm @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_payment_term_fk")
+  rfq Rfq? @relation(fields: [organizationId, rfqId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_rfq_fk")
+  creator AppUser @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_created_by_fk")
+  lines PurchaseOrderLine[]
+  revisions PurchaseOrderRevision[]
+
+  @@unique([organizationId, poNo], map: "purchase_order_po_no_uk")
+  @@unique([organizationId, rfqId], map: "purchase_order_rfq_uk")
+  @@unique([organizationId, id], map: "purchase_order_organization_id_uk")
+  @@index([organizationId, vendorId], map: "purchase_order_vendor_ix")
+  @@index([organizationId, warehouseId], map: "purchase_order_warehouse_ix")
+  @@index([organizationId, paymentTermId], map: "purchase_order_payment_term_ix")
+  @@index([organizationId, createdBy], map: "purchase_order_created_by_ix")
+  @@index([organizationId, status], map: "purchase_order_status_ix")
+  @@map("purchase_order")
+  @@schema("procurement")
+}
+
+model PurchaseOrderLine {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  orderId String @map("order_id") @db.Uuid
+  lineNo Int @map("line_no")
+  requisitionLineId String @map("requisition_line_id") @db.Uuid
+  qty Decimal @db.Decimal(18, 6)
+  unitPrice Decimal @map("unit_price") @db.Decimal(18, 6)
+
+  order PurchaseOrder @relation(fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_line_order_fk")
+  requisitionLine PurchaseRequisitionLine @relation(fields: [organizationId, requisitionLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_line_requisition_line_fk")
+
+  @@unique([organizationId, orderId, requisitionLineId], map: "purchase_order_line_requisition_line_uk")
+  @@unique([organizationId, id], map: "purchase_order_line_organization_id_uk")
+  @@index([organizationId, requisitionLineId], map: "purchase_order_line_requisition_line_ix")
+  @@map("purchase_order_line")
+  @@schema("procurement")
+}
+
+/// Isi PO yang pernah disetujui, sebelum diubah.
+model PurchaseOrderRevision {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  orderId String @map("order_id") @db.Uuid
+  revision Int
+  content Json
+  reason String
+  createdBy String @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order PurchaseOrder @relation(fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_revision_order_fk")
+  creator AppUser @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_revision_created_by_fk")
+
+  @@unique([organizationId, orderId, revision], map: "purchase_order_revision_revision_uk")
+  @@unique([organizationId, id], map: "purchase_order_revision_organization_id_uk")
+  @@index([organizationId, createdBy], map: "purchase_order_revision_created_by_ix")
+  @@map("purchase_order_revision")
   @@schema("procurement")
 }

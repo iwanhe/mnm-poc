@@ -18,8 +18,8 @@ interface Props<L> {
   lineFields: (line?: L) => FormField[];
   /** Baris yang sudah tersimpan, saat mengubah dokumen. */
   lines?: L[];
-  /** Jumlah baris ditentukan dokumen asalnya, jadi tidak bisa ditambah atau dihapus. */
-  fixedLines?: boolean;
+  /** Baris berasal dari dokumen lain, jadi tidak bisa ditambah. `removable`: masih bisa dihapus. */
+  fixedLines?: boolean | 'removable';
   save: (values: FormValues, lines: FormValues[]) => Promise<Outcome<unknown>>;
   /** Alamat setelah tersimpan, dari jawaban API. */
   nextPath: (data: unknown) => string;
@@ -65,7 +65,13 @@ export function DocumentForm<L>(props: Props<L>) {
   }
 
   const render = (field: FormField, prefix = '') => (
-    <Box key={field.name} sx={{ display: 'grid', ...(field.wide && { gridColumn: '1 / -1' }) }}>
+    <Box
+      key={field.name}
+      sx={{
+        display: field.type === 'hidden' ? 'none' : 'grid',
+        ...(field.wide && { gridColumn: '1 / -1' }),
+      }}
+    >
       <Field
         field={{ ...field, name: prefix + field.name }}
         problem={problem?.fields[prefix + field.name]}
@@ -86,7 +92,7 @@ export function DocumentForm<L>(props: Props<L>) {
             <Typography component="h2" variant="subtitle2">
               Baris {index + 1}
             </Typography>
-            {!fixedLines && rows.length > 1 && (
+            {fixedLines !== true && rows.length > 1 && (
               <Button
                 size="small"
                 aria-label={`Hapus baris ${index + 1}`}

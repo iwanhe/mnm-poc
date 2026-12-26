@@ -104,17 +104,17 @@ export function stockFixture() {
       bin_control: true,
     });
     other.bin = await insert('mdm.bin', { code: 'A01', location_id: loc.BIN });
-    const term = await insert('mdm.payment_term', { code: 'NET30', name: '30 hari', days: 30 });
+    other.term = await insert('mdm.payment_term', { code: 'NET30', name: '30 hari', days: 30 });
     other.customer = await insert('mdm.customer', {
       code: 'C1',
       name: 'Customer',
-      payment_term_id: term,
+      payment_term_id: other.term,
     });
     other.vendor = await insert('mdm.vendor', {
       code: 'V1',
       name: 'Vendor',
       type: 'GOODS',
-      payment_term_id: term,
+      payment_term_id: other.term,
     });
     other.kg = await insert('mdm.uom', { code: 'KG', name: 'Kilogram' });
     other.rim = await insert('mdm.uom', { code: 'RIM', name: 'Rim' });

@@ -1,0 +1,139 @@
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Typography from '@mui/material/Typography';
+import type { Metadata } from 'next';
+import { AccessDenied } from '@/components/access-denied';
+import { DataTable } from '@/components/data-table';
+import { DocumentActions } from '@/components/document-actions';
+import { DocumentChip } from '@/components/document-chip';
+import { DocumentLayout } from '@/components/document-layout';
+import { FactList } from '@/components/fact-list';
+import { PageHeader } from '@/components/page-header';
+import { ApprovalPanel } from '@/features/approvals/approval-panel';
+import { can, requireUser } from '@/features/auth/current-user';
+import { OrderActions } from '@/features/purchasing/order-actions';
+import { ORDER_STATUSES } from '@/features/purchasing/types';
+import { ItemCell } from '@/features/stock/stock-key-columns';
+import { formatDate, formatDateTime, formatDecimal, formatRupiah } from '@/lib/format';
+import { loadDocument } from '@/lib/load-document';
+import { serverApi } from '@/lib/server-api';
+
+export const metadata: Metadata = { title: 'Purchase Order' };
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser();
+  if (!can(user, 'purchase-order.read')) return <AccessDenied />;
+
+  const { id } = await params;
+  const api = await serverApi();
+  const order = await loadDocument(
+    api.GET('/api/v1/purchase-orders/{id}', { params: { path: { id } } }),
+  );
+
+  return (
+    <>
+      <PageHeader
+        title={order.poNo}
+        action={
+          <DocumentActions>
+            {order.commands.includes('update') && (
+              <Button variant="outlined" href={`/pembelian/po/${id}/ubah`}>
+                Ubah
+              </Button>
+            )}
+            <OrderActions order={order} />
+          </DocumentActions>
+        }
+      />
+      <DocumentLayout
+        side={
+          <ApprovalPanel
+            docNo={order.poNo}
+            title={order.vendor.name}
+            approvals={order.approvals}
+            decidableStepId={order.decidableStepId}
+          />
+        }
+      >
+        <FactList
+          facts={[
+            ['Status', <DocumentChip key="status" status={order.status} labels={ORDER_STATUSES} />],
+            ...(order.revision > 0 ? [['Perubahan ke', String(order.revision)] as const] : []),
+            ['Vendor', order.vendor.name],
+            [
+              'Asal penawaran',
+              order.rfq ? (
+                <Link key="rfq" href={`/pembelian/rfq/${order.rfq.id}`}>
+                  {order.rfq.docNo}
+                </Link>
+              ) : (
+                'Tanpa RFQ'
+              ),
+            ],
+            ...(order.vendorReason ? [['Alasan memilih vendor', order.vendorReason] as const] : []),
+            ['Gudang penerima', order.warehouse.name],
+            ['Perkiraan tiba', formatDate(order.expectedDate)],
+            ['Termin pembayaran', order.paymentTerm.name],
+            ['Nilai', `${formatRupiah(order.amount)}, tanpa PPN dan ongkos kirim`],
+            ['Dibuat', `${order.createdBy}, ${formatDateTime(order.createdAt)}`],
+            ['Catatan', order.notes ?? '-'],
+          ]}
+        />
+        <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+          Barang yang dipesan
+        </Typography>
+        <DataTable
+          rows={order.lines}
+          rowKey={(line) => line.id}
+          emptyText=""
+          columns={[
+            { header: 'Item', render: (line) => <ItemCell item={line.item} /> },
+            { header: 'PR', render: (line) => line.requisition.docNo },
+            {
+              header: 'Qty',
+              align: 'right',
+              render: (line) => `${formatDecimal(line.qty)} ${line.item.uom}`,
+            },
+            {
+              header: 'Harga satuan',
+              align: 'right',
+              render: (line) => formatRupiah(line.unitPrice),
+            },
+            { header: 'Nilai', align: 'right', render: (line) => formatRupiah(line.amount) },
+          ]}
+        />
+        {order.revisions.map((change) => (
+          <section key={change.revision}>
+            <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+              Sebelum perubahan ke-{change.revision}
+            </Typography>
+            <Typography variant="body2" color="textSecondary">
+              {change.reason}. {change.changedBy}, {formatDateTime(change.changedAt)}
+            </Typography>
+            <DataTable
+              rows={change.lines}
+              rowKey={(line) => line.itemCode}
+              emptyText=""
+              columns={[
+                {
+                  header: 'Item',
+                  render: (line) => `${line.itemCode} ${line.itemName}`,
+                },
+                {
+                  header: 'Qty',
+                  align: 'right',
+                  render: (line) => `${formatDecimal(line.qty)} ${line.uom}`,
+                },
+                {
+                  header: 'Harga satuan',
+                  align: 'right',
+                  render: (line) => formatRupiah(line.unitPrice),
+                },
+              ]}
+            />
+          </section>
+        ))}
+      </DocumentLayout>
+    </>
+  );
+}

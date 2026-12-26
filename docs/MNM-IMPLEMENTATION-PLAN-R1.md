@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), dan langkah 14 (Purchase Requisition).
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), dan langkah 15a (RFQ dan PO).
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -374,8 +374,10 @@ Dikerjakan dua PR: 13a untuk poin 0, 1, 2, dan 5; 13b untuk opname dan aval.
 
 ### Langkah 15. RFQ, PO, dan penerimaan
 
-1. RFQ dan penawaran vendor, dengan alasan wajib bila vendor terpilih bukan harga terendah.
-2. PO dari baris PR: commitment PR menjadi `CONVERTED`, commitment PO menjadi `OPEN`. Perubahan setelah approval membuat amendment dan approval ulang.
+1. RFQ dan penawaran vendor, dengan alasan wajib bila vendor terpilih bukan harga terendah. Satu vendor menang untuk seluruh RFQ, dan draft PO-nya langsung dibuat. Harga PO boleh turun dari penawaran, tidak boleh naik.
+2. PO dari baris PR: commitment PR menjadi `CONVERTED`, commitment PO menjadi `OPEN`, sejak PO masih draft. PO tanpa RFQ wajib memuat alasan memilih vendor.
+   - PO disetujui Finance, dan juga Direktur bila nilainya di atas Rp50 juta.
+   - Perubahan setelah approval menyimpan isi lama di `purchase_order_revision`, lalu approval diulang. Vendornya tidak bisa diganti.
 3. Goods Receipt memanggil `post` dengan harga PO: debit persediaan, kredit GR/IR. Commitment PO berkurang sebesar yang diterima.
 4. Item yang wajib QC masuk sebagai lot `QUARANTINE`; toleransi qty dibaca dari konfigurasi.
 5. Retur ke vendor memakai reversal yang menunjuk penerimaan asal.

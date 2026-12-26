@@ -42,6 +42,8 @@ model Warehouse {
   issueRequests IssueRequest[]
   stockCounts   StockCount[]
   purchaseRequisitions PurchaseRequisition[]
+  rfqs Rfq[]
+  purchaseOrders PurchaseOrder[]
 
   @@unique([organizationId, code], map: "warehouse_code_uk")
   @@unique([organizationId, id], map: "warehouse_organization_id_uk")
@@ -257,6 +259,7 @@ model PaymentTerm {
   vendors          Vendor[]
   customers        Customer[]
   customerRequests CustomerRequest[]
+  purchaseOrders PurchaseOrder[]
 
   @@unique([organizationId, code], map: "payment_term_code_uk")
   @@unique([organizationId, id], map: "payment_term_organization_id_uk")
@@ -281,6 +284,8 @@ model Vendor {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_organization_fk")
   paymentTerm  PaymentTerm? @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_term_fk")
+  vendorQuotations VendorQuotation[]
+  purchaseOrders PurchaseOrder[]
 
   @@unique([organizationId, code], map: "vendor_code_uk")
   @@unique([organizationId, id], map: "vendor_organization_id_uk")
