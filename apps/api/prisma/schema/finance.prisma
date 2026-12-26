@@ -125,3 +125,23 @@ model PostingRule {
   @@map("posting_rule")
   @@schema("finance")
 }
+
+/// Hasil rekonsiliasi harian stok ke GL, satu baris per BU setiap kali dijalankan.
+model StockReconciliation {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  businessUnitId String   @map("business_unit_id") @db.Uuid
+  ledgerValue    Decimal  @map("ledger_value") @db.Decimal(18, 2)
+  valuationValue Decimal  @map("valuation_value") @db.Decimal(18, 2)
+  glValue        Decimal  @map("gl_value") @db.Decimal(18, 2)
+  qtyMismatches  Int      @map("qty_mismatches")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  businessUnit BusinessUnit @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_reconciliation_business_unit_fk")
+
+  @@unique([organizationId, id], map: "stock_reconciliation_organization_id_uk")
+  @@index([organizationId, businessUnitId], map: "stock_reconciliation_business_unit_ix")
+  @@index([organizationId, createdAt], map: "stock_reconciliation_created_at_ix")
+  @@map("stock_reconciliation")
+  @@schema("finance")
+}

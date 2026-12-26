@@ -17,7 +17,8 @@
     "db:setup": "pnpm db:bootstrap && pnpm db:migrate",
     "db:migration:new": "prisma migrate dev --create-only",
     "create-admin": "node scripts/create-admin.ts",
-    "seed-demo": "node scripts/seed-demo.ts"
+    "seed-demo": "node scripts/seed-demo.ts",
+    "reconcile-stock": "node scripts/reconcile-stock.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.7.6",

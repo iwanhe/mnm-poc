@@ -169,6 +169,15 @@ Kode ada di `apps/api/src/modules/procurement/`. Nilai yang sudah direncanakan t
 
 Setiap view memakai `security_invoker = true` supaya RLS tetap berlaku; `database-security.int-spec.ts` memeriksanya.
 
+### Laporan
+
+Kode ada di `apps/api/src/modules/reports/`. Menambah laporan:
+
+1. Buat view di schema `reporting` dengan `security_invoker = true` dan kolom `business_unit_id`.
+2. Daftarkan di `report-definitions.ts`: judul, hak akses, kolom, pencarian, dan urutan. Halaman web, filter, dan ekspor CSV mengikuti definisi itu.
+
+`pnpm --filter @mbms/api reconcile-stock` membandingkan ledger stok, nilai per item, dan akun persediaan di GL, lalu menyimpan hasilnya. Jadwalkan sekali sehari. Perintah ini keluar dengan kode 1 bila ada selisih.
+
 ### Halaman web
 
 Menambah halaman:

@@ -109,6 +109,9 @@ const PERMISSION_ROLES = {
   'purchase-price.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'goods-receipt.read': ['PROCUREMENT', 'WAREHOUSE', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'goods-receipt.create': ['WAREHOUSE'],
+  // Setiap laporan masih memeriksa haknya sendiri, lihat `report-definitions.ts`.
+  'report.read': ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN'),
+  'report-export.read': ['PROCUREMENT', 'WAREHOUSE', 'PPIC', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'purchase-order.create': ['PROCUREMENT'],
 } as const satisfies Record<string, readonly RoleCode[]>;
 
