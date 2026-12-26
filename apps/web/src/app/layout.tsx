@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: 'MBMS',
+  title: { default: 'MBMS', template: '%s | MBMS' },
   description: 'Multisarana Business Management System',
 };
 

@@ -31,7 +31,15 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["MBMS_DB_PORT", "DATABASE_URL", "PORT", "API_INTERNAL_URL"],
+      "passThroughEnv": [
+        "MBMS_DB_PORT",
+        "DATABASE_URL",
+        "PORT",
+        "API_INTERNAL_URL",
+        "ORGANIZATION_ID",
+        "WEB_ORIGIN",
+        "TRUST_PROXY"
+      ],
       "dependsOn": ["generate:prisma"]
     },
     "generate:prisma": {

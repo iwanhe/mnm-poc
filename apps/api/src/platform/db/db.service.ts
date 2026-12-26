@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { type Prisma, PrismaClient } from '../../generated/prisma/client.js';
-import type { ActorContext } from './actor-context.js';
+import type { TenantContext } from './actor-context.js';
 import { isRetryableError } from './retryable-error.js';
 
 export type Tx = Prisma.TransactionClient;
@@ -24,7 +24,7 @@ export class DbService {
    * memanggil layanan luar di dalamnya. Service yang dipanggil dari `fn` menerima `tx`,
    * bukan memanggil `run` lagi.
    */
-  async run<T>(ctx: ActorContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  async run<T>(ctx: TenantContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
     if (!isUUID(ctx.organizationId)) {
       throw new Error('Konteks organisasi tidak valid');
     }
@@ -50,7 +50,7 @@ export class DbService {
     await this.prisma.$queryRaw`select 1`;
   }
 
-  private runOnce<T>(ctx: ActorContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  private runOnce<T>(ctx: TenantContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
     return this.prisma.$transaction(
       async (tx) => {
         // `true` membuat nilainya hilang saat transaksi selesai, jadi aman dengan connection pool.

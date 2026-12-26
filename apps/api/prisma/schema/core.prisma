@@ -6,6 +6,8 @@ model Organization {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   businessUnits BusinessUnit[]
+  users         AppUser[]
+  auditEvents   AuditEvent[]
 
   @@map("organization")
   @@schema("core")
@@ -27,5 +29,45 @@ model BusinessUnit {
   // Target composite foreign key, supaya referensi tidak bisa menyeberang organisasi.
   @@unique([organizationId, id], map: "business_unit_organization_id_uk")
   @@map("business_unit")
+  @@schema("core")
+}
+
+model AppUser {
+  id                 String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId     String    @map("organization_id") @db.Uuid
+  username           String
+  displayName        String    @map("display_name")
+  passwordHash       String    @map("password_hash")
+  mustChangePassword Boolean   @default(true) @map("must_change_password")
+  active             Boolean   @default(true)
+  failedLoginCount   Int       @default(0) @map("failed_login_count")
+  lockedUntil        DateTime? @map("locked_until") @db.Timestamptz(6)
+  version            Int       @default(1)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "app_user_organization_fk")
+  sessions     Session[]
+  auditEvents  AuditEvent[]
+
+  @@unique([organizationId, username], map: "app_user_username_uk")
+  @@unique([organizationId, id], map: "app_user_organization_id_uk")
+  @@map("app_user")
+  @@schema("core")
+}
+
+model Session {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  tokenHash      Bytes    @unique(map: "session_token_hash_uk") @map("token_hash")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt     DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(6)
+
+  user AppUser @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "session_user_fk")
+
+  @@index([organizationId, userId], map: "session_user_ix")
+  @@map("session")
   @@schema("core")
 }

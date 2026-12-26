@@ -5,3 +5,5 @@ import type { paths } from './schema';
 export function createApiClient(options: ClientOptions) {
   return createClient<paths>(options);
 }
+
+export type { components } from './schema';

@@ -12,11 +12,30 @@ describe('loadConfig', () => {
     expect(loadConfig({ MBMS_DB_PORT: '5433' }).databaseUrl).toContain('127.0.0.1:5433/');
   });
 
-  it('menolak start di produksi tanpa DATABASE_URL', () => {
-    expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow('DATABASE_URL');
-  });
-
   it.each(['abc', '0', '70000', '80.5'])('menolak PORT %s', (PORT) => {
     expect(() => loadConfig({ PORT })).toThrow('PORT');
+  });
+
+  const production = {
+    NODE_ENV: 'production',
+    DATABASE_URL: 'postgres://mbms_app:x@db/mbms',
+    ORGANIZATION_ID: '01980000-0000-7000-8000-0000000000aa',
+    WEB_ORIGIN: 'https://mbms.contoh.id',
+  };
+
+  it('memakai cookie secure di produksi', () => {
+    expect(loadConfig(production).secureCookies).toBe(true);
+    expect(loadConfig({}).secureCookies).toBe(false);
+  });
+
+  it.each([
+    ['DATABASE_URL', undefined],
+    ['ORGANIZATION_ID', undefined],
+    ['ORGANIZATION_ID', 'mnm'],
+    ['WEB_ORIGIN', undefined],
+    ['WEB_ORIGIN', 'http://mbms.contoh.id'],
+    ['WEB_ORIGIN', 'https://mbms.contoh.id/login'],
+  ])('menolak start di produksi bila %s = %s', (name, value) => {
+    expect(() => loadConfig({ ...production, [name]: value })).toThrow(name);
   });
 });

@@ -15,7 +15,8 @@
     "db:bootstrap": "node scripts/db-bootstrap.ts",
     "db:migrate": "prisma migrate deploy",
     "db:setup": "pnpm db:bootstrap && pnpm db:migrate",
-    "db:migration:new": "prisma migrate dev --create-only"
+    "db:migration:new": "prisma migrate dev --create-only",
+    "create-admin": "node scripts/create-admin.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.7.6",
