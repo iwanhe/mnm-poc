@@ -44,6 +44,16 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Pembelian',
+    items: [
+      {
+        href: '/pembelian/pr',
+        label: 'Purchase Requisition',
+        permission: 'purchase-requisition.read',
+      },
+    ],
+  },
+  {
     label: 'Item',
     items: [
       { href: '/item', label: 'Daftar item', permission: 'master-data.read' },

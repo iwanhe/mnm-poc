@@ -7,6 +7,7 @@ import { placeOf } from '@/features/stock/types';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 import { formatDecimal } from '@/lib/format';
+import { onlyOption } from '@/lib/options';
 import type { IssueRequest, IssueRequestLine } from './types';
 
 export function IssueRequestActions({ request }: { request: IssueRequest }) {
@@ -117,7 +118,7 @@ export function OldPartButton(props: {
           type: 'select',
           name: 'locationId',
           label: 'Lokasi',
-          value: places.length === 1 ? places[0]!.value : '',
+          value: onlyOption(places),
           options: places,
           required: true,
         },

@@ -15,6 +15,7 @@ model Department {
   users         UserDepartment[]
   issueRequests IssueRequest[]
   toolLoans     ToolLoan[]
+  purchaseRequisitions PurchaseRequisition[]
 
   @@unique([organizationId, code], map: "department_code_uk")
   @@unique([organizationId, id], map: "department_organization_id_uk")
@@ -40,6 +41,7 @@ model Warehouse {
   stockLedgers  StockLedger[]
   issueRequests IssueRequest[]
   stockCounts   StockCount[]
+  purchaseRequisitions PurchaseRequisition[]
 
   @@unique([organizationId, code], map: "warehouse_code_uk")
   @@unique([organizationId, id], map: "warehouse_organization_id_uk")
@@ -314,6 +316,7 @@ model Item {
   stockLedgers      StockLedger[]
   issueRequestLines IssueRequestLine[]
   avalConversions   AvalConversion[]
+  purchaseRequisitionLines PurchaseRequisitionLine[]
 
   @@unique([organizationId, code], map: "item_code_uk")
   @@unique([organizationId, id], map: "item_organization_id_uk")

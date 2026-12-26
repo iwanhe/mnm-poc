@@ -4,6 +4,7 @@ import { FormButton } from '@/components/form-button';
 import type { Option } from '@/components/list-filter';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
+import { onlyOption } from '@/lib/options';
 import { placeOf } from './types';
 
 export function AvalForm({ places }: { places: Option[] }) {
@@ -35,7 +36,7 @@ export function AvalForm({ places }: { places: Option[] }) {
           type: 'select',
           name: 'targetLocationId',
           label: 'Lokasi aval',
-          value: places.length === 1 ? places[0]!.value : '',
+          value: onlyOption(places),
           options: places,
           required: true,
         },

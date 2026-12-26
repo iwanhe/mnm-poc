@@ -19,7 +19,7 @@ import {
   wrongStatus,
 } from '../../platform/documents/documents.service.js';
 import { DepartmentAccess } from '../master-data/department-access.service.js';
-import { assertReadable, assertRequester, readableGoods } from './goods-access.js';
+import { assertReadable, assertRequester, assertSameUnit, readableGoods } from './goods-access.js';
 import { StockPostingService } from './stock-posting.service.js';
 import { stockBalance, toBalance } from './stock-select.js';
 import type { StockMove } from './stock.types.js';
@@ -175,9 +175,7 @@ export class ToolLoansService implements OnModuleInit {
     assertRequester(ctx, loan.requestedBy);
     assertEditable(loan.status);
     const { businessUnitId, data } = await this.resolve(tx, ctx, input, lines);
-    if (businessUnitId !== loan.fromLocation.warehouse.businessUnitId) {
-      throw invalid('WAREHOUSE_UNIT_FIXED', 'Tools hanya bisa diganti di BU yang sama');
-    }
+    assertSameUnit(loan.fromLocation.warehouse.businessUnitId, businessUnitId);
     await tx.toolLoan.update({ where: { id }, data: { ...data, version: { increment: 1 } } });
     await tx.toolLoanLine.deleteMany({ where: { loanId: id } });
     await this.writeLines(tx, ctx, id, lines);
@@ -381,7 +379,7 @@ async function loanPlace(tx: Tx, { fromLocation: { warehouse } }: Row): Promise<
 const sourceOf = ({ id, loanNo }: Row) => ({ type: 'TL', id, no: loanNo });
 
 function readable(ctx: ActorContext): Prisma.ToolLoanWhereInput {
-  const { own, units } = readableGoods(ctx);
+  const { own, units } = readableGoods(ctx, 'goods-request-all.read');
   return units
     ? { OR: [own, { fromLocation: { warehouse: units }, status: { not: 'DRAFT' } }] }
     : own;

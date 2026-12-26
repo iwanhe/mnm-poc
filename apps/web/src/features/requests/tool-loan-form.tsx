@@ -6,6 +6,7 @@ import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 import { formatDecimal } from '@/lib/format';
 import type { FormValues } from '@/lib/form-values';
+import { onlyOption } from '@/lib/options';
 import type { Created, ToolLoan } from './types';
 
 export function ToolLoanForm({ loan, departments }: { loan?: ToolLoan; departments: Option[] }) {
@@ -44,7 +45,7 @@ export function ToolLoanForm({ loan, departments }: { loan?: ToolLoan; departmen
           type: 'select',
           name: 'departmentId',
           label: 'Departemen',
-          value: loan?.department.id ?? (departments.length === 1 ? departments[0]!.value : ''),
+          value: loan?.department.id ?? onlyOption(departments),
           options: departments,
           required: true,
         },

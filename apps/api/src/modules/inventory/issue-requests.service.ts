@@ -20,7 +20,14 @@ import {
   wrongStatus,
 } from '../../platform/documents/documents.service.js';
 import { DepartmentAccess } from '../master-data/department-access.service.js';
-import { assertReadable, assertRequester, readableGoods } from './goods-access.js';
+import {
+  assertReadable,
+  assertRequester,
+  assertSameUnit,
+  readableGoods,
+  requireStockItems,
+  requireWarehouse,
+} from './goods-access.js';
 import type {
   CreateIssueRequestDto,
   IssueGoodsDto,
@@ -177,15 +184,8 @@ export class IssueRequestsService implements OnModuleInit {
     const request = await this.lock(tx, id, version);
     assertRequester(ctx, request.requestedBy);
     assertEditable(request.status);
-    const { data } = await this.resolve(tx, ctx, input, lines);
-    if (data.warehouseId !== request.warehouse.id) {
-      const { businessUnitId } = request.warehouse;
-      const next = await tx.warehouse.findUniqueOrThrow({ where: { id: data.warehouseId } });
-      // Nomornya memuat kode BU.
-      if (next.businessUnitId !== businessUnitId) {
-        throw invalid('WAREHOUSE_UNIT_FIXED', 'Gudang hanya bisa diganti di BU yang sama');
-      }
-    }
+    const { businessUnitId, data } = await this.resolve(tx, ctx, input, lines);
+    assertSameUnit(request.warehouse.businessUnitId, businessUnitId);
     await tx.issueRequest.update({ where: { id }, data: { ...data, version: { increment: 1 } } });
     await tx.issueRequestLine.deleteMany({ where: { requestId: id } });
     await this.writeLines(tx, ctx, id, lines);
@@ -413,26 +413,8 @@ export class IssueRequestsService implements OnModuleInit {
     lines: CreateIssueRequestDto['lines'],
   ) {
     const department = await this.departments.requireMember(tx, ctx, input.departmentId);
-    const warehouse = await tx.warehouse.findUnique({ where: { id: input.warehouseId } });
-    if (!warehouse?.active)
-      throw invalid('WAREHOUSE_UNKNOWN', 'Gudang tidak dikenal atau nonaktif');
-    assertCanActIn(ctx, warehouse.businessUnitId);
-    if (department.businessUnitId && department.businessUnitId !== warehouse.businessUnitId) {
-      throw invalid(
-        'WAREHOUSE_UNIT_MISMATCH',
-        'Gudangnya harus di BU departemen. Untuk barang di BU lain, minta gudang mentransfernya.',
-      );
-    }
-    const itemIds = lines.map((line) => line.itemId);
-    if (new Set(itemIds).size !== itemIds.length) {
-      throw invalid('ITEM_DUPLICATE', 'Item yang sama cukup ditulis di satu baris');
-    }
-    const items = await tx.item.count({
-      where: { id: { in: itemIds }, active: true, stockable: true },
-    });
-    if (items !== itemIds.length) {
-      throw invalid('ITEM_NOT_STOCKABLE', 'Ada item yang bukan item stok atau tidak aktif');
-    }
+    const warehouse = await requireWarehouse(tx, ctx, department, input.warehouseId);
+    await requireStockItems(tx, lines);
     return {
       businessUnitId: warehouse.businessUnitId,
       data: {
@@ -465,7 +447,7 @@ export class IssueRequestsService implements OnModuleInit {
 const sourceOf = ({ id, requestNo }: Row) => ({ type: 'IQ', id, no: requestNo });
 
 function readable(ctx: ActorContext): Prisma.IssueRequestWhereInput {
-  const { own, units } = readableGoods(ctx);
+  const { own, units } = readableGoods(ctx, 'goods-request-all.read');
   // Draft hanya urusan pengajunya.
   return units ? { OR: [own, { warehouse: units, status: { not: 'DRAFT' } }] } : own;
 }

@@ -16,6 +16,7 @@ const TABLES = {
   stock_count: 'inventory.stock_count',
   aval_conversion: 'inventory.aval_conversion',
   item_lot: 'inventory.item_lot',
+  purchase_requisition: 'procurement.purchase_requisition',
 } as const;
 
 export type DocumentTable = keyof typeof TABLES;

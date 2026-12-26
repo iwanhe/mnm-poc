@@ -163,6 +163,12 @@ Form dokumen berbaris di web memakai `DocumentForm`; contohnya `features/stock/t
 
 Test modul yang memakai stok cukup memanggil `stockFixture()` dari `test/support/stock-fixture.ts`. Akhiri dengan `expectReconciled()`: ledger, nilai, dan akun persediaan di GL harus selalu sama.
 
+### Pembelian
+
+Kode ada di `apps/api/src/modules/procurement/`. Nilai yang sudah direncanakan tetapi belum menjadi stok dibaca dari view `procurement.commitment`. View itu dihitung dari dokumennya, jadi tidak ada tabel yang perlu diperbarui saat status berubah.
+
+Setiap view memakai `security_invoker = true` supaya RLS tetap berlaku; `database-security.int-spec.ts` memeriksanya.
+
 ### Halaman web
 
 Menambah halaman:

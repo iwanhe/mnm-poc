@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), dan langkah 13 (permintaan barang, tools, opname, dan aval).
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), dan langkah 14 (Purchase Requisition).
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -364,10 +364,11 @@ Dikerjakan dua PR: 13a untuk poin 0, 1, 2, dan 5; 13b untuk opname dan aval.
 ### Langkah 14. Purchase Requisition dan commitment
 
 1. Buat PR dengan tujuan `STOCK` lebih dulu. Tujuan `JOB` dan `PROJECT` dibuka saat Job Order (langkah 17) dan Project (langkah 20) tersedia.
-2. Definisikan `BudgetPort.check(tx, { projectId, wbsId, amount })` sekarang; implementasinya datang dari modul Engineering.
-3. Simpan commitment per baris di `procurement.commitment` dengan status `OPEN`, `CONVERTED`, atau `RELEASED`.
-4. Submit PR mengikuti transaksi R1 bagian 7.2: kunci header, periksa versi, hitung anggaran, buat approval, ubah status, audit, commit.
-5. Kunci baris anggaran WBS saat memeriksa, supaya dua PR bersamaan tidak sama-sama lolos.
+2. PR stok tidak memakai anggaran proyek. `BudgetPort.check(tx, { projectId, wbsId, amount })` dibuat bersama Project (langkah 20), saat ada yang memanggilnya.
+3. Commitment per baris tersedia di view `procurement.commitment` dengan status `OPEN`, `CONVERTED`, atau `RELEASED`. Nilainya dihitung dari dokumennya, bukan disimpan, jadi tidak bisa tertinggal atau terhitung dua kali.
+4. Submit PR mengikuti transaksi R1 bagian 7.2: kunci header, periksa versi, buat approval, ubah status, audit, commit. Pemeriksaan anggaran masuk di langkah 20.
+5. Di langkah 20, kunci baris anggaran WBS saat memeriksa, supaya dua PR bersamaan tidak sama-sama lolos.
+6. PR disetujui supervisor departemen, dan juga Direktur bila nilainya di atas Rp50 juta. Harga adalah perkiraan dalam Rupiah, tanpa PPN dan ongkos kirim.
 
 **Selesai bila** PR yang ditolak atau dibatalkan melepas commitment, dan tidak ada nilai yang dihitung dua kali.
 

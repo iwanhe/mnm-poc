@@ -6,6 +6,7 @@ import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 import { formatDecimal } from '@/lib/format';
 import type { FormValues } from '@/lib/form-values';
+import { onlyOption } from '@/lib/options';
 import type { Created, IssueRequest } from './types';
 
 interface Props {
@@ -13,9 +14,6 @@ interface Props {
   departments: Option[];
   warehouses: Option[];
 }
-
-/** Terisi otomatis bila hanya ada satu pilihan. */
-const only = (options: Option[]) => (options.length === 1 ? options[0]!.value : '');
 
 export function IssueRequestForm({ request, departments, warehouses }: Props) {
   const path = '/permintaan-barang';
@@ -55,7 +53,7 @@ export function IssueRequestForm({ request, departments, warehouses }: Props) {
           type: 'select',
           name: 'departmentId',
           label: 'Departemen',
-          value: request?.department.id ?? only(departments),
+          value: request?.department.id ?? onlyOption(departments),
           options: departments,
           required: true,
           helperText: 'Biayanya dibebankan ke departemen ini',
@@ -64,7 +62,7 @@ export function IssueRequestForm({ request, departments, warehouses }: Props) {
           type: 'select',
           name: 'warehouseId',
           label: 'Gudang',
-          value: request?.warehouse.id ?? only(warehouses),
+          value: request?.warehouse.id ?? onlyOption(warehouses),
           options: warehouses,
           required: true,
         },
