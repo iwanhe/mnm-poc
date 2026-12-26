@@ -26,6 +26,9 @@ interface Props<R extends Row> {
   params: ListParams;
   data: { items: R[]; total: number };
   filters?: FilterSelect[];
+  /** Judul kolom pertama, dan apakah ada kolom nama. */
+  codeHeader?: string;
+  named?: boolean;
   /** Kolom di antara nama dan status. */
   columns?: { header: string; render: (row: R) => ReactNode }[];
   /** Kosong bila user hanya boleh membaca. */
@@ -35,11 +38,12 @@ interface Props<R extends Row> {
 /** Kerangka yang sama untuk semua halaman daftar master. */
 export function MasterList<R extends Row>(props: Props<R>) {
   const { path, title, noun, resource, params, data, filters = [], columns = [], manage } = props;
+  const { codeHeader = 'Kode', named = true } = props;
   return (
     <>
       <PageHeader title={title} action={manage?.add} />
       <ListFilter
-        searchLabel="Cari kode atau nama"
+        searchLabel={named ? 'Cari kode atau nama' : 'Cari kode'}
         search={params.search}
         sort={params.sort}
         selects={[
@@ -65,17 +69,15 @@ export function MasterList<R extends Row>(props: Props<R>) {
         }}
         columns={[
           {
-            header: 'Kode',
+            header: codeHeader,
             sortKey: 'code',
             render: (row) => (
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, whiteSpace: { md: 'nowrap' } }}>
                 {row.code}
               </Typography>
             ),
           },
-          ...(resource === 'bins'
-            ? []
-            : [{ header: 'Nama', sortKey: 'name', render: (row: R) => row.name }]),
+          ...(named ? [{ header: 'Nama', sortKey: 'name', render: (row: R) => row.name }] : []),
           ...columns,
           { header: 'Status', render: (row) => <ActiveChip active={row.active} /> },
         ]}

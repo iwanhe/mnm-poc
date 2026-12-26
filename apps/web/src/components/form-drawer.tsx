@@ -30,6 +30,8 @@ export type FormField =
       multiline?: boolean;
       /** Pola isian; huruf kecil diubah menjadi huruf besar. */
       code?: boolean;
+      /** Menampilkan keyboard angka di HP. */
+      inputMode?: 'numeric' | 'decimal' | 'tel';
     })
   | (BaseField & { type: 'select'; value: string; options: Option[]; required?: boolean })
   | (BaseField & { type: 'switch'; value: boolean })
@@ -181,6 +183,7 @@ function Field({ field, problem }: { field: FormField; problem: string | undefin
           slotProps={{
             htmlInput: {
               maxLength: field.maxLength,
+              inputMode: field.inputMode,
               ...(field.code && {
                 pattern: '[A-Za-z0-9_\\-]+',
                 title: 'Huruf, angka, - dan _ tanpa spasi',

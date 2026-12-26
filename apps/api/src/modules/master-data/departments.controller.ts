@@ -5,7 +5,7 @@ import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-ac
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService, type Tx } from '../../platform/db/db.service.js';
 import { CreateMaster, ListMaster, SetMasterActive, UpdateMaster } from './master-endpoints.js';
-import { codeTaken, MasterRecords, matching, pageOf } from './master-records.service.js';
+import { MasterRecords, matching, pageOf } from './master-records.service.js';
 import {
   ByBusinessUnitQuery,
   CreateDepartmentDto,
@@ -61,13 +61,13 @@ export class DepartmentsController {
       if (data.businessUnitId) {
         await this.records.requireActive(tx, 'business_unit', data.businessUnitId);
       }
-      const [created] = await tx.department.createManyAndReturn({
-        data: { organizationId: ctx.organizationId, ...data },
-        select: { id: true },
-        skipDuplicates: true,
-      });
-      if (!created) throw codeTaken(body.code);
-      await this.records.record(tx, ctx, 'department', 'created', created.id, data);
+      await this.records.create(tx, ctx, 'department', { ...data }, (row) =>
+        tx.department.createManyAndReturn({
+          data: row,
+          select: { id: true },
+          skipDuplicates: true,
+        }),
+      );
     });
   }
 
@@ -79,8 +79,9 @@ export class DepartmentsController {
   ): Promise<void> {
     return this.db.run(ctx, async (tx) => {
       await this.lock(tx, ctx, id, version);
-      await tx.department.update({ where: { id }, data: { name, version: { increment: 1 } } });
-      await this.records.record(tx, ctx, 'department', 'updated', id, { name });
+      await this.records.update(tx, ctx, 'department', id, { name }, (data) =>
+        tx.department.update({ where: { id }, data }),
+      );
     });
   }
 

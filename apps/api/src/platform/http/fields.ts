@@ -18,6 +18,10 @@ const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? val
 const toBoolean = ({ value }: { value: unknown }) =>
   value === 'true' ? true : value === 'false' ? false : value;
 
+/** Isian opsional: teks kosong disimpan sebagai null. */
+export const emptyToNull = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() || null : value;
+
 /** Teks wajib, spasi di ujung dibuang. */
 export const TextField = (maxLength = 100) =>
   applyDecorators(
@@ -29,14 +33,15 @@ export const TextField = (maxLength = 100) =>
   );
 
 /** Kode master: huruf besar, angka, `-`, dan `_`. Huruf kecil diubah otomatis. */
-export const CodeField = (maxLength: number) => {
-  const pattern = `^[A-Z0-9_-]{1,${maxLength}}$`;
-  return applyDecorators(
+export const CodeField = (maxLength: number) => CodePattern(`^[A-Z0-9_-]{1,${maxLength}}$`);
+
+/** Kode dengan pola sendiri, misalnya segmen kode item. */
+export const CodePattern = (pattern: string) =>
+  applyDecorators(
     ApiProperty({ pattern }),
     Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value)),
     Matches(new RegExp(pattern)),
   );
-};
 
 /** Filter ya/tidak di query string. */
 export const BooleanFilter = (description: string) =>

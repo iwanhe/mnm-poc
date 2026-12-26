@@ -9,6 +9,12 @@ model Organization {
   users         AppUser[]
   auditEvents   AuditEvent[]
   docSequences  DocSequence[]
+  uoms          Uom[]
+  itemTypes     ItemType[]
+  reasonCodes   ReasonCode[]
+  currencies    Currency[]
+  paymentTerms  PaymentTerm[]
+  vendors       Vendor[]
 
   @@map("organization")
   @@schema("core")

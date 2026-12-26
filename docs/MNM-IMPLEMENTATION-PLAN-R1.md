@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), dan langkah 8a (Business Unit, departemen, gudang, lokasi, bin). Modul transaksi belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), dan langkah 8 (master organisasi dan referensi). Modul transaksi belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -247,15 +247,16 @@ Dikerjakan dalam dua PR: 8a untuk Business Unit, departemen, gudang, lokasi, dan
 
 1. Kerjakan `business_units` dari tabel sampai halaman lebih dulu sebagai pola acuan, lalu ulangi untuk department, gudang, lokasi, bin, satuan, konversi, tipe item, kategori item, kode alasan, vendor, mata uang, dan termin pembayaran.
 2. Pakai composite foreign key `(organization_id, id)` supaya referensi tidak bisa menyeberang organisasi.
-3. Tolak bin pada lokasi dengan `bin_control = false` (REQ-4.5), dan faktor konversi ≤ 0 (REQ-4.6).
+3. Tolak bin pada lokasi dengan `bin_control = false` (REQ-4.5), dan faktor konversi ≤ 0 (REQ-4.6). Satu konversi standar per pasangan satuan, ke arah mana pun. Konversi khusus item dan urutan pemakaiannya dibuat di langkah 9.
 4. Pakai kolom `version` untuk optimistic lock; versi yang tidak cocok dijawab 409.
-5. Master tidak dihapus, hanya dinonaktifkan. Induk tidak bisa dinonaktifkan selama masih punya turunan aktif. Kode dan induk terkunci setelah disimpan.
+5. Master tidak dihapus, hanya dinonaktifkan. Induk tidak bisa dinonaktifkan selama masih punya turunan aktif. Kode dan induk terkunci setelah disimpan. Kode alasan tidak menyimpan petunjuk ERP; akunnya ditentukan matriks posting di langkah 10.
 6. Isi data awal dummy: BU `PRT`, `ENG`, dan `LEM`; gudang `WH-PRINT`, `WH-ENG`, dan `WH-LEM`; 7 kode alasan FRS.
 
 **Selesai bila** REQ-4.1 s.d. REQ-4.7 dan REQ-4.17 punya test yang menyebut ID-nya.
 
 ### Langkah 9. Item, customer, dan request-nya
 
+0. Tambahkan konversi satuan khusus item, dipakai sebelum konversi standar (REQ-4.6).
 1. Bangkitkan kode item `AA.BBB.CCCCCCCCCC` dari tipe, kategori, dan nomor urut 10 digit per kombinasi (REQ-4.8).
 2. Kunci kode, tipe, dan kategori setelah item punya baris di ledger (REQ-4.9).
 3. Request Item (IR): approval MASTER\_DATA, ditambah FINANCE bila non-stock. Tampilkan item bernama mirip kepada approver (REQ-4.12, REQ-4.13).

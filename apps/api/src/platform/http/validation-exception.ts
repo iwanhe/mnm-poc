@@ -31,7 +31,10 @@ export function validationException(errors: ValidationError[]): BadRequestExcept
 /** Baris di dalam daftar ditulis sebagai `lines.0.qty`. */
 function describe(error: ValidationError, parent = ''): { field: string; problem: string }[] {
   const field = `${parent}${error.property}`;
-  const [constraint] = Object.keys(error.constraints ?? {});
+  // Jenis isian yang salah lebih menjelaskan daripada batasnya: "harus bilangan bulat", bukan
+  // "terlalu besar".
+  const failed = Object.keys(error.constraints ?? {});
+  const constraint = failed.find((name) => name.startsWith('is')) ?? failed[0];
   return [
     ...(constraint ? [{ field, problem: PROBLEMS[constraint] ?? 'tidak sesuai' }] : []),
     ...(error.children ?? []).flatMap((child) => describe(child, `${field}.`)),

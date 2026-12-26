@@ -21,7 +21,7 @@ Buat user pertama di terminal lain. Password sementaranya hanya tampil sekali:
 
 ```bash
 pnpm create-admin
-pnpm seed-demo      # opsional: departemen, gudang, lokasi, dan bin dummy
+pnpm seed-demo      # opsional: isi semua master dengan data dummy
 ```
 
 Admin Sistem hanya mengelola user. Untuk membuka halaman master, buat user dengan role Master Data.
@@ -123,7 +123,9 @@ Kode ada di `apps/api/src/modules/master-data/` dan `apps/web/src/features/maste
 - Kode dan induknya (BU sebuah gudang, gudang sebuah lokasi) tidak bisa diubah setelah disimpan, karena dipakai nomor dokumen dan riwayat stok.
 - Tidak ada hapus, hanya nonaktif. Induk tidak bisa dinonaktifkan selama masih punya turunan aktif.
 - Perubahan ditolak bila datanya sudah diubah orang lain sejak dibuka, dan semuanya tercatat di audit.
-- Pengelola master hanya bisa mengubah data BU yang ditugaskan. Business Unit dan departemen bersama berlaku se-organisasi, jadi bisa diubah semua pengelola master.
+- Pengelola master hanya bisa mengubah data BU yang ditugaskan. Business Unit dan departemen bersama berlaku se-organisasi, jadi bisa diubah semua pengelola master. Begitu juga semua master referensi (satuan, tipe item, vendor, dan seterusnya).
+- Angka desimal dikirim sebagai teks. Di web, baca isian user dengan `parseDecimal` dan tampilkan dengan `formatDecimal`: koma untuk desimal, titik hanya pemisah ribuan.
+- NPWP hanya dikirim ke role dengan hak `tax-id.read`, karena NPWP perorangan sama dengan NIK.
 
 Menambah master baru: tabel di `mdm`, daftarkan di `MASTERS` (`master-records.service.ts`), buat controller dengan decorator di `master-endpoints.ts`, lalu halaman dengan `MasterList` dan `MasterFormButton`. `warehouses.controller.ts` dan halaman Gudang adalah contoh paling lengkap.
 

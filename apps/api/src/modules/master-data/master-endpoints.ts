@@ -16,11 +16,11 @@ import { ErrorDto } from '../../platform/http/error.dto.js';
  * misalnya `Warehouse` menjadi `createWarehouse`.
  */
 
-export const ListMaster = (name: string, type: Type) =>
+export const ListMaster = (name: string, type: Type, plural = `${name}s`) =>
   applyDecorators(
     Get(),
     RequirePermission('master-data.read'),
-    ApiOperation({ operationId: `list${name}s`, summary: 'Daftar, disaring menurut BU user' }),
+    ApiOperation({ operationId: `list${plural}`, summary: 'Daftar, disaring menurut BU user' }),
     ApiOkResponse({ type }),
     ApiForbiddenResponse({ type: ErrorDto }),
   );

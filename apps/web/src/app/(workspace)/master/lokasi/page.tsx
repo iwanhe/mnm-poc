@@ -5,10 +5,10 @@ import { can, requireUser } from '@/features/auth/current-user';
 import { LocationForm } from '@/features/master-data/location-form';
 import { MasterList, PAGE_SIZE } from '@/features/master-data/master-list';
 import {
-  LOCATION_TYPE_OPTIONS,
   LOCATION_TYPES,
   type LocationType,
   optionOf,
+  optionsOf,
 } from '@/features/master-data/types';
 import { first, listParams, masterQuery, type RawParams } from '@/lib/list-params';
 import { serverApi } from '@/lib/server-api';
@@ -57,7 +57,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
           value: warehouseId ?? '',
           options: found.items.map(optionOf),
         },
-        { name: 'tipe', label: 'Tipe', value: type ?? '', options: LOCATION_TYPE_OPTIONS },
+        { name: 'tipe', label: 'Tipe', value: type ?? '', options: optionsOf(LOCATION_TYPES) },
       ]}
       columns={[
         { header: 'Gudang', render: (row) => row.warehouse.code },

@@ -40,7 +40,11 @@ export function MasterFormButton({ noun, editing, fields, save }: Props) {
 }
 
 /** Kode bisa diisi saat menambah, lalu terkunci karena dipakai di nomor dokumen dan riwayat. */
-export const codeField = (code: string | undefined, maxLength: number): FormField =>
+export const codeField = (
+  code: string | undefined,
+  maxLength: number,
+  helperText = '',
+): FormField =>
   code
     ? { type: 'fixed', name: 'code', label: 'Kode', value: code }
     : {
@@ -51,14 +55,14 @@ export const codeField = (code: string | undefined, maxLength: number): FormFiel
         maxLength,
         required: true,
         code: true,
-        helperText: 'Tidak bisa diubah setelah disimpan',
+        helperText: `${helperText}Tidak bisa diubah setelah disimpan`,
       };
 
-export const nameField = (name = ''): FormField => ({
+export const nameField = (name = '', maxLength = 100): FormField => ({
   type: 'text',
   name: 'name',
   label: 'Nama',
   value: name,
-  maxLength: 100,
+  maxLength,
   required: true,
 });

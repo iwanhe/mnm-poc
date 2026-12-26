@@ -5,13 +5,7 @@ import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-ac
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService, type Tx } from '../../platform/db/db.service.js';
 import { CreateMaster, ListMaster, SetMasterActive, UpdateMaster } from './master-endpoints.js';
-import {
-  codeTaken,
-  MasterRecords,
-  matching,
-  pageOf,
-  stillInUse,
-} from './master-records.service.js';
+import { MasterRecords, matching, pageOf, stillInUse } from './master-records.service.js';
 import {
   CreateLocationDto,
   ListLocationsQuery,
@@ -67,13 +61,9 @@ export class LocationsController {
     return this.db.run(ctx, async (tx) => {
       await this.records.requireActive(tx, 'warehouse', body.warehouseId);
       await this.assertCanActInWarehouse(tx, ctx, body.warehouseId);
-      const [created] = await tx.location.createManyAndReturn({
-        data: { organizationId: ctx.organizationId, ...body },
-        select: { id: true },
-        skipDuplicates: true,
-      });
-      if (!created) throw codeTaken(body.code);
-      await this.records.record(tx, ctx, 'location', 'created', created.id, { ...body });
+      await this.records.create(tx, ctx, 'location', { ...body }, (row) =>
+        tx.location.createManyAndReturn({ data: row, select: { id: true }, skipDuplicates: true }),
+      );
     });
   }
 
@@ -88,11 +78,9 @@ export class LocationsController {
       if (!changes.binControl && (await tx.bin.count({ where: { locationId: id } }))) {
         throw stillInUse('Kontrol bin tidak bisa dimatikan karena lokasi ini sudah punya bin');
       }
-      await tx.location.update({
-        where: { id },
-        data: { ...changes, version: { increment: 1 } },
-      });
-      await this.records.record(tx, ctx, 'location', 'updated', id, changes);
+      await this.records.update(tx, ctx, 'location', id, { ...changes }, (data) =>
+        tx.location.update({ where: { id }, data }),
+      );
     });
   }
 

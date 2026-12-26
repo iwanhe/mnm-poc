@@ -8,6 +8,17 @@ export type Warehouse = Schemas['WarehouseDto'];
 export type Location = Schemas['LocationDto'];
 export type LocationType = Schemas['LocationType'];
 export type Reference = Schemas['ReferenceDto'];
+export type Uom = Schemas['MasterDto'];
+export type UomConversion = Schemas['UomConversionDto'];
+export type ItemType = Schemas['ItemTypeDto'];
+export type ItemCategory = Schemas['ItemCategoryDto'];
+export type LotStatus = Schemas['LotStatus'];
+export type ReasonCode = Schemas['ReasonCodeDto'];
+export type ReasonDirection = Schemas['ReasonDirection'];
+export type Vendor = Schemas['VendorDto'];
+export type VendorType = Schemas['VendorType'];
+export type Currency = Schemas['MasterDto'];
+export type PaymentTerm = Schemas['PaymentTermDto'];
 
 export const optionOf = ({ id, code, name }: Reference) => ({
   value: id,
@@ -32,7 +43,23 @@ export const LOCATION_TYPES: Record<LocationType, string> = {
   GENERAL: 'Umum',
 };
 
-export const LOCATION_TYPE_OPTIONS = Object.entries(LOCATION_TYPES).map(([value, label]) => ({
-  value,
-  label,
-}));
+export const LOT_STATUSES: Record<LotStatus, string> = {
+  PASS: 'Langsung boleh dipakai',
+  QUARANTINE: 'Karantina, menunggu QC',
+};
+
+export const REASON_DIRECTIONS: Record<ReasonDirection, string> = {
+  IN: 'Masuk',
+  OUT: 'Keluar',
+  BOTH: 'Masuk dan keluar',
+};
+
+export const VENDOR_TYPES: Record<VendorType, string> = {
+  GOODS: 'Barang',
+  SUBCON: 'Subkontraktor',
+  SERVICE: 'Jasa',
+};
+
+/** Mengubah daftar label menjadi pilihan di form dan filter. */
+export const optionsOf = (labels: Record<string, string>) =>
+  Object.entries(labels).map(([value, label]) => ({ value, label }));

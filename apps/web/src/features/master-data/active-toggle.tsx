@@ -14,6 +14,14 @@ const SEND = {
   warehouses: (r: Request) => browserApi.PUT('/api/v1/warehouses/{id}/active', r),
   locations: (r: Request) => browserApi.PUT('/api/v1/locations/{id}/active', r),
   bins: (r: Request) => browserApi.PUT('/api/v1/bins/{id}/active', r),
+  uoms: (r: Request) => browserApi.PUT('/api/v1/uoms/{id}/active', r),
+  'uom-conversions': (r: Request) => browserApi.PUT('/api/v1/uom-conversions/{id}/active', r),
+  'item-types': (r: Request) => browserApi.PUT('/api/v1/item-types/{id}/active', r),
+  'item-categories': (r: Request) => browserApi.PUT('/api/v1/item-categories/{id}/active', r),
+  'reason-codes': (r: Request) => browserApi.PUT('/api/v1/reason-codes/{id}/active', r),
+  vendors: (r: Request) => browserApi.PUT('/api/v1/vendors/{id}/active', r),
+  currencies: (r: Request) => browserApi.PUT('/api/v1/currencies/{id}/active', r),
+  'payment-terms': (r: Request) => browserApi.PUT('/api/v1/payment-terms/{id}/active', r),
 };
 
 interface Props {

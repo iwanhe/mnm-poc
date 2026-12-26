@@ -26,13 +26,26 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
-    label: 'Master data',
+    label: 'Master organisasi',
     items: [
       { href: '/master/business-unit', label: 'Business Unit', permission: 'master-data.read' },
       { href: '/master/departemen', label: 'Departemen', permission: 'master-data.read' },
       { href: '/master/gudang', label: 'Gudang', permission: 'master-data.read' },
       { href: '/master/lokasi', label: 'Lokasi', permission: 'master-data.read' },
       { href: '/master/bin', label: 'Bin', permission: 'master-data.read' },
+    ],
+  },
+  {
+    label: 'Master referensi',
+    items: [
+      { href: '/master/satuan', label: 'Satuan', permission: 'master-data.read' },
+      { href: '/master/konversi', label: 'Konversi satuan', permission: 'master-data.read' },
+      { href: '/master/tipe-item', label: 'Tipe item', permission: 'master-data.read' },
+      { href: '/master/kategori-item', label: 'Kategori item', permission: 'master-data.read' },
+      { href: '/master/kode-alasan', label: 'Kode alasan', permission: 'master-data.read' },
+      { href: '/master/vendor', label: 'Vendor', permission: 'master-data.read' },
+      { href: '/master/mata-uang', label: 'Mata uang', permission: 'master-data.read' },
+      { href: '/master/termin', label: 'Termin pembayaran', permission: 'master-data.read' },
     ],
   },
   { label: 'Administrasi', items: [{ href: '/user', label: 'User', permission: 'user.read' }] },

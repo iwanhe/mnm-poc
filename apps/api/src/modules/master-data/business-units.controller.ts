@@ -7,13 +7,7 @@ import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService } from '../../platform/db/db.service.js';
 import { MasterQuery } from '../../platform/http/fields.js';
 import { CreateMaster, ListMaster, SetMasterActive, UpdateMaster } from './master-endpoints.js';
-import {
-  codeTaken,
-  MasterRecords,
-  matching,
-  pageOf,
-  stillInUse,
-} from './master-records.service.js';
+import { MasterRecords, matching, pageOf, stillInUse } from './master-records.service.js';
 import {
   BusinessUnitDto,
   BusinessUnitPageDto,
@@ -62,13 +56,13 @@ export class BusinessUnitsController {
   @CreateMaster('BusinessUnit')
   create(@Actor() ctx: ActorContext, @Body() body: CreateBusinessUnitDto): Promise<void> {
     return this.db.run(ctx, async (tx) => {
-      const [created] = await tx.businessUnit.createManyAndReturn({
-        data: { organizationId: ctx.organizationId, ...body },
-        select: { id: true },
-        skipDuplicates: true,
-      });
-      if (!created) throw codeTaken(body.code);
-      await this.records.record(tx, ctx, 'business_unit', 'created', created.id, { ...body });
+      await this.records.create(tx, ctx, 'business_unit', { ...body }, (row) =>
+        tx.businessUnit.createManyAndReturn({
+          data: row,
+          select: { id: true },
+          skipDuplicates: true,
+        }),
+      );
     });
   }
 
@@ -80,11 +74,9 @@ export class BusinessUnitsController {
   ): Promise<void> {
     return this.db.run(ctx, async (tx) => {
       await this.records.lock(tx, 'business_unit', id, version);
-      await tx.businessUnit.update({
-        where: { id },
-        data: { name, version: { increment: 1 } },
-      });
-      await this.records.record(tx, ctx, 'business_unit', 'updated', id, { name });
+      await this.records.update(tx, ctx, 'business_unit', id, { name }, (data) =>
+        tx.businessUnit.update({ where: { id }, data }),
+      );
     });
   }
 

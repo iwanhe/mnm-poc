@@ -4,7 +4,7 @@ import type { Option } from '@/components/list-filter';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 import { codeField, MasterFormButton, nameField } from './master-form-button';
-import { type Location, LOCATION_TYPE_OPTIONS, type LocationType } from './types';
+import { type Location, LOCATION_TYPES, type LocationType, optionsOf } from './types';
 
 interface Props {
   record?: Location;
@@ -40,7 +40,7 @@ export function LocationForm({ record, warehouses }: Props) {
           name: 'type',
           label: 'Tipe lokasi',
           value: record?.type ?? 'RM',
-          options: LOCATION_TYPE_OPTIONS,
+          options: optionsOf(LOCATION_TYPES),
           required: true,
         },
         {
