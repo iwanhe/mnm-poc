@@ -14,7 +14,7 @@ Prasyarat: Node.js 26, pnpm 12, dan Docker.
 
 ```bash
 pnpm install
-pnpm dev        # menyalakan PostgreSQL di Docker, lalu API dan web
+pnpm dev        # menyalakan PostgreSQL, menyiapkan role dan migrasi, lalu API dan web
 ```
 
 | Alamat | Isi |
@@ -22,7 +22,7 @@ pnpm dev        # menyalakan PostgreSQL di Docker, lalu API dan web
 | http://localhost:3000 | Web (Next.js) |
 | http://localhost:3001/api/v1/health/ready | API (NestJS), termasuk cek database |
 
-Port 5432 sudah terpakai? Jalankan dengan `MBMS_DB_PORT=5433` dan sesuaikan `DATABASE_URL` di `apps/api/.env`.
+Port 5432 sudah terpakai? Jalankan `MBMS_DB_PORT=5433 pnpm dev`.
 
 | Perintah | Fungsi |
 | --- | --- |
@@ -30,7 +30,27 @@ Port 5432 sudah terpakai? Jalankan dengan `MBMS_DB_PORT=5433` dan sesuaikan `DAT
 | `pnpm test` | Unit test |
 | `pnpm test:integration` | Test dengan PostgreSQL sungguhan lewat Testcontainers (perlu Docker) |
 | `pnpm api-client:generate` | Membuat ulang klien API setelah endpoint berubah |
+| `pnpm db:setup` | Menyiapkan role database dan menjalankan migrasi yang belum terpasang |
 | `pnpm db:down` | Mematikan database lokal; data tetap tersimpan |
+
+### Database
+
+| Role | Dipakai oleh | Hak |
+| --- | --- | --- |
+| `mbms_app` | API saat berjalan | Hanya hak yang diberikan per tabel, selalu tunduk pada RLS |
+| `mbms_migrator` | `pnpm db:setup` dan job migrasi | Membuat objek atas nama `mbms_owner` |
+| `mbms_owner` | Tidak bisa login | Pemilik semua objek |
+
+Menambah tabel:
+
+1. Ubah model di `apps/api/prisma/schema/`.
+2. Jalankan `pnpm --filter @mbms/api db:migration:new --name <nama>`. Migrasi dibuat tanpa dijalankan.
+3. Lengkapi file SQL-nya: check constraint, grant untuk `mbms_app`, dan `call core.enable_organization_rls('schema.tabel');`.
+4. Jalankan `pnpm db:setup`, lalu `pnpm test:integration`. Test gagal bila tabel belum memakai RLS atau schema tidak sama dengan migrasi.
+
+`mbms_owner` juga tunduk pada RLS. Migrasi yang mengisi atau mengubah data harus lebih dulu menjalankan `select set_config('app.organization_id', '<id>', true);`.
+
+Di UAT dan produksi, jalankan `db:bootstrap` sekali dengan `ADMIN_DATABASE_URL`, lalu `db:migrate` sebagai job terpisah sebelum versi baru API dinyalakan. Daftar variabel ada di `apps/api/.env.example`.
 
 ---
 

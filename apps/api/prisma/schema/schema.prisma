@@ -1,0 +1,6 @@
+// Satu file per domain di folder ini. Objek yang tidak dikenal Prisma (RLS, grant,
+// trigger, check constraint) ditulis langsung di prisma/migrations.
+datasource db {
+  provider = "postgresql"
+  schemas  = ["core", "mdm", "inventory", "workflow", "audit", "integration"]
+}

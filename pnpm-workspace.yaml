@@ -4,11 +4,14 @@ packages:
 
 savePrefix: ''
 
-# Script instalasi paket ditolak kecuali disetujui di sini. Kelima paket ini
-# sudah membawa binary siap pakai, jadi tidak perlu menjalankan script-nya.
+# Script instalasi paket ditolak kecuali disetujui di sini.
 allowBuilds:
+  # Mengunduh schema engine yang dipakai `prisma migrate`.
+  '@prisma/engines': true
+  # Sudah membawa binary siap pakai atau tidak butuh script-nya.
   '@scarf/scarf': false
   '@swc/core': false
   cpu-features: false
+  prisma: false
   protobufjs: false
   ssh2: false
