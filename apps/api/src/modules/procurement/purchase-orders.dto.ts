@@ -71,7 +71,15 @@ export class ListOpenLinesQuery extends PageQuery {
 
 // PO
 
-export const ORDER_STATUSES = ['DRAFT', 'SUBMITTED', 'REJECTED', 'APPROVED', 'CANCELLED'] as const;
+export const ORDER_STATUSES = [
+  'DRAFT',
+  'SUBMITTED',
+  'REJECTED',
+  'APPROVED',
+  'RECEIVED',
+  'CLOSED',
+  'CANCELLED',
+] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export class DocumentLinkDto {
@@ -104,8 +112,12 @@ export class OrderRowDto {
   @ApiProperty({ format: 'date' })
   expectedDate!: string;
 
-  @ApiProperty({ description: 'Tanpa PPN dan ongkos kirim' })
-  amount!: string;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Tanpa PPN dan ongkos kirim. Null bila user tidak boleh melihat harga',
+  })
+  amount!: string | null;
 
   @ApiProperty()
   version!: number;
@@ -135,11 +147,14 @@ export class OrderLineDto {
   @ApiProperty()
   qty!: string;
 
-  @ApiProperty()
-  unitPrice!: string;
+  @ApiProperty({ description: 'Yang sudah diterima, setelah dikurangi retur' })
+  qtyReceived!: string;
 
-  @ApiProperty()
-  amount!: string;
+  @ApiProperty({ type: String, nullable: true })
+  unitPrice!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  amount!: string | null;
 }
 
 export class RevisionLineDto {
@@ -155,8 +170,16 @@ export class RevisionLineDto {
   @ApiProperty()
   qty!: string;
 
+  @ApiProperty({ type: String, nullable: true })
+  unitPrice!: string | null;
+}
+
+export class OrderReceiptDto extends DocumentLinkDto {
+  @ApiProperty({ format: 'date' })
+  receiptDate!: string;
+
   @ApiProperty()
-  unitPrice!: string;
+  deliveryNote!: string;
 }
 
 export class OrderRevisionDto {
@@ -176,7 +199,15 @@ export class OrderRevisionDto {
   lines!: RevisionLineDto[];
 }
 
-export const ORDER_COMMANDS = ['update', 'submit', 'withdraw', 'amend', 'cancel'] as const;
+export const ORDER_COMMANDS = [
+  'update',
+  'submit',
+  'withdraw',
+  'amend',
+  'cancel',
+  'close',
+  'receive',
+] as const;
 export type OrderCommand = (typeof ORDER_COMMANDS)[number];
 
 export class OrderDetailDto extends OrderRowDto {
@@ -200,6 +231,9 @@ export class OrderDetailDto extends OrderRowDto {
 
   @ApiProperty({ type: [OrderLineDto] })
   lines!: OrderLineDto[];
+
+  @ApiProperty({ type: [OrderReceiptDto] })
+  receipts!: OrderReceiptDto[];
 
   @ApiProperty({ type: [OrderRevisionDto], description: 'Yang terbaru lebih dulu' })
   revisions!: OrderRevisionDto[];

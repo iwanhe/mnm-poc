@@ -56,6 +56,8 @@ describe('matriks hak akses', () => {
     ['PR lain', 'purchase-requisition-all.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'PROCUREMENT']],
     ['RFQ', 'rfq.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'PROCUREMENT']],
     ['PO', 'purchase-order.create', ['PROCUREMENT']],
+    ['harga beli', 'purchase-price.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'PROCUREMENT']],
+    ['GR', 'goods-receipt.create', ['WAREHOUSE']],
     ['REQ-3.10', 'user.manage', ['SYSTEM_ADMIN']],
     ['REQ-3.11', 'stock.read', everyoneExcept()],
   ])('%s: %s', (_, permission, expected) => {

@@ -40,12 +40,17 @@ export class ItemCategoriesController {
           version: true,
           defaultLotStatus: true,
           costClass: true,
+          overReceiptPct: true,
           itemType: { select: { id: true, code: true, name: true } },
         },
         ...pageOf(query),
       });
       return {
-        items: rows.map((row) => ({ ...row, defaultLotStatus: row.defaultLotStatus as LotStatus })),
+        items: rows.map((row) => ({
+          ...row,
+          defaultLotStatus: row.defaultLotStatus as LotStatus,
+          overReceiptPct: row.overReceiptPct.toFixed(),
+        })),
         total: await tx.itemCategory.count({ where }),
       };
     });

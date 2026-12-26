@@ -144,7 +144,8 @@ export class RequisitionLines {
     await tx.$executeRaw`
       update procurement.purchase_requisition_line l
          set qty_ordered = (
-               select coalesce(sum(p.qty), 0)
+               select coalesce(sum(case when o.status = 'CLOSED' then least(p.qty_received, p.qty)
+                                        else p.qty end), 0)
                  from procurement.purchase_order_line p
                  join procurement.purchase_order o on o.id = p.order_id
                 where p.requisition_line_id = l.id and o.status <> 'CANCELLED')

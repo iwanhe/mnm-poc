@@ -7,6 +7,7 @@ export type OpenLine = Schemas['OpenLineDto'];
 export type Rfq = Schemas['RfqDetailDto'];
 export type Quotation = Schemas['QuotationDto'];
 export type Order = Schemas['OrderDetailDto'];
+export type Receipt = Schemas['ReceiptDetailDto'];
 
 export const REQUISITION_STATUSES: Record<Schemas['RequisitionStatus'], string> = {
   DRAFT: 'Draft',
@@ -28,5 +29,7 @@ export const ORDER_STATUSES: Record<Schemas['OrderStatus'], string> = {
   SUBMITTED: 'Menunggu approval',
   REJECTED: 'Ditolak',
   APPROVED: 'Disetujui',
+  RECEIVED: 'Sudah diterima',
+  CLOSED: 'Ditutup',
   CANCELLED: 'Dibatalkan',
 };

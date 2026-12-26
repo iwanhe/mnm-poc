@@ -8,6 +8,7 @@ import {
   OptionalText,
   PhoneField,
   TextField,
+  PercentField,
 } from '../../platform/http/fields.js';
 import { MasterDto, ReferenceDto } from './organization.dto.js';
 
@@ -156,6 +157,9 @@ export class ItemCategoryDto extends MasterDto {
 
   @ApiProperty()
   costClass!: string;
+
+  @ApiProperty({ description: 'Kelebihan kiriman vendor yang masih diterima, dalam persen' })
+  overReceiptPct!: string;
 }
 
 export class ItemCategoryPageDto {
@@ -183,6 +187,9 @@ class ItemCategoryFieldsDto {
 
   @CodeField(20)
   costClass!: string;
+
+  @PercentField()
+  overReceiptPct!: string;
 }
 
 export class CreateItemCategoryDto extends ItemCategoryFieldsDto {

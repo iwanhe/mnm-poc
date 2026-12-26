@@ -1974,6 +1974,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/goods-receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Penerimaan barang di BU user */
+        get: operations["listGoodsReceipts"];
+        put?: never;
+        /** Terima barang PO, sebagian atau penuh; langsung diposting */
+        post: operations["createGoodsReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goods-receipts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Penerimaan beserta baris dan returnya */
+        get: operations["getGoodsReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goods-receipts/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retur ke vendor, sebagian atau penuh */
+        post: operations["returnToVendor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/purchase-orders": {
         parameters: {
             query?: never;
@@ -2072,6 +2124,23 @@ export interface paths {
         put?: never;
         /** Buka PO yang disetujui untuk diubah; approval diulang */
         post: operations["amendPurchaseOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-orders/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tutup sisa yang tidak akan dikirim vendor */
+        post: operations["closePurchaseOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2401,7 +2470,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-order.create";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "purchase-order.create";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -2588,6 +2657,8 @@ export interface components {
             itemType: components["schemas"]["ReferenceDto"];
             defaultLotStatus: components["schemas"]["LotStatus"];
             costClass: string;
+            /** @description Kelebihan kiriman vendor yang masih diterima, dalam persen */
+            overReceiptPct: string;
         };
         ItemCategoryPageDto: {
             items: components["schemas"]["ItemCategoryDto"][];
@@ -2597,6 +2668,8 @@ export interface components {
             name: string;
             defaultLotStatus: components["schemas"]["LotStatus"];
             costClass: string;
+            /** @example 2.5 */
+            overReceiptPct: string;
             code: string;
             /** Format: uuid */
             itemTypeId: string;
@@ -2605,6 +2678,8 @@ export interface components {
             name: string;
             defaultLotStatus: components["schemas"]["LotStatus"];
             costClass: string;
+            /** @example 2.5 */
+            overReceiptPct: string;
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
         };
@@ -3856,8 +3931,92 @@ export interface components {
             lines: components["schemas"]["TransferLineInput"][];
             version: number;
         };
+        DocumentLinkDto: {
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+        };
+        ReceiptRowDto: {
+            /** Format: uuid */
+            id: string;
+            grNo: string;
+            /** Format: date */
+            receiptDate: string;
+            /** @description Nomor surat jalan vendor */
+            deliveryNote: string;
+            order: components["schemas"]["DocumentLinkDto"];
+            vendor: components["schemas"]["ReferenceDto"];
+            warehouse: components["schemas"]["ReferenceDto"];
+            receivedBy: string;
+        };
+        ReceiptPageDto: {
+            items: components["schemas"]["ReceiptRowDto"][];
+            total: number;
+        };
+        ReceiptLineDto: {
+            /** Format: uuid */
+            id: string;
+            txnNo: string;
+            item: components["schemas"]["StockItemDto"];
+            location: components["schemas"]["ReferenceDto"];
+            bin: components["schemas"]["StockBinDto"] | null;
+            lot: components["schemas"]["StockLotDto"] | null;
+            qty: string;
+            qtyReturned: string;
+            /** @description Null bila user tidak boleh melihat */
+            value: string | null;
+        };
+        ReceiptDetailDto: {
+            /** Format: uuid */
+            id: string;
+            grNo: string;
+            /** Format: date */
+            receiptDate: string;
+            /** @description Nomor surat jalan vendor */
+            deliveryNote: string;
+            order: components["schemas"]["DocumentLinkDto"];
+            vendor: components["schemas"]["ReferenceDto"];
+            warehouse: components["schemas"]["ReferenceDto"];
+            receivedBy: string;
+            lines: components["schemas"]["ReceiptLineDto"][];
+            /** @description Kirim kembali saat meretur */
+            orderVersion: number;
+            /** @description User ini bisa meretur ke vendor */
+            returnable: boolean;
+        };
+        ReceiptLineInput: {
+            /** Format: uuid */
+            orderLineId: string;
+            /** @example 12.5 */
+            qty: string;
+            /** Format: uuid */
+            locationId: string;
+            /** Format: uuid */
+            binId: string | null;
+            lotNo: string | null;
+        };
+        CreateReceiptDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** Format: uuid */
+            orderId: string;
+            /** Format: date */
+            receiptDate: string;
+            deliveryNote: string;
+            /** @description Satu baris PO boleh dibagi ke beberapa lot atau lokasi */
+            lines: components["schemas"]["ReceiptLineInput"][];
+        };
+        ReturnToVendorDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** Format: uuid */
+            lineId: string;
+            /** @example 12.5 */
+            qty: string;
+            reason: string;
+        };
         /** @enum {string} */
-        OrderStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "APPROVED" | "CANCELLED";
+        OrderStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "APPROVED" | "RECEIVED" | "CLOSED" | "CANCELLED";
         OrderRowDto: {
             /** Format: uuid */
             id: string;
@@ -3869,8 +4028,8 @@ export interface components {
             warehouse: components["schemas"]["ReferenceDto"];
             /** Format: date */
             expectedDate: string;
-            /** @description Tanpa PPN dan ongkos kirim */
-            amount: string;
+            /** @description Tanpa PPN dan ongkos kirim. Null bila user tidak boleh melihat harga */
+            amount: string | null;
             version: number;
         };
         OrderPageDto: {
@@ -3896,11 +4055,6 @@ export interface components {
             items: components["schemas"]["OpenLineDto"][];
             total: number;
         };
-        DocumentLinkDto: {
-            /** Format: uuid */
-            id: string;
-            docNo: string;
-        };
         OrderLineDto: {
             /** Format: uuid */
             id: string;
@@ -3909,15 +4063,25 @@ export interface components {
             requisition: components["schemas"]["DocumentLinkDto"];
             item: components["schemas"]["StockItemDto"];
             qty: string;
-            unitPrice: string;
-            amount: string;
+            /** @description Yang sudah diterima, setelah dikurangi retur */
+            qtyReceived: string;
+            unitPrice: string | null;
+            amount: string | null;
+        };
+        OrderReceiptDto: {
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+            /** Format: date */
+            receiptDate: string;
+            deliveryNote: string;
         };
         RevisionLineDto: {
             itemCode: string;
             itemName: string;
             uom: string;
             qty: string;
-            unitPrice: string;
+            unitPrice: string | null;
         };
         OrderRevisionDto: {
             revision: number;
@@ -3940,8 +4104,8 @@ export interface components {
             warehouse: components["schemas"]["ReferenceDto"];
             /** Format: date */
             expectedDate: string;
-            /** @description Tanpa PPN dan ongkos kirim */
-            amount: string;
+            /** @description Tanpa PPN dan ongkos kirim. Null bila user tidak boleh melihat harga */
+            amount: string | null;
             version: number;
             paymentTerm: components["schemas"]["ReferenceDto"];
             rfq: components["schemas"]["DocumentLinkDto"] | null;
@@ -3952,9 +4116,10 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             lines: components["schemas"]["OrderLineDto"][];
+            receipts: components["schemas"]["OrderReceiptDto"][];
             /** @description Yang terbaru lebih dulu */
             revisions: components["schemas"]["OrderRevisionDto"][];
-            commands: ("update" | "submit" | "withdraw" | "amend" | "cancel")[];
+            commands: ("update" | "submit" | "withdraw" | "amend" | "cancel" | "close" | "receive")[];
             /** Format: uuid */
             decidableStepId: string | null;
             approvals: components["schemas"]["ApprovalHistoryDto"][];
@@ -11030,6 +11195,194 @@ export interface operations {
             };
         };
     };
+    listGoodsReceipts: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createGoodsReceipt: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReceiptDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getGoodsReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    returnToVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnToVendorDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     listPurchaseOrders: {
         parameters: {
             query?: {
@@ -11367,6 +11720,61 @@ export interface operations {
         };
     };
     amendPurchaseOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    closePurchaseOrder: {
         parameters: {
             query?: never;
             header?: never;

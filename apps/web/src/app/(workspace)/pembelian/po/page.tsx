@@ -62,7 +62,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
           { header: 'Vendor', render: (row) => row.vendor.name },
           { header: 'Gudang', render: (row) => row.warehouse.name },
           { header: 'Perkiraan tiba', render: (row) => formatDate(row.expectedDate) },
-          { header: 'Nilai', align: 'right', render: (row) => formatRupiah(row.amount) },
+          {
+            header: 'Nilai',
+            align: 'right',
+            render: (row) => (row.amount ? formatRupiah(row.amount) : '-'),
+          },
           {
             header: 'Status',
             render: (row) => <DocumentChip status={row.status} labels={ORDER_STATUSES} />,

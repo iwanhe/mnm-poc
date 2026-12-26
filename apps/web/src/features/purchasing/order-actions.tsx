@@ -22,6 +22,20 @@ export function OrderActions({ order }: { order: Order }) {
           }),
         ),
     },
+    close: {
+      label: 'Tutup sisa',
+      explanation:
+        'Yang belum diterima kembali ke daftar kebutuhan dan bisa dipesan ke vendor lain.',
+      secondary: true,
+      note: { label: 'Alasan', required: true },
+      send: (reason: string) =>
+        outcomeOf(
+          browserApi.POST('/api/v1/purchase-orders/{id}/close', {
+            params,
+            body: { version, reason },
+          }),
+        ),
+    },
     withdraw: {
       label: 'Tarik',
       explanation: 'PO kembali menjadi draft dan bisa diubah lagi.',
@@ -54,7 +68,7 @@ export function OrderActions({ order }: { order: Order }) {
   return (
     <CommandButtons
       docNo={order.poNo}
-      commands={(['cancel', 'withdraw', 'amend', 'submit'] as const)
+      commands={(['cancel', 'close', 'withdraw', 'amend', 'submit'] as const)
         .filter((name) => order.commands.includes(name))
         .map((name) => commands[name])}
     />

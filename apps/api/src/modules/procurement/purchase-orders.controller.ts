@@ -135,6 +135,19 @@ export class PurchaseOrdersController {
     return this.db.run(ctx, (tx) => this.orders.amend(tx, ctx, id, version, reason));
   }
 
+  @CommandEndpoint(':id/close', {
+    operationId: 'closePurchaseOrder',
+    summary: 'Tutup sisa yang tidak akan dikirim vendor',
+    permission: CREATE,
+  })
+  close(
+    @Actor() ctx: ActorContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() { version, reason }: ReasonDto,
+  ): Promise<void> {
+    return this.db.run(ctx, (tx) => this.orders.close(tx, ctx, id, version, reason));
+  }
+
   @CommandEndpoint(':id/cancel', {
     operationId: 'cancelPurchaseOrder',
     summary: 'Batalkan; qty-nya kembali ke PR',

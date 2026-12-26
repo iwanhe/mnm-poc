@@ -83,6 +83,12 @@ export const QuantityField = () => {
   return applyDecorators(ApiProperty({ pattern, example: '12.5' }), Matches(new RegExp(pattern)));
 };
 
+/** Persen 0 sampai 100, maksimal dua desimal. */
+export const PercentField = () => {
+  const pattern = '^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$';
+  return applyDecorators(ApiProperty({ pattern, example: '2.5' }), Matches(new RegExp(pattern)));
+};
+
 /** Id data lain yang wajib dipilih. */
 export const IdField = () => applyDecorators(ApiProperty({ format: 'uuid' }), IsUUID());
 
