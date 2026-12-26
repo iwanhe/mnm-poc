@@ -15,7 +15,8 @@ interface Line {
   prNo: string;
   item: OpenLine['item'];
   qty: string;
-  unitPrice: string;
+  /** Null hanya untuk user yang tidak boleh melihat harga, dan mereka tidak bisa mengubah PO. */
+  unitPrice: string | null;
 }
 
 interface Props {
@@ -138,7 +139,7 @@ export function OrderForm({ order, source = [], vendors, paymentTerms }: Props) 
                 type: 'text',
                 name: 'unitPrice',
                 label: 'Harga satuan',
-                value: formatDecimal(line.unitPrice),
+                value: formatDecimal(line.unitPrice ?? ''),
                 maxLength: 20,
                 required: true,
                 inputMode: 'decimal',

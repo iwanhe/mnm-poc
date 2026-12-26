@@ -12,13 +12,18 @@ import { PageHeader } from '@/components/page-header';
 import { ApprovalPanel } from '@/features/approvals/approval-panel';
 import { can, requireUser } from '@/features/auth/current-user';
 import { OrderActions } from '@/features/purchasing/order-actions';
-import { ORDER_STATUSES } from '@/features/purchasing/types';
+import { type Order, ORDER_STATUSES } from '@/features/purchasing/types';
 import { ItemCell } from '@/features/stock/stock-key-columns';
 import { formatDate, formatDateTime, formatDecimal, formatRupiah } from '@/lib/format';
 import { loadDocument } from '@/lib/load-document';
 import { serverApi } from '@/lib/server-api';
 
 export const metadata: Metadata = { title: 'Purchase Order' };
+
+type OrderLine = Order['lines'][number];
+
+/** Null bila user tidak boleh melihat harga. */
+const money = (value: string | null) => (value ? formatRupiah(value) : '-');
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -42,6 +47,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               </Button>
             )}
             <OrderActions order={order} />
+            {order.commands.includes('receive') && (
+              <Button variant="contained" href={`/pembelian/po/${id}/terima`}>
+                Terima barang
+              </Button>
+            )}
           </DocumentActions>
         }
       />
@@ -74,7 +84,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             ['Gudang penerima', order.warehouse.name],
             ['Perkiraan tiba', formatDate(order.expectedDate)],
             ['Termin pembayaran', order.paymentTerm.name],
-            ['Nilai', `${formatRupiah(order.amount)}, tanpa PPN dan ongkos kirim`],
+            ...(order.amount
+              ? [['Nilai', `${formatRupiah(order.amount)}, tanpa PPN dan ongkos kirim`] as const]
+              : []),
             ['Dibuat', `${order.createdBy}, ${formatDateTime(order.createdAt)}`],
             ['Catatan', order.notes ?? '-'],
           ]}
@@ -95,13 +107,50 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               render: (line) => `${formatDecimal(line.qty)} ${line.item.uom}`,
             },
             {
-              header: 'Harga satuan',
+              header: 'Diterima',
               align: 'right',
-              render: (line) => formatRupiah(line.unitPrice),
+              render: (line) => formatDecimal(line.qtyReceived),
             },
-            { header: 'Nilai', align: 'right', render: (line) => formatRupiah(line.amount) },
+            ...(order.amount
+              ? [
+                  {
+                    header: 'Harga satuan',
+                    align: 'right' as const,
+                    render: (line: OrderLine) => money(line.unitPrice),
+                  },
+                  {
+                    header: 'Nilai',
+                    align: 'right' as const,
+                    render: (line: OrderLine) => money(line.amount),
+                  },
+                ]
+              : []),
           ]}
         />
+        {order.receipts.length > 0 && (
+          <>
+            <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+              Penerimaan
+            </Typography>
+            <DataTable
+              rows={order.receipts}
+              rowKey={(receipt) => receipt.id}
+              emptyText=""
+              columns={[
+                {
+                  header: 'Nomor',
+                  render: (receipt) => (
+                    <Link href={`/pembelian/penerimaan/${receipt.id}`} variant="body2">
+                      {receipt.docNo}
+                    </Link>
+                  ),
+                },
+                { header: 'Tanggal', render: (receipt) => formatDate(receipt.receiptDate) },
+                { header: 'Surat jalan', render: (receipt) => receipt.deliveryNote },
+              ]}
+            />
+          </>
+        )}
         {order.revisions.map((change) => (
           <section key={change.revision}>
             <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
@@ -127,7 +176,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 {
                   header: 'Harga satuan',
                   align: 'right',
-                  render: (line) => formatRupiah(line.unitPrice),
+                  render: (line) => money(line.unitPrice),
                 },
               ]}
             />

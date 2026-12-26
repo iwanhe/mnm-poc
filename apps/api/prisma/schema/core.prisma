@@ -66,33 +66,34 @@ model AppUser {
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "app_user_organization_fk")
-  sessions            Session[]
-  roles               UserRole[]
-  buScopes            UserBuScope[]
-  idempotencyKeys     IdempotencyKey[]
-  submittedApprovals  ApprovalInstance[]
-  itemRequests        ItemRequest[]
-  customerRequests    CustomerRequest[]
-  assignedSteps       ApprovalStep[]       @relation("assignee")
-  actedSteps          ApprovalStep[]       @relation("actedBy")
-  representedSteps    ApprovalStep[]       @relation("onBehalfOf")
-  delegationsGiven    ApprovalDelegation[] @relation("delegator")
-  delegationsReceived ApprovalDelegation[] @relation("delegate")
-  auditEvents         AuditEvent[]
-  journals            Journal[]
-  lotStatusChanges    LotStatusChange[]
-  stockTransactions   StockLedger[]
-  stockTransfers      StockTransfer[]
-  departments         UserDepartment[]
-  issueRequests       IssueRequest[]
-  toolLoans           ToolLoan[]
-  stockCounts         StockCount[]
-  avalConversions     AvalConversion[]
-  purchaseRequisitions PurchaseRequisition[]
-  rfqs Rfq[]
-  purchaseOrders PurchaseOrder[]
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "app_user_organization_fk")
+  sessions               Session[]
+  roles                  UserRole[]
+  buScopes               UserBuScope[]
+  idempotencyKeys        IdempotencyKey[]
+  submittedApprovals     ApprovalInstance[]
+  itemRequests           ItemRequest[]
+  customerRequests       CustomerRequest[]
+  assignedSteps          ApprovalStep[]          @relation("assignee")
+  actedSteps             ApprovalStep[]          @relation("actedBy")
+  representedSteps       ApprovalStep[]          @relation("onBehalfOf")
+  delegationsGiven       ApprovalDelegation[]    @relation("delegator")
+  delegationsReceived    ApprovalDelegation[]    @relation("delegate")
+  auditEvents            AuditEvent[]
+  journals               Journal[]
+  lotStatusChanges       LotStatusChange[]
+  stockTransactions      StockLedger[]
+  stockTransfers         StockTransfer[]
+  departments            UserDepartment[]
+  issueRequests          IssueRequest[]
+  toolLoans              ToolLoan[]
+  stockCounts            StockCount[]
+  avalConversions        AvalConversion[]
+  purchaseRequisitions   PurchaseRequisition[]
+  rfqs                   Rfq[]
+  purchaseOrders         PurchaseOrder[]
   purchaseOrderRevisions PurchaseOrderRevision[]
+  goodsReceipts          GoodsReceipt[]
 
   @@unique([organizationId, username], map: "app_user_username_uk")
   @@unique([organizationId, id], map: "app_user_organization_id_uk")

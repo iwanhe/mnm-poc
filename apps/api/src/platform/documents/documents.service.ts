@@ -19,6 +19,7 @@ const TABLES = {
   purchase_requisition: 'procurement.purchase_requisition',
   rfq: 'procurement.rfq',
   purchase_order: 'procurement.purchase_order',
+  goods_receipt: 'procurement.goods_receipt',
 } as const;
 
 export type DocumentTable = keyof typeof TABLES;

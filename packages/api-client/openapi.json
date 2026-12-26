@@ -10135,6 +10135,284 @@
         ]
       }
     },
+    "/api/v1/goods-receipts": {
+      "get": {
+        "operationId": "listGoodsReceipts",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Penerimaan barang di BU user",
+        "tags": [
+          "goods-receipts"
+        ]
+      },
+      "post": {
+        "operationId": "createGoodsReceipt",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReceiptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Terima barang PO, sebagian atau penuh; langsung diposting",
+        "tags": [
+          "goods-receipts"
+        ]
+      }
+    },
+    "/api/v1/goods-receipts/{id}": {
+      "get": {
+        "operationId": "getGoodsReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Penerimaan beserta baris dan returnya",
+        "tags": [
+          "goods-receipts"
+        ]
+      }
+    },
+    "/api/v1/goods-receipts/{id}/return": {
+      "post": {
+        "operationId": "returnToVendor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnToVendorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retur ke vendor, sebagian atau penuh",
+        "tags": [
+          "goods-receipts"
+        ]
+      }
+    },
     "/api/v1/purchase-orders": {
       "get": {
         "operationId": "listPurchaseOrders",
@@ -10709,6 +10987,80 @@
           }
         },
         "summary": "Buka PO yang disetujui untuk diubah; approval diulang",
+        "tags": [
+          "purchase-orders"
+        ]
+      }
+    },
+    "/api/v1/purchase-orders/{id}/close": {
+      "post": {
+        "operationId": "closePurchaseOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tutup sisa yang tidak akan dikirim vendor",
         "tags": [
           "purchase-orders"
         ]
@@ -12253,6 +12605,9 @@
           "purchase-requisition.close",
           "rfq.read",
           "purchase-order.read",
+          "purchase-price.read",
+          "goods-receipt.read",
+          "goods-receipt.create",
           "purchase-order.create"
         ]
       },
@@ -12891,6 +13246,10 @@
           },
           "costClass": {
             "type": "string"
+          },
+          "overReceiptPct": {
+            "type": "string",
+            "description": "Kelebihan kiriman vendor yang masih diterima, dalam persen"
           }
         },
         "required": [
@@ -12901,7 +13260,8 @@
           "version",
           "itemType",
           "defaultLotStatus",
-          "costClass"
+          "costClass",
+          "overReceiptPct"
         ]
       },
       "ItemCategoryPageDto": {
@@ -12940,6 +13300,11 @@
             "type": "string",
             "pattern": "^[A-Z0-9_-]{1,20}$"
           },
+          "overReceiptPct": {
+            "type": "string",
+            "pattern": "^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$",
+            "example": "2.5"
+          },
           "code": {
             "type": "string",
             "pattern": "^[A-Z0-9]{3}$"
@@ -12953,6 +13318,7 @@
           "name",
           "defaultLotStatus",
           "costClass",
+          "overReceiptPct",
           "code",
           "itemTypeId"
         ]
@@ -12975,6 +13341,11 @@
             "type": "string",
             "pattern": "^[A-Z0-9_-]{1,20}$"
           },
+          "overReceiptPct": {
+            "type": "string",
+            "pattern": "^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$",
+            "example": "2.5"
+          },
           "version": {
             "type": "number",
             "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
@@ -12984,6 +13355,7 @@
           "name",
           "defaultLotStatus",
           "costClass",
+          "overReceiptPct",
           "version"
         ]
       },
@@ -17774,6 +18146,297 @@
           "version"
         ]
       },
+      "DocumentLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo"
+        ]
+      },
+      "ReceiptRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "grNo": {
+            "type": "string"
+          },
+          "receiptDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "deliveryNote": {
+            "type": "string",
+            "description": "Nomor surat jalan vendor"
+          },
+          "order": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "vendor": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "receivedBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "grNo",
+          "receiptDate",
+          "deliveryNote",
+          "order",
+          "vendor",
+          "warehouse",
+          "receivedBy"
+        ]
+      },
+      "ReceiptPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "ReceiptLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "txnNo": {
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "location": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "bin": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockBinDto"
+              }
+            ]
+          },
+          "lot": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockLotDto"
+              }
+            ]
+          },
+          "qty": {
+            "type": "string"
+          },
+          "qtyReturned": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null bila user tidak boleh melihat"
+          }
+        },
+        "required": [
+          "id",
+          "txnNo",
+          "item",
+          "location",
+          "bin",
+          "lot",
+          "qty",
+          "qtyReturned",
+          "value"
+        ]
+      },
+      "ReceiptDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "grNo": {
+            "type": "string"
+          },
+          "receiptDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "deliveryNote": {
+            "type": "string",
+            "description": "Nomor surat jalan vendor"
+          },
+          "order": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "vendor": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "receivedBy": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineDto"
+            }
+          },
+          "orderVersion": {
+            "type": "number",
+            "description": "Kirim kembali saat meretur"
+          },
+          "returnable": {
+            "type": "boolean",
+            "description": "User ini bisa meretur ke vendor"
+          }
+        },
+        "required": [
+          "id",
+          "grNo",
+          "receiptDate",
+          "deliveryNote",
+          "order",
+          "vendor",
+          "warehouse",
+          "receivedBy",
+          "lines",
+          "orderVersion",
+          "returnable"
+        ]
+      },
+      "ReceiptLineInput": {
+        "type": "object",
+        "properties": {
+          "orderLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "binId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "lotNo": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "orderLineId",
+          "qty",
+          "locationId",
+          "binId",
+          "lotNo"
+        ]
+      },
+      "CreateReceiptDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "deliveryNote": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "lines": {
+            "description": "Satu baris PO boleh dibagi ke beberapa lot atau lokasi",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineInput"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "orderId",
+          "receiptDate",
+          "deliveryNote",
+          "lines"
+        ]
+      },
+      "ReturnToVendorDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "lineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "version",
+          "lineId",
+          "qty",
+          "reason"
+        ]
+      },
       "OrderStatus": {
         "type": "string",
         "enum": [
@@ -17781,6 +18444,8 @@
           "SUBMITTED",
           "REJECTED",
           "APPROVED",
+          "RECEIVED",
+          "CLOSED",
           "CANCELLED"
         ]
       },
@@ -17817,7 +18482,8 @@
           },
           "amount": {
             "type": "string",
-            "description": "Tanpa PPN dan ongkos kirim"
+            "nullable": true,
+            "description": "Tanpa PPN dan ongkos kirim. Null bila user tidak boleh melihat harga"
           },
           "version": {
             "type": "number"
@@ -17922,22 +18588,6 @@
           "total"
         ]
       },
-      "DocumentLinkDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "docNo": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "docNo"
-        ]
-      },
       "OrderLineDto": {
         "type": "object",
         "properties": {
@@ -17958,11 +18608,17 @@
           "qty": {
             "type": "string"
           },
+          "qtyReceived": {
+            "type": "string",
+            "description": "Yang sudah diterima, setelah dikurangi retur"
+          },
           "unitPrice": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "amount": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -17971,8 +18627,34 @@
           "requisition",
           "item",
           "qty",
+          "qtyReceived",
           "unitPrice",
           "amount"
+        ]
+      },
+      "OrderReceiptDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "receiptDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "deliveryNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "receiptDate",
+          "deliveryNote"
         ]
       },
       "RevisionLineDto": {
@@ -17991,7 +18673,8 @@
             "type": "string"
           },
           "unitPrice": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -18068,7 +18751,8 @@
           },
           "amount": {
             "type": "string",
-            "description": "Tanpa PPN dan ongkos kirim"
+            "nullable": true,
+            "description": "Tanpa PPN dan ongkos kirim. Null bila user tidak boleh melihat harga"
           },
           "version": {
             "type": "number"
@@ -18107,6 +18791,12 @@
               "$ref": "#/components/schemas/OrderLineDto"
             }
           },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderReceiptDto"
+            }
+          },
           "revisions": {
             "description": "Yang terbaru lebih dulu",
             "type": "array",
@@ -18123,7 +18813,9 @@
                 "submit",
                 "withdraw",
                 "amend",
-                "cancel"
+                "cancel",
+                "close",
+                "receive"
               ]
             }
           },
@@ -18156,6 +18848,7 @@
           "createdBy",
           "createdAt",
           "lines",
+          "receipts",
           "revisions",
           "commands",
           "decidableStepId",

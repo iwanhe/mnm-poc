@@ -3,6 +3,7 @@
 import type { Option } from '@/components/list-filter';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
+import { formatDecimal } from '@/lib/format';
 import { codeField, MasterFormButton, nameField } from './master-form-button';
 import { type ItemCategory, LOT_STATUSES, type LotStatus, optionsOf } from './types';
 
@@ -52,12 +53,23 @@ export function ItemCategoryForm({ record, itemTypes }: Props) {
           required: true,
           code: true,
         },
+        {
+          type: 'text',
+          name: 'overReceiptPct',
+          label: 'Toleransi kelebihan kiriman (%)',
+          value: formatDecimal(record?.overReceiptPct ?? '0'),
+          maxLength: 6,
+          required: true,
+          inputMode: 'decimal',
+          helperText: 'Nol berarti tidak boleh lebih dari PO',
+        },
       ]}
-      save={({ text }) => {
+      save={({ text, decimal }) => {
         const body = {
           name: text('name'),
           defaultLotStatus: text('defaultLotStatus') as LotStatus,
           costClass: text('costClass'),
+          overReceiptPct: decimal('overReceiptPct'),
         };
         return record
           ? outcomeOf(

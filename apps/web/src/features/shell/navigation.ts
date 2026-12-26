@@ -58,6 +58,11 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
       },
       { href: '/pembelian/rfq', label: 'RFQ', permission: 'rfq.read' },
       { href: '/pembelian/po', label: 'Purchase Order', permission: 'purchase-order.read' },
+      {
+        href: '/pembelian/penerimaan',
+        label: 'Penerimaan barang',
+        permission: 'goods-receipt.read',
+      },
     ],
   },
   {

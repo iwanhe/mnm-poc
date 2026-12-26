@@ -104,7 +104,11 @@ const PERMISSION_ROLES = {
   // Menutup sisa yang tidak jadi dibeli.
   'purchase-requisition.close': ['DEPT_USER', 'DEPT_SUPERVISOR', 'PROCUREMENT'],
   'rfq.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
-  'purchase-order.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'purchase-order.read': ['PROCUREMENT', 'WAREHOUSE', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  // Gudang menerima barang tanpa melihat harganya.
+  'purchase-price.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'goods-receipt.read': ['PROCUREMENT', 'WAREHOUSE', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'goods-receipt.create': ['WAREHOUSE'],
   'purchase-order.create': ['PROCUREMENT'],
 } as const satisfies Record<string, readonly RoleCode[]>;
 

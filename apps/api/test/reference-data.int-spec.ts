@@ -120,6 +120,7 @@ describe('Tipe dan kategori item', () => {
       itemTypeId,
       defaultLotStatus: 'PASS',
       costClass: 'UNM',
+      overReceiptPct: '0',
       ...fields,
     });
 
@@ -128,6 +129,9 @@ describe('Tipe dan kategori item', () => {
     await category(id, { defaultLotStatus: 'HOLD' }).expect(400);
     await category(id, { defaultLotStatus: undefined }).expect(400);
     await category(id, { defaultLotStatus: 'QUARANTINE' }).expect(204);
+    for (const overReceiptPct of ['-1', '100.01', '2.555', '']) {
+      expect((await category(id, { code: 'TNT', overReceiptPct })).status).toBe(400);
+    }
     expect(await list('item-categories')).toMatchObject([
       { code: 'HVS', itemType: { code: 'RM' }, defaultLotStatus: 'QUARANTINE', costClass: 'UNM' },
     ]);
@@ -271,7 +275,7 @@ it('ubah dan nonaktif menolak versi usang di semua master referensi, dan tercata
   const cases: [string, object][] = [
     ['uoms', {}],
     ['item-types', { stockable: false, lotControl: true }],
-    ['item-categories', { defaultLotStatus: 'PASS', costClass: 'UNM' }],
+    ['item-categories', { defaultLotStatus: 'PASS', costClass: 'UNM', overReceiptPct: '2.5' }],
     ['reason-codes', { direction: 'OUT', zeroValue: false, customerOwned: false }],
     ['currencies', {}],
     ['payment-terms', { days: 1 }],

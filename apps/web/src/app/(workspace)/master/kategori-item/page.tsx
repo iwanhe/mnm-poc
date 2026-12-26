@@ -4,6 +4,7 @@ import { can, requireUser } from '@/features/auth/current-user';
 import { ItemCategoryForm } from '@/features/master-data/item-category-form';
 import { MasterList, PAGE_SIZE } from '@/features/master-data/master-list';
 import { LOT_STATUSES, optionOf } from '@/features/master-data/types';
+import { formatDecimal } from '@/lib/format';
 import { first, listParams, masterQuery, type RawParams } from '@/lib/list-params';
 import { serverApi } from '@/lib/server-api';
 
@@ -46,6 +47,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
         { header: 'Tipe item', render: (row) => `${row.itemType.code} - ${row.itemType.name}` },
         { header: 'Status lot', render: (row) => LOT_STATUSES[row.defaultLotStatus] },
         { header: 'Kelas biaya', render: (row) => row.costClass },
+        {
+          header: 'Toleransi terima',
+          render: (row) => `${formatDecimal(row.overReceiptPct)}%`,
+        },
       ]}
       manage={
         can(user, 'master-data.manage')

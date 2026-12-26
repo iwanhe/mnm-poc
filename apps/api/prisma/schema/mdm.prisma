@@ -9,12 +9,12 @@ model Department {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  businessUnit  BusinessUnit?    @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "department_business_unit_fk")
-  journalLines  JournalLine[]
-  stockLedgers  StockLedger[]
-  users         UserDepartment[]
-  issueRequests IssueRequest[]
-  toolLoans     ToolLoan[]
+  businessUnit         BusinessUnit?         @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "department_business_unit_fk")
+  journalLines         JournalLine[]
+  stockLedgers         StockLedger[]
+  users                UserDepartment[]
+  issueRequests        IssueRequest[]
+  toolLoans            ToolLoan[]
   purchaseRequisitions PurchaseRequisition[]
 
   @@unique([organizationId, code], map: "department_code_uk")
@@ -36,14 +36,14 @@ model Warehouse {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  businessUnit  BusinessUnit   @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "warehouse_business_unit_fk")
-  locations     Location[]
-  stockLedgers  StockLedger[]
-  issueRequests IssueRequest[]
-  stockCounts   StockCount[]
+  businessUnit         BusinessUnit          @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "warehouse_business_unit_fk")
+  locations            Location[]
+  stockLedgers         StockLedger[]
+  issueRequests        IssueRequest[]
+  stockCounts          StockCount[]
   purchaseRequisitions PurchaseRequisition[]
-  rfqs Rfq[]
-  purchaseOrders PurchaseOrder[]
+  rfqs                 Rfq[]
+  purchaseOrders       PurchaseOrder[]
 
   @@unique([organizationId, code], map: "warehouse_code_uk")
   @@unique([organizationId, id], map: "warehouse_organization_id_uk")
@@ -186,6 +186,8 @@ model ItemCategory {
   name             String
   defaultLotStatus String   @default("PASS") @map("default_lot_status")
   costClass        String   @default("UNM") @map("cost_class")
+  /// Kelebihan kiriman vendor yang masih diterima, dalam persen.
+  overReceiptPct   Decimal  @default(0) @map("over_receipt_pct") @db.Decimal(5, 2)
   active           Boolean  @default(true)
   version          Int      @default(1)
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -259,7 +261,7 @@ model PaymentTerm {
   vendors          Vendor[]
   customers        Customer[]
   customerRequests CustomerRequest[]
-  purchaseOrders PurchaseOrder[]
+  purchaseOrders   PurchaseOrder[]
 
   @@unique([organizationId, code], map: "payment_term_code_uk")
   @@unique([organizationId, id], map: "payment_term_organization_id_uk")
@@ -282,10 +284,10 @@ model Vendor {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_organization_fk")
-  paymentTerm  PaymentTerm? @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_term_fk")
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_organization_fk")
+  paymentTerm      PaymentTerm?      @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_term_fk")
   vendorQuotations VendorQuotation[]
-  purchaseOrders PurchaseOrder[]
+  purchaseOrders   PurchaseOrder[]
 
   @@unique([organizationId, code], map: "vendor_code_uk")
   @@unique([organizationId, id], map: "vendor_organization_id_uk")
@@ -311,16 +313,16 @@ model Item {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  itemCategory      ItemCategory       @relation(fields: [organizationId, itemCategoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_item_category_fk")
-  uom               Uom                @relation(fields: [organizationId, uomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_uom_fk")
-  request           ItemRequest?
-  conversions       UomConversion[]
-  itemLots          ItemLot[]
-  stockBalances     StockBalance[]
-  itemValuations    ItemValuation[]
-  stockLedgers      StockLedger[]
-  issueRequestLines IssueRequestLine[]
-  avalConversions   AvalConversion[]
+  itemCategory             ItemCategory              @relation(fields: [organizationId, itemCategoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_item_category_fk")
+  uom                      Uom                       @relation(fields: [organizationId, uomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_uom_fk")
+  request                  ItemRequest?
+  conversions              UomConversion[]
+  itemLots                 ItemLot[]
+  stockBalances            StockBalance[]
+  itemValuations           ItemValuation[]
+  stockLedgers             StockLedger[]
+  issueRequestLines        IssueRequestLine[]
+  avalConversions          AvalConversion[]
   purchaseRequisitionLines PurchaseRequisitionLine[]
 
   @@unique([organizationId, code], map: "item_code_uk")
