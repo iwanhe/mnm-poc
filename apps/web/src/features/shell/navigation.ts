@@ -66,6 +66,10 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Laporan',
+    items: [{ href: '/laporan', label: 'Semua laporan', permission: 'report.read' }],
+  },
+  {
     label: 'Item',
     items: [
       { href: '/item', label: 'Daftar item', permission: 'master-data.read' },

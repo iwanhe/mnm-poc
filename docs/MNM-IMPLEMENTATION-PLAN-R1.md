@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), dan langkah 15 (RFQ, PO, dan penerimaan).
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), dan langkah 16 (laporan Fase 2). Langkah berikutnya adalah 17, awal Fase 3.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -391,7 +391,9 @@ Dikerjakan dua PR: 13a untuk poin 0, 1, 2, dan 5; 13b untuk opname dan aval.
 1. Buat laporan Stock On Hand, Kartu Stok, Stok Milik Customer, Nilai Persediaan, Peminjaman Tools, Selisih Opname, PO terbuka, dan Rekonsiliasi Stok ke GL.
 2. Buat view dengan `security_invoker = true`. Tanpa opsi itu, view berjalan dengan hak pemiliknya, bukan hak `mbms_app`.
 3. Hitung saldo berjalan dengan window function dan index `(organization_id, item_id, created_at, id)`.
-4. Setiap laporan mencantumkan waktu data, filter, dan lingkup BU. Ekspor dibatasi per permission dan dicatat di audit.
+4. Setiap laporan mencantumkan waktu data, filter, dan lingkup BU. Ekspor berupa CSV untuk Excel berbahasa Indonesia, dibatasi per permission, dan dicatat di audit.
+5. Rekonsiliasi harian tiga arah dijalankan `pnpm --filter @mbms/api reconcile-stock`. Hasilnya disimpan, dan perintahnya gagal bila ada selisih. Jadwalnya dipasang bersama deployment.
+6. Saldo kartu stok berjalan per BU, item, dan pemilik, menurut urutan pencatatan.
 
 **Selesai bila** Rekonsiliasi Stok ke GL menunjukkan selisih nol pada data uji.
 

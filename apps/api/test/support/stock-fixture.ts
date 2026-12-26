@@ -29,6 +29,7 @@ export type Id = Record<string, string>;
 export function stockFixture() {
   let admin: Client;
   let app: INestApplication<Server>;
+  let appUrl: string;
   const insert = rowInserter(() => admin, organizationId);
   const http = testClient(() => app);
   const bu: Id = {};
@@ -54,6 +55,7 @@ export function stockFixture() {
     await admin.query(`insert into core.organization (id, code, name) values ($1, 'MNM', 'Uji')`, [
       organizationId,
     ]);
+    appUrl = urls.app;
     app = await startTestApp(urls.app);
   });
 
@@ -265,6 +267,7 @@ export function stockFixture() {
     number,
     onHand,
     expectReconciled,
+    appUrl: () => appUrl,
     db,
     service: <T>(type: abstract new (...args: never[]) => T): T =>
       app.get<T>(type as never, { strict: false }),
