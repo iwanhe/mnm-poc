@@ -235,8 +235,19 @@ export interface components {
             password: string;
         };
         ErrorDto: {
+            /** @description Kode tetap untuk diperiksa program, misalnya STOCK_INSUFFICIENT */
             code: string;
+            /** @description Pesan berbahasa Indonesia yang bisa langsung ditampilkan */
             message: string;
+            /** @description Data tambahan. Untuk VALIDATION_FAILED: { fields: [{ field, problem }] } */
+            details: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Format: uuid
+             * @description Untuk mencari kejadian ini di log dan audit
+             */
+            correlationId: string;
         };
         /** @enum {string} */
         RoleCode: "SYSTEM_ADMIN" | "AUDITOR" | "DIRECTOR" | "MASTER_DATA" | "SALES" | "PROCUREMENT" | "WAREHOUSE" | "PPIC" | "PRINTING_MANAGER" | "PRODUCTION_OPERATOR" | "QC" | "PROJECT_MANAGER" | "ENGINEERING_MANAGER" | "FINANCE" | "DEPT_SUPERVISOR" | "DEPT_USER";

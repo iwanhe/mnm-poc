@@ -6,6 +6,8 @@ import { AuthModule } from './platform/auth/auth.module.js';
 import { ConfigModule } from './platform/config/config.module.js';
 import { DatabaseModule } from './platform/db/database.module.js';
 import { HealthModule } from './platform/health/health.module.js';
+import { IdempotencyModule } from './platform/idempotency/idempotency.module.js';
+import { NumberingModule } from './platform/numbering/numbering.module.js';
 
 @Module({
   imports: [
@@ -14,6 +16,8 @@ import { HealthModule } from './platform/health/health.module.js';
     AuditModule,
     AuthModule,
     HealthModule,
+    NumberingModule,
+    IdempotencyModule,
     OrganizationModule,
     UsersModule,
   ],

@@ -145,8 +145,9 @@ describe('pembatasan percobaan', () => {
     const unknown = await login('salah', 'tidakada').expect(401);
     await admin.query(`update core.app_user set locked_until = now() + interval '1 minute'`);
     const locked = await login().expect(401);
-    expect(unknown.body).toEqual(wrong.body);
-    expect(locked.body).toEqual(wrong.body);
+    const answer = ({ body }: request.Response) => ({ ...body, correlationId: undefined });
+    expect(answer(unknown)).toEqual(answer(wrong));
+    expect(answer(locked)).toEqual(answer(wrong));
     expect(wrong.get('Set-Cookie')).toBeUndefined();
   });
 

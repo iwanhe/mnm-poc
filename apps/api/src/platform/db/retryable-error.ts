@@ -15,7 +15,7 @@ interface DriverError {
  * Prisma menaruh SQLSTATE di tempat berbeda: `meta.driverAdapterError` untuk error query
  * (P2034 maupun P2010), atau langsung di `cause` untuk error saat commit.
  */
-function sqlStateOf(error: unknown): string | undefined {
+export function sqlStateOf(error: unknown): string | undefined {
   if (!(error instanceof Error)) return undefined;
   const { meta, cause } = error as Error &
     DriverError & { meta?: { driverAdapterError?: DriverError } };

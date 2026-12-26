@@ -651,15 +651,30 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": "string",
+            "description": "Kode tetap untuk diperiksa program, misalnya STOCK_INSUFFICIENT"
           },
           "message": {
-            "type": "string"
+            "type": "string",
+            "description": "Pesan berbahasa Indonesia yang bisa langsung ditampilkan"
+          },
+          "details": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "Data tambahan. Untuk VALIDATION_FAILED: { fields: [{ field, problem }] }"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Untuk mencari kejadian ini di log dan audit"
           }
         },
         "required": [
           "code",
-          "message"
+          "message",
+          "details",
+          "correlationId"
         ]
       },
       "RoleCode": {

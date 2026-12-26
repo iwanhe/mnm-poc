@@ -1,6 +1,9 @@
+import type { components } from '@mbms/api-client';
+
 const OFFLINE = 'Server tidak bisa dihubungi. Periksa koneksi, lalu coba lagi.';
 const UNEXPECTED = 'Terjadi kesalahan di server. Coba lagi beberapa saat.';
-const INVALID = 'Ada isian yang belum sesuai. Periksa lagi, lalu simpan.';
+
+type ApiError = components['schemas']['ErrorDto'];
 
 interface ApiResult<T> {
   response: Response;
@@ -15,10 +18,17 @@ export async function outcomeOf<T>(sending: Promise<ApiResult<T>>): Promise<Outc
   try {
     const { response, data, error } = await sending;
     if (response.ok) return { ok: true, data };
-    if (response.status >= 500) return { ok: false, problem: UNEXPECTED };
-    const { message } = (error ?? {}) as { message?: unknown };
-    return { ok: false, problem: typeof message === 'string' ? message : INVALID };
+    return { ok: false, problem: problemOf(response.status, error) };
   } catch {
     return { ok: false, problem: OFFLINE };
   }
+}
+
+function problemOf(status: number, error: unknown): string {
+  // Jawaban dari proxy, bukan dari API, tidak berbentuk ApiError.
+  const { message = UNEXPECTED, correlationId } = (
+    error && typeof error === 'object' ? error : {}
+  ) as Partial<ApiError>;
+  // Kode ini dicari tim IT di log API.
+  return status >= 500 && correlationId ? `${message} Kode laporan: ${correlationId}` : message;
 }

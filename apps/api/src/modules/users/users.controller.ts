@@ -22,8 +22,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Actor, RequirePermission } from '../../platform/auth/auth.decorators.js';
-import { ErrorDto } from '../../platform/auth/auth.dto.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
+import { ErrorDto } from '../../platform/http/error.dto.js';
 import {
   CreateUserDto,
   ListUsersQuery,
