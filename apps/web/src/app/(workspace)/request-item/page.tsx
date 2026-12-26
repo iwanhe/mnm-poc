@@ -3,15 +3,16 @@ import Typography from '@mui/material/Typography';
 import type { Metadata } from 'next';
 import { AccessDenied } from '@/components/access-denied';
 import { DataTable, Pagination } from '@/components/data-table';
+import { DocumentChip } from '@/components/document-chip';
 import { ListFilter } from '@/components/list-filter';
 import { PageHeader } from '@/components/page-header';
 import { can, requireUser } from '@/features/auth/current-user';
 import { loadItemOptions } from '@/features/items/options';
 import { RequestForm } from '@/features/items/request-form';
-import { REQUEST_STATUSES, RequestStatusChip } from '@/features/items/request-status';
+import { REQUEST_STATUSES } from '@/features/items/request-status';
 import { optionsOf } from '@/features/master-data/types';
 import { formatDateTime } from '@/lib/format';
-import { first, listParams, type RawParams } from '@/lib/list-params';
+import { first, listParams, oneOf, type RawParams } from '@/lib/list-params';
 import { serverApi } from '@/lib/server-api';
 
 export const metadata: Metadata = { title: 'Request item' };
@@ -25,9 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
 
   const raw = await searchParams;
   const { search, page, linkTo } = listParams(raw);
-  const status = Object.hasOwn(REQUEST_STATUSES, first(raw.tahap))
-    ? (first(raw.tahap) as keyof typeof REQUEST_STATUSES)
-    : undefined;
+  const status = oneOf(REQUEST_STATUSES, raw.tahap);
   const mine = first(raw.milik) === 'saya';
   const api = await serverApi();
   const canCreate = can(user, 'item-request.create');
@@ -92,7 +91,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
           },
           { header: 'Pengaju', render: (row) => row.requestedBy },
           { header: 'Dibuat', render: (row) => formatDateTime(row.createdAt) },
-          { header: 'Status', render: (row) => <RequestStatusChip status={row.status} /> },
+          {
+            header: 'Status',
+            render: (row) => <DocumentChip status={row.status} labels={REQUEST_STATUSES} />,
+          },
         ]}
       />
       <Pagination

@@ -56,6 +56,9 @@ const PERMISSION_ROLES = {
   'item-request.read': ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN'),
   'item-request-all.read': ['MASTER_DATA', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'item-request.create': BUSINESS_ROLES,
+  'customer-tax-id.read': ['MASTER_DATA', 'SALES', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'customer-request.read': ['SALES', 'MASTER_DATA', 'DIRECTOR', 'AUDITOR'],
+  'customer-request-all.read': ['MASTER_DATA', 'DIRECTOR', 'AUDITOR'],
   'customer-request.create': ['SALES', 'MASTER_DATA'],
   // Role mana yang memutuskan dokumen tertentu ditentukan langkah approval-nya.
   'approval.decide': BUSINESS_ROLES,

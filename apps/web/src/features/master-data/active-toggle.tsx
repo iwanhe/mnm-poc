@@ -14,6 +14,7 @@ const SEND = {
   warehouses: (r: Request) => browserApi.PUT('/api/v1/warehouses/{id}/active', r),
   locations: (r: Request) => browserApi.PUT('/api/v1/locations/{id}/active', r),
   bins: (r: Request) => browserApi.PUT('/api/v1/bins/{id}/active', r),
+  customers: (r: Request) => browserApi.PUT('/api/v1/customers/{id}/active', r),
   items: (r: Request) => browserApi.PUT('/api/v1/items/{id}/active', r),
   uoms: (r: Request) => browserApi.PUT('/api/v1/uoms/{id}/active', r),
   'uom-conversions': (r: Request) => browserApi.PUT('/api/v1/uom-conversions/{id}/active', r),

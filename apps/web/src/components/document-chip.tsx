@@ -1,0 +1,27 @@
+import Chip, { type ChipProps } from '@mui/material/Chip';
+
+/** Arti warna sama di semua dokumen, jadi statusnya cukup diberi label di setiap modul. */
+const COLORS: Record<string, ChipProps['color']> = {
+  SUBMITTED: 'warning',
+  REJECTED: 'error',
+  APPROVED: 'info',
+  ITEM_CREATED: 'success',
+  APPLIED: 'success',
+};
+
+export function DocumentChip({
+  status,
+  labels,
+}: {
+  status: string;
+  labels: Record<string, string>;
+}) {
+  return (
+    <Chip
+      size="small"
+      variant="outlined"
+      label={labels[status] ?? status}
+      color={COLORS[status] ?? 'default'}
+    />
+  );
+}

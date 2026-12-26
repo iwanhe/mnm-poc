@@ -68,6 +68,9 @@ export class PaymentTermsController {
       if (!active && (await tx.vendor.count({ where: { paymentTermId: id, active: true } }))) {
         throw stillInUse('Termin ini masih dipakai vendor yang aktif');
       }
+      if (!active && (await tx.customer.count({ where: { paymentTermId: id, active: true } }))) {
+        throw stillInUse('Termin ini masih dipakai customer yang aktif');
+      }
       await this.records.setActive(tx, ctx, 'payment_term', id, active);
     });
   }

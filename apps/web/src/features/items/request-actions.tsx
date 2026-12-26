@@ -1,76 +1,40 @@
 'use client';
 
-import Button from '@mui/material/Button';
 import type { components } from '@mbms/api-client';
-import { useState } from 'react';
-import { ConfirmCommandDialog } from '@/components/confirm-command-dialog';
-import { type Outcome, outcomeOf } from '@/lib/api-problem';
+import { type Command, CommandButtons } from '@/components/command-buttons';
+import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 
 type Request = components['schemas']['ItemRequestDetailDto'];
-type Command = 'submit' | 'withdraw' | 'create-item';
+type Name = 'submit' | 'withdraw' | 'create-item';
 
-const COMMANDS: Record<Command, { label: string; explanation: (request: Request) => string }> = {
-  submit: {
-    label: 'Ajukan',
-    explanation: ({ stockable }) =>
-      stockable
-        ? 'Request dikirim ke Master Data dan tidak bisa diubah selama menunggu keputusan.'
-        : 'Request dikirim ke Master Data, lalu Finance, dan tidak bisa diubah selama menunggu keputusan.',
-  },
-  withdraw: {
-    label: 'Tarik',
-    explanation: () => 'Request kembali menjadi draft dan bisa diubah lagi.',
-  },
-  'create-item': {
-    label: 'Buat item',
-    explanation: ({ itemName, itemType, itemCategory }) =>
-      `Item "${itemName}" dibuat dengan kode otomatis ${itemType.code}.${itemCategory.code}.`,
-  },
-};
-
-function send(command: Command, { id, version }: Request): Promise<Outcome<unknown>> {
+function commandsOf(request: Request): Record<Name, Command> {
+  const { id, version, stockable, itemName, itemType, itemCategory } = request;
   const params = { path: { id } };
   const body = { version };
-  switch (command) {
-    case 'submit':
-      return outcomeOf(browserApi.POST('/api/v1/item-requests/{id}/submit', { params, body }));
-    case 'withdraw':
-      return outcomeOf(browserApi.POST('/api/v1/item-requests/{id}/withdraw', { params }));
-    case 'create-item':
-      return outcomeOf(browserApi.POST('/api/v1/item-requests/{id}/create-item', { params, body }));
-  }
+  return {
+    submit: {
+      label: 'Ajukan',
+      explanation: `Request dikirim ke Master Data${stockable ? '' : ', lalu Finance'}, dan tidak bisa diubah selama menunggu keputusan.`,
+      send: () => outcomeOf(browserApi.POST('/api/v1/item-requests/{id}/submit', { params, body })),
+    },
+    withdraw: {
+      label: 'Tarik',
+      explanation: 'Request kembali menjadi draft dan bisa diubah lagi.',
+      secondary: true,
+      send: () => outcomeOf(browserApi.POST('/api/v1/item-requests/{id}/withdraw', { params })),
+    },
+    'create-item': {
+      label: 'Buat item',
+      explanation: `Item "${itemName}" dibuat dengan kode otomatis ${itemType.code}.${itemCategory.code}.`,
+      send: () =>
+        outcomeOf(browserApi.POST('/api/v1/item-requests/{id}/create-item', { params, body })),
+    },
+  };
 }
 
-interface Props {
-  request: Request;
-  /** Command yang boleh dijalankan user ini pada status sekarang. */
-  commands: Command[];
-}
-
-export function RequestActions({ request, commands }: Props) {
-  const [open, setOpen] = useState<Command>();
-
-  return (
-    <>
-      {commands.map((command) => (
-        <Button
-          key={command}
-          variant={command === 'withdraw' ? 'outlined' : 'contained'}
-          onClick={() => setOpen(command)}
-        >
-          {COMMANDS[command].label}
-        </Button>
-      ))}
-      {open && (
-        <ConfirmCommandDialog
-          title={`${COMMANDS[open].label} ${request.requestNo}?`}
-          explanation={COMMANDS[open].explanation(request)}
-          confirmLabel={COMMANDS[open].label}
-          send={() => send(open, request)}
-          onClose={() => setOpen(undefined)}
-        />
-      )}
-    </>
-  );
+/** `commands` berisi yang boleh dijalankan user ini pada status sekarang. */
+export function RequestActions({ request, commands }: { request: Request; commands: Name[] }) {
+  const all = commandsOf(request);
+  return <CommandButtons docNo={request.requestNo} commands={commands.map((name) => all[name])} />;
 }

@@ -8,6 +8,7 @@ const PROBLEMS: Record<string, string> = {
   isBoolean: 'harus ya atau tidak',
   isIso8601: 'harus berupa tanggal YYYY-MM-DD',
   isIn: 'pilihan tidak dikenal',
+  isEmail: 'bukan alamat email yang sah',
   isInt: 'harus berupa bilangan bulat',
   isNotEmpty: 'wajib diisi',
   isString: 'wajib diisi',

@@ -45,3 +45,11 @@ export const masterQuery = ({ search, status, sort, page }: ListParams, pageSize
   pageSize,
   ...(status && { active: status === 'aktif' }),
 });
+
+/** Nilai parameter bila termasuk salah satu pilihan yang dikenal. */
+export function oneOf<K extends string>(
+  options: Record<K, unknown>,
+  value: string | string[] | undefined,
+): K | undefined {
+  return Object.hasOwn(options, first(value)) ? (first(value) as K) : undefined;
+}

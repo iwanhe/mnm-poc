@@ -15,6 +15,7 @@ model Organization {
   currencies    Currency[]
   paymentTerms  PaymentTerm[]
   vendors       Vendor[]
+  customers     Customer[]
 
   @@map("organization")
   @@schema("core")
@@ -65,6 +66,7 @@ model AppUser {
   idempotencyKeys     IdempotencyKey[]
   submittedApprovals  ApprovalInstance[]
   itemRequests        ItemRequest[]
+  customerRequests    CustomerRequest[]
   assignedSteps       ApprovalStep[]       @relation("assignee")
   actedSteps          ApprovalStep[]       @relation("actedBy")
   representedSteps    ApprovalStep[]       @relation("onBehalfOf")

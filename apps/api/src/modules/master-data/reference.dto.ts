@@ -1,22 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import {
-  IsBoolean,
-  IsIn,
-  IsInt,
-  IsOptional,
-  IsString,
-  IsUUID,
-  Matches,
-  Max,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsUUID, Matches, Max, Min } from 'class-validator';
 import {
   CodeField,
   CodePattern,
-  emptyToNull,
   MasterQuery,
+  NpwpField,
+  OptionalText,
+  PhoneField,
   TextField,
 } from '../../platform/http/fields.js';
 import { MasterDto, ReferenceDto } from './organization.dto.js';
@@ -360,26 +350,13 @@ class VendorFieldsDto {
   @IsIn(VENDOR_TYPES)
   type!: VendorType;
 
-  @ApiProperty({ type: String, nullable: true, description: '15 atau 16 angka' })
-  @Transform((params) => {
-    const value = emptyToNull(params);
-    return typeof value === 'string' ? value.replace(/[.\- ]/g, '') : value;
-  })
-  @IsOptional()
-  @Matches(/^\d{15,16}$/)
+  @NpwpField()
   npwp!: string | null;
 
-  @ApiProperty({ type: String, maxLength: 100, nullable: true })
-  @Transform(emptyToNull)
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
+  @OptionalText(100)
   city!: string | null;
 
-  @ApiProperty({ type: String, nullable: true })
-  @Transform(emptyToNull)
-  @IsOptional()
-  @Matches(/^[0-9+() -]{6,25}$/)
+  @PhoneField()
   phone!: string | null;
 
   @ApiProperty({ type: String, format: 'uuid', nullable: true })

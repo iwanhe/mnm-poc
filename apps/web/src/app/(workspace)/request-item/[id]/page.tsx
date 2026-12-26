@@ -1,11 +1,12 @@
 import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AccessDenied } from '@/components/access-denied';
+import { DocumentChip } from '@/components/document-chip';
+import { DocumentLayout } from '@/components/document-layout';
 import { FactList } from '@/components/fact-list';
 import { PageHeader } from '@/components/page-header';
 import { ApprovalPanel } from '@/features/approvals/approval-panel';
@@ -13,7 +14,7 @@ import { can, requireUser } from '@/features/auth/current-user';
 import { loadItemOptions } from '@/features/items/options';
 import { RequestActions } from '@/features/items/request-actions';
 import { RequestForm } from '@/features/items/request-form';
-import { RequestStatusChip } from '@/features/items/request-status';
+import { REQUEST_STATUSES } from '@/features/items/request-status';
 import { formatDateTime } from '@/lib/format';
 import { serverApi } from '@/lib/server-api';
 
@@ -55,50 +56,54 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </Stack>
         }
       />
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { md: '1fr 360px' } }}>
-        <div>
-          <FactList
-            facts={[
-              ['Status', <RequestStatusChip key="status" status={request.status} />],
-              ['Nama item', request.itemName],
-              [
-                'Kategori',
-                `${request.itemType.code}.${request.itemCategory.code} - ${request.itemCategory.name}`,
-              ],
-              ['Satuan', request.uom.name],
-              ['Masuk stok', request.stockable ? 'Ya' : 'Tidak'],
-              ['Alasan dan pemakaian', request.purpose],
-              ['Pengaju', `${request.requestedBy}, ${formatDateTime(request.createdAt)}`],
-              ...(request.item
-                ? [
-                    [
-                      'Item',
-                      <Link key="item" href={`/item?cari=${request.item.code}`}>
-                        {request.item.code}
-                      </Link>,
-                    ] as const,
-                  ]
-                : []),
-            ]}
+      <DocumentLayout
+        side={
+          <ApprovalPanel
+            docNo={request.requestNo}
+            title={request.itemName}
+            approvals={request.approvals}
+            decidableStepId={request.decidableStepId}
           />
-          {request.similarItems.length > 0 && (
-            <Alert severity="warning" sx={{ mt: 2 }}>
-              Item dengan nama yang mirip sudah ada di kategori ini:
-              {request.similarItems.map((item) => (
-                <Typography key={item.id} variant="body2">
-                  {item.code} - {item.name}
-                </Typography>
-              ))}
-            </Alert>
-          )}
-        </div>
-        <ApprovalPanel
-          docNo={request.requestNo}
-          title={request.itemName}
-          approvals={request.approvals}
-          decidableStepId={request.decidableStepId}
+        }
+      >
+        <FactList
+          facts={[
+            [
+              'Status',
+              <DocumentChip key="status" status={request.status} labels={REQUEST_STATUSES} />,
+            ],
+            ['Nama item', request.itemName],
+            [
+              'Kategori',
+              `${request.itemType.code}.${request.itemCategory.code} - ${request.itemCategory.name}`,
+            ],
+            ['Satuan', request.uom.name],
+            ['Masuk stok', request.stockable ? 'Ya' : 'Tidak'],
+            ['Alasan dan pemakaian', request.purpose],
+            ['Pengaju', `${request.requestedBy}, ${formatDateTime(request.createdAt)}`],
+            ...(request.item
+              ? [
+                  [
+                    'Item',
+                    <Link key="item" href={`/item?cari=${request.item.code}`}>
+                      {request.item.code}
+                    </Link>,
+                  ] as const,
+                ]
+              : []),
+          ]}
         />
-      </Box>
+        {request.similarItems.length > 0 && (
+          <Alert severity="warning" sx={{ mt: 2 }}>
+            Item dengan nama yang mirip sudah ada di kategori ini:
+            {request.similarItems.map((item) => (
+              <Typography key={item.id} variant="body2">
+                {item.code} - {item.name}
+              </Typography>
+            ))}
+          </Alert>
+        )}
+      </DocumentLayout>
     </>
   );
 }

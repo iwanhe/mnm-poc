@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), dan langkah 9a (item dan Request Item). Modul transaksi belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), dan langkah 9 (item, customer, dan request-nya). Modul transaksi belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -61,6 +61,15 @@ FRS pilot tetap menjadi spesifikasi Master Data dan Inventory, dengan perubahan 
 - REQ-5.29 dan REQ-6.6: petunjuk ERP dan laporan “Transaksi untuk ERP” diganti aturan posting GL dan laporan rekonsiliasi stok ke GL.
 
 Sales, yang masuk lingkup R1 tetapi tidak punya fase, dikerjakan di awal Fase 3.
+
+Keputusan untuk langkah 10 sampai 16, disetujui 26 Desember 2026:
+
+- Valuasi rata-rata bergerak per BU. Periode fiskal Januari sampai Desember, ditutup per bulan.
+- Permintaan barang dan peminjaman tools disetujui supervisor departemen pemohon.
+- Mutasi dibekukan per lokasi selama opname.
+- PR disetujui supervisor departemen, PO disetujui Finance. Keduanya ditambah Direktur di atas Rp50 juta.
+- Toleransi kelebihan penerimaan 0% dan bisa diatur. Harga PO dalam Rupiah, belum termasuk PPN dan ongkos kirim.
+- COA dan matriks posting memakai data dummy sampai versi resmi dari PIC Finance tersedia.
 
 ## Fase 0 – Keputusan sebelum langkah terkait
 

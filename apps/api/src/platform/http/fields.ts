@@ -32,6 +32,38 @@ export const TextField = (maxLength = 100) =>
     MaxLength(maxLength),
   );
 
+/** Teks opsional; kosong disimpan sebagai null. */
+export const OptionalText = (maxLength: number) =>
+  applyDecorators(
+    ApiProperty({ type: String, maxLength, nullable: true }),
+    Transform(emptyToNull),
+    IsOptional(),
+    IsString(),
+    MaxLength(maxLength),
+  );
+
+/** Nomor opsional yang disimpan sebagai angka saja, misalnya NPWP. */
+export const DigitsField = (pattern: RegExp, description: string) =>
+  applyDecorators(
+    ApiProperty({ type: String, nullable: true, description }),
+    Transform((params) => {
+      const value = emptyToNull(params);
+      return typeof value === 'string' ? value.replace(/[.\- ]/g, '') : value;
+    }),
+    IsOptional(),
+    Matches(pattern),
+  );
+
+export const NpwpField = () => DigitsField(/^\d{15,16}$/, '15 atau 16 angka');
+
+export const PhoneField = () =>
+  applyDecorators(
+    ApiProperty({ type: String, nullable: true }),
+    Transform(emptyToNull),
+    IsOptional(),
+    Matches(/^[0-9+() -]{6,25}$/),
+  );
+
 /** Kode master: huruf besar, angka, `-`, dan `_`. Huruf kecil diubah otomatis. */
 export const CodeField = (maxLength: number) => CodePattern(`^[A-Z0-9_-]{1,${maxLength}}$`);
 
