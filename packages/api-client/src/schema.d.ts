@@ -885,6 +885,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar, disaring menurut BU user */
+        get: operations["listItems"];
+        put?: never;
+        /** Buat item dengan kode otomatis */
+        post: operations["createItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah. Kode dan induknya tidak bisa diubah */
+        put: operations["updateItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/items/{id}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Aktifkan atau nonaktifkan */
+        put: operations["setItemActive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/item-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Milik sendiri, atau semua sesuai role */
+        get: operations["listItemRequests"];
+        put?: never;
+        /** Simpan draft */
+        post: operations["createItemRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/item-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail, item mirip, dan riwayat approval */
+        get: operations["getItemRequest"];
+        /** Ubah draft atau request yang ditolak */
+        put: operations["updateItemRequest"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/item-requests/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajukan untuk approval */
+        post: operations["submitItemRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/item-requests/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik kembali menjadi draft */
+        post: operations["withdrawItemRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/item-requests/{id}/create-item": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Buat item dari request yang disetujui */
+        post: operations["createItemFromRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -1018,7 +1157,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.create" | "customer-request.create" | "approval.decide" | "stock.read" | "stock.post" | "stock-transfer.create" | "goods-request.create" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-request.create" | "approval.decide" | "stock.read" | "stock.post" | "stock-transfer.create" | "goods-request.create" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -1346,6 +1485,8 @@ export interface components {
             id: string;
             fromUom: components["schemas"]["ReferenceDto"];
             toUom: components["schemas"]["ReferenceDto"];
+            /** @description Null berarti konversi standar */
+            item: components["schemas"]["ReferenceDto"] | null;
             /** @description 1 satuan asal = factor x satuan tujuan */
             factor: string;
             active: boolean;
@@ -1360,6 +1501,8 @@ export interface components {
             fromUomId: string;
             /** Format: uuid */
             toUomId: string;
+            /** Format: uuid */
+            itemId: string | null;
             /** @example 500 */
             factor: string;
         };
@@ -1449,6 +1592,164 @@ export interface components {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
         };
+        ItemDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            active: boolean;
+            version: number;
+            itemType: components["schemas"]["ReferenceDto"];
+            itemCategory: components["schemas"]["ReferenceDto"];
+            /** @description Satuan stok */
+            uom: components["schemas"]["ReferenceDto"];
+            stockable: boolean;
+            lotControl: boolean;
+            costClass: string;
+            minStock: string;
+            erpItemCode: string | null;
+            /** @description Nomor request asalnya */
+            requestNo: string | null;
+        };
+        ItemPageDto: {
+            items: components["schemas"]["ItemDto"][];
+            total: number;
+        };
+        CreateItemDto: {
+            name: string;
+            /** @example 12.5 */
+            minStock: string;
+            erpItemCode: string | null;
+            /** Format: uuid */
+            itemCategoryId: string;
+            /** Format: uuid */
+            uomId: string;
+            /** @description Bawaannya dari tipe item */
+            stockable?: boolean;
+            /** @description Bawaannya dari tipe item */
+            lotControl?: boolean;
+        };
+        CreatedItemDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+        };
+        UpdateItemDto: {
+            name: string;
+            /** @example 12.5 */
+            minStock: string;
+            erpItemCode: string | null;
+            stockable: boolean;
+            lotControl: boolean;
+            costClass: string;
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+        };
+        /** @enum {string} */
+        ItemRequestStatus: "DRAFT" | "SUBMITTED" | "APPROVED" | "REJECTED" | "ITEM_CREATED";
+        ItemRequestDto: {
+            /** Format: uuid */
+            id: string;
+            requestNo: string;
+            status: components["schemas"]["ItemRequestStatus"];
+            itemName: string;
+            itemType: components["schemas"]["ReferenceDto"];
+            itemCategory: components["schemas"]["ReferenceDto"];
+            uom: components["schemas"]["ReferenceDto"];
+            stockable: boolean;
+            purpose: string;
+            requestedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+        };
+        ItemRequestPageDto: {
+            items: components["schemas"]["ItemRequestDto"][];
+            total: number;
+        };
+        ApprovalHistoryStepDto: {
+            level: number;
+            roleCode: components["schemas"]["RoleCode"];
+            roleName: string;
+            /** @enum {string} */
+            status: "WAITING" | "PENDING" | "APPROVED" | "REJECTED" | "SKIPPED";
+            assignee: string | null;
+            actedBy: string | null;
+            onBehalfOf: string | null;
+            /** Format: date-time */
+            actedAt: string | null;
+            note: string | null;
+        };
+        ApprovalHistoryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "WITHDRAWN";
+            submittedBy: string;
+            /** Format: date-time */
+            submittedAt: string;
+            steps: components["schemas"]["ApprovalHistoryStepDto"][];
+        };
+        ItemRequestDetailDto: {
+            /** Format: uuid */
+            id: string;
+            requestNo: string;
+            status: components["schemas"]["ItemRequestStatus"];
+            itemName: string;
+            itemType: components["schemas"]["ReferenceDto"];
+            itemCategory: components["schemas"]["ReferenceDto"];
+            uom: components["schemas"]["ReferenceDto"];
+            stockable: boolean;
+            purpose: string;
+            requestedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            /** @description Dibuat oleh user ini */
+            mine: boolean;
+            /** @description Item yang dibuat */
+            item: components["schemas"]["ReferenceDto"] | null;
+            /** @description Item aktif di kategori yang sama dengan nama yang sama atau saling memuat */
+            similarItems: components["schemas"]["ReferenceDto"][];
+            /**
+             * Format: uuid
+             * @description Langkah approval yang bisa diputuskan user ini sekarang
+             */
+            decidableStepId: string | null;
+            /** @description Pengajuan terbaru lebih dulu */
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
+        };
+        SaveItemRequestDto: {
+            itemName: string;
+            /** Format: uuid */
+            itemCategoryId: string;
+            /** Format: uuid */
+            uomId: string;
+            /** @description False untuk item expense atau aset; butuh approval Finance */
+            stockable: boolean;
+            purpose: string;
+        };
+        CreatedRequestDto: {
+            /** Format: uuid */
+            id: string;
+            requestNo: string;
+        };
+        UpdateItemRequestDto: {
+            itemName: string;
+            /** Format: uuid */
+            itemCategoryId: string;
+            /** Format: uuid */
+            uomId: string;
+            /** @description False untuk item expense atau aset; butuh approval Finance */
+            stockable: boolean;
+            purpose: string;
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+        };
+        VersionDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+        };
         UserDto: {
             /** Format: uuid */
             id: string;
@@ -1489,10 +1790,6 @@ export interface components {
             displayName: string;
             roles: components["schemas"]["RoleCode"][];
             businessUnitIds: string[];
-            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
-            version: number;
-        };
-        VersionDto: {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
         };
@@ -4354,6 +4651,502 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listItems: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                /** @description Hanya yang aktif, atau hanya yang nonaktif */
+                active?: boolean;
+                /** @description `-` berarti menurun */
+                sort?: "code" | "-code" | "name" | "-name";
+                itemTypeId?: string;
+                itemCategoryId?: string;
+                /** @description Hanya item yang masuk stok, atau yang tidak */
+                stockable?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemPageDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createItem: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedItemDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateItemDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    setItemActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetActiveDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listItemRequests: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["ItemRequestStatus"];
+                /** @description Hanya milik sendiri */
+                mine?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemRequestPageDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createItemRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveItemRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedRequestDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getItemRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemRequestDetailDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateItemRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateItemRequestDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    submitItemRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawItemRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createItemFromRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedItemDto"];
                 };
             };
             403: {

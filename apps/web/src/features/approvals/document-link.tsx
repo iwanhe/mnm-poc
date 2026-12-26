@@ -1,0 +1,15 @@
+import Link from '@mui/material/Link';
+import Typography from '@mui/material/Typography';
+
+/** Halaman setiap jenis dokumen. Daftarkan di sini saat modulnya dibuat. */
+const PATHS: Record<string, string> = { IR: '/request-item' };
+
+export function DocumentLink(props: { docType: string; docId: string; docNo: string }) {
+  const { docType, docId, docNo } = props;
+  const path = PATHS[docType];
+  return (
+    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+      {path ? <Link href={`${path}/${docId}`}>{docNo}</Link> : docNo}
+    </Typography>
+  );
+}

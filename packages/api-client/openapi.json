@@ -4313,6 +4313,781 @@
         ]
       }
     },
+    "/api/v1/items": {
+      "get": {
+        "operationId": "listItems",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "Hanya yang aktif, atau hanya yang nonaktif",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "`-` berarti menurun",
+            "schema": {
+              "default": "code",
+              "type": "string",
+              "enum": [
+                "code",
+                "-code",
+                "name",
+                "-name"
+              ]
+            }
+          },
+          {
+            "name": "itemTypeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemCategoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "stockable",
+            "required": false,
+            "in": "query",
+            "description": "Hanya item yang masuk stok, atau yang tidak",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemPageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Daftar, disaring menurut BU user",
+        "tags": [
+          "items"
+        ]
+      },
+      "post": {
+        "operationId": "createItem",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedItemDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat item dengan kode otomatis",
+        "tags": [
+          "items"
+        ]
+      }
+    },
+    "/api/v1/items/{id}": {
+      "put": {
+        "operationId": "updateItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah. Kode dan induknya tidak bisa diubah",
+        "tags": [
+          "items"
+        ]
+      }
+    },
+    "/api/v1/items/{id}/active": {
+      "put": {
+        "operationId": "setItemActive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetActiveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aktifkan atau nonaktifkan",
+        "tags": [
+          "items"
+        ]
+      }
+    },
+    "/api/v1/item-requests": {
+      "get": {
+        "operationId": "listItemRequests",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ItemRequestStatus"
+            }
+          },
+          {
+            "name": "mine",
+            "required": false,
+            "in": "query",
+            "description": "Hanya milik sendiri",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemRequestPageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Milik sendiri, atau semua sesuai role",
+        "tags": [
+          "item-requests"
+        ]
+      },
+      "post": {
+        "operationId": "createItemRequest",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveItemRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedRequestDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Simpan draft",
+        "tags": [
+          "item-requests"
+        ]
+      }
+    },
+    "/api/v1/item-requests/{id}": {
+      "get": {
+        "operationId": "getItemRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemRequestDetailDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Detail, item mirip, dan riwayat approval",
+        "tags": [
+          "item-requests"
+        ]
+      },
+      "put": {
+        "operationId": "updateItemRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateItemRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah draft atau request yang ditolak",
+        "tags": [
+          "item-requests"
+        ]
+      }
+    },
+    "/api/v1/item-requests/{id}/submit": {
+      "post": {
+        "operationId": "submitItemRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan untuk approval",
+        "tags": [
+          "item-requests"
+        ]
+      }
+    },
+    "/api/v1/item-requests/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawItemRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik kembali menjadi draft",
+        "tags": [
+          "item-requests"
+        ]
+      }
+    },
+    "/api/v1/item-requests/{id}/create-item": {
+      "post": {
+        "operationId": "createItemFromRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedItemDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat item dari request yang disetujui",
+        "tags": [
+          "item-requests"
+        ]
+      }
+    },
     "/api/v1/users": {
       "get": {
         "operationId": "listUsers",
@@ -4817,6 +5592,8 @@
           "master-data.read",
           "master-data.manage",
           "tax-id.read",
+          "item-request.read",
+          "item-request-all.read",
           "item-request.create",
           "customer-request.create",
           "approval.decide",
@@ -6054,6 +6831,16 @@
           "toUom": {
             "$ref": "#/components/schemas/ReferenceDto"
           },
+          "item": {
+            "nullable": true,
+            "description": "Null berarti konversi standar",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
           "factor": {
             "type": "string",
             "description": "1 satuan asal = factor x satuan tujuan"
@@ -6069,6 +6856,7 @@
           "id",
           "fromUom",
           "toUom",
+          "item",
           "factor",
           "active",
           "version"
@@ -6103,6 +6891,11 @@
             "type": "string",
             "format": "uuid"
           },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "factor": {
             "type": "string",
             "pattern": "^(?=.*[1-9])\\d{1,10}(\\.\\d{1,8})?$",
@@ -6112,6 +6905,7 @@
         "required": [
           "fromUomId",
           "toUomId",
+          "itemId",
           "factor"
         ]
       },
@@ -6460,6 +7254,580 @@
           "version"
         ]
       },
+      "ItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          },
+          "itemType": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "itemCategory": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "uom": {
+            "description": "Satuan stok",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "stockable": {
+            "type": "boolean"
+          },
+          "lotControl": {
+            "type": "boolean"
+          },
+          "costClass": {
+            "type": "string"
+          },
+          "minStock": {
+            "type": "string"
+          },
+          "erpItemCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestNo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nomor request asalnya"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "active",
+          "version",
+          "itemType",
+          "itemCategory",
+          "uom",
+          "stockable",
+          "lotControl",
+          "costClass",
+          "minStock",
+          "erpItemCode",
+          "requestNo"
+        ]
+      },
+      "ItemPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "minStock": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "erpItemCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._/-]{1,40}$",
+            "nullable": true
+          },
+          "itemCategoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stockable": {
+            "type": "boolean",
+            "description": "Bawaannya dari tipe item"
+          },
+          "lotControl": {
+            "type": "boolean",
+            "description": "Bawaannya dari tipe item"
+          }
+        },
+        "required": [
+          "name",
+          "minStock",
+          "erpItemCode",
+          "itemCategoryId",
+          "uomId"
+        ]
+      },
+      "CreatedItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code"
+        ]
+      },
+      "UpdateItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "minStock": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "erpItemCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._/-]{1,40}$",
+            "nullable": true
+          },
+          "stockable": {
+            "type": "boolean"
+          },
+          "lotControl": {
+            "type": "boolean"
+          },
+          "costClass": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_-]{1,20}$"
+          },
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          }
+        },
+        "required": [
+          "name",
+          "minStock",
+          "erpItemCode",
+          "stockable",
+          "lotControl",
+          "costClass",
+          "version"
+        ]
+      },
+      "ItemRequestStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SUBMITTED",
+          "APPROVED",
+          "REJECTED",
+          "ITEM_CREATED"
+        ]
+      },
+      "ItemRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ItemRequestStatus"
+              }
+            ]
+          },
+          "itemName": {
+            "type": "string"
+          },
+          "itemType": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "itemCategory": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "uom": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "stockable": {
+            "type": "boolean"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "requestNo",
+          "status",
+          "itemName",
+          "itemType",
+          "itemCategory",
+          "uom",
+          "stockable",
+          "purpose",
+          "requestedBy",
+          "createdAt",
+          "version"
+        ]
+      },
+      "ItemRequestPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemRequestDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "ApprovalHistoryStepDto": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "number"
+          },
+          "roleCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleCode"
+              }
+            ]
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "SKIPPED"
+            ]
+          },
+          "assignee": {
+            "type": "string",
+            "nullable": true
+          },
+          "actedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "onBehalfOf": {
+            "type": "string",
+            "nullable": true
+          },
+          "actedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "level",
+          "roleCode",
+          "roleName",
+          "status",
+          "assignee",
+          "actedBy",
+          "onBehalfOf",
+          "actedAt",
+          "note"
+        ]
+      },
+      "ApprovalHistoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "WITHDRAWN"
+            ]
+          },
+          "submittedBy": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryStepDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "submittedBy",
+          "submittedAt",
+          "steps"
+        ]
+      },
+      "ItemRequestDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ItemRequestStatus"
+              }
+            ]
+          },
+          "itemName": {
+            "type": "string"
+          },
+          "itemType": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "itemCategory": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "uom": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "stockable": {
+            "type": "boolean"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Dibuat oleh user ini"
+          },
+          "item": {
+            "nullable": true,
+            "description": "Item yang dibuat",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "similarItems": {
+            "description": "Item aktif di kategori yang sama dengan nama yang sama atau saling memuat",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDto"
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Langkah approval yang bisa diputuskan user ini sekarang"
+          },
+          "approvals": {
+            "description": "Pengajuan terbaru lebih dulu",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "requestNo",
+          "status",
+          "itemName",
+          "itemType",
+          "itemCategory",
+          "uom",
+          "stockable",
+          "purpose",
+          "requestedBy",
+          "createdAt",
+          "version",
+          "mine",
+          "item",
+          "similarItems",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "SaveItemRequestDto": {
+        "type": "object",
+        "properties": {
+          "itemName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "itemCategoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stockable": {
+            "type": "boolean",
+            "description": "False untuk item expense atau aset; butuh approval Finance"
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "itemName",
+          "itemCategoryId",
+          "uomId",
+          "stockable",
+          "purpose"
+        ]
+      },
+      "CreatedRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestNo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "requestNo"
+        ]
+      },
+      "UpdateItemRequestDto": {
+        "type": "object",
+        "properties": {
+          "itemName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "itemCategoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stockable": {
+            "type": "boolean",
+            "description": "False untuk item expense atau aset; butuh approval Finance"
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          }
+        },
+        "required": [
+          "itemName",
+          "itemCategoryId",
+          "uomId",
+          "stockable",
+          "purpose",
+          "version"
+        ]
+      },
+      "VersionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
       "UserDto": {
         "type": "object",
         "properties": {
@@ -6647,18 +8015,6 @@
           "displayName",
           "roles",
           "businessUnitIds",
-          "version"
-        ]
-      },
-      "VersionDto": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "number",
-            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
-          }
-        },
-        "required": [
           "version"
         ]
       }

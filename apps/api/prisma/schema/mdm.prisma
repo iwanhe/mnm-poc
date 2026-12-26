@@ -99,6 +99,8 @@ model Uom {
   organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "uom_organization_fk")
   conversionsFrom UomConversion[] @relation("from")
   conversionsTo   UomConversion[] @relation("to")
+  items           Item[]
+  itemRequests    ItemRequest[]
 
   @@unique([organizationId, code], map: "uom_code_uk")
   @@unique([organizationId, id], map: "uom_organization_id_uk")
@@ -112,18 +114,22 @@ model UomConversion {
   organizationId String   @map("organization_id") @db.Uuid
   fromUomId      String   @map("from_uom_id") @db.Uuid
   toUomId        String   @map("to_uom_id") @db.Uuid
+  /// Null berarti konversi standar.
+  itemId         String?  @map("item_id") @db.Uuid
   factor         Decimal  @db.Decimal(18, 8)
   active         Boolean  @default(true)
   version        Int      @default(1)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  fromUom Uom @relation("from", fields: [organizationId, fromUomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "uom_conversion_from_uom_fk")
-  toUom   Uom @relation("to", fields: [organizationId, toUomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "uom_conversion_to_uom_fk")
+  fromUom Uom   @relation("from", fields: [organizationId, fromUomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "uom_conversion_from_uom_fk")
+  toUom   Uom   @relation("to", fields: [organizationId, toUomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "uom_conversion_to_uom_fk")
+  item    Item? @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "uom_conversion_item_fk")
 
   @@unique([organizationId, id], map: "uom_conversion_organization_id_uk")
   @@index([organizationId, fromUomId], map: "uom_conversion_from_ix")
   @@index([organizationId, toUomId], map: "uom_conversion_to_ix")
+  @@index([organizationId, itemId], map: "uom_conversion_item_ix")
   @@map("uom_conversion")
   @@schema("mdm")
 }
@@ -162,7 +168,10 @@ model ItemCategory {
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  itemType ItemType @relation(fields: [organizationId, itemTypeId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_category_item_type_fk")
+  itemType     ItemType      @relation(fields: [organizationId, itemTypeId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_category_item_type_fk")
+  items        Item[]
+  itemRequests ItemRequest[]
+  sequence     ItemSequence?
 
   @@unique([organizationId, itemTypeId, code], map: "item_category_code_uk")
   @@unique([organizationId, id], map: "item_category_organization_id_uk")
@@ -251,5 +260,79 @@ model Vendor {
   @@unique([organizationId, id], map: "vendor_organization_id_uk")
   @@index([organizationId, paymentTermId], map: "vendor_payment_term_ix")
   @@map("vendor")
+  @@schema("mdm")
+}
+
+model Item {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  itemCategoryId String   @map("item_category_id") @db.Uuid
+  uomId          String   @map("uom_id") @db.Uuid
+  stockable      Boolean
+  lotControl     Boolean  @map("lot_control")
+  costClass      String   @map("cost_class")
+  minStock       Decimal  @default(0) @map("min_stock") @db.Decimal(18, 6)
+  erpItemCode    String?  @map("erp_item_code")
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  itemCategory ItemCategory    @relation(fields: [organizationId, itemCategoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_item_category_fk")
+  uom          Uom             @relation(fields: [organizationId, uomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_uom_fk")
+  request      ItemRequest?
+  conversions  UomConversion[]
+
+  @@unique([organizationId, code], map: "item_code_uk")
+  @@unique([organizationId, id], map: "item_organization_id_uk")
+  @@unique([organizationId, erpItemCode], map: "item_erp_item_code_uk")
+  @@index([organizationId, itemCategoryId], map: "item_item_category_ix")
+  @@index([organizationId, uomId], map: "item_uom_ix")
+  @@map("item")
+  @@schema("mdm")
+}
+
+/// Hanya diubah lewat ItemsService.
+model ItemSequence {
+  organizationId String @map("organization_id") @db.Uuid
+  itemCategoryId String @map("item_category_id") @db.Uuid
+  lastNo         Int    @map("last_no")
+
+  itemCategory ItemCategory @relation(fields: [organizationId, itemCategoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_sequence_item_category_fk")
+
+  @@id([organizationId, itemCategoryId])
+  @@map("item_sequence")
+  @@schema("mdm")
+}
+
+model ItemRequest {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  requestNo      String   @map("request_no")
+  status         String   @default("DRAFT")
+  itemName       String   @map("item_name")
+  itemCategoryId String   @map("item_category_id") @db.Uuid
+  uomId          String   @map("uom_id") @db.Uuid
+  stockable      Boolean
+  purpose        String
+  requestedBy    String   @map("requested_by") @db.Uuid
+  itemId         String?  @map("item_id") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  itemCategory ItemCategory @relation(fields: [organizationId, itemCategoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_request_item_category_fk")
+  uom          Uom          @relation(fields: [organizationId, uomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_request_uom_fk")
+  requester    AppUser      @relation(fields: [organizationId, requestedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_request_requested_by_fk")
+  item         Item?        @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_request_item_fk")
+
+  @@unique([organizationId, requestNo], map: "item_request_request_no_uk")
+  @@unique([organizationId, id], map: "item_request_organization_id_uk")
+  @@unique([organizationId, itemId], map: "item_request_item_uk")
+  @@index([organizationId, requestedBy], map: "item_request_requested_by_ix")
+  @@index([organizationId, itemCategoryId], map: "item_request_item_category_ix")
+  @@map("item_request")
   @@schema("mdm")
 }

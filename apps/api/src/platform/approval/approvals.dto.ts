@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsISO8601, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { ROLE_CODES, type RoleCode } from '../auth/roles.js';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
@@ -105,4 +106,50 @@ export class CandidateDto {
 
   @ApiProperty()
   displayName!: string;
+}
+
+export class ApprovalHistoryStepDto {
+  @ApiProperty()
+  level!: number;
+
+  @ApiProperty({ enum: ROLE_CODES, enumName: 'RoleCode' })
+  roleCode!: RoleCode;
+
+  @ApiProperty()
+  roleName!: string;
+
+  @ApiProperty({ enum: ['WAITING', 'PENDING', 'APPROVED', 'REJECTED', 'SKIPPED'] })
+  status!: 'WAITING' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'SKIPPED';
+
+  @ApiProperty({ type: String, nullable: true })
+  assignee!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  actedBy!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  onBehalfOf!: string | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  actedAt!: Date | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  note!: string | null;
+}
+
+export class ApprovalHistoryDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ enum: ['PENDING', 'APPROVED', 'REJECTED', 'WITHDRAWN'] })
+  status!: 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN';
+
+  @ApiProperty()
+  submittedBy!: string;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  submittedAt!: Date;
+
+  @ApiProperty({ type: [ApprovalHistoryStepDto] })
+  steps!: ApprovalHistoryStepDto[];
 }

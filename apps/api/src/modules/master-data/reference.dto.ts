@@ -60,6 +60,9 @@ export class UomConversionDto {
   @ApiProperty({ type: ReferenceDto })
   toUom!: ReferenceDto;
 
+  @ApiProperty({ type: ReferenceDto, nullable: true, description: 'Null berarti konversi standar' })
+  item!: ReferenceDto | null;
+
   @ApiProperty({ description: '1 satuan asal = factor x satuan tujuan' })
   factor!: string;
 
@@ -89,6 +92,11 @@ export class CreateUomConversionDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   toUomId!: string;
+
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  itemId!: string | null;
 
   @ApiProperty({ pattern: FACTOR.source, example: '500' })
   @Matches(FACTOR)

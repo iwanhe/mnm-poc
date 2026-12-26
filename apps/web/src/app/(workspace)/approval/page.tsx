@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { AccessDenied } from '@/components/access-denied';
 import { DataTable } from '@/components/data-table';
 import { PageHeader } from '@/components/page-header';
+import { DocumentLink } from '@/features/approvals/document-link';
 import { DecisionButtons } from '@/features/approvals/decision-buttons';
 import { can, requireUser } from '@/features/auth/current-user';
 import { formatDateTime, formatRupiah } from '@/lib/format';
@@ -29,9 +30,7 @@ export default async function ApprovalInboxPage() {
             header: 'Dokumen',
             render: (item) => (
               <>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {item.docNo}
-                </Typography>
+                <DocumentLink docType={item.docType} docId={item.docId} docNo={item.docNo} />
                 <Typography variant="body2">{item.title}</Typography>
                 {item.onBehalfOf && (
                   <Typography variant="body2" color="textSecondary">

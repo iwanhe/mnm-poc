@@ -43,6 +43,12 @@ export const CodePattern = (pattern: string) =>
     Matches(new RegExp(pattern)),
   );
 
+/** Kuantitas nol atau lebih, dikirim sebagai teks supaya tidak dibulatkan. */
+export const QuantityField = () => {
+  const pattern = '^\\d{1,12}(\\.\\d{1,6})?$';
+  return applyDecorators(ApiProperty({ pattern, example: '12.5' }), Matches(new RegExp(pattern)));
+};
+
 /** Filter ya/tidak di query string. */
 export const BooleanFilter = (description: string) =>
   applyDecorators(

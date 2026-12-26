@@ -116,9 +116,15 @@ export function AppShell({ sections, user, children }: Props) {
                 Beranda
               </Link>
               <span>{current.section.label}</span>
-              <Typography variant="inherit" color="textPrimary" aria-current="page">
-                {current.item.label}
-              </Typography>
+              {current.item.href === pathname ? (
+                <Typography variant="inherit" color="textPrimary" aria-current="page">
+                  {current.item.label}
+                </Typography>
+              ) : (
+                <Link component={NextLink} href={current.item.href} color="inherit">
+                  {current.item.label}
+                </Link>
+              )}
             </Breadcrumbs>
           )}
           {children}

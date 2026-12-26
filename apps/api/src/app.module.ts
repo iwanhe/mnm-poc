@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ItemsModule } from './modules/items/items.module.js';
 import { MasterDataModule } from './modules/master-data/master-data.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { ApprovalModule } from './platform/approval/approval.module.js';
@@ -21,6 +22,7 @@ import { NumberingModule } from './platform/numbering/numbering.module.js';
     IdempotencyModule,
     ApprovalModule,
     MasterDataModule,
+    ItemsModule,
     UsersModule,
   ],
 })
