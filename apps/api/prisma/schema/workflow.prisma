@@ -1,0 +1,67 @@
+/// Hanya diubah lewat ApprovalService. Index unik "satu pengajuan berjalan per dokumen"
+/// (approval_instance_open_uk) dan trigger ada di migrasi.
+model ApprovalInstance {
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  docType        String    @map("doc_type")
+  docId          String    @map("doc_id") @db.Uuid
+  docNo          String    @map("doc_no")
+  title          String
+  amount         Decimal?  @db.Decimal(20, 2)
+  businessUnitId String?   @map("business_unit_id") @db.Uuid
+  status         String    @default("PENDING")
+  submittedBy    String    @map("submitted_by") @db.Uuid
+  submittedAt    DateTime  @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  completedAt    DateTime? @map("completed_at") @db.Timestamptz(6)
+
+  businessUnit BusinessUnit?  @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "approval_instance_business_unit_fk")
+  submitter    AppUser        @relation(fields: [organizationId, submittedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "approval_instance_submitted_by_fk")
+  steps        ApprovalStep[]
+
+  @@unique([organizationId, id], map: "approval_instance_organization_id_uk")
+  @@index([organizationId, docType, docId], map: "approval_instance_doc_ix")
+  @@map("approval_instance")
+  @@schema("workflow")
+}
+
+model ApprovalStep {
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  instanceId     String    @map("instance_id") @db.Uuid
+  level          Int
+  roleCode       String    @map("role_code")
+  assigneeId     String?   @map("assignee_id") @db.Uuid
+  status         String
+  actedBy        String?   @map("acted_by") @db.Uuid
+  onBehalfOf     String?   @map("on_behalf_of") @db.Uuid
+  actedAt        DateTime? @map("acted_at") @db.Timestamptz(6)
+  note           String?
+
+  instance    ApprovalInstance @relation(fields: [organizationId, instanceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "approval_step_instance_fk")
+  assignee    AppUser?         @relation("assignee", fields: [organizationId, assigneeId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "approval_step_assignee_fk")
+  actor       AppUser?         @relation("actedBy", fields: [organizationId, actedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "approval_step_acted_by_fk")
+  represented AppUser?         @relation("onBehalfOf", fields: [organizationId, onBehalfOf], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "approval_step_on_behalf_of_fk")
+
+  @@unique([organizationId, instanceId, level], map: "approval_step_level_uk")
+  @@map("approval_step")
+  @@schema("workflow")
+}
+
+model ApprovalDelegation {
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  delegatorId    String    @map("delegator_id") @db.Uuid
+  delegateId     String    @map("delegate_id") @db.Uuid
+  startsOn       DateTime  @map("starts_on") @db.Date
+  endsOn         DateTime  @map("ends_on") @db.Date
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  delegator AppUser @relation("delegator", fields: [organizationId, delegatorId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "approval_delegation_delegator_fk")
+  delegate  AppUser @relation("delegate", fields: [organizationId, delegateId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "approval_delegation_delegate_fk")
+
+  @@index([organizationId, delegatorId], map: "approval_delegation_delegator_ix")
+  @@index([organizationId, delegateId], map: "approval_delegation_delegate_ix")
+  @@map("approval_delegation")
+  @@schema("workflow")
+}

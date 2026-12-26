@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { OrganizationModule } from './modules/organization/organization.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { ApprovalModule } from './platform/approval/approval.module.js';
 import { AuditModule } from './platform/audit/audit.module.js';
 import { AuthModule } from './platform/auth/auth.module.js';
 import { ConfigModule } from './platform/config/config.module.js';
@@ -18,6 +19,7 @@ import { NumberingModule } from './platform/numbering/numbering.module.js';
     HealthModule,
     NumberingModule,
     IdempotencyModule,
+    ApprovalModule,
     OrganizationModule,
     UsersModule,
   ],

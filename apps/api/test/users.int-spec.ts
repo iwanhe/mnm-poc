@@ -97,7 +97,15 @@ const listed = async (username: string) => {
 
 describe('matriks role x endpoint', () => {
   // Endpoint baru wajib ditambahkan di sini; test gagal bila ada yang belum terdaftar.
+  const BUSINESS_ROLES = ROLE_CODES.filter((role) => !['SYSTEM_ADMIN', 'AUDITOR'].includes(role));
   const ALLOWED: Record<string, readonly RoleCode[]> = {
+    'get /api/v1/approvals/delegations': BUSINESS_ROLES,
+    'get /api/v1/approvals/delegations/candidates': BUSINESS_ROLES,
+    'get /api/v1/approvals/inbox': BUSINESS_ROLES,
+    'post /api/v1/approvals/delegations': BUSINESS_ROLES,
+    'post /api/v1/approvals/delegations/{id}/revoke': BUSINESS_ROLES,
+    'post /api/v1/approvals/steps/{id}/approve': BUSINESS_ROLES,
+    'post /api/v1/approvals/steps/{id}/reject': BUSINESS_ROLES,
     'get /api/v1/business-units': ROLE_CODES,
     'get /api/v1/users': ['SYSTEM_ADMIN', 'AUDITOR'],
     'post /api/v1/users': ['SYSTEM_ADMIN'],

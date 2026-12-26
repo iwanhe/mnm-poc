@@ -6,6 +6,7 @@ const PROBLEMS: Record<string, string> = {
   arrayUnique: 'berisi data ganda',
   isArray: 'harus berupa daftar',
   isBoolean: 'harus ya atau tidak',
+  isIso8601: 'harus berupa tanggal YYYY-MM-DD',
   isIn: 'pilihan tidak dikenal',
   isInt: 'harus berupa bilangan bulat',
   isNotEmpty: 'wajib diisi',

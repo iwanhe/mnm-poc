@@ -27,6 +27,7 @@ model BusinessUnit {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "business_unit_organization_fk")
 
   userScopes UserBuScope[]
+  approvals  ApprovalInstance[]
 
   @@unique([organizationId, code], map: "business_unit_code_uk")
   // Target composite foreign key, supaya referensi tidak bisa menyeberang organisasi.
@@ -49,12 +50,18 @@ model AppUser {
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "app_user_organization_fk")
-  sessions     Session[]
-  roles        UserRole[]
-  buScopes     UserBuScope[]
-  idempotencyKeys IdempotencyKey[]
-  auditEvents  AuditEvent[]
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "app_user_organization_fk")
+  sessions            Session[]
+  roles               UserRole[]
+  buScopes            UserBuScope[]
+  idempotencyKeys     IdempotencyKey[]
+  submittedApprovals  ApprovalInstance[]
+  assignedSteps       ApprovalStep[]       @relation("assignee")
+  actedSteps          ApprovalStep[]       @relation("actedBy")
+  representedSteps    ApprovalStep[]       @relation("onBehalfOf")
+  delegationsGiven    ApprovalDelegation[] @relation("delegator")
+  delegationsReceived ApprovalDelegation[] @relation("delegate")
+  auditEvents         AuditEvent[]
 
   @@unique([organizationId, username], map: "app_user_username_uk")
   @@unique([organizationId, id], map: "app_user_organization_id_uk")
