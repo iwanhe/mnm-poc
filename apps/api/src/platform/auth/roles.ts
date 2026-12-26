@@ -69,6 +69,8 @@ const PERMISSION_ROLES = {
   // Nilai dan harga rata-rata persediaan.
   'stock-value.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'stock.post': ['WAREHOUSE'],
+  'stock-transfer.read': ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN'),
+  'stock-transfer.receive': ['WAREHOUSE'],
   'stock-transfer.create': ['WAREHOUSE', 'PPIC', 'PRODUCTION_OPERATOR'],
   'goods-request.create': ['DEPT_USER', 'DEPT_SUPERVISOR'],
   'stock-count.plan': ['FINANCE'],

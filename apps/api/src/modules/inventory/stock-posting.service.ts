@@ -114,6 +114,11 @@ export class StockPostingService {
     return first.map((leg) => written.get(leg)!);
   }
 
+  /** Memeriksa aturan tanpa mengubah stok, supaya masalahnya diketahui sebelum diposting. */
+  async check(tx: Tx, ctx: ActorContext, moves: StockMove[]): Promise<void> {
+    for (const move of moves) await this.legsOf(tx, ctx, move);
+  }
+
   /**
    * Membalik transaksi satu sisi, seluruhnya atau sebagian, dengan nilai dan akun lawan aslinya.
    * Transfer dikoreksi dengan transfer baru.
@@ -268,7 +273,7 @@ export class StockPostingService {
   private async write(
     tx: Tx,
     ctx: ActorContext,
-    { txnDate, source }: Pick<StockPosting, 'txnDate' | 'source'>,
+    { txnDate, source, reserved = false }: Omit<StockPosting, 'moves'>,
     legs: Leg[],
   ): Promise<Map<Leg, PostedStock>> {
     if (legs.length === 0) throw new Error('Posting stok tanpa gerakan');
@@ -279,7 +284,7 @@ export class StockPostingService {
       });
     }
     const valuations = await lockValuations(tx, ctx, legs);
-    for (const leg of [...legs].sort(byBalanceKey)) await changeBalance(tx, ctx, leg);
+    for (const leg of [...legs].sort(byBalanceKey)) await changeBalance(tx, ctx, leg, reserved);
     for (const leg of legs) valueLeg(leg, valuations);
     await saveValuations(tx, valuations);
 
@@ -489,7 +494,12 @@ const balanceKey = (leg: Leg) =>
 const byBalanceKey = (a: Leg, b: Leg) =>
   balanceKey(a) < balanceKey(b) ? -1 : Number(balanceKey(a) > balanceKey(b));
 
-async function changeBalance(tx: Tx, ctx: ActorContext, leg: Leg): Promise<void> {
+async function changeBalance(
+  tx: Tx,
+  ctx: ActorContext,
+  leg: Leg,
+  reserved: boolean,
+): Promise<void> {
   const { itemId, locationId, binId, lotId, ownerCustomerId } = leg;
   const qty = leg.qty.abs().toFixed();
   if (leg.qty.isPositive()) {
@@ -507,21 +517,40 @@ async function changeBalance(tx: Tx, ctx: ActorContext, leg: Leg): Promise<void>
     and lot_id is not distinct from ${lotId}::uuid
     and owner_customer_id is not distinct from ${ownerCustomerId}::uuid`;
   // Syarat qty di `where` membuat dua pengeluaran bersamaan tidak bisa sama-sama lolos.
-  const changed = await tx.$executeRaw(sql`
-    update inventory.stock_balance set qty_on_hand = qty_on_hand - ${qty}::numeric
-     where ${key} and qty_on_hand >= ${qty}::numeric`);
+  const changed = await tx.$executeRaw(
+    reserved
+      ? sql`update inventory.stock_balance
+               set qty_on_hand = qty_on_hand - ${qty}::numeric,
+                   qty_reserved = qty_reserved - ${qty}::numeric
+             where ${key} and qty_reserved >= ${qty}::numeric`
+      : sql`update inventory.stock_balance set qty_on_hand = qty_on_hand - ${qty}::numeric
+             where ${key} and qty_on_hand - qty_reserved >= ${qty}::numeric`,
+  );
   if (changed === 1) return;
 
-  const [balance] = await tx.$queryRaw<{ qty: Decimal }[]>(
-    sql`select qty_on_hand as qty from inventory.stock_balance where ${key}`,
-  );
-  const available = (balance?.qty ?? ZERO).toFixed();
+  const balance = await tx.stockBalance.findFirst({
+    where: { itemId, locationId, binId, lotId, ownerCustomerId },
+  });
+  throw await insufficient(tx, itemId, balance, qty);
+}
+
+/** REQ-5.1. */
+export async function insufficient(
+  tx: Tx,
+  itemId: string,
+  balance: { qtyOnHand: Decimal; qtyReserved: Decimal } | null,
+  requested: string,
+): Promise<ConflictException> {
   const { code } = await tx.item.findUniqueOrThrow({ where: { id: itemId } });
+  const { qtyOnHand, qtyReserved } = balance ?? { qtyOnHand: ZERO, qtyReserved: ZERO };
   const local = (value: string) => value.replace('.', ',');
-  throw new ConflictException({
+  const booked = qtyReserved.isZero() ? '' : `, dipesan ${local(qtyReserved.toFixed())}`;
+  return new ConflictException({
     code: 'STOCK_INSUFFICIENT',
-    message: `Stok ${code} tidak cukup: saldo ${local(available)}, diminta ${local(qty)}`,
-    details: { itemId, available, requested: qty },
+    message:
+      `Stok ${code} tidak cukup: saldo ${local(qtyOnHand.toFixed())}${booked}, ` +
+      `diminta ${local(requested)}`,
+    details: { itemId, available: qtyOnHand.minus(qtyReserved).toFixed(), requested },
   });
 }
 

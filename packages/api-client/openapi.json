@@ -7023,6 +7023,16 @@
             }
           },
           {
+            "name": "warehouseId",
+            "required": false,
+            "in": "query",
+            "description": "Hanya gudang ini",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "locationId",
             "required": false,
             "in": "query",
@@ -7358,6 +7368,631 @@
         "summary": "Membalik transaksi lain-lain bertanggal hari ini. Dokumen lain dibalik dari modulnya",
         "tags": [
           "stock"
+        ]
+      }
+    },
+    "/api/v1/stock-transfers": {
+      "get": {
+        "operationId": "listStockTransfers",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TransferStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Transfer dari atau ke BU user",
+        "tags": [
+          "stock-transfers"
+        ]
+      },
+      "post": {
+        "operationId": "createStockTransfer",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransferDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Simpan draft",
+        "tags": [
+          "stock-transfers"
+        ]
+      }
+    },
+    "/api/v1/stock-transfers/destinations": {
+      "get": {
+        "operationId": "listTransferDestinations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TransferDestinationDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pilihan tujuan di semua BU",
+        "tags": [
+          "stock-transfers"
+        ]
+      }
+    },
+    "/api/v1/stock-transfers/{id}": {
+      "get": {
+        "operationId": "getStockTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Transfer beserta barisnya",
+        "tags": [
+          "stock-transfers"
+        ]
+      },
+      "put": {
+        "operationId": "updateStockTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTransferDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah draft; semua baris diganti",
+        "tags": [
+          "stock-transfers"
+        ]
+      }
+    },
+    "/api/v1/stock-transfers/{id}/reserve": {
+      "post": {
+        "operationId": "reserveStockTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pesan stoknya, supaya tidak dipakai dokumen lain",
+        "tags": [
+          "stock-transfers"
+        ]
+      }
+    },
+    "/api/v1/stock-transfers/{id}/post": {
+      "post": {
+        "operationId": "postStockTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pindahkan stoknya (REQ-5.10, REQ-5.11)",
+        "tags": [
+          "stock-transfers"
+        ]
+      }
+    },
+    "/api/v1/stock-transfers/{id}/receive": {
+      "post": {
+        "operationId": "receiveStockTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gudang tujuan mengonfirmasi penerimaan (REQ-5.11)",
+        "tags": [
+          "stock-transfers"
+        ]
+      }
+    },
+    "/api/v1/stock-transfers/{id}/cancel": {
+      "post": {
+        "operationId": "cancelStockTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan sebelum diposting, dan lepas pesanannya",
+        "tags": [
+          "stock-transfers"
         ]
       }
     },
@@ -7878,6 +8513,8 @@
           "stock.read",
           "stock-value.read",
           "stock.post",
+          "stock-transfer.read",
+          "stock-transfer.receive",
           "stock-transfer.create",
           "goods-request.create",
           "stock-count.plan",
@@ -11474,6 +12111,10 @@
           },
           "qtyOnHand": {
             "type": "string"
+          },
+          "qtyAvailable": {
+            "type": "string",
+            "description": "Dikurangi yang dipesan; nol bila lotnya belum lolos QC"
           }
         },
         "required": [
@@ -11484,7 +12125,8 @@
           "bin",
           "lot",
           "owner",
-          "qtyOnHand"
+          "qtyOnHand",
+          "qtyAvailable"
         ]
       },
       "StockBalancePageDto": {
@@ -11763,6 +12405,403 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "TransferStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "RESERVED",
+          "IN_TRANSIT",
+          "POSTED",
+          "RECEIVED",
+          "CANCELLED"
+        ]
+      },
+      "TransferType": {
+        "type": "string",
+        "enum": [
+          "INTERNAL",
+          "TO_PRODUCTION",
+          "PRODUCTION_RETURN",
+          "INTER_WAREHOUSE"
+        ]
+      },
+      "TransferPlaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "businessUnit"
+        ]
+      },
+      "TransferRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transferNo": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransferType"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransferStatus"
+              }
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/TransferPlaceDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/TransferPlaceDto"
+          },
+          "crossBusinessUnit": {
+            "type": "boolean",
+            "description": "BU asal dan tujuan berbeda (REQ-5.13)"
+          },
+          "needDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "transferNo",
+          "type",
+          "status",
+          "from",
+          "to",
+          "crossBusinessUnit",
+          "needDate",
+          "createdBy",
+          "createdAt",
+          "version"
+        ]
+      },
+      "TransferPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "TransferDestinationDto": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "binId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "locationId",
+          "binId",
+          "label"
+        ]
+      },
+      "TransferLineDto": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "description": "Saldo asal, dengan jumlah saat ini",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockBalanceDto"
+              }
+            ]
+          },
+          "qty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "balance",
+          "qty"
+        ]
+      },
+      "TransferDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transferNo": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransferType"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransferStatus"
+              }
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/TransferPlaceDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/TransferPlaceDto"
+          },
+          "crossBusinessUnit": {
+            "type": "boolean",
+            "description": "BU asal dan tujuan berbeda (REQ-5.13)"
+          },
+          "needDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          },
+          "toBin": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockBinDto"
+              }
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferLineDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "description": "Yang bisa dijalankan user ini sekarang",
+            "items": {
+              "type": "string",
+              "enum": [
+                "update",
+                "reserve",
+                "post",
+                "receive",
+                "cancel"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "transferNo",
+          "type",
+          "status",
+          "from",
+          "to",
+          "crossBusinessUnit",
+          "needDate",
+          "createdBy",
+          "createdAt",
+          "version",
+          "toBin",
+          "notes",
+          "lines",
+          "commands"
+        ]
+      },
+      "TransferLineInput": {
+        "type": "object",
+        "properties": {
+          "balanceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          }
+        },
+        "required": [
+          "balanceId",
+          "qty"
+        ]
+      },
+      "CreateTransferDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransferType"
+              }
+            ]
+          },
+          "toLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toBinId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "needDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferLineInput"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "toLocationId",
+          "toBinId",
+          "needDate",
+          "notes",
+          "lines"
+        ]
+      },
+      "CreatedDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo"
+        ]
+      },
+      "UpdateTransferDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransferType"
+              }
+            ]
+          },
+          "toLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toBinId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "needDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferLineInput"
+            }
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "toLocationId",
+          "toBinId",
+          "needDate",
+          "notes",
+          "lines",
+          "version"
         ]
       },
       "UserDto": {

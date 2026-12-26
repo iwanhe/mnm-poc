@@ -100,6 +100,15 @@ const isDate = [Matches(/^\d{4}-\d{2}-\d{2}$/), IsISO8601({ strict: true })];
 /** Tanggal `YYYY-MM-DD` menurut kalender Jakarta. */
 export const DateField = () => applyDecorators(ApiProperty({ format: 'date' }), ...isDate);
 
+/** Tanggal opsional; kosong disimpan sebagai null. */
+export const OptionalDate = () =>
+  applyDecorators(
+    ApiProperty({ type: String, format: 'date', nullable: true }),
+    Transform(emptyToNull),
+    IsOptional(),
+    ...isDate,
+  );
+
 export const DateFilter = (description: string) =>
   applyDecorators(ApiPropertyOptional({ format: 'date', description }), IsOptional(), ...isDate);
 

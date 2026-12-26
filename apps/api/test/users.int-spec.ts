@@ -80,6 +80,7 @@ describe('matriks role x endpoint', () => {
   const BUSINESS_ROLES = ROLE_CODES.filter((role) => !['SYSTEM_ADMIN', 'AUDITOR'].includes(role));
   const READERS = ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN');
   const FINANCE_READERS: RoleCode[] = ['FINANCE', 'DIRECTOR', 'AUDITOR'];
+  const TRANSFER_MAKERS: RoleCode[] = ['WAREHOUSE', 'PPIC', 'PRODUCTION_OPERATOR'];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
     'get /api/v1/approvals/delegations/candidates': BUSINESS_ROLES,
@@ -182,6 +183,15 @@ describe('matriks role x endpoint', () => {
     'get /api/v1/stock-transactions': ROLE_CODES,
     'post /api/v1/stock-transactions': ['WAREHOUSE'],
     'post /api/v1/stock-transactions/{id}/reverse': ['WAREHOUSE'],
+    'get /api/v1/stock-transfers': READERS,
+    'post /api/v1/stock-transfers': TRANSFER_MAKERS,
+    'get /api/v1/stock-transfers/destinations': TRANSFER_MAKERS,
+    'get /api/v1/stock-transfers/{id}': READERS,
+    'put /api/v1/stock-transfers/{id}': TRANSFER_MAKERS,
+    'post /api/v1/stock-transfers/{id}/cancel': TRANSFER_MAKERS,
+    'post /api/v1/stock-transfers/{id}/post': TRANSFER_MAKERS,
+    'post /api/v1/stock-transfers/{id}/receive': ['WAREHOUSE'],
+    'post /api/v1/stock-transfers/{id}/reserve': TRANSFER_MAKERS,
     'get /api/v1/users': ['SYSTEM_ADMIN', 'AUDITOR'],
     'post /api/v1/users': ['SYSTEM_ADMIN'],
     'get /api/v1/users/form-options': ['SYSTEM_ADMIN'],

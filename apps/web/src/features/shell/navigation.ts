@@ -30,6 +30,7 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     items: [
       { href: '/stok', label: 'Saldo stok', permission: 'stock.read' },
       { href: '/stok/transaksi', label: 'Transaksi stok', permission: 'stock.read' },
+      { href: '/stok/transfer', label: 'Transfer', permission: 'stock-transfer.read' },
       { href: '/stok/lot', label: 'Lot', permission: 'stock.read' },
     ],
   },

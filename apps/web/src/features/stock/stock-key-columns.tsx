@@ -3,9 +3,9 @@ import Typography from '@mui/material/Typography';
 import { LotChip } from './lot-chip';
 import { placeName, type StockBalance } from './types';
 
-type Key = Pick<StockBalance, 'item' | 'location' | 'bin' | 'lot' | 'owner'>;
+export type StockKey = Pick<StockBalance, 'item' | 'location' | 'bin' | 'lot' | 'owner'>;
 
-export function ItemCell({ item }: Pick<Key, 'item'>) {
+export function ItemCell({ item }: Pick<StockKey, 'item'>) {
   return (
     <>
       <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
@@ -23,7 +23,7 @@ export const stockKeyColumns = [
   { header: 'Lokasi', render: placeName },
   {
     header: 'Lot',
-    render: ({ lot }: Key) =>
+    render: ({ lot }: StockKey) =>
       lot ? (
         <Stack
           component="span"
@@ -38,5 +38,5 @@ export const stockKeyColumns = [
         '-'
       ),
   },
-  { header: 'Pemilik', render: ({ owner }: Key) => owner?.name ?? 'Perusahaan' },
+  { header: 'Pemilik', render: ({ owner }: StockKey) => owner?.name ?? 'Perusahaan' },
 ];

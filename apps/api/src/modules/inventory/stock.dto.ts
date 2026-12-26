@@ -107,6 +107,9 @@ class StockKeyDto {
 export class StockBalanceDto extends StockKeyDto {
   @ApiProperty()
   qtyOnHand!: string;
+
+  @ApiProperty({ description: 'Dikurangi yang dipesan; nol bila lotnya belum lolos QC' })
+  qtyAvailable!: string;
 }
 
 export class StockBalancePageDto {
@@ -120,6 +123,9 @@ export class StockBalancePageDto {
 export class ListStockBalancesQuery extends PageQuery {
   @IdFilter('Hanya BU ini')
   businessUnitId?: string;
+
+  @IdFilter('Hanya gudang ini')
+  warehouseId?: string;
 
   @IdFilter('Hanya lokasi ini')
   locationId?: string;

@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), dan langkah 11 (posting stok).
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), dan langkah 12 (transfer dan reservasi).
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -336,10 +336,11 @@ Rekonsiliasi harian tiga arah dikerjakan bersama laporannya di langkah 16.
 ### Langkah 12. Transfer dan reservasi
 
 1. Dalam satu gudang: `TRANSFER_OUT` dan `TRANSFER_IN` diposting bersama, status `POSTED` (REQ-5.10).
-2. Antar gudang dengan alamat berbeda: stok masuk ke lokasi `IN_TRANSIT`, lalu command `receive` oleh gudang tujuan menyelesaikannya (REQ-5.11).
+2. Antar gudang dengan alamat berbeda (alamat kosong dianggap berbeda): stok masuk ke lokasi `IN_TRANSIT`, lalu command `receive` oleh gudang tujuan menyelesaikannya (REQ-5.11).
 3. `TO_PRODUCTION` wajib punya tanggal kebutuhan dan tujuan `WIP_STAGING` (REQ-5.12).
 4. Lot yang belum `PASS` hanya boleh pindah ke lokasi `HOLD` (REQ-5.8).
-5. Reservasi mengurangi stok tersedia, bukan stok fisik. Tersedia = on hand − reserved − lot yang ditahan QC. Reservasi mengunci baris saldo yang sama dengan pengeluaran.
+5. Baris transfer menunjuk baris saldo asalnya, jadi item, bin, lot, dan pemilik tidak bisa salah pilih. Transfer diterima penuh; selisih fisik dicatat gudang tujuan sebagai barang keluar dengan alasan.
+6. Reservasi mengurangi stok tersedia, bukan stok fisik. Tersedia = on hand − reserved − lot yang ditahan QC. Reservasi mengunci baris saldo yang sama dengan pengeluaran, lewat `ReservationService`. Pemakai pertamanya transfer: draft bisa memesan stok sebelum diposting.
 
 **Selesai bila** skenario FRS 4, 6, dan 7 lolos, `receive` dua kali tidak menggandakan stok, dan dua reservasi bersamaan tidak melebihi stok tersedia.
 
