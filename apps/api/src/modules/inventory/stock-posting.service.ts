@@ -17,6 +17,7 @@ import {
   type StockPosting,
   type StockSource,
   type StockTxnType,
+  UNCOUNTED_LOCATIONS,
 } from './stock.types.js';
 
 type Decimal = Prisma.Decimal;
@@ -283,6 +284,7 @@ export class StockPostingService {
         message: 'Tanggal transaksi tidak boleh lebih dari hari ini',
       });
     }
+    await assertNotCounting(tx, legs, source);
     const valuations = await lockValuations(tx, ctx, legs);
     for (const leg of [...legs].sort(byBalanceKey)) await changeBalance(tx, ctx, leg, reserved);
     for (const leg of legs) valueLeg(leg, valuations);
@@ -552,6 +554,35 @@ export async function insufficient(
       `diminta ${local(requested)}`,
     details: { itemId, available: qtyOnHand.minus(qtyReserved).toFixed(), requested },
   });
+}
+
+/**
+ * Selama opname, stok di lokasi yang dihitung tidak boleh bergerak kecuali oleh opname itu sendiri.
+ * Snapshot mengunci lokasi yang sama, jadi posting yang sedang berjalan ikut terhitung.
+ */
+async function assertNotCounting(
+  tx: Tx,
+  legs: Leg[],
+  source: StockSource | undefined,
+): Promise<void> {
+  const ids = [...new Set(legs.map((leg) => leg.locationId))];
+  await tx.$queryRaw`
+    select 1 from mdm.location where id = any(${ids}::uuid[]) order by id for share`;
+  const [counting] = await tx.$queryRaw<{ countNo: string; code: string }[]>`
+    select c.count_no as "countNo", l.code
+      from inventory.stock_count c
+      join mdm.location l on l.warehouse_id = c.warehouse_id
+       and (l.id = c.location_id
+            or c.location_id is null and l.type <> all(${UNCOUNTED_LOCATIONS}::text[]))
+     where l.id = any(${ids}::uuid[]) and c.status in ('COUNTING', 'SUBMITTED', 'REJECTED')
+       and c.id <> ${source?.type === 'SC' ? source.id : randomUUID()}::uuid
+     limit 1`;
+  if (counting) {
+    throw new ConflictException({
+      code: 'LOCATION_COUNTING',
+      message: `Lokasi ${counting.code} sedang diopname (${counting.countNo}). Coba lagi setelah selesai.`,
+    });
+  }
 }
 
 interface Place extends PlaceFacts {

@@ -74,6 +74,7 @@ const REASON_CODES = [
   ['TOLLIN', 'Material titipan customer', 'IN', true, true],
   ['TOLLOUT', 'Material titipan dikembalikan', 'OUT', true, true],
   ['AVAL', 'Penerimaan aval', 'IN', true, false],
+  ['WASTE', 'Waste hasil produksi', 'IN', true, false],
   ['SP2ND', 'Sparepart bekas diterima kembali', 'IN', true, false],
   ['SUSUT_OPS', 'Susut atau rusak sebelum produksi', 'OUT', false, false],
   ['MUSNAH', 'Pemusnahan', 'OUT', false, false],
@@ -101,6 +102,7 @@ const ITEMS = [
   ['RM', 'HVS', 'Kertas HVS 80 gsm A3', 'RIM'],
   ['RM', 'TNT', 'Tinta cetak hitam', 'KG'],
   ['SU', 'SPR', 'Bearing 6204', 'PCS'],
+  ['BP', 'AVL', 'Aval kertas', 'KG'],
 ];
 // Akun dan aturan posting sementara, sampai versi resmi dari Finance tersedia.
 const ACCOUNTS = [

@@ -86,7 +86,12 @@ export function DataTable<Row>({ columns, rows, rowKey, actions, emptyText, sort
               </Box>
             </TableCell>
             {others.map(({ header, render, align = 'inherit' }) => (
-              <TableCell key={header} align={align} sx={wide}>
+              <TableCell
+                key={header}
+                align={align}
+                // Angka dan satuannya tetap satu baris.
+                sx={{ ...wide, ...(align === 'right' && { whiteSpace: 'nowrap' }) }}
+              >
                 {render(row)}
               </TableCell>
             ))}

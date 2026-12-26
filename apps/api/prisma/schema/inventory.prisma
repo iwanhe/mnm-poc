@@ -12,6 +12,7 @@ model ItemLot {
   lotStatusChanges LotStatusChange[]
   stockBalances    StockBalance[]
   stockLedgers     StockLedger[]
+  avalConversions  AvalConversion[]
 
   @@unique([organizationId, itemId, lotNo], map: "item_lot_lot_no_uk")
   @@unique([organizationId, id], map: "item_lot_organization_id_uk")
@@ -60,6 +61,8 @@ model StockBalance {
   stockTransferLines StockTransferLine[]
   stockReservations  StockReservation[]
   toolLoanLines      ToolLoanLine[]
+  stockCountLines    StockCountLine[]
+  avalConversions    AvalConversion[]
 
   @@unique([organizationId, itemId, locationId, binId, lotId, ownerCustomerId], map: "stock_balance_key_uk")
   @@unique([organizationId, id], map: "stock_balance_organization_id_uk")
@@ -325,5 +328,91 @@ model ToolLoanLine {
   @@unique([organizationId, id], map: "tool_loan_line_organization_id_uk")
   @@index([organizationId, balanceId], map: "tool_loan_line_balance_ix")
   @@map("tool_loan_line")
+  @@schema("inventory")
+}
+
+model StockCount {
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  countNo        String    @map("count_no")
+  status         String    @default("DRAFT")
+  month          DateTime  @db.Date
+  warehouseId    String    @map("warehouse_id") @db.Uuid
+  locationId     String?   @map("location_id") @db.Uuid
+  snapshotAt     DateTime? @map("snapshot_at") @db.Timestamptz(6)
+  baNo           String?   @map("ba_no")
+  createdBy      String    @map("created_by") @db.Uuid
+  version        Int       @default(1)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  warehouse Warehouse        @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_count_warehouse_fk")
+  location  Location?        @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_count_location_fk")
+  creator   AppUser          @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_count_created_by_fk")
+  lines     StockCountLine[]
+
+  @@unique([organizationId, countNo], map: "stock_count_count_no_uk")
+  @@unique([organizationId, id], map: "stock_count_organization_id_uk")
+  @@index([organizationId, warehouseId], map: "stock_count_warehouse_ix")
+  @@index([organizationId, locationId], map: "stock_count_location_ix")
+  @@index([organizationId, createdBy], map: "stock_count_created_by_ix")
+  @@map("stock_count")
+  @@schema("inventory")
+}
+
+model StockCountLine {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  countId        String   @map("count_id") @db.Uuid
+  tagNo          String   @map("tag_no")
+  balanceId      String   @map("balance_id") @db.Uuid
+  systemQty      Decimal  @map("system_qty") @db.Decimal(18, 6)
+  countedQty     Decimal? @map("counted_qty") @db.Decimal(18, 6)
+  varianceNote   String?  @map("variance_note")
+
+  count   StockCount   @relation(fields: [organizationId, countId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_count_line_count_fk")
+  balance StockBalance @relation(fields: [organizationId, balanceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_count_line_balance_fk")
+
+  @@unique([organizationId, tagNo], map: "stock_count_line_tag_no_uk")
+  @@unique([organizationId, countId, balanceId], map: "stock_count_line_balance_uk")
+  @@unique([organizationId, id], map: "stock_count_line_organization_id_uk")
+  @@index([organizationId, balanceId], map: "stock_count_line_balance_ix")
+  @@map("stock_count_line")
+  @@schema("inventory")
+}
+
+/// Langsung diposting saat dibuat, dan tidak bisa diubah.
+model AvalConversion {
+  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  conversionNo     String   @map("conversion_no")
+  conversionDate   DateTime @map("conversion_date") @db.Date
+  sourceBalanceId  String   @map("source_balance_id") @db.Uuid
+  sourceQty        Decimal  @map("source_qty") @db.Decimal(18, 6)
+  targetItemId     String   @map("target_item_id") @db.Uuid
+  targetLocationId String   @map("target_location_id") @db.Uuid
+  targetBinId      String?  @map("target_bin_id") @db.Uuid
+  targetLotId      String?  @map("target_lot_id") @db.Uuid
+  weightKg         Decimal  @map("weight_kg") @db.Decimal(18, 6)
+  baNo             String   @map("ba_no")
+  createdBy        String   @map("created_by") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  sourceBalance  StockBalance @relation(fields: [organizationId, sourceBalanceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "aval_conversion_source_balance_fk")
+  targetItem     Item         @relation(fields: [organizationId, targetItemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "aval_conversion_target_item_fk")
+  targetLocation Location     @relation(fields: [organizationId, targetLocationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "aval_conversion_target_location_fk")
+  targetBin      Bin?         @relation(fields: [organizationId, targetBinId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "aval_conversion_target_bin_fk")
+  targetLot      ItemLot?     @relation(fields: [organizationId, targetLotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "aval_conversion_target_lot_fk")
+  creator        AppUser      @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "aval_conversion_created_by_fk")
+
+  @@unique([organizationId, conversionNo], map: "aval_conversion_conversion_no_uk")
+  @@unique([organizationId, id], map: "aval_conversion_organization_id_uk")
+  @@index([organizationId, sourceBalanceId], map: "aval_conversion_source_balance_ix")
+  @@index([organizationId, targetItemId], map: "aval_conversion_target_item_ix")
+  @@index([organizationId, targetLocationId], map: "aval_conversion_target_location_ix")
+  @@index([organizationId, targetBinId], map: "aval_conversion_target_bin_ix")
+  @@index([organizationId, targetLotId], map: "aval_conversion_target_lot_ix")
+  @@index([organizationId, createdBy], map: "aval_conversion_created_by_ix")
+  @@map("aval_conversion")
   @@schema("inventory")
 }

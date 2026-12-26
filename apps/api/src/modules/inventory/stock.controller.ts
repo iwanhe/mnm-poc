@@ -58,11 +58,15 @@ export class StockController {
     @Query() query: ListStockBalancesQuery,
   ): Promise<StockBalancePageDto> {
     const { search, businessUnitId, warehouseId, locationId, itemId, customerOwned } = query;
-    const { page, pageSize } = query;
+    const { locationType, page, pageSize } = query;
     const contains = { contains: search ?? '', mode: 'insensitive' } as const;
     const filter: Prisma.StockBalanceWhereInput = {
       qtyOnHand: { gt: 0 },
-      location: { ...readableLocation(ctx, businessUnitId), ...(warehouseId && { warehouseId }) },
+      location: {
+        ...readableLocation(ctx, businessUnitId),
+        ...(warehouseId && { warehouseId }),
+        ...(locationType && { type: locationType }),
+      },
       ...(locationId && { locationId }),
       ...(itemId && { itemId }),
       ...(customerOwned !== undefined && {

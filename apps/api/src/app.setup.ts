@@ -1,4 +1,5 @@
 import { type INestApplication, ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { APP_CONFIG, type AppConfig } from './platform/config/app-config.js';
@@ -13,6 +14,8 @@ export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api/v1');
   app.use(helmet());
   app.use(requestContext(organizationId));
+  // Hasil hitung opname bisa berisi seribu baris; bawaan Express hanya 100 kB.
+  (app as NestExpressApplication).useBodyParser('json', { limit: '500kb' });
   app.useGlobalFilters(new ApiExceptionFilter());
   app.useGlobalPipes(
     new ValidationPipe({

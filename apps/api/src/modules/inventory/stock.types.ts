@@ -31,6 +31,9 @@ const UNVALUED_LOCATIONS: readonly string[] = [
   'SPAREPART_2ND',
 ] satisfies LocationType[];
 
+/** Barangnya tidak ada di gudang, jadi tidak ikut opname satu gudang. */
+export const UNCOUNTED_LOCATIONS: string[] = ['IN_TRANSIT', 'DEPT_LOAN'] satisfies LocationType[];
+
 export const isValued = (locationType: string, ownerCustomerId: string | null): boolean =>
   ownerCustomerId === null && !UNVALUED_LOCATIONS.includes(locationType);
 

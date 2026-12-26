@@ -39,6 +39,7 @@ model Warehouse {
   locations     Location[]
   stockLedgers  StockLedger[]
   issueRequests IssueRequest[]
+  stockCounts   StockCount[]
 
   @@unique([organizationId, code], map: "warehouse_code_uk")
   @@unique([organizationId, id], map: "warehouse_organization_id_uk")
@@ -61,13 +62,15 @@ model Location {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  warehouse                  Warehouse       @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "location_warehouse_fk")
+  warehouse                  Warehouse        @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "location_warehouse_fk")
   bins                       Bin[]
   stockBalances              StockBalance[]
   stockLedgers               StockLedger[]
-  stockTransferFromLocations StockTransfer[] @relation("stockTransferFromLocation")
-  stockTransferToLocations   StockTransfer[] @relation("stockTransferToLocation")
+  stockTransferFromLocations StockTransfer[]  @relation("stockTransferFromLocation")
+  stockTransferToLocations   StockTransfer[]  @relation("stockTransferToLocation")
   toolLoans                  ToolLoan[]
+  stockCounts                StockCount[]
+  avalConversions            AvalConversion[]
 
   @@unique([organizationId, code], map: "location_code_uk")
   @@unique([organizationId, id], map: "location_organization_id_uk")
@@ -89,10 +92,11 @@ model Bin {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  location       Location        @relation(fields: [organizationId, locationId, binControl], references: [organizationId, id, binControl], onDelete: Restrict, onUpdate: Restrict, map: "bin_location_fk")
-  stockBalances  StockBalance[]
-  stockLedgers   StockLedger[]
-  stockTransfers StockTransfer[]
+  location        Location         @relation(fields: [organizationId, locationId, binControl], references: [organizationId, id, binControl], onDelete: Restrict, onUpdate: Restrict, map: "bin_location_fk")
+  stockBalances   StockBalance[]
+  stockLedgers    StockLedger[]
+  stockTransfers  StockTransfer[]
+  avalConversions AvalConversion[]
 
   @@unique([organizationId, code], map: "bin_code_uk")
   @@unique([organizationId, id], map: "bin_organization_id_uk")
@@ -309,6 +313,7 @@ model Item {
   itemValuations    ItemValuation[]
   stockLedgers      StockLedger[]
   issueRequestLines IssueRequestLine[]
+  avalConversions   AvalConversion[]
 
   @@unique([organizationId, code], map: "item_code_uk")
   @@unique([organizationId, id], map: "item_organization_id_uk")

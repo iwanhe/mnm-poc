@@ -13,6 +13,8 @@ const TABLES = {
   stock_transfer: 'inventory.stock_transfer',
   issue_request: 'inventory.issue_request',
   tool_loan: 'inventory.tool_loan',
+  stock_count: 'inventory.stock_count',
+  aval_conversion: 'inventory.aval_conversion',
   item_lot: 'inventory.item_lot',
 } as const;
 

@@ -325,7 +325,7 @@ describe('bentuk error', () => {
 
   it.each([
     ['JSON rusak', '{"name":', 400, 'BAD_REQUEST'],
-    ['terlalu besar', JSON.stringify({ name: 'x'.repeat(200_000) }), 413, 'PAYLOAD_TOO_LARGE'],
+    ['terlalu besar', JSON.stringify({ name: 'x'.repeat(600_000) }), 413, 'PAYLOAD_TOO_LARGE'],
   ])('body %s', async (_, payload, status, code) => {
     const { body } = await http()
       .post('/api/v1/uji/dokumen')
