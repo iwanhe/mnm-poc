@@ -1,0 +1,493 @@
+# Rencana implementasi MBMS MNM – Next.js, NestJS, PostgreSQL
+
+26 Des 2026 · Iwan Herdian
+
+MBMS dibangun dengan Next.js, NestJS, dan PostgreSQL menggantikan Oracle APEX, dengan Blueprint R1 sebagai acuan lingkup (diputuskan 26 Desember 2026). Aplikasi APEX dibekukan sebagai pembanding perilaku bisnis.
+
+Urutan kerja mengikuti roadmap R1:
+
+1. **Fase 0, desain:** tutup keputusan yang masih terbuka, terutama COA, aturan posting, dan posisi Lem.
+2. **Fase 1, platform dan master data:** langkah 1–9.
+3. **Fase 2, GL inti, Inventory, dan Procurement:** langkah 10–16.
+4. **Fase 3, Sales dan Printing:** langkah 17–19.
+5. **Fase 4, Engineering:** langkah 20–21.
+6. **Fase 5, Finance:** langkah 22–24.
+7. **Fase 6, kesiapan produksi:** langkah 25.
+
+Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup dan kontrol, dan masih butuh FRS per modul sebelum mulai.
+
+## Kondisi repo per 26 Desember 2026
+
+Repo berisi POC Oracle APEX yang utuh dan Blueprint R1. Kode Next.js, NestJS, atau PostgreSQL belum ada.
+
+| Area | Kondisi | Tindakan |
+| --- | --- | --- |
+| `main` | Memuat Blueprint R1, rencana ini, dan perbaikan log `deploy-oci.yml` | Basis semua branch baru |
+| Default branch | Masih `claude/sharp-mayer-h23wyf` | Pindahkan ke `main` di Settings |
+| POC APEX | 34 halaman, 16 tabel, 4 package, 8 view, 3 workflow CI | Dibekukan sebagai referensi |
+| Test | Playwright untuk aplikasi APEX saja | Buat suite baru untuk aplikasi web |
+
+### Kelemahan POC yang tidak boleh ikut dipindah
+
+Temuan ini berasal dari pembacaan `02_packages.sql`, `03_triggers.sql`, dan `04_views.sql`.
+
+| Temuan | Akibat | Penggantinya |
+| --- | --- | --- |
+| Cek stok menjumlah ledger tanpa lock, lalu insert | Dua pengeluaran bersamaan bisa membuat stok minus | Tabel saldo dengan update bersyarat (langkah 11) |
+| PR yang sudah `APPROVED` tidak bisa ditutup, dan tetap dihitung sebagai committed setelah materialnya di-issue | Anggaran WBS terpotong dua kali | Commitment dilepas per baris saat menjadi PO atau penerimaan (langkah 14 dan 15) |
+| `mbms_approval.set_bypass` bersifat publik | Kode apa pun di schema bisa melewati approval | Status hanya berubah lewat command, tanpa jalur bypass |
+| Selama belum ada ADMIN, semua user dianggap ADMIN | Akses terbuka saat instalasi baru | Admin pertama dibuat lewat CLI sekali pakai |
+| Satu orang dengan dua role (atau ADMIN) bisa menyetujui level 1 dan level 2 | Kontrol dua level hilang | Approver level 2 wajib orang yang berbeda |
+| `avg_cost` merata-rata semua penerimaan sepanjang masa, lintas gudang | Bukan moving average | Moving average per BU di tabel valuasi (langkah 11) |
+
+## Dampak keputusan 26 Desember 2026
+
+Blueprint R1 menggantikan keputusan 8 November 2026 bila keduanya berbeda.
+
+| Topik | Berlaku sekarang | Keputusan lama yang gugur |
+| --- | --- | --- |
+| Platform | Next.js, NestJS, PostgreSQL | D-31 (pilot APEX dulu) |
+| Business Unit | 2 BU: Printing dan Engineering | D-17 (Lem sebagai BU ketiga) |
+| Finance | GL, AP, AR, dan Cash di aplikasi, satu buku perusahaan | D-15, D-26 (jurnal di ERP) |
+| Costing | Standard dan actual costing di aplikasi | D-22 (standard costing di ERP) |
+
+Keputusan yang tidak bertentangan dengan R1 tetap dipakai: D-18 s.d. D-21, D-23 s.d. D-25, D-27, D-29, dan D-30. D-16 (rata-rata tertimbang dan biaya aktual per Job) dipakai sebagai usulan metode valuasi, karena R1 meminta metode itu ditetapkan secara formal.
+
+FRS pilot tetap menjadi spesifikasi Master Data dan Inventory, dengan perubahan ini:
+
+- REQ-4.1: dua BU, bukan tiga.
+- REQ-4.22: ledger mencatat kuantitas dan nilai, bukan kuantitas saja.
+- REQ-5.29 dan REQ-6.6: petunjuk ERP dan laporan “Transaksi untuk ERP” diganti aturan posting GL dan laporan rekonsiliasi stok ke GL.
+
+## Fase 0 – Keputusan sebelum langkah terkait
+
+| Keputusan | Usulan | Menahan langkah |
+| --- | --- | --- |
+| Posisi Lem dalam 2 BU | Lini produksi dan lokasi tersendiri di BU Printing | 8 |
+| Daftar resmi tipe, kategori, dan item ber-lot | Dummy sampai daftar ada | 8 |
+| COA, dimensi, periode fiskal, dan matriks posting | Disusun Finance; mulai dari akun persediaan, GR/IR, WIP, dan selisih stok | 10 |
+| Metode valuasi | Moving average per BU | 11 |
+| Approver per departemen, pembekuan saat opname | Supervisor departemen; mutasi dibekukan per lokasi | 13 |
+| Toleransi penerimaan dan batas approval PO | Dikonfigurasi per tipe dokumen | 15 |
+| Penempatan Sales di roadmap | R1 memasukkan Sales ke lingkup tetapi tidak ke fase mana pun; ditaruh di awal Fase 3 | 17 |
+| Dasar alokasi tenaga kerja, mesin, dan overhead | Tarif per jam mesin dan jam orang | 19 |
+| Pengakuan pendapatan proyek dan pajak | Ditetapkan Finance bersama auditor | 21–23 |
+
+## Stack dan versi yang dikunci
+
+Kunci versi persis di `package.json`, karena beberapa rilis terbaru belum saling cocok. Versi diperiksa di npm registry pada 26 Desember 2026.
+
+| Komponen | Versi | Alasan |
+| --- | --- | --- |
+| Node.js | 26 LTS | [Active support sampai Oktober 2027](https://endoflife.date/nodejs%20); Node 24 sudah lewat masa active support |
+| PostgreSQL | 18.7 | Versi 19 baru rilis 19 November 2026; tunggu minor pertamanya |
+| Next.js / React | 16.5 / 19.3 | App Router |
+| NestJS | 12.7 | CLI 12.1 memakai TypeScript 6.0 |
+| TypeScript | 6.0, bukan 7.1 | NestJS CLI dan typescript-eslint belum menerima versi 7 |
+| Prisma | 7.10.1, bukan 8.0.1 | `@prisma/client` di registry masih 7.10.1 dan API versi 8 berubah |
+| Validasi DTO | class-validator 0.15 | nestjs-zod 5.6 baru mendukung NestJS sampai versi 11 |
+| Klien API | openapi-typescript 7.13 dan openapi-fetch 0.17 | openapi-typescript meminta TypeScript 5, jadi isolasi di `packages/api-client` |
+| UI dan data | MUI 9.6, TanStack Query 5 | Sesuai arah blueprint |
+| Test | Vitest 5, Testcontainers 12, Playwright 1.66 | PostgreSQL asli di test, bukan mock |
+| Monorepo | pnpm 12, Turborepo 2.11 |  |
+
+Redis dan BullMQ belum diperlukan. Untuk 20–50 pengguna bersamaan, tabel outbox di PostgreSQL dan satu proses worker sudah cukup.
+
+### Struktur folder
+
+```text
+mnm-poc/
+├── apps/
+│   ├── api/                      # NestJS
+│   │   ├── prisma/schema/        # schema.prisma per domain
+│   │   ├── prisma/migrations/    # termasuk SQL RLS, trigger, grant
+│   │   ├── src/platform/         # db, auth, audit, numbering, approval, idempotency, errors
+│   │   ├── src/modules/          # organization, master-data, finance, inventory, procurement, sales, printing, engineering
+│   │   └── test/                 # integration dengan Testcontainers
+│   └── web/                      # Next.js
+│       ├── src/app/(auth)/ dan src/app/(workspace)/
+│       └── src/features/<domain>/
+├── packages/api-client/          # hasil generate dari OpenAPI
+├── tests/web-e2e/                # Playwright aplikasi baru
+├── infrastructure/compose/
+└── apex/, database/, tools/, tests/e2e/   # POC Oracle, dibekukan
+```
+
+Migrasi PostgreSQL ditaruh di `apps/api/prisma`, bukan di `database/` seperti usulan R1, supaya tidak bercampur dengan script Oracle yang sudah ada di folder itu.
+
+## Aturan yang berlaku di semua langkah
+
+- Satu langkah = satu branch pendek dari `main` = satu PR, dengan test yang ditulis lebih dulu.
+- Controller hanya memetakan request. Aturan bisnis ada di service, dan diperkuat constraint database.
+- Modul tidak menulis ke tabel modul lain; panggil service yang diekspor modul itu.
+- Tidak ada `PATCH status`. Perubahan status lewat command: `submit`, `approve`, `reject`, `post`, `receive`, `close`.
+- Kuantitas memakai `numeric(18,4)` dan dikirim sebagai string di JSON. Waktu memakai `timestamptz`, tampilan memakai Asia/Jakarta.
+- Hanya data dummy; repo ini bisa dibaca publik.
+
+## Fase 1 – Platform
+
+### Langkah 1. Monorepo, Compose, dan CI
+
+1. Buat `pnpm-workspace.yaml`, `turbo.json`, `.nvmrc` (26), `apps/api`, `apps/web`, `packages/api-client`.
+2. Aktifkan `strict` di `tsconfig`, ESLint, dan Prettier. Tambahkan `node_modules`, `.next`, `dist`, dan `.env*` ke `.gitignore`, dengan pengecualian `!/dist/mbms-apexlang.zip` untuk artefak APEX.
+3. Tulis `infrastructure/compose/dev.yml` berisi `postgres:18.7` dengan health check. API dan web dijalankan langsung lewat `pnpm dev`.
+4. Tambahkan `GET /api/v1/health/live` dan `/health/ready`; `ready` memeriksa koneksi database.
+5. Buat `.github/workflows/web-ci.yml` dengan filter path `apps/**` dan `packages/**`: lint, typecheck, unit, integration, build, pemindaian secret dan dependency.
+
+**Selesai bila** clone baru bisa jalan dengan `pnpm i && pnpm dev`, dan workflow APEX lama tidak ikut terpicu.
+
+### Langkah 2. Database: role, schema, dan RLS
+
+1. Buat tiga role: `mbms_owner` (pemilik objek, tanpa login), `mbms_migrator` (login untuk migrasi, anggota `mbms_owner`), dan `mbms_app` (runtime, `NOSUPERUSER NOBYPASSRLS`, bukan pemilik tabel).
+2. Buat schema `core`, `mdm`, `inventory`, `workflow`, `audit`, `integration`. Schema lain dibuat saat modulnya mulai.
+3. Hasilkan migrasi dengan `prisma migrate dev --create-only`, lalu tambahkan RLS, grant, trigger, dan partial index ke file SQL yang sama.
+4. Pasang policy berikut di setiap tabel yang punya `organization_id`:
+
+```sql
+alter table inventory.stock_ledger enable row level security;
+alter table inventory.stock_ledger force row level security;
+create policy org_isolation on inventory.stock_ledger
+  using (organization_id = nullif(current_setting('app.organization_id', true), '')::uuid)
+  with check (organization_id = nullif(current_setting('app.organization_id', true), '')::uuid);
+```
+
+5. Tulis test katalog yang gagal bila ada tabel ber-`organization_id` tanpa `relrowsecurity` dan `relforcerowsecurity`.
+6. Di UAT dan produksi, jalankan `prisma migrate deploy` sebagai job terpisah sebelum aplikasi naik, bukan saat container start.
+
+**Selesai bila** test memakai role `mbms_app` membuktikan: tanpa konteks tidak ada baris terbaca dan penulisan ditolak, serta organisasi lain tidak terbaca.
+
+### Langkah 3. Konteks aktor dan transaksi
+
+1. Buat `src/platform/db/db.service.ts` dengan satu pintu akses:
+
+```ts
+type ActorContext = {
+  organizationId: string; userId: string;
+  roles: string[]; buIds: string[]; correlationId: string;
+};
+run<T>(ctx: ActorContext, fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T>
+```
+
+2. `run` membuka transaksi interaktif, lalu memanggil `select set_config('app.organization_id', $1, true)` sebagai query pertama. Argumen `true` membuat nilainya hilang saat transaksi selesai, jadi aman dengan connection pool.
+3. Jangan ekspor `PrismaClient` ke modul bisnis. Tambahkan aturan ESLint `no-restricted-imports` untuk menjaganya.
+4. Ulangi transaksi otomatis maksimal 3 kali hanya untuk SQLSTATE `40P01` (deadlock) dan `40001` (serialization).
+
+**Selesai bila** 200 transaksi paralel dari dua organisasi tidak pernah saling melihat data.
+
+### Langkah 4. Login, role, dan lingkup BU
+
+1. Buat tabel `core.organization`, `business_unit`, `app_user`, `role`, `permission`, `role_permission`, `user_role`, `user_bu_scope`, `session`.
+2. Pakai sesi server-side: password di-hash Argon2id, token sesi acak yang disimpan dalam bentuk hash, cookie `HttpOnly; Secure; SameSite=Lax`.
+3. Layani web dan API dari satu origin lewat reverse proxy, sehingga token tidak pernah menyentuh JavaScript. Tolak request pengubah data yang header `Origin`-nya tidak dikenal.
+4. Pasang guard global yang menolak secara default. Endpoint terbuka hanya bila diberi `@Public()` atau `@RequirePermission('inventory.stock.post')`.
+5. Buat 11 role R1 (System Admin, Sales, Printing Manager, Production Operator, Project Manager, Engineering Manager, Procurement, Warehouse, Finance, Director, Auditor) ditambah role FRS yang belum tercakup: Master Data, PPIC, QC, Dept Supervisor, Dept User.
+6. Buat admin pertama lewat `pnpm --filter api cli create-admin`, yang menolak jalan bila admin sudah ada.
+7. Batasi percobaan login per akun dan per IP, dan catat login gagal ke audit.
+
+Bila kantor sudah punya identity provider, ganti butir 2 dengan OIDC; guard dan permission tidak berubah.
+
+**Selesai bila** test matriks role × endpoint mencakup seluruh REQ-3.1 s.d. REQ-3.11, termasuk kasus yang harus ditolak.
+
+### Langkah 5. Penomoran, audit, idempotency, dan format error
+
+1. `NumberingService.next(tx, docType, buCode, date)` menaikkan nomor secara atomik dan menghasilkan `PREFIX-BU-YYYY-NNNN`:
+
+```sql
+insert into core.doc_sequence as s (organization_id, bu_code, doc_type, period, last_no)
+values ($1, $2, $3, $4, 1)
+on conflict (organization_id, bu_code, doc_type, period)
+do update set last_no = s.last_no + 1
+returning last_no;
+```
+
+2. Ambil nomor sedekat mungkin dengan akhir transaksi, karena baris sequence terkunci sampai commit.
+3. `AuditService.record(tx, event)` menulis ke `audit.event` di transaksi yang sama. Role `mbms_app` hanya diberi `INSERT` dan `SELECT`.
+4. Command yang bisa diulang mewajibkan header `Idempotency-Key`. Kunci unik: organisasi, user, operasi, key. Simpan hash isi request; key sama dengan isi berbeda dijawab 409.
+5. Semua error memakai satu bentuk: `{ code, message, details, correlationId }`, misalnya `STOCK_INSUFFICIENT`. Pesan berbahasa Indonesia mengikuti FRS bagian 5.2.
+
+**Selesai bila** 50 permintaan nomor paralel menghasilkan nomor berurutan tanpa duplikat, dan 10 request dengan key sama hanya diproses sekali.
+
+### Langkah 6. Approval engine
+
+1. Buat `workflow.approval_definition`, `approval_instance`, `approval_step`, `approval_action`.
+2. Sediakan tiga fungsi:
+
+```ts
+submit(tx, ctx, doc: { type: 'IR'|'CR'|'IQ'|'TL'|'SC'|'PR'|'PO'|'QT'|'JO'|'PRJ'|'JV'; id: string; no: string; amount?: string }): Promise<void>
+approve(tx, ctx, stepId: string, note?: string): Promise<void>
+reject(tx, ctx, stepId: string, note: string): Promise<void>
+```
+
+3. Modul dokumen mendaftarkan handler `onApproved` dan `onRejected`. Engine tidak pernah menulis langsung ke tabel dokumen.
+4. Keputusan diambil dengan `update ... where id = $1 and status = 'PENDING'`. Nol baris terubah berarti sudah diproses orang lain, jawab 409.
+5. Tolak pengaju yang menyetujui dokumennya sendiri, termasuk ADMIN. Tolak juga approver level 2 yang sama dengan level 1.
+6. Alasan wajib diisi saat menolak. Pengajuan ulang membuat instance baru; riwayat lama tetap ada.
+
+**Selesai bila** 10 keputusan bersamaan pada satu step menghasilkan tepat satu pemenang, dan REQ-5.15 lolos untuk semua role.
+
+### Langkah 7. Kontrak OpenAPI dan kerangka Next.js
+
+1. Hasilkan `openapi.json` dari NestJS saat build, lalu generate `packages/api-client`. CI gagal bila hasil generate berbeda dari yang di-commit.
+2. Buat layout `(auth)` dan `(workspace)`: side menu, breadcrumb, menu user, dan menu yang disaring berdasarkan permission dari `GET /auth/me`.
+3. Server Component memuat data awal dengan meneruskan cookie. Form dan tabel interaktif memakai Client Component dan TanStack Query.
+4. Buat komponen bersama: `DataTable` (filter, sort, dan paging di server), `FormDrawer`, `StatusChip`, `ApprovalPanel`, `ConfirmCommandDialog`.
+5. Buat halaman Approval Inbox sebagai pemakai pertama komponen itu.
+
+**Selesai bila** user bisa login, melihat menu sesuai role, dan mendapat 403 dari API saat memanggil endpoint yang tidak berhak, walau menunya disembunyikan.
+
+## Fase 1 – Master data
+
+### Langkah 8. Master dasar
+
+1. Kerjakan `business_units` dari tabel sampai halaman lebih dulu sebagai pola acuan, lalu ulangi untuk department, gudang, lokasi, bin, satuan, konversi, tipe item, kategori item, kode alasan, vendor, mata uang, dan termin pembayaran.
+2. Pakai composite foreign key `(organization_id, id)` supaya referensi tidak bisa menyeberang organisasi.
+3. Tolak bin pada lokasi dengan `bin_control = false` (REQ-4.5), dan faktor konversi ≤ 0 (REQ-4.6).
+4. Pakai kolom `version` untuk optimistic lock; versi yang tidak cocok dijawab 409.
+5. Master tidak dihapus, hanya dinonaktifkan.
+6. Isi data awal dummy: BU `PRT` dan `ENG`; gudang `WH-PRINT` dan `WH-ENG`; lokasi Lem di bawah `WH-PRINT`; 7 kode alasan FRS.
+
+**Selesai bila** REQ-4.1 s.d. REQ-4.7 dan REQ-4.17 punya test yang menyebut ID-nya.
+
+### Langkah 9. Item, customer, dan request-nya
+
+1. Bangkitkan kode item `AA.BBB.CCCCCCCCCC` dari tipe, kategori, dan nomor urut 10 digit per kombinasi (REQ-4.8).
+2. Kunci kode, tipe, dan kategori setelah item punya baris di ledger (REQ-4.9).
+3. Request Item (IR): approval MASTER\_DATA, ditambah FINANCE bila non-stock. Tampilkan item bernama mirip kepada approver (REQ-4.12, REQ-4.13).
+4. Command `create-item` mengubah request `APPROVED` menjadi `ITEM_CREATED` dan menautkan item, dalam satu transaksi (REQ-4.14).
+5. Request Customer (CR): persetujuan langsung membuat atau memperbarui customer, status `APPLIED` (REQ-4.15).
+
+**Selesai bila** skenario simulasi 1 dan 2 di FRS lolos lewat API dan UI.
+
+## Fase 2 – GL inti, Inventory, dan Procurement
+
+### Langkah 10. GL inti dan aturan posting
+
+R1 meminta aturan posting dibangun bersama transaksi sumbernya, jadi GL inti mendahului stok. AP, AR, Cash, dan laporan keuangan tetap di Fase 5.
+
+1. Buat `finance.account`, `fiscal_period`, `journal`, `journal_line`, dan `posting_rule`. Baris jurnal membawa dimensi BU, proyek, Job, dan cost center.
+2. Sediakan satu fungsi yang dipanggil modul lain:
+
+```ts
+postJournal(tx, ctx, input: {
+  journalDate: string;
+  source: { type: string; id: string };
+  lines: { accountId: string; debit: string; credit: string;
+           buId?: string; projectId?: string; jobId?: string; costCenterId?: string }[];
+}): Promise<{ id: string; journalNo: string }>
+```
+
+3. Tegakkan debit = kredit dengan constraint trigger `deferrable initially deferred` pada header dan baris, sehingga diperiksa saat commit.
+4. Jurnal `POSTED` tidak bisa diubah atau dihapus. Koreksi memakai jurnal balik yang menunjuk jurnal asal.
+5. Tolak posting ke periode yang sudah ditutup. Unik per `(organization_id, source_type, source_id)` untuk mencegah jurnal ganda.
+6. Aturan posting memetakan jenis transaksi, kategori item, dan BU ke akun. Transaksi tanpa aturan ditolak, bukan diposting ke akun penampung.
+
+**Selesai bila** jurnal tidak seimbang, jurnal kosong, periode tertutup, dan sumber ganda semuanya ditolak database.
+
+### Langkah 11. Satu pintu posting stok
+
+Ini langkah paling kritis. Semua modul lain hanya memanggil service ini.
+
+1. Buat `inventory.item_lot`, `stock_ledger`, `stock_balance`, dan `item_valuation`. Kunci saldo: lokasi, bin, item, lot, dan pemilik. Pemilik kosong berarti stok perusahaan.
+
+```sql
+constraint stock_balance_nonneg_ck check (qty_on_hand >= 0),
+constraint stock_balance_key_uk unique nulls not distinct
+  (organization_id, location_id, bin_id, item_id, lot_id, owner_customer_id)
+```
+
+2. Sediakan satu fungsi:
+
+```ts
+type StockMove = {
+  txnType: 'RECEIPT'|'PROD_RECEIPT'|'ISSUE'|'RETURN'|'MISC_IN'|'MISC_OUT'
+         | 'TRANSFER_OUT'|'TRANSFER_IN'|'LOAN_OUT'|'LOAN_RETURN'
+         | 'CONV_OUT'|'CONV_IN'|'COUNT_ADJ_IN'|'COUNT_ADJ_OUT'|'REVERSAL';
+  txnDate: string; itemId: string; qty: string;
+  unitCost?: string;                       // hanya untuk penerimaan
+  locationId: string; binId: string|null; lotId: string|null; ownerCustomerId: string|null;
+  reasonId?: string; departmentId?: string; jobId?: string; wbsId?: string; reference?: string;
+  source?: { type: string; id: string };
+};
+post(tx, ctx, moves: StockMove[]): Promise<{ id: string; txnNo: string; cost: string }[]>
+```
+
+3. Urutan di dalam `post`: validasi REQ-5.2 s.d. REQ-5.8, kunci valuasi lalu saldo dalam urutan kunci yang tetap (mencegah deadlock), hitung biaya, ambil nomor, tulis ledger, panggil `postJournal`, tulis audit. Semuanya dalam satu transaksi.
+4. Barang keluar memakai update bersyarat. Nol baris terubah berarti `STOCK_INSUFFICIENT`:
+
+```sql
+update inventory.stock_balance
+   set qty_on_hand = qty_on_hand - $1
+ where organization_id = $2 and location_id = $3 and item_id = $4
+   and bin_id is not distinct from $5
+   and lot_id is not distinct from $6
+   and owner_customer_id is not distinct from $7
+   and qty_on_hand >= $1
+returning qty_on_hand;
+```
+
+5. Barang masuk memakai `insert ... on conflict ... do update`. Jangan pakai cara ini untuk barang keluar: constraint `>= 0` menolak nilai minus yang diajukan sebelum konflik diperiksa, walau saldonya cukup.
+6. `item_valuation` menyimpan total qty dan total nilai per BU dan item. Biaya keluar = nilai × qty keluar ÷ qty, dibulatkan 2 desimal; pengeluaran yang menghabiskan stok membawa seluruh sisa nilai.
+7. User tidak bisa mengisi biaya barang keluar. Transfer dalam satu BU tidak mengubah nilai; transfer antar BU memindahkan nilai dan mencatat jurnal antar dimensi BU.
+8. Stok milik customer hanya dicatat kuantitasnya, tanpa valuasi dan jurnal (D-23).
+9. Ledger tidak bisa diubah: `mbms_app` hanya diberi `SELECT` dan `INSERT`, ditambah trigger yang menolak update dan delete.
+10. Jalankan rekonsiliasi harian tiga arah: ledger, saldo dan valuasi, serta akun persediaan di GL. Selisih memicu alert.
+
+**Selesai bila** 50 pengeluaran paralel @3 dari saldo 100 menghasilkan tepat 33 berhasil dan 17 ditolak, serta nilai ledger, valuasi, dan GL sama persis setelah penerimaan dan pengeluaran paralel.
+
+### Langkah 12. Transfer dan reservasi
+
+1. Dalam satu gudang: `TRANSFER_OUT` dan `TRANSFER_IN` diposting bersama, status `POSTED` (REQ-5.10).
+2. Antar gudang dengan alamat berbeda: stok masuk ke lokasi `IN_TRANSIT`, lalu command `receive` oleh gudang tujuan menyelesaikannya (REQ-5.11).
+3. `TO_PRODUCTION` wajib punya tanggal kebutuhan dan tujuan `WIP_STAGING` (REQ-5.12).
+4. Lot yang belum `PASS` hanya boleh pindah ke lokasi `HOLD` (REQ-5.8).
+5. Reservasi mengurangi stok tersedia, bukan stok fisik. Tersedia = on hand − reserved − lot yang ditahan QC. Reservasi mengunci baris saldo yang sama dengan pengeluaran.
+
+**Selesai bila** skenario FRS 4, 6, dan 7 lolos, `receive` dua kali tidak menggandakan stok, dan dua reservasi bersamaan tidak melebihi stok tersedia.
+
+### Langkah 13. Permintaan barang, tools, opname, dan aval
+
+1. Permintaan barang: `submit`, approval DEPT\_SUPERVISOR, lalu `issue` per baris, boleh sebagian. Kunci baris dengan `for update` sebelum membandingkan qty (REQ-5.16 s.d. REQ-5.18).
+2. Peminjaman tools: `lend` dan `return` memindahkan stok ke dan dari `DEPT_LOAN` tanpa jurnal (REQ-5.20, REQ-5.21).
+3. Opname: `snapshot` sekali per dokumen, `submit` ditolak bila hasil hitung atau nomor berita acara belum lengkap, `post` membuat adjustment beserta jurnal selisih stok (REQ-5.23 s.d. REQ-5.26).
+4. Konversi aval memposting `CONV_OUT` dan `CONV_IN` dalam satu transaksi (REQ-5.27).
+5. Sparepart bekas diterima sebagai `MISC_IN` bernilai nol (REQ-5.19).
+
+**Selesai bila** skenario FRS 5 dan 8 lolos, dan opname dengan selisih plus dan minus menghasilkan saldo sama dengan hasil hitung.
+
+### Langkah 14. Purchase Requisition dan commitment
+
+1. Buat PR dengan tujuan `STOCK` lebih dulu. Tujuan `JOB` dan `PROJECT` dibuka saat Job Order (langkah 17) dan Project (langkah 20) tersedia.
+2. Definisikan `BudgetPort.check(tx, { projectId, wbsId, amount })` sekarang; implementasinya datang dari modul Engineering.
+3. Simpan commitment per baris di `procurement.commitment` dengan status `OPEN`, `CONVERTED`, atau `RELEASED`.
+4. Submit PR mengikuti transaksi R1 bagian 7.2: kunci header, periksa versi, hitung anggaran, buat approval, ubah status, audit, commit.
+5. Kunci baris anggaran WBS saat memeriksa, supaya dua PR bersamaan tidak sama-sama lolos.
+
+**Selesai bila** PR yang ditolak atau dibatalkan melepas commitment, dan tidak ada nilai yang dihitung dua kali.
+
+### Langkah 15. RFQ, PO, dan penerimaan
+
+1. RFQ dan penawaran vendor, dengan alasan wajib bila vendor terpilih bukan harga terendah.
+2. PO dari baris PR: commitment PR menjadi `CONVERTED`, commitment PO menjadi `OPEN`. Perubahan setelah approval membuat amendment dan approval ulang.
+3. Goods Receipt memanggil `post` dengan harga PO: debit persediaan, kredit GR/IR. Commitment PO berkurang sebesar yang diterima.
+4. Item yang wajib QC masuk sebagai lot `QUARANTINE`; toleransi qty dibaca dari konfigurasi.
+5. Retur ke vendor memakai reversal yang menunjuk penerimaan asal.
+
+**Selesai bila** alur PR sampai GR, termasuk penerimaan sebagian dan berlebih, menghasilkan stok, jurnal, dan commitment yang cocok.
+
+### Langkah 16. Laporan Fase 2
+
+1. Buat laporan Stock On Hand, Kartu Stok, Stok Milik Customer, Nilai Persediaan, Peminjaman Tools, Selisih Opname, PO terbuka, dan Rekonsiliasi Stok ke GL.
+2. Buat view dengan `security_invoker = true`. Tanpa opsi itu, view berjalan dengan hak pemiliknya, bukan hak `mbms_app`.
+3. Hitung saldo berjalan dengan window function dan index `(organization_id, item_id, created_at, id)`.
+4. Setiap laporan mencantumkan waktu data, filter, dan lingkup BU. Ekspor dibatasi per permission dan dicatat di audit.
+
+**Selesai bila** Rekonsiliasi Stok ke GL menunjukkan selisih nol pada data uji.
+
+## Fase 3 – Sales dan Printing
+
+### Langkah 17. Quotation sampai Job Order
+
+1. Inquiry, estimasi biaya (substrat, warna, imposition, mesin, make-ready, waste, finishing, tenaga kerja, overhead, margin), lalu quotation dengan approval.
+2. Sales Order menghasilkan Job Order. Estimasi yang disetujui disimpan sebagai baseline berversi.
+3. Produksi dan material issue ditolak sebelum Job Order disetujui.
+
+### Langkah 18. Perencanaan, produksi, dan QC
+
+1. BOM dan routing berversi; kebutuhan material membuat reservasi, kekurangannya menjadi PR tujuan `JOB`.
+2. Laporan produksi mencatat hasil baik, reject, waste, jam mesin, dan jam orang.
+3. Barang jadi baru bisa dikirim setelah QC `PASS`; ketidaksesuaian masuk ke rework atau scrap.
+
+### Langkah 19. Job costing
+
+1. Kumpulkan biaya material, tenaga kerja, mesin, subkon, dan overhead per Job di WIP.
+2. Pindahkan WIP ke barang jadi saat produksi diterima, dan ke HPP saat dikirim.
+3. Bandingkan standard, estimasi, dan aktual. Job hanya bisa ditutup bila WIP-nya nol.
+
+**Fase 3 selesai bila** satu job dari inquiry sampai pengiriman punya biaya yang cocok dengan GL.
+
+## Fase 4 – Engineering
+
+### Langkah 20. Proyek, WBS, dan anggaran
+
+1. Kontrak, proyek, WBS, BOQ, dan anggaran berversi dengan approval dua level.
+2. Implementasikan `BudgetPort`: tersedia = anggaran disetujui − aktual − commitment terbuka.
+3. Fabrikasi dan machining berjalan sebagai Work Order di bawah proyek (D-20).
+
+### Langkah 21. Progres, retensi, dan EAC
+
+1. Klaim progres wajib punya bukti dan sertifikasi; retensi dicatat terpisah.
+2. Hitung ETC, EAC, dan perkiraan margin per proyek.
+3. Penutupan proyek menunggu rekonsiliasi komersial, operasional, dan keuangan.
+
+**Fase 4 selesai bila** proyek tidak bisa melewati anggaran tanpa revisi yang disetujui, dan biayanya cocok dengan GL.
+
+## Fase 5 – Finance
+
+### Langkah 22. Accounts Payable
+
+1. Faktur vendor dengan 3-way match PO, GR, dan faktur. Selisih masuk ke antrean pengecualian, tidak pernah dilewati diam-diam.
+2. Faktur yang cocok menghapus saldo GR/IR. Pembayaran memerlukan approval dan pembuat yang berbeda dari penyetuju.
+
+### Langkah 23. Accounts Receivable dan Cash
+
+1. Faktur dari pengiriman dan progres proyek, penerimaan kas, serta alokasi ke faktur.
+2. Retensi menjadi piutang tersendiri sampai syarat kontrak terpenuhi.
+3. Rekonsiliasi bank memakai impor mutasi; koneksi langsung ke bank di luar lingkup R1.
+
+### Langkah 24. Tutup buku dan laporan keuangan
+
+1. Jurnal manual dengan approval, checklist tutup periode, dan pembukaan ulang periode oleh peran khusus.
+2. Neraca saldo, laba rugi, neraca, arus kas, serta umur AP dan AR.
+
+**Fase 5 selesai bila** setiap subledger cocok dengan GL dan setiap angka bisa ditelusuri ke dokumen sumber.
+
+## Fase 6 – Kesiapan produksi
+
+### Langkah 25. UAT, beban, backup, dan deployment
+
+1. Otomatiskan 15 skenario wajib R1 bagian 13.2 dan 12 skenario FRS di `tests/web-e2e`. Tulis skenarionya di fase modul terkait, bukan ditumpuk di akhir.
+2. Uji beban 50 user dengan campuran posting dan laporan. Tetapkan target waktu respons bersama user sebelum pengujian.
+3. Bangun image multi-stage non-root untuk `web`, `api`, dan `worker`. Image yang sama dipromosikan dari DEV ke UAT ke produksi.
+4. Deploy berurutan: backup, migrasi, `api` dan `worker`, `web`, lalu smoke test. Migrasi mengikuti pola expand lalu contract, supaya versi sebelumnya tetap jalan saat rollback.
+5. Aktifkan backup harian dan arsip WAL terenkripsi di lokasi terpisah, lalu latih restore sampai aplikasi hidup kembali.
+6. Siapkan saldo awal stok, piutang, utang, dan GL, lalu cocokkan sebelum go-live. Data POC APEX tidak dimigrasi karena semuanya dummy.
+
+**Selesai bila** semua skenario hijau di CI, restore pernah berhasil dilakukan, dan BPO menandatangani UAT.
+
+## Yang sudah diuji
+
+Pola inti rencana ini sudah dijalankan di PostgreSQL 18.7 dengan role runtime non-owner. Ini uji pola kecil, bukan uji aplikasi atau uji beban.
+
+| Uji | Hasil |
+| --- | --- |
+| 50 pengeluaran paralel @3 dari saldo 100, update bersyarat | 33 berhasil, 17 ditolak, saldo 1, sama dengan ledger |
+| Beban yang sama dengan pola POC (jumlahkan ledger, lalu insert) | Saldo akhir −17 |
+| Pengeluaran lewat `on conflict` saat saldo 100 | Ditolak constraint, walau stok cukup |
+| RLS tanpa konteks, dan dari organisasi lain | 0 baris terbaca, penulisan ditolak |
+| 200 transaksi paralel lewat pool, dua organisasi | 0 kebocoran |
+| 10 keputusan approval bersamaan | 1 pemenang |
+| Prisma 7.10.1 dengan `set_config` dalam transaksi | Data terbaca hanya di dalam transaksi berkonteks |
+| Migrasi Prisma dengan index `nulls not distinct` | Tidak ada drift bila `@@unique` ditulis dengan `map` yang sama |
+| NestJS 12.7 dengan TypeScript 6.0 dan class-validator | Kompilasi lolos, field tak dikenal dijawab 400 |
+| 120 penerimaan dan pengeluaran paralel dengan moving average dan jurnal | Nilai ledger, valuasi, dan GL sama persis; stok habis berarti nilai 0 |
+| Jurnal tidak seimbang, jurnal kosong, dan baris susulan | Ketiganya ditolak saat commit |
+
+Pola POC diuji ulang di PostgreSQL, bukan di Oracle. Kesimpulan untuk Oracle berasal dari pembacaan kode yang tidak mengunci baris saat memeriksa stok.
+
+## Risiko utama
+
+| Risiko | Mitigasi |
+| --- | --- |
+| Lingkup R1 jauh lebih besar dari pilot, terutama Finance | Rilis per fase dengan kriteria selesai; fase berikutnya tidak mulai sebelum fase ini lolos |
+| COA dan matriks posting terlambat dari Finance | Tetapkan pemilik dan tenggat di Fase 0; langkah 10 tidak mulai tanpa itu |
+| Developer melewati `DbService.run` | Aturan ESLint, dan RLS yang mengembalikan nol baris tanpa konteks |
+| Prisma `migrate dev` membuang objek SQL manual | Selalu `--create-only`, tinjau SQL di PR, test katalog di CI |
+| Data nyata masuk ke repo publik | Seed dummy saja, pemindaian secret di CI, atau jadikan repo privat |
+
+## Sumber
+
+- [Repo mnm-poc](https://github.com/iwanhe/mnm-poc) dan [Blueprint R1](MNM-ERP-SOLUTION-BLUEPRINT-NEXTJS-NESTJS-POSTGRESQL-R1.md)
+- FRS pilot Master Data dan Inventory (dokumen internal)
+- Blueprint Proses MBMS dari FPM (dokumen internal), melalui ringkasan keputusan D-15 s.d. D-31
+- [Masa dukungan Node.js](https://endoflife.date/nodejs%20)
+- Versi paket: npm registry, 26 Desember 2026

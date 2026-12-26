@@ -1,5 +1,7 @@
 # Blueprint Aplikasi MBMS MVP (APEXlang, APEX 26.2)
 
+> **Dibekukan sejak 26 Desember 2026.** Pengembangan berlanjut di stack Next.js, NestJS, dan PostgreSQL; lihat [Rencana implementasi R1](MNM-IMPLEMENTATION-PLAN-R1.md).
+
 Turunan dari *Blueprint Konsolidasi MBMS v2.0* untuk sandbox oracleapex.com (Fase 0, D-14).
 Isinya prototype Core Foundation plus irisan tipis Printing dan Engineering. Semua data dummy.
 

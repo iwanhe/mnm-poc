@@ -1,5 +1,13 @@
 # MBMS: Multisarana Business Management System (MVP)
 
+> **Status (26 Desember 2026):** platform MBMS dipindah ke **Next.js, NestJS, dan PostgreSQL**.
+> Aplikasi Oracle APEX di repo ini dibekukan sebagai referensi perilaku bisnis dan tidak dikembangkan lagi.
+>
+> - Arsitektur dan lingkup: [Solution Blueprint R1](docs/MNM-ERP-SOLUTION-BLUEPRINT-NEXTJS-NESTJS-POSTGRESQL-R1.md)
+> - Langkah kerja: [Rencana implementasi R1](docs/MNM-IMPLEMENTATION-PLAN-R1.md)
+>
+> Panduan di bawah ini berlaku untuk POC APEX.
+
 Prototype MVP sistem ERP **PT. Multisarana Niaga Mandiri** di **Oracle APEX 26.2** (APEXlang), untuk sandbox **oracleapex.com**. Isinya sebagai berikut.
 
 - **Shared core**
