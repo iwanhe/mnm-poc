@@ -10,6 +10,7 @@ model Department {
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   businessUnit BusinessUnit? @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "department_business_unit_fk")
+  journalLines JournalLine[]
 
   @@unique([organizationId, code], map: "department_code_uk")
   @@unique([organizationId, id], map: "department_organization_id_uk")
@@ -172,6 +173,7 @@ model ItemCategory {
   items        Item[]
   itemRequests ItemRequest[]
   sequence     ItemSequence?
+  postingRules PostingRule[]
 
   @@unique([organizationId, itemTypeId, code], map: "item_category_code_uk")
   @@unique([organizationId, id], map: "item_category_organization_id_uk")
@@ -192,7 +194,8 @@ model ReasonCode {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "reason_code_organization_fk")
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "reason_code_organization_fk")
+  postingRules PostingRule[]
 
   @@unique([organizationId, code], map: "reason_code_code_uk")
   @@unique([organizationId, id], map: "reason_code_organization_id_uk")

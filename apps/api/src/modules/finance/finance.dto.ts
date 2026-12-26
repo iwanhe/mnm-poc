@@ -1,0 +1,260 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import {
+  CodePattern,
+  DateFilter,
+  IdField,
+  IdFilter,
+  MasterQuery,
+  OptionalId,
+  PageQuery,
+  TextField,
+  VersionDto,
+} from '../../platform/http/fields.js';
+import { MasterDto, ReferenceDto } from '../master-data/organization.dto.js';
+
+// Akun
+
+export const ACCOUNT_TYPES = ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE'] as const;
+export type AccountType = (typeof ACCOUNT_TYPES)[number];
+
+export class AccountDto extends MasterDto {
+  @ApiProperty({ enum: ACCOUNT_TYPES, enumName: 'AccountType' })
+  type!: AccountType;
+}
+
+export class AccountPageDto {
+  @ApiProperty({ type: [AccountDto] })
+  items!: AccountDto[];
+
+  @ApiProperty()
+  total!: number;
+}
+
+export class ListAccountsQuery extends MasterQuery {
+  @ApiPropertyOptional({ enum: ACCOUNT_TYPES, enumName: 'AccountType' })
+  @IsOptional()
+  @IsIn(ACCOUNT_TYPES)
+  type?: AccountType;
+}
+
+export class CreateAccountDto {
+  @CodePattern('^[A-Z0-9][A-Z0-9.-]{0,19}$')
+  code!: string;
+
+  @TextField()
+  name!: string;
+
+  @ApiProperty({ enum: ACCOUNT_TYPES, enumName: 'AccountType' })
+  @IsIn(ACCOUNT_TYPES)
+  type!: AccountType;
+}
+
+// Periode
+
+export const PERIOD_STATUSES = ['OPEN', 'CLOSED'] as const;
+export type PeriodStatus = (typeof PERIOD_STATUSES)[number];
+
+export class FiscalPeriodDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ format: 'date', description: 'Tanggal 1 bulan itu' })
+  month!: string;
+
+  @ApiProperty({ enum: PERIOD_STATUSES, enumName: 'PeriodStatus' })
+  status!: PeriodStatus;
+
+  @ApiProperty()
+  journalCount!: number;
+
+  @ApiProperty({ description: 'Bulannya sudah lewat dan semua periode sebelumnya sudah ditutup' })
+  canClose!: boolean;
+
+  @ApiProperty({ description: 'Periode tertutup yang paling akhir' })
+  canReopen!: boolean;
+}
+
+export class CreateFiscalYearDto {
+  @ApiProperty({ minimum: 2020, maximum: 2100 })
+  @IsInt()
+  @Min(2020)
+  @Max(2100)
+  year!: number;
+}
+
+export class ReopenPeriodDto {
+  @TextField(500)
+  reason!: string;
+}
+
+// Aturan posting
+
+/**
+ * Kegunaan akun di jurnal stok. `INVENTORY` adalah akun persediaannya, yang lain akun lawannya
+ * untuk setiap jenis transaksi.
+ */
+export const POSTING_PURPOSES = [
+  'INVENTORY',
+  'RECEIPT',
+  'PROD_RECEIPT',
+  'ISSUE',
+  'MISC_IN',
+  'MISC_OUT',
+  'COUNT_ADJ_IN',
+  'COUNT_ADJ_OUT',
+] as const;
+export type PostingPurpose = (typeof POSTING_PURPOSES)[number];
+
+export class PostingRuleDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ enum: POSTING_PURPOSES, enumName: 'PostingPurpose' })
+  purpose!: PostingPurpose;
+
+  @ApiProperty({ type: ReferenceDto, nullable: true, description: 'Null berarti semua alasan' })
+  reasonCode!: ReferenceDto | null;
+
+  @ApiProperty({ type: ReferenceDto, nullable: true, description: 'Null berarti semua kategori' })
+  itemCategory!: ReferenceDto | null;
+
+  @ApiProperty({ type: ReferenceDto, nullable: true, description: 'Null berarti semua BU' })
+  businessUnit!: ReferenceDto | null;
+
+  @ApiProperty({ type: ReferenceDto })
+  account!: ReferenceDto;
+
+  @ApiProperty()
+  active!: boolean;
+
+  @ApiProperty()
+  version!: number;
+}
+
+export class PostingRulePageDto {
+  @ApiProperty({ type: [PostingRuleDto] })
+  items!: PostingRuleDto[];
+
+  @ApiProperty()
+  total!: number;
+}
+
+export class ListPostingRulesQuery extends MasterQuery {
+  @ApiPropertyOptional({ enum: POSTING_PURPOSES, enumName: 'PostingPurpose' })
+  @IsOptional()
+  @IsIn(POSTING_PURPOSES)
+  purpose?: PostingPurpose;
+}
+
+export class CreatePostingRuleDto {
+  @ApiProperty({ enum: POSTING_PURPOSES, enumName: 'PostingPurpose' })
+  @IsIn(POSTING_PURPOSES)
+  purpose!: PostingPurpose;
+
+  @OptionalId()
+  reasonCodeId!: string | null;
+
+  @OptionalId()
+  itemCategoryId!: string | null;
+
+  @OptionalId()
+  businessUnitId!: string | null;
+
+  @IdField()
+  accountId!: string;
+}
+
+export class UpdatePostingRuleDto extends VersionDto {
+  @IdField()
+  accountId!: string;
+}
+
+// Jurnal
+
+export class JournalRowDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty()
+  journalNo!: string;
+
+  @ApiProperty({ format: 'date' })
+  journalDate!: string;
+
+  @ApiProperty()
+  description!: string;
+
+  @ApiProperty({ type: ReferenceDto })
+  businessUnit!: ReferenceDto;
+
+  @ApiProperty()
+  total!: string;
+
+  @ApiProperty()
+  sourceType!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  sourceId!: string;
+}
+
+export class JournalPageDto {
+  @ApiProperty({ type: [JournalRowDto] })
+  items!: JournalRowDto[];
+
+  @ApiProperty()
+  total!: number;
+}
+
+export class JournalLineDto {
+  @ApiProperty({ type: ReferenceDto })
+  account!: ReferenceDto;
+
+  @ApiProperty({ type: ReferenceDto })
+  businessUnit!: ReferenceDto;
+
+  @ApiProperty({ type: ReferenceDto, nullable: true })
+  department!: ReferenceDto | null;
+
+  @ApiProperty()
+  debit!: string;
+
+  @ApiProperty()
+  credit!: string;
+}
+
+export class JournalLinkDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty()
+  journalNo!: string;
+}
+
+export class JournalDetailDto extends JournalRowDto {
+  @ApiProperty()
+  createdBy!: string;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  createdAt!: Date;
+
+  @ApiProperty({ type: JournalLinkDto, nullable: true, description: 'Jurnal yang dibalik' })
+  reverses!: JournalLinkDto | null;
+
+  @ApiProperty({ type: JournalLinkDto, nullable: true, description: 'Jurnal pembaliknya' })
+  reversedBy!: JournalLinkDto | null;
+
+  @ApiProperty({ type: [JournalLineDto] })
+  lines!: JournalLineDto[];
+}
+
+export class ListJournalsQuery extends PageQuery {
+  @DateFilter('Tanggal jurnal mulai')
+  from?: string;
+
+  @DateFilter('Tanggal jurnal sampai')
+  to?: string;
+
+  @IdFilter('Hanya BU ini')
+  businessUnitId?: string;
+}

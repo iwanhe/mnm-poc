@@ -1,0 +1,145 @@
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import type { ActorContext } from '../../platform/db/actor-context.js';
+import type { Tx } from '../../platform/db/db.service.js';
+import { Decimal } from '../../platform/db/sql.js';
+import { NumberingService } from '../../platform/numbering/numbering.service.js';
+
+export interface JournalLineInput {
+  accountId: string;
+  businessUnitId: string;
+  departmentId?: string | null | undefined;
+  /** Rupiah, maksimal 2 desimal. Isi salah satu; sisi lainnya '0'. */
+  debit: string;
+  credit: string;
+}
+
+export interface JournalInput {
+  /** `YYYY-MM-DD` menurut kalender Jakarta. */
+  journalDate: string;
+  /** BU pemilik dokumen sumber; menentukan nomor jurnal. */
+  businessUnitId: string;
+  description: string;
+  /** Satu sumber hanya bisa punya satu jurnal. */
+  source: { type: string; id: string };
+  lines: JournalLineInput[];
+}
+
+export interface PostedJournal {
+  id: string;
+  journalNo: string;
+}
+
+/**
+ * Satu-satunya penulis buku besar. Dipanggil di transaksi yang sama dengan dokumen sumbernya.
+ * Keseimbangan, periode, dan larangan mengubah jurnal juga ditegakkan trigger database.
+ */
+@Injectable()
+export class JournalService {
+  constructor(@Inject(NumberingService) private readonly numbering: NumberingService) {}
+
+  post(tx: Tx, ctx: ActorContext, input: JournalInput): Promise<PostedJournal> {
+    return this.write(tx, ctx, input);
+  }
+
+  /** Jurnal balik dengan sisi debit dan kredit ditukar. Jurnal asalnya tidak berubah. */
+  async reverse(
+    tx: Tx,
+    ctx: ActorContext,
+    journalId: string,
+    input: Pick<JournalInput, 'journalDate' | 'description'>,
+  ): Promise<PostedJournal> {
+    const original = await tx.journal.findUniqueOrThrow({
+      where: { id: journalId },
+      include: { lines: { orderBy: { lineNo: 'asc' } }, reversal: true },
+    });
+    if (original.reversal) {
+      throw new ConflictException({
+        code: 'ALREADY_REVERSED',
+        message: `Jurnal ${original.journalNo} sudah dibalik oleh ${original.reversal.journalNo}`,
+      });
+    }
+    return this.write(
+      tx,
+      ctx,
+      {
+        ...input,
+        businessUnitId: original.businessUnitId,
+        source: { type: 'JOURNAL_REVERSAL', id: original.id },
+        lines: original.lines.map(({ accountId, businessUnitId, departmentId, debit, credit }) => ({
+          accountId,
+          businessUnitId,
+          departmentId,
+          debit: credit.toFixed(),
+          credit: debit.toFixed(),
+        })),
+      },
+      original.id,
+    );
+  }
+
+  private async write(
+    tx: Tx,
+    ctx: ActorContext,
+    { journalDate, businessUnitId, description, source, lines }: JournalInput,
+    reversedJournalId: string | null = null,
+  ): Promise<PostedJournal> {
+    const total = totalOf(lines, 'debit');
+    if (!total.equals(totalOf(lines, 'credit'))) {
+      throw new Error(`Jurnal ${source.type} tidak seimbang`);
+    }
+    const fiscalPeriodId = await openPeriod(tx, journalDate);
+    const { code } = await tx.businessUnit.findUniqueOrThrow({ where: { id: businessUnitId } });
+    const journalNo = await this.numbering.next(tx, ctx, 'JV', code, journalDate);
+    const { organizationId } = ctx;
+    const { id } = await tx.journal.create({
+      data: {
+        organizationId,
+        journalNo,
+        journalDate: new Date(journalDate),
+        fiscalPeriodId,
+        businessUnitId,
+        description,
+        sourceType: source.type,
+        sourceId: source.id,
+        reversedJournalId,
+        total,
+        createdBy: ctx.userId,
+      },
+      select: { id: true },
+    });
+    await tx.journalLine.createMany({
+      data: lines.map((line, index) => ({
+        ...line,
+        departmentId: line.departmentId ?? null,
+        organizationId,
+        journalId: id,
+        lineNo: index + 1,
+      })),
+    });
+    return { id, journalNo };
+  }
+}
+
+const totalOf = (lines: JournalLineInput[], side: 'debit' | 'credit') =>
+  lines.reduce((sum, line) => sum.plus(line[side]), new Decimal(0));
+
+/** Mengunci periode, sehingga tidak bisa ditutup sebelum transaksi ini selesai. */
+async function openPeriod(tx: Tx, date: string): Promise<string> {
+  const [period] = await tx.$queryRaw<{ id: string; status: string }[]>`
+    select id, status from finance.fiscal_period
+     where month = date_trunc('month', ${date}::date)::date
+       for share`;
+  if (!period) {
+    throw new ConflictException({
+      code: 'PERIOD_MISSING',
+      message: `Periode akuntansi untuk tanggal ${date} belum dibuka. Hubungi Finance.`,
+    });
+  }
+  if (period.status !== 'OPEN') {
+    throw new ConflictException({
+      code: 'PERIOD_CLOSED',
+      message: `Periode akuntansi untuk tanggal ${date} sudah ditutup`,
+    });
+  }
+  return period.id;
+}

@@ -28,6 +28,7 @@ interface Props<R extends Row> {
   filters?: FilterSelect[];
   /** Judul kolom pertama, dan apakah ada kolom nama. */
   codeHeader?: string;
+  searchLabel?: string;
   named?: boolean;
   /** Kolom di antara nama dan status. */
   columns?: { header: string; render: (row: R) => ReactNode }[];
@@ -42,11 +43,12 @@ export function MasterList<R extends Row>(props: Props<R>) {
   const { path, title, noun, resource, params, data, filters = [], columns = [], manage } = props;
   const { rowAction } = props;
   const { codeHeader = 'Kode', named = true } = props;
+  const { searchLabel = named ? 'Cari kode atau nama' : 'Cari kode' } = props;
   return (
     <>
       <PageHeader title={title} action={manage?.add} />
       <ListFilter
-        searchLabel={named ? 'Cari kode atau nama' : 'Cari kode'}
+        searchLabel={searchLabel}
         search={params.search}
         sort={params.sort}
         selects={[

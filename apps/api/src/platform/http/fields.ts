@@ -5,9 +5,11 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
+  IsISO8601,
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   Max,
   MaxLength,
@@ -80,6 +82,29 @@ export const QuantityField = () => {
   const pattern = '^\\d{1,12}(\\.\\d{1,6})?$';
   return applyDecorators(ApiProperty({ pattern, example: '12.5' }), Matches(new RegExp(pattern)));
 };
+
+/** Id data lain yang wajib dipilih. */
+export const IdField = () => applyDecorators(ApiProperty({ format: 'uuid' }), IsUUID());
+
+/** Id data lain yang boleh kosong. */
+export const OptionalId = () =>
+  applyDecorators(
+    ApiProperty({ type: String, format: 'uuid', nullable: true }),
+    Transform(emptyToNull),
+    IsOptional(),
+    IsUUID(),
+  );
+
+const isDate = [Matches(/^\d{4}-\d{2}-\d{2}$/), IsISO8601({ strict: true })];
+
+/** Tanggal `YYYY-MM-DD` menurut kalender Jakarta. */
+export const DateField = () => applyDecorators(ApiProperty({ format: 'date' }), ...isDate);
+
+export const DateFilter = (description: string) =>
+  applyDecorators(ApiPropertyOptional({ format: 'date', description }), IsOptional(), ...isDate);
+
+export const IdFilter = (description: string) =>
+  applyDecorators(ApiPropertyOptional({ format: 'uuid', description }), IsOptional(), IsUUID());
 
 /** Filter ya/tidak di query string. */
 export const BooleanFilter = (description: string) =>

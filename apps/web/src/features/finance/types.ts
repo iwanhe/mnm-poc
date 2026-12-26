@@ -1,0 +1,33 @@
+import type { components } from '@mbms/api-client';
+
+type Schemas = components['schemas'];
+
+export type Account = Schemas['AccountDto'];
+export type AccountType = Schemas['AccountType'];
+export type FiscalPeriod = Schemas['FiscalPeriodDto'];
+export type PostingRule = Schemas['PostingRuleDto'];
+export type PostingPurpose = Schemas['PostingPurpose'];
+
+export const ACCOUNT_TYPES: Record<AccountType, string> = {
+  ASSET: 'Aset',
+  LIABILITY: 'Kewajiban',
+  EQUITY: 'Ekuitas',
+  REVENUE: 'Pendapatan',
+  EXPENSE: 'Beban',
+};
+
+export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
+  INVENTORY: 'Akun persediaan',
+  RECEIPT: 'Penerimaan pembelian',
+  PROD_RECEIPT: 'Hasil produksi',
+  ISSUE: 'Pemakaian barang',
+  MISC_IN: 'Barang masuk lain-lain',
+  MISC_OUT: 'Barang keluar lain-lain',
+  COUNT_ADJ_IN: 'Selisih lebih opname',
+  COUNT_ADJ_OUT: 'Selisih kurang opname',
+};
+
+/** Nama sumber jurnal. Tambahkan saat modul sumbernya dibuat. */
+export const JOURNAL_SOURCES: Record<string, string> = {
+  JOURNAL_REVERSAL: 'Jurnal balik',
+};

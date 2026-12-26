@@ -9,6 +9,7 @@ import {
   ApiOperation,
 } from '@nestjs/swagger';
 import { RequirePermission } from '../../platform/auth/auth.decorators.js';
+import type { Permission } from '../../platform/auth/roles.js';
 import { ErrorDto } from '../../platform/http/error.dto.js';
 
 /*
@@ -16,19 +17,24 @@ import { ErrorDto } from '../../platform/http/error.dto.js';
  * misalnya `Warehouse` menjadi `createWarehouse`.
  */
 
-export const ListMaster = (name: string, type: Type, plural = `${name}s`) =>
+export const ListMaster = (
+  name: string,
+  type: Type,
+  plural = `${name}s`,
+  permission: Permission = 'master-data.read',
+) =>
   applyDecorators(
     Get(),
-    RequirePermission('master-data.read'),
+    RequirePermission(permission),
     ApiOperation({ operationId: `list${plural}`, summary: 'Daftar, disaring menurut BU user' }),
     ApiOkResponse({ type }),
     ApiForbiddenResponse({ type: ErrorDto }),
   );
 
-const command = (operationId: string, summary: string) =>
+const command = (operationId: string, summary: string, permission: Permission) =>
   applyDecorators(
     HttpCode(204),
-    RequirePermission('master-data.manage'),
+    RequirePermission(permission),
     ApiOperation({ operationId, summary }),
     ApiNoContentResponse(),
     ApiBadRequestResponse({ type: ErrorDto }),
@@ -36,19 +42,21 @@ const command = (operationId: string, summary: string) =>
     ApiConflictResponse({ type: ErrorDto }),
   );
 
-export const CreateMaster = (name: string) =>
-  applyDecorators(Post(), command(`create${name}`, 'Buat'));
+const MANAGE = 'master-data.manage';
 
-export const UpdateMaster = (name: string) =>
+export const CreateMaster = (name: string, permission: Permission = MANAGE) =>
+  applyDecorators(Post(), command(`create${name}`, 'Buat', permission));
+
+export const UpdateMaster = (name: string, permission: Permission = MANAGE) =>
   applyDecorators(
     Put(':id'),
-    command(`update${name}`, 'Ubah. Kode dan induknya tidak bisa diubah'),
+    command(`update${name}`, 'Ubah. Kode dan induknya tidak bisa diubah', permission),
     ApiNotFoundResponse({ type: ErrorDto }),
   );
 
-export const SetMasterActive = (name: string) =>
+export const SetMasterActive = (name: string, permission: Permission = MANAGE) =>
   applyDecorators(
     Put(':id/active'),
-    command(`set${name}Active`, 'Aktifkan atau nonaktifkan'),
+    command(`set${name}Active`, 'Aktifkan atau nonaktifkan', permission),
     ApiNotFoundResponse({ type: ErrorDto }),
   );

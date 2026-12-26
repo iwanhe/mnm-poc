@@ -140,6 +140,17 @@ Menambah master baru: tabel di `mdm`, daftarkan di `MASTERS` (`master-records.se
 
 Untuk menghitung antar satuan, selalu pakai `UomConverter.convert`; konversi khusus item didahulukan atas konversi standar.
 
+
+### Jurnal dan aturan posting
+
+Kode ada di `apps/api/src/modules/finance/`. Modul lain tidak menulis tabel `finance` langsung:
+
+- `PostingRules.accountFor` mencari akun menurut kegunaan, kode alasan, kategori item, dan BU. Tanpa aturan, transaksinya ditolak dengan `POSTING_RULE_MISSING`.
+- `JournalService.post` menulis jurnal di transaksi yang sama dengan dokumen sumbernya. Koreksi memakai `JournalService.reverse`.
+- Trigger database menolak jurnal yang tidak seimbang, tanggal di periode tertutup, dan perubahan jurnal, juga bila service-nya terlewati.
+
+COA dan aturan posting dari `pnpm seed-demo` adalah data dummy. Jangan dipakai untuk pembukuan.
+
 ### Halaman web
 
 Menambah halaman:
