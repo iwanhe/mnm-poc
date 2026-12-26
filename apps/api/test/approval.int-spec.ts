@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
 import { Client } from 'pg';
 import request from 'supertest';
@@ -8,10 +8,10 @@ import { ApprovalService } from '../src/platform/approval/approval.service.js';
 import type { ApprovalRequest, ApproverRole } from '../src/platform/approval/approval.types.js';
 import { ROLE_CODES, type RoleCode } from '../src/platform/auth/roles.js';
 import { loadConfig } from '../src/platform/config/app-config.js';
-import type { ActorContext } from '../src/platform/db/actor-context.js';
 import { DbService } from '../src/platform/db/db.service.js';
 import { startTestApp, WEB_ORIGIN } from './support/test-app.ts';
 import { createTestDatabase } from './support/test-database.ts';
+import { createSignedInUser, type SignedInUser } from './support/test-users.ts';
 
 const { organizationId } = loadConfig({});
 
@@ -27,10 +27,6 @@ const handler = {
   onRejected: vi.fn(async () => {}),
   onWithdrawn: vi.fn(async () => {}),
 };
-
-interface TestUser extends ActorContext {
-  cookie: string;
-}
 
 beforeAll(async () => {
   const urls = await createTestDatabase();
@@ -57,9 +53,9 @@ afterAll(async () => {
   await Promise.all([admin?.end(), runtime?.end()]);
 });
 
-let maker: TestUser;
-let supervisor: TestUser;
-let finance: TestUser;
+let maker: SignedInUser;
+let supervisor: SignedInUser;
+let finance: SignedInUser;
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -69,33 +65,12 @@ beforeEach(async () => {
   finance = await user('finance', ['FINANCE']);
 });
 
-async function user(username: string, roles: RoleCode[], units = ['LEM']): Promise<TestUser> {
-  const { rows } = await admin.query<{ id: string }>(
-    `insert into core.app_user
-       (organization_id, username, display_name, password_hash, must_change_password)
-     values ($1, $2, $2, '$argon2id$x', false) returning id`,
-    [organizationId, username],
-  );
-  const userId = rows[0]!.id;
-  const buIds = units.map((code) => bu[code]!);
-  await admin.query(
-    `insert into core.user_role (organization_id, user_id, role_code) select $1, $2, unnest($3::text[])`,
-    [organizationId, userId, roles],
-  );
-  await admin.query(
-    `insert into core.user_bu_scope (organization_id, user_id, business_unit_id)
-     select $1, $2, unnest($3::uuid[])`,
-    [organizationId, userId, buIds],
-  );
-  const token = randomBytes(32).toString('base64url');
-  await admin.query(
-    `insert into core.session (organization_id, user_id, token_hash, expires_at)
-     values ($1, $2, $3, now() + interval '1 hour')`,
-    [organizationId, userId, createHash('sha256').update(token).digest()],
-  );
-  const cookie = `mbms_session=${token}`;
-  return { organizationId, correlationId: randomUUID(), userId, roles, buIds, cookie };
-}
+const user = (username: string, roles: RoleCode[], units = ['LEM']): Promise<SignedInUser> =>
+  createSignedInUser(admin, organizationId, {
+    username,
+    roles,
+    buIds: units.map((code) => bu[code]!),
+  });
 
 const ONE_LEVEL: ApprovalRequest['steps'] = [{ role: 'DEPT_SUPERVISOR' }];
 const TWO_LEVELS: ApprovalRequest['steps'] = [{ role: 'DEPT_SUPERVISOR' }, { role: 'FINANCE' }];
@@ -117,13 +92,13 @@ async function submit(
   return docId;
 }
 
-const http = (as: TestUser, method: 'get' | 'post', path: string, body?: object) =>
+const http = (as: SignedInUser, method: 'get' | 'post', path: string, body?: object) =>
   request(app.getHttpServer())
     [method](`/api/v1/approvals/${path}`)
     .set('Origin', WEB_ORIGIN)
     .set('Cookie', as.cookie)
     .send(body);
-const inbox = async (as: TestUser) => (await http(as, 'get', 'inbox').expect(200)).body;
+const inbox = async (as: SignedInUser) => (await http(as, 'get', 'inbox').expect(200)).body;
 const pendingStep = async (): Promise<string> => {
   const { rows } = await admin.query(
     `select id from workflow.approval_step where status = 'PENDING'`,
@@ -131,8 +106,9 @@ const pendingStep = async (): Promise<string> => {
   expect(rows).toHaveLength(1);
   return rows[0].id;
 };
-const approve = (as: TestUser, stepId: string) => http(as, 'post', `steps/${stepId}/approve`, {});
-const reject = (as: TestUser, stepId: string, reason = 'Stok masih ada') =>
+const approve = (as: SignedInUser, stepId: string) =>
+  http(as, 'post', `steps/${stepId}/approve`, {});
+const reject = (as: SignedInUser, stepId: string, reason = 'Stok masih ada') =>
   http(as, 'post', `steps/${stepId}/reject`, { reason });
 const statuses = async () => {
   const { rows } = await admin.query(
@@ -223,7 +199,8 @@ describe('alur approval', () => {
 
   it('hanya pengaju yang bisa menarik dokumennya, selama belum diputuskan', async () => {
     const docId = await submit();
-    const withdraw = (by: TestUser) => db.run(by, (tx) => approvals.withdraw(tx, by, 'IQ', docId));
+    const withdraw = (by: SignedInUser) =>
+      db.run(by, (tx) => approvals.withdraw(tx, by, 'IQ', docId));
     await expect(withdraw(supervisor)).rejects.toMatchObject({
       response: { code: 'NOT_SUBMITTER' },
     });
@@ -266,7 +243,7 @@ describe('keputusan bersamaan', () => {
 });
 
 describe('pemisahan tugas', () => {
-  const forbidden = async (as: TestUser, code = 'APPROVAL_FORBIDDEN') => {
+  const forbidden = async (as: SignedInUser, code = 'APPROVAL_FORBIDDEN') => {
     expect(await inbox(as)).toEqual([]);
     const { body } = await approve(as, await pendingStep()).expect(403);
     expect(body.code).toBe(code);
@@ -348,7 +325,7 @@ describe('pemisahan tugas', () => {
 });
 
 describe('pengganti approver', () => {
-  let substitute: TestUser;
+  let substitute: SignedInUser;
   const day = async (offset: number): Promise<string> => {
     const { rows } = await admin.query(
       `select ((now() at time zone 'Asia/Jakarta')::date + $1::int)::text as day`,

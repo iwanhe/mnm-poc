@@ -1,0 +1,90 @@
+import { applyDecorators } from '@nestjs/common';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+
+const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
+const toBoolean = ({ value }: { value: unknown }) =>
+  value === 'true' ? true : value === 'false' ? false : value;
+
+/** Teks wajib, spasi di ujung dibuang. */
+export const TextField = (maxLength = 100) =>
+  applyDecorators(
+    ApiProperty({ maxLength }),
+    Transform(trim),
+    IsString(),
+    IsNotEmpty(),
+    MaxLength(maxLength),
+  );
+
+/** Kode master: huruf besar, angka, `-`, dan `_`. Huruf kecil diubah otomatis. */
+export const CodeField = (maxLength: number) => {
+  const pattern = `^[A-Z0-9_-]{1,${maxLength}}$`;
+  return applyDecorators(
+    ApiProperty({ pattern }),
+    Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value)),
+    Matches(new RegExp(pattern)),
+  );
+};
+
+/** Filter ya/tidak di query string. */
+export const BooleanFilter = (description: string) =>
+  applyDecorators(
+    ApiPropertyOptional({ type: Boolean, description }),
+    IsOptional(),
+    Transform(toBoolean),
+    IsBoolean(),
+  );
+
+/** Parameter yang sama untuk semua daftar. */
+export class PageQuery {
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
+  @ApiPropertyOptional({ type: Number, minimum: 1, default: 1 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(10_000)
+  page = 1;
+
+  @ApiPropertyOptional({ type: Number, minimum: 1, maximum: 100, default: 25 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  pageSize = 25;
+}
+
+export const MASTER_SORTS = ['code', '-code', 'name', '-name'] as const;
+
+/** Daftar master: ditambah filter status dan urutan. */
+export class MasterQuery extends PageQuery {
+  @BooleanFilter('Hanya yang aktif, atau hanya yang nonaktif')
+  active?: boolean;
+
+  @ApiPropertyOptional({ enum: MASTER_SORTS, default: 'code', description: '`-` berarti menurun' })
+  @IsIn(MASTER_SORTS)
+  sort: (typeof MASTER_SORTS)[number] = 'code';
+}
+
+export class VersionDto {
+  @ApiProperty({ description: 'Versi yang terakhir dibaca; ditolak bila data sudah berubah' })
+  @IsInt()
+  version!: number;
+}

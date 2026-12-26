@@ -24,14 +24,13 @@ import {
 import { Actor, RequirePermission } from '../../platform/auth/auth.decorators.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import { ErrorDto } from '../../platform/http/error.dto.js';
+import { PageQuery, VersionDto } from '../../platform/http/fields.js';
 import {
   CreateUserDto,
-  ListUsersQuery,
   TemporaryPasswordDto,
   UpdateUserDto,
   UserFormOptionsDto,
   UserPageDto,
-  VersionDto,
 } from './users.dto.js';
 import { UsersService } from './users.service.js';
 
@@ -45,7 +44,7 @@ export class UsersController {
   @RequirePermission('user.read')
   @ApiOperation({ operationId: 'listUsers', summary: 'Daftar user beserta role dan BU' })
   @ApiOkResponse({ type: UserPageDto })
-  list(@Actor() ctx: ActorContext, @Query() query: ListUsersQuery): Promise<UserPageDto> {
+  list(@Actor() ctx: ActorContext, @Query() query: PageQuery): Promise<UserPageDto> {
     return this.users.list(ctx, query);
   }
 

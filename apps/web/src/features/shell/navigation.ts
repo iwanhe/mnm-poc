@@ -25,6 +25,16 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
       { href: '/approval/pengganti', label: 'Pengganti saya', permission: 'approval.decide' },
     ],
   },
+  {
+    label: 'Master data',
+    items: [
+      { href: '/master/business-unit', label: 'Business Unit', permission: 'master-data.read' },
+      { href: '/master/departemen', label: 'Departemen', permission: 'master-data.read' },
+      { href: '/master/gudang', label: 'Gudang', permission: 'master-data.read' },
+      { href: '/master/lokasi', label: 'Lokasi', permission: 'master-data.read' },
+      { href: '/master/bin', label: 'Bin', permission: 'master-data.read' },
+    ],
+  },
   { label: 'Administrasi', items: [{ href: '/user', label: 'User', permission: 'user.read' }] },
 ];
 

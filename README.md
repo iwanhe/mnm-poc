@@ -21,7 +21,10 @@ Buat user pertama di terminal lain. Password sementaranya hanya tampil sekali:
 
 ```bash
 pnpm create-admin
+pnpm seed-demo      # opsional: departemen, gudang, lokasi, dan bin dummy
 ```
+
+Admin Sistem hanya mengelola user. Untuk membuka halaman master, buat user dengan role Master Data.
 
 | Alamat | Isi |
 | --- | --- |
@@ -113,13 +116,24 @@ await this.approvals.submit(tx, ctx, {
 - Approver bisa menunjuk pengganti untuk rentang tanggal tertentu. Pengganti harus punya semua role dan BU yang sama, dan hanya berpengaruh pada langkah yang memakai `assigneeId`. Untuk langkah lain, semua pemegang role di BU itu memang sudah bisa memutuskan.
 - `history()` tidak memeriksa hak baca. Periksa dulu bahwa user boleh membaca dokumennya.
 
+### Master data
+
+Kode ada di `apps/api/src/modules/master-data/` dan `apps/web/src/features/master-data/`. Aturan yang berlaku untuk semua master:
+
+- Kode dan induknya (BU sebuah gudang, gudang sebuah lokasi) tidak bisa diubah setelah disimpan, karena dipakai nomor dokumen dan riwayat stok.
+- Tidak ada hapus, hanya nonaktif. Induk tidak bisa dinonaktifkan selama masih punya turunan aktif.
+- Perubahan ditolak bila datanya sudah diubah orang lain sejak dibuka, dan semuanya tercatat di audit.
+- Pengelola master hanya bisa mengubah data BU yang ditugaskan. Business Unit dan departemen bersama berlaku se-organisasi, jadi bisa diubah semua pengelola master.
+
+Menambah master baru: tabel di `mdm`, daftarkan di `MASTERS` (`master-records.service.ts`), buat controller dengan decorator di `master-endpoints.ts`, lalu halaman dengan `MasterList` dan `MasterFormButton`. `warehouses.controller.ts` dan halaman Gudang adalah contoh paling lengkap.
+
 ### Halaman web
 
 Menambah halaman:
 
 1. Buat `apps/web/src/app/(workspace)/<nama>/page.tsx`. Muat data di server dengan `serverApi()`, dan tampilkan `<AccessDenied />` bila `can(user, '...')` bernilai false.
 2. Daftarkan di `apps/web/src/features/shell/navigation.ts`. Menu dan breadcrumb mengikuti daftar itu. Menu yang tersembunyi bukan pengaman; yang menolak akses adalah API.
-3. Pakai komponen bersama di `apps/web/src/components/`: `PageHeader`, `DataTable` dan `Pagination`, serta `ConfirmCommandDialog` untuk tombol yang mengubah data.
+3. Pakai komponen bersama di `apps/web/src/components/`: `PageHeader`, `DataTable`, `Pagination`, `ListFilter`, `FormDrawer`, serta `ConfirmCommandDialog` untuk tombol yang mengubah data.
 
 Client Component mengubah data lewat `browserApi`, lalu memanggil `router.refresh()`. Waktu, tanggal, dan rupiah diformat lewat `apps/web/src/lib/format.ts`.
 

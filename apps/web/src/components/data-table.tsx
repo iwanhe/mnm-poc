@@ -6,6 +6,7 @@ import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import TableSortLabel from '@mui/material/TableSortLabel';
 import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 
@@ -15,6 +16,8 @@ const narrow = { display: { md: 'none' } };
 interface Column<Row> {
   header: string;
   render: (row: Row) => ReactNode;
+  /** Nama urutan di API. Kosong berarti kolomnya tidak bisa diurutkan. */
+  sortKey?: string;
 }
 
 interface Props<Row> {
@@ -24,10 +27,12 @@ interface Props<Row> {
   rowKey: (row: Row) => string;
   actions?: (row: Row) => ReactNode;
   emptyText: string;
+  /** Urutan sekarang, misalnya `name` atau `-name`, dan alamat untuk urutan lain. */
+  sort?: { value: string; linkTo: (sort: string) => string };
 }
 
 /** Tabel untuk Server Component. Filter dan halaman disimpan di URL dan dikerjakan API. */
-export function DataTable<Row>({ columns, rows, rowKey, actions, emptyText }: Props<Row>) {
+export function DataTable<Row>({ columns, rows, rowKey, actions, emptyText, sort }: Props<Row>) {
   const [first, ...others] = columns;
   if (rows.length === 0) return <Typography sx={{ py: 2 }}>{emptyText}</Typography>;
 
@@ -35,9 +40,24 @@ export function DataTable<Row>({ columns, rows, rowKey, actions, emptyText }: Pr
     <Table size="small">
       <TableHead sx={{ display: { xs: 'none', md: 'table-header-group' } }}>
         <TableRow>
-          {columns.map(({ header }) => (
-            <TableCell key={header}>{header}</TableCell>
-          ))}
+          {columns.map(({ header, sortKey }) => {
+            if (!sort || !sortKey) return <TableCell key={header}>{header}</TableCell>;
+            const descending = sort.value === `-${sortKey}`;
+            const active = descending || sort.value === sortKey;
+            const direction = descending ? 'desc' : 'asc';
+            return (
+              <TableCell key={header} sortDirection={active && direction}>
+                <TableSortLabel
+                  component="a"
+                  href={sort.linkTo(sort.value === sortKey ? `-${sortKey}` : sortKey)}
+                  active={active}
+                  direction={direction}
+                >
+                  {header}
+                </TableSortLabel>
+              </TableCell>
+            );
+          })}
           {actions && <TableCell align="right">Aksi</TableCell>}
         </TableRow>
       </TableHead>

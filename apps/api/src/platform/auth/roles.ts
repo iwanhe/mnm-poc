@@ -47,7 +47,8 @@ const BUSINESS_ROLES = ROLE_CODES.filter((role) => !ROLES[role].exclusive);
 const PERMISSION_ROLES = {
   'user.read': ['SYSTEM_ADMIN', 'AUDITOR'],
   'user.manage': ['SYSTEM_ADMIN'],
-  'master-data.read': ROLE_CODES,
+  // Admin Sistem tidak punya BU, jadi tidak ada master yang bisa ia baca.
+  'master-data.read': ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN'),
   'master-data.manage': ['MASTER_DATA'],
   'item-request.create': BUSINESS_ROLES,
   'customer-request.create': ['SALES', 'MASTER_DATA'],
