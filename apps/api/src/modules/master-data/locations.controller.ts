@@ -6,6 +6,7 @@ import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService, type Tx } from '../../platform/db/db.service.js';
 import { CreateMaster, ListMaster, SetMasterActive, UpdateMaster } from './master-endpoints.js';
 import { MasterRecords, matching, pageOf, stillInUse } from './master-records.service.js';
+import { assertNoStock } from './stock-guard.js';
 import {
   CreateLocationDto,
   ListLocationsQuery,
@@ -78,6 +79,15 @@ export class LocationsController {
       if (!changes.binControl && (await tx.bin.count({ where: { locationId: id } }))) {
         throw stillInUse('Kontrol bin tidak bisa dimatikan karena lokasi ini sudah punya bin');
       }
+      const location = await tx.location.findUniqueOrThrow({ where: { id } });
+      if (location.type !== changes.type || location.binControl !== changes.binControl) {
+        // Keduanya menentukan aturan dan nilai stok yang ada di sini.
+        await assertNoStock(
+          tx,
+          { locationId: id },
+          'Tipe dan kontrol bin tidak bisa diubah karena lokasi ini masih berisi stok',
+        );
+      }
       await this.records.update(tx, ctx, 'location', id, { ...changes }, (data) =>
         tx.location.update({ where: { id }, data }),
       );
@@ -96,6 +106,8 @@ export class LocationsController {
         await this.records.requireActive(tx, 'warehouse', warehouseId);
       } else if (await tx.bin.count({ where: { locationId: id, active: true } })) {
         throw stillInUse('Lokasi ini masih punya bin yang aktif');
+      } else {
+        await assertNoStock(tx, { locationId: id }, 'Lokasi ini masih berisi stok');
       }
       await this.records.setActive(tx, ctx, 'location', id, active);
     });

@@ -66,6 +66,8 @@ const PERMISSION_ROLES = {
   // Role mana yang memutuskan dokumen tertentu ditentukan langkah approval-nya.
   'approval.decide': BUSINESS_ROLES,
   'stock.read': ROLE_CODES,
+  // Nilai dan harga rata-rata persediaan.
+  'stock-value.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'stock.post': ['WAREHOUSE'],
   'stock-transfer.create': ['WAREHOUSE', 'PPIC', 'PRODUCTION_OPERATOR'],
   'goods-request.create': ['DEPT_USER', 'DEPT_SUPERVISOR'],

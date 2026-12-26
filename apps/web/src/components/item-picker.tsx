@@ -13,12 +13,14 @@ interface Props {
   label: string;
   helperText: string | undefined;
   error: boolean;
+  /** Hanya item yang masuk stok. */
+  stockable?: boolean | undefined;
 }
 
 const label = (item: Item) => `${item.code} - ${item.name}`;
 
 /** Memilih satu item aktif. Pencarian dikerjakan API, karena itemnya bisa ribuan. */
-export function ItemPicker({ name, label: fieldLabel, helperText, error }: Props) {
+export function ItemPicker({ name, label: fieldLabel, helperText, error, stockable }: Props) {
   const [value, setValue] = useState<Item | null>(null);
   const [text, setText] = useState('');
   const [options, setOptions] = useState<Item[]>([]);
@@ -29,7 +31,9 @@ export function ItemPicker({ name, label: fieldLabel, helperText, error }: Props
     const timer = setTimeout(async () => {
       const found = await browserApi
         .GET('/api/v1/items', {
-          params: { query: { search, active: true, pageSize: 20 } },
+          params: {
+            query: { search, active: true, pageSize: 20, ...(stockable && { stockable }) },
+          },
           signal: controller.signal,
         })
         .catch(() => undefined);
@@ -39,7 +43,7 @@ export function ItemPicker({ name, label: fieldLabel, helperText, error }: Props
       clearTimeout(timer);
       controller.abort();
     };
-  }, [search]);
+  }, [search, stockable]);
 
   return (
     <>

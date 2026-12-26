@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CustomersModule } from './modules/customers/customers.module.js';
 import { FinanceModule } from './modules/finance/finance.module.js';
+import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { ItemsModule } from './modules/items/items.module.js';
 import { MasterDataModule } from './modules/master-data/master-data.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -29,6 +30,7 @@ import { NumberingModule } from './platform/numbering/numbering.module.js';
     ItemsModule,
     CustomersModule,
     FinanceModule,
+    InventoryModule,
     UsersModule,
   ],
 })

@@ -1336,6 +1336,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lot yang pernah disimpan di BU user */
+        get: operations["listLots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lots/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lot beserta riwayat status mutunya */
+        get: operations["getLot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lots/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ubah status mutu lot (REQ-5.9) */
+        post: operations["changeLotStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saldo per lokasi, bin, item, lot, dan pemilik; yang kosong tidak ditampilkan */
+        get: operations["listStockBalances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ledger stok dari yang terbaru */
+        get: operations["listStockTransactions"];
+        put?: never;
+        /** Barang masuk atau keluar lain-lain, dengan kode alasan (REQ-5.4) */
+        post: operations["createMiscTransaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-transactions/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Membalik transaksi lain-lain bertanggal hari ini. Dokumen lain dibalik dari modulnya */
+        post: operations["reverseMiscTransaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -1469,7 +1572,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock.post" | "stock-transfer.create" | "goods-request.create" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.create" | "goods-request.create" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -2303,7 +2406,7 @@ export interface components {
             lines: components["schemas"]["JournalLineDto"][];
         };
         /** @enum {string} */
-        PostingPurpose: "INVENTORY" | "RECEIPT" | "PROD_RECEIPT" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT";
+        PostingPurpose: "INVENTORY" | "RECEIPT" | "PROD_RECEIPT" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE";
         PostingRuleDto: {
             /** Format: uuid */
             id: string;
@@ -2338,6 +2441,152 @@ export interface components {
             version: number;
             /** Format: uuid */
             accountId: string;
+        };
+        /** @enum {string} */
+        LotQualityStatus: "QUARANTINE" | "PASS" | "HOLD" | "REWORK" | "REJECT";
+        StockItemDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** @description Kode satuan stok */
+            uom: string;
+        };
+        LotDto: {
+            /** Format: uuid */
+            id: string;
+            lotNo: string;
+            qualityStatus: components["schemas"]["LotQualityStatus"];
+            item: components["schemas"]["StockItemDto"];
+            /** @description Jumlah di semua lokasi yang boleh dibaca user */
+            qtyOnHand: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+        };
+        LotPageDto: {
+            items: components["schemas"]["LotDto"][];
+            total: number;
+        };
+        LotStatusChangeDto: {
+            oldStatus: components["schemas"]["LotQualityStatus"];
+            newStatus: components["schemas"]["LotQualityStatus"];
+            note: string | null;
+            changedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        LotDetailDto: {
+            /** Format: uuid */
+            id: string;
+            lotNo: string;
+            qualityStatus: components["schemas"]["LotQualityStatus"];
+            item: components["schemas"]["StockItemDto"];
+            /** @description Jumlah di semua lokasi yang boleh dibaca user */
+            qtyOnHand: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            history: components["schemas"]["LotStatusChangeDto"][];
+        };
+        ChangeLotStatusDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            status: components["schemas"]["LotQualityStatus"];
+            note: string | null;
+        };
+        StockBinDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+        };
+        StockLotDto: {
+            /** Format: uuid */
+            id: string;
+            lotNo: string;
+            qualityStatus: components["schemas"]["LotQualityStatus"];
+        };
+        StockBalanceDto: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItemDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            location: components["schemas"]["ReferenceDto"];
+            bin: components["schemas"]["StockBinDto"] | null;
+            lot: components["schemas"]["StockLotDto"] | null;
+            /** @description Null berarti perusahaan */
+            owner: components["schemas"]["ReferenceDto"] | null;
+            qtyOnHand: string;
+        };
+        StockBalancePageDto: {
+            items: components["schemas"]["StockBalanceDto"][];
+            total: number;
+        };
+        /** @enum {string} */
+        StockTxnType: "RECEIPT" | "PROD_RECEIPT" | "ISSUE" | "RETURN" | "MISC_IN" | "MISC_OUT" | "TRANSFER_OUT" | "TRANSFER_IN" | "CONV_OUT" | "CONV_IN" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "REVERSAL";
+        StockTransactionDto: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItemDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            location: components["schemas"]["ReferenceDto"];
+            bin: components["schemas"]["StockBinDto"] | null;
+            lot: components["schemas"]["StockLotDto"] | null;
+            /** @description Null berarti perusahaan */
+            owner: components["schemas"]["ReferenceDto"] | null;
+            txnNo: string;
+            txnType: components["schemas"]["StockTxnType"];
+            /** Format: date */
+            txnDate: string;
+            /** @description Positif masuk, negatif keluar */
+            qty: string;
+            /** @description Null bila user tidak boleh melihat */
+            value: string | null;
+            reasonCode: components["schemas"]["ReferenceDto"] | null;
+            reference: string | null;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description User ini bisa membaliknya */
+            reversible: boolean;
+        };
+        StockTransactionPageDto: {
+            items: components["schemas"]["StockTransactionDto"][];
+            total: number;
+        };
+        CreateMiscTransactionDto: {
+            /** @enum {string} */
+            txnType: "MISC_IN" | "MISC_OUT";
+            /** Format: date */
+            txnDate: string;
+            /** Format: uuid */
+            itemId: string;
+            /** @example 12.5 */
+            qty: string;
+            /** Format: uuid */
+            locationId: string;
+            /** Format: uuid */
+            binId: string | null;
+            /** Format: uuid */
+            lotId: string | null;
+            lotNo: string | null;
+            /** Format: uuid */
+            ownerCustomerId: string | null;
+            /** Format: uuid */
+            reasonCodeId: string;
+            /** @description Barang masuk bernilai. Kosong berarti memakai harga rata-rata saat ini */
+            unitCost: string | null;
+            /** Format: uuid */
+            departmentId: string | null;
+            reference: string | null;
+        };
+        CreatedTransactionDto: {
+            /** Format: uuid */
+            id: string;
+            txnNo: string;
+        };
+        ReverseTransactionDto: {
+            reason: string;
         };
         UserDto: {
             /** Format: uuid */
@@ -6834,6 +7083,349 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listLots: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["LotQualityStatus"];
+                /** @description Hanya item ini */
+                itemId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getLot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    changeLotStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeLotStatusDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listStockBalances: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                /** @description Hanya BU ini */
+                businessUnitId?: string;
+                /** @description Hanya lokasi ini */
+                locationId?: string;
+                /** @description Hanya item ini */
+                itemId?: string;
+                /** @description Milik customer, atau milik perusahaan */
+                customerOwned?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBalancePageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listStockTransactions: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                type?: components["schemas"]["StockTxnType"];
+                /** @description Hanya BU ini */
+                businessUnitId?: string;
+                /** @description Tanggal transaksi mulai */
+                from?: string;
+                /** @description Tanggal transaksi sampai */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransactionPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createMiscTransaction: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMiscTransactionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedTransactionDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    reverseMiscTransaction: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseTransactionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedTransactionDto"];
+                };
             };
             400: {
                 headers: {

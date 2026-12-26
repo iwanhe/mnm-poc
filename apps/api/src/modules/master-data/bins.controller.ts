@@ -17,6 +17,8 @@ import { MasterRecords, pageOf } from './master-records.service.js';
 import { BinPageDto, CreateBinDto, ListBinsQuery, SetActiveDto } from './organization.dto.js';
 
 /** Bin hanya punya kode, jadi tidak ada yang bisa diubah selain statusnya. */
+import { assertNoStock } from './stock-guard.js';
+
 @ApiTags('master-data')
 @Controller('bins')
 export class BinsController {
@@ -79,6 +81,7 @@ export class BinsController {
       const { locationId } = await tx.bin.findUniqueOrThrow({ where: { id } });
       await this.locationOf(tx, ctx, locationId);
       if (active) await this.records.requireActive(tx, 'location', locationId);
+      else await assertNoStock(tx, { binId: id }, 'Bin ini masih berisi stok');
       await this.records.setActive(tx, ctx, 'bin', id, active);
     });
   }

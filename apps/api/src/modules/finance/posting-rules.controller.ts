@@ -28,6 +28,7 @@ import {
   type PostingPurpose,
   UpdatePostingRuleDto,
 } from './finance.dto.js';
+import { PostingRules } from './posting-rules.service.js';
 
 const MANAGE = 'finance-setup.manage';
 const reference = { select: { id: true, code: true, name: true } } as const;
@@ -39,6 +40,7 @@ export class PostingRulesController {
   constructor(
     @Inject(DbService) private readonly db: DbService,
     @Inject(MasterRecords) private readonly records: MasterRecords,
+    @Inject(PostingRules) private readonly rules: PostingRules,
   ) {}
 
   @ListMaster('PostingRule', PostingRulePageDto, 'PostingRules', 'finance.read')
@@ -95,11 +97,13 @@ export class PostingRulesController {
       if (reasonCodeId) await this.records.requireActive(tx, 'reason_code', reasonCodeId);
       if (itemCategoryId) await this.records.requireActive(tx, 'item_category', itemCategoryId);
       if (businessUnitId) await this.records.requireActive(tx, 'business_unit', businessUnitId);
-      const [created] = await tx.postingRule.createManyAndReturn({
-        data: { ...data, organizationId: ctx.organizationId },
-        select: { id: true },
-        skipDuplicates: true,
-      });
+      const [created] = await this.rules.guardInventory(tx, () =>
+        tx.postingRule.createManyAndReturn({
+          data: { ...data, organizationId: ctx.organizationId },
+          select: { id: true },
+          skipDuplicates: true,
+        }),
+      );
       if (!created) {
         throw new ConflictException({
           code: 'POSTING_RULE_EXISTS',
@@ -119,8 +123,10 @@ export class PostingRulesController {
     return this.db.run(ctx, async (tx) => {
       await this.records.lock(tx, 'posting_rule', id, version);
       await this.records.requireActive(tx, 'account', accountId);
-      await this.records.update(tx, ctx, 'posting_rule', id, { accountId }, (data) =>
-        tx.postingRule.update({ where: { id }, data }),
+      await this.rules.guardInventory(tx, () =>
+        this.records.update(tx, ctx, 'posting_rule', id, { accountId }, (data) =>
+          tx.postingRule.update({ where: { id }, data }),
+        ),
       );
     });
   }
@@ -137,7 +143,9 @@ export class PostingRulesController {
         const { accountId } = await tx.postingRule.findUniqueOrThrow({ where: { id } });
         await this.records.requireActive(tx, 'account', accountId);
       }
-      await this.records.setActive(tx, ctx, 'posting_rule', id, active);
+      await this.rules.guardInventory(tx, () =>
+        this.records.setActive(tx, ctx, 'posting_rule', id, active),
+      );
     });
   }
 }

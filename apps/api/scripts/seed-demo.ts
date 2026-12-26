@@ -62,6 +62,7 @@ const ITEM_CATEGORIES = [
 const REASON_CODES = [
   ['BEG', 'Saldo awal', 'IN', false, false],
   ['TOLLIN', 'Material titipan customer', 'IN', true, true],
+  ['TOLLOUT', 'Material titipan dikembalikan', 'OUT', true, true],
   ['AVAL', 'Penerimaan aval', 'IN', true, false],
   ['SP2ND', 'Sparepart bekas diterima kembali', 'IN', true, false],
   ['SUSUT_OPS', 'Susut atau rusak sebelum produksi', 'OUT', false, false],
@@ -116,6 +117,7 @@ const POSTING_RULES = [
   ['MISC_OUT', null, null, '6-9000'],
   ['COUNT_ADJ_IN', null, null, '6-9000'],
   ['COUNT_ADJ_OUT', null, null, '6-9000'],
+  ['COST_VARIANCE', null, null, '6-9000'],
 ];
 
 if (process.env.NODE_ENV === 'production') {

@@ -12,6 +12,7 @@ export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
   MISC_OUT: 'barang keluar lain-lain',
   COUNT_ADJ_IN: 'selisih lebih opname',
   COUNT_ADJ_OUT: 'selisih kurang opname',
+  COST_VARIANCE: 'selisih harga persediaan',
 };
 
 export interface PostingKey {
@@ -23,6 +24,25 @@ export interface PostingKey {
 
 @Injectable()
 export class PostingRules {
+  /**
+   * Menjalankan perubahan aturan, dan membatalkannya bila stok yang sudah bernilai berpindah akun
+   * persediaan. Nilai lamanya akan tertinggal di akun sebelumnya.
+   */
+  async guardInventory<T>(tx: Tx, change: () => Promise<T>): Promise<T> {
+    const before = await inventoryAccounts(tx);
+    const result = await change();
+    const after = await inventoryAccounts(tx);
+    if (JSON.stringify(before) !== JSON.stringify(after)) {
+      throw new ConflictException({
+        code: 'INVENTORY_ACCOUNT_IN_USE',
+        message:
+          'Perubahan ini memindahkan akun persediaan untuk item yang masih punya nilai stok. ' +
+          'Batasi aturannya ke kategori atau BU yang belum punya stok.',
+      });
+    }
+    return result;
+  }
+
   /**
    * Akun untuk satu sisi jurnal. Aturan yang menyebut alasan menang atas yang menyebut kategori,
    * dan keduanya menang atas yang hanya menyebut BU. Tanpa aturan, transaksinya ditolak.
@@ -51,3 +71,19 @@ export class PostingRules {
     });
   }
 }
+
+/** Akun persediaan yang berlaku untuk setiap kategori dan BU yang punya nilai stok. */
+const inventoryAccounts = (tx: Tx) =>
+  tx.$queryRaw<{ category: string; unit: string; account: string | null }[]>`
+    select k.item_category_id as category, k.business_unit_id as unit,
+           (select r.account_id
+              from finance.posting_rule r
+             where r.active and r.purpose = 'INVENTORY' and r.reason_code_id is null
+               and (r.item_category_id is null or r.item_category_id = k.item_category_id)
+               and (r.business_unit_id is null or r.business_unit_id = k.business_unit_id)
+             order by r.item_category_id is null, r.business_unit_id is null
+             limit 1) as account
+      from (select distinct i.item_category_id, v.business_unit_id
+              from inventory.item_valuation v join mdm.item i on i.id = v.item_id
+             where v.total_value > 0) k
+     order by 1, 2`;

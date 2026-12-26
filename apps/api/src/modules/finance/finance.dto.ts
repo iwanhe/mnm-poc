@@ -103,6 +103,7 @@ export const POSTING_PURPOSES = [
   'MISC_OUT',
   'COUNT_ADJ_IN',
   'COUNT_ADJ_OUT',
+  'COST_VARIANCE',
 ] as const;
 export type PostingPurpose = (typeof POSTING_PURPOSES)[number];
 

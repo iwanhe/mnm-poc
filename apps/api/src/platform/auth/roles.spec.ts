@@ -36,6 +36,7 @@ describe('matriks hak akses', () => {
     ['REQ-3.4', 'customer-request.create', ['MASTER_DATA', 'SALES']],
     ['buku besar', 'finance.read', ['AUDITOR', 'DIRECTOR', 'FINANCE']],
     ['akun dan periode', 'finance-setup.manage', ['FINANCE']],
+    ['nilai stok', 'stock-value.read', ['AUDITOR', 'DIRECTOR', 'FINANCE']],
     ['REQ-3.5', 'stock.post', ['WAREHOUSE']],
     ['REQ-3.6', 'stock-transfer.create', ['PPIC', 'PRODUCTION_OPERATOR', 'WAREHOUSE']],
     ['REQ-3.7', 'goods-request.create', ['DEPT_SUPERVISOR', 'DEPT_USER']],
