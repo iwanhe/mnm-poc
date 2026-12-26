@@ -42,6 +42,11 @@ describe('matriks hak akses', () => {
     ['REQ-5.11', 'stock-transfer.receive', ['WAREHOUSE']],
     ['transfer', 'stock-transfer.read', everyoneExcept('SYSTEM_ADMIN')],
     ['REQ-3.7', 'goods-request.create', ['DEPT_SUPERVISOR', 'DEPT_USER']],
+    [
+      'permintaan barang',
+      'goods-request-all.read',
+      ['AUDITOR', 'DIRECTOR', 'FINANCE', 'WAREHOUSE'],
+    ],
     ['REQ-3.8 rencana', 'stock-count.plan', ['FINANCE']],
     ['REQ-3.8 snapshot', 'stock-count.snapshot', ['PPIC']],
     ['REQ-3.8 hitung', 'stock-count.enter', ['WAREHOUSE']],

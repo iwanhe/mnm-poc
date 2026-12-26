@@ -45,3 +45,15 @@ export function parseDecimal(text: string): string | null {
   if (!/^(\d+|\d{1,3}(\.\d{3})+)(,\d+)?$/.test(value)) return null;
   return value.replaceAll('.', '').replace(',', '.');
 }
+
+/** `a - b` untuk teks desimal dari API, tanpa pembulatan. Maksimal 8 desimal. */
+export function subtractDecimal(a: string, b: string): string {
+  const scaled = (value: string) => {
+    const [whole = '0', fraction = ''] = value.split('.');
+    return BigInt(whole + fraction.padEnd(8, '0'));
+  };
+  const result = scaled(a) - scaled(b);
+  const digits = String(result < 0n ? -result : result).padStart(9, '0');
+  const fraction = digits.slice(-8).replace(/0+$/, '');
+  return `${result < 0n ? '-' : ''}${digits.slice(0, -8)}${fraction && `.${fraction}`}`;
+}

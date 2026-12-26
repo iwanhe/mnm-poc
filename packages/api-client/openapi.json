@@ -1512,6 +1512,51 @@
         ]
       }
     },
+    "/api/v1/departments/mine": {
+      "get": {
+        "operationId": "listMyDepartments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyDepartmentDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Departemen tempat user ini boleh mengajukan permintaan",
+        "tags": [
+          "master-data"
+        ]
+      }
+    },
     "/api/v1/departments/{id}": {
       "put": {
         "operationId": "updateDepartment",
@@ -6752,6 +6797,1377 @@
         ]
       }
     },
+    "/api/v1/issue-requests": {
+      "get": {
+        "operationId": "listIssueRequests",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/IssueRequestStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueRequestPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Permintaan sendiri, departemennya, atau semua di BU sesuai role",
+        "tags": [
+          "issue-requests"
+        ]
+      },
+      "post": {
+        "operationId": "createIssueRequest",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIssueRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Simpan draft",
+        "tags": [
+          "issue-requests"
+        ]
+      }
+    },
+    "/api/v1/issue-requests/{id}": {
+      "get": {
+        "operationId": "getIssueRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueRequestDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Permintaan beserta baris, pengeluaran, dan riwayat approval",
+        "tags": [
+          "issue-requests"
+        ]
+      },
+      "put": {
+        "operationId": "updateIssueRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateIssueRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah draft atau yang ditolak; semua baris diganti",
+        "tags": [
+          "issue-requests"
+        ]
+      }
+    },
+    "/api/v1/issue-requests/{id}/submit": {
+      "post": {
+        "operationId": "submitIssueRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan ke supervisor departemen (REQ-5.14)",
+        "tags": [
+          "issue-requests"
+        ]
+      }
+    },
+    "/api/v1/issue-requests/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawIssueRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik kembali menjadi draft",
+        "tags": [
+          "issue-requests"
+        ]
+      }
+    },
+    "/api/v1/issue-requests/{id}/issue": {
+      "post": {
+        "operationId": "issueGoods",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueGoodsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Keluarkan barang, sebagian atau penuh (REQ-5.16)",
+        "tags": [
+          "issue-requests"
+        ]
+      }
+    },
+    "/api/v1/issue-requests/{id}/reverse-issue": {
+      "post": {
+        "operationId": "reverseIssue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReverseIssueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan pengeluaran, sebagian atau penuh",
+        "tags": [
+          "issue-requests"
+        ]
+      }
+    },
+    "/api/v1/issue-requests/{id}/return-old-part": {
+      "post": {
+        "operationId": "returnOldPart",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnOldPartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Terima sparepart bekas (REQ-5.19)",
+        "tags": [
+          "issue-requests"
+        ]
+      }
+    },
+    "/api/v1/issue-requests/{id}/close": {
+      "post": {
+        "operationId": "closeIssueRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tutup sisa yang tidak dipenuhi (REQ-5.18)",
+        "tags": [
+          "issue-requests"
+        ]
+      }
+    },
+    "/api/v1/tool-loans": {
+      "get": {
+        "operationId": "listToolLoans",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ToolLoanStatus"
+            }
+          },
+          {
+            "name": "overdue",
+            "required": false,
+            "in": "query",
+            "description": "Hanya yang terlambat kembali",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolLoanPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Peminjaman sendiri, departemennya, atau semua di BU sesuai role",
+        "tags": [
+          "tool-loans"
+        ]
+      },
+      "post": {
+        "operationId": "createToolLoan",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateToolLoanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Simpan draft",
+        "tags": [
+          "tool-loans"
+        ]
+      }
+    },
+    "/api/v1/tool-loans/{id}": {
+      "get": {
+        "operationId": "getToolLoan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolLoanDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Peminjaman beserta baris dan riwayat approval",
+        "tags": [
+          "tool-loans"
+        ]
+      },
+      "put": {
+        "operationId": "updateToolLoan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateToolLoanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah draft atau yang ditolak; semua baris diganti",
+        "tags": [
+          "tool-loans"
+        ]
+      }
+    },
+    "/api/v1/tool-loans/{id}/submit": {
+      "post": {
+        "operationId": "submitToolLoan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan ke supervisor departemen",
+        "tags": [
+          "tool-loans"
+        ]
+      }
+    },
+    "/api/v1/tool-loans/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawToolLoan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik kembali menjadi draft",
+        "tags": [
+          "tool-loans"
+        ]
+      }
+    },
+    "/api/v1/tool-loans/{id}/lend": {
+      "post": {
+        "operationId": "lendTools",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Serahkan tools ke peminjam (REQ-5.20)",
+        "tags": [
+          "tool-loans"
+        ]
+      }
+    },
+    "/api/v1/tool-loans/{id}/return": {
+      "post": {
+        "operationId": "returnTools",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnToolsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Terima kembali semua tools (REQ-5.21)",
+        "tags": [
+          "tool-loans"
+        ]
+      }
+    },
+    "/api/v1/tool-loans/{id}/cancel": {
+      "post": {
+        "operationId": "cancelToolLoan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan sebelum diserahkan",
+        "tags": [
+          "tool-loans"
+        ]
+      }
+    },
     "/api/v1/lots": {
       "get": {
         "operationId": "listLots",
@@ -8516,7 +9932,10 @@
           "stock-transfer.read",
           "stock-transfer.receive",
           "stock-transfer.create",
+          "goods-request.read",
+          "goods-request-all.read",
           "goods-request.create",
+          "goods-request.close",
           "stock-count.plan",
           "stock-count.snapshot",
           "stock-count.enter",
@@ -9068,6 +10487,33 @@
         "required": [
           "items",
           "total"
+        ]
+      },
+      "MyDepartmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "businessUnitId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null = semua BU"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "businessUnitId"
         ]
       },
       "CreateDepartmentDto": {
@@ -11818,14 +13264,88 @@
           "accountId"
         ]
       },
-      "LotQualityStatus": {
+      "IssueRequestStatus": {
         "type": "string",
         "enum": [
-          "QUARANTINE",
-          "PASS",
-          "HOLD",
-          "REWORK",
-          "REJECT"
+          "DRAFT",
+          "SUBMITTED",
+          "REJECTED",
+          "APPROVED",
+          "ISSUED",
+          "CLOSED"
+        ]
+      },
+      "IssueRequestRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IssueRequestStatus"
+              }
+            ]
+          },
+          "department": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "needDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "requestNo",
+          "status",
+          "department",
+          "warehouse",
+          "purpose",
+          "needDate",
+          "requestedBy",
+          "createdAt",
+          "version"
+        ]
+      },
+      "IssueRequestPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueRequestRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "StockItemDto": {
@@ -11851,6 +13371,835 @@
           "code",
           "name",
           "uom"
+        ]
+      },
+      "IssueRequestLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qtyRequested": {
+            "type": "string"
+          },
+          "qtyIssued": {
+            "type": "string"
+          },
+          "oldPartReturn": {
+            "type": "boolean",
+            "description": "Sparepart bekasnya wajib dikembalikan"
+          },
+          "qtyOldReturned": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "qtyRequested",
+          "qtyIssued",
+          "oldPartReturn",
+          "qtyOldReturned",
+          "notes"
+        ]
+      },
+      "IssueTransactionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "txnNo": {
+            "type": "string"
+          },
+          "txnDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qty": {
+            "type": "string",
+            "description": "Yang masih berlaku, setelah dikurangi yang dibatalkan"
+          }
+        },
+        "required": [
+          "id",
+          "txnNo",
+          "txnDate",
+          "item",
+          "qty"
+        ]
+      },
+      "IssueRequestDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IssueRequestStatus"
+              }
+            ]
+          },
+          "department": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "needDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueRequestLineDto"
+            }
+          },
+          "issues": {
+            "description": "Pengeluaran yang bisa dibatalkan",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueTransactionDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "update",
+                "submit",
+                "withdraw",
+                "issue",
+                "return-old-part",
+                "reverse-issue",
+                "close"
+              ]
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "requestNo",
+          "status",
+          "department",
+          "warehouse",
+          "purpose",
+          "needDate",
+          "requestedBy",
+          "createdAt",
+          "version",
+          "lines",
+          "issues",
+          "commands",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "IssueRequestLineInput": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qtyRequested": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "oldPartReturn": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "itemId",
+          "qtyRequested",
+          "oldPartReturn",
+          "notes"
+        ]
+      },
+      "CreateIssueRequestDto": {
+        "type": "object",
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "needDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueRequestLineInput"
+            }
+          }
+        },
+        "required": [
+          "departmentId",
+          "warehouseId",
+          "needDate",
+          "purpose",
+          "lines"
+        ]
+      },
+      "CreatedDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo"
+        ]
+      },
+      "UpdateIssueRequestDto": {
+        "type": "object",
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "needDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueRequestLineInput"
+            }
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "departmentId",
+          "warehouseId",
+          "needDate",
+          "purpose",
+          "lines",
+          "version"
+        ]
+      },
+      "IssueLineInput": {
+        "type": "object",
+        "properties": {
+          "lineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "balanceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          }
+        },
+        "required": [
+          "lineId",
+          "balanceId",
+          "qty"
+        ]
+      },
+      "IssueGoodsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "lines": {
+            "description": "Satu baris bisa dari beberapa lokasi",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueLineInput"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "lines"
+        ]
+      },
+      "ReverseIssueDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "transactionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "version",
+          "transactionId",
+          "qty",
+          "reason"
+        ]
+      },
+      "ReturnOldPartDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "lineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "binId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "lotNo": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "version",
+          "lineId",
+          "qty",
+          "locationId",
+          "binId",
+          "lotNo",
+          "reference"
+        ]
+      },
+      "ToolLoanStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SUBMITTED",
+          "REJECTED",
+          "APPROVED",
+          "BORROWED",
+          "RETURNED",
+          "CANCELLED"
+        ]
+      },
+      "ToolLoanRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "loanNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ToolLoanStatus"
+              }
+            ]
+          },
+          "department": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "fromLocation": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "borrowerName": {
+            "type": "string"
+          },
+          "plannedReturnDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "actualReturnDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Masih dipinjam dan lewat tanggal rencana kembali (REQ-5.22)"
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "loanNo",
+          "status",
+          "department",
+          "fromLocation",
+          "borrowerName",
+          "plannedReturnDate",
+          "actualReturnDate",
+          "overdue",
+          "requestedBy",
+          "version"
+        ]
+      },
+      "ToolLoanPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolLoanRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "StockBinDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code"
+        ]
+      },
+      "LotQualityStatus": {
+        "type": "string",
+        "enum": [
+          "QUARANTINE",
+          "PASS",
+          "HOLD",
+          "REWORK",
+          "REJECT"
+        ]
+      },
+      "StockLotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lotNo": {
+            "type": "string"
+          },
+          "qualityStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LotQualityStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "lotNo",
+          "qualityStatus"
+        ]
+      },
+      "StockBalanceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "location": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "bin": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockBinDto"
+              }
+            ]
+          },
+          "lot": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockLotDto"
+              }
+            ]
+          },
+          "owner": {
+            "nullable": true,
+            "description": "Null berarti perusahaan",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "qtyOnHand": {
+            "type": "string"
+          },
+          "qtyAvailable": {
+            "type": "string",
+            "description": "Dikurangi yang dipesan; nol bila lotnya belum lolos QC"
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "businessUnit",
+          "location",
+          "bin",
+          "lot",
+          "owner",
+          "qtyOnHand",
+          "qtyAvailable"
+        ]
+      },
+      "ToolLoanLineDto": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "$ref": "#/components/schemas/StockBalanceDto"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "conditionNote": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "balance",
+          "qty",
+          "conditionNote"
+        ]
+      },
+      "ToolLoanDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "loanNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ToolLoanStatus"
+              }
+            ]
+          },
+          "department": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "fromLocation": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "borrowerName": {
+            "type": "string"
+          },
+          "plannedReturnDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "actualReturnDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Masih dipinjam dan lewat tanggal rencana kembali (REQ-5.22)"
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          },
+          "returnNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolLoanLineDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "update",
+                "submit",
+                "withdraw",
+                "lend",
+                "return",
+                "cancel"
+              ]
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "loanNo",
+          "status",
+          "department",
+          "fromLocation",
+          "borrowerName",
+          "plannedReturnDate",
+          "actualReturnDate",
+          "overdue",
+          "requestedBy",
+          "version",
+          "returnNote",
+          "lines",
+          "commands",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "ToolLoanLineInput": {
+        "type": "object",
+        "properties": {
+          "balanceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "conditionNote": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "balanceId",
+          "qty",
+          "conditionNote"
+        ]
+      },
+      "CreateToolLoanDto": {
+        "type": "object",
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "borrowerName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "plannedReturnDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolLoanLineInput"
+            }
+          }
+        },
+        "required": [
+          "departmentId",
+          "borrowerName",
+          "plannedReturnDate",
+          "lines"
+        ]
+      },
+      "UpdateToolLoanDto": {
+        "type": "object",
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "borrowerName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "plannedReturnDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolLoanLineInput"
+            }
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "departmentId",
+          "borrowerName",
+          "plannedReturnDate",
+          "lines",
+          "version"
+        ]
+      },
+      "ReturnToolsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "version",
+          "note"
         ]
       },
       "LotDto": {
@@ -12023,110 +14372,6 @@
           "version",
           "status",
           "note"
-        ]
-      },
-      "StockBinDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "code"
-        ]
-      },
-      "StockLotDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "lotNo": {
-            "type": "string"
-          },
-          "qualityStatus": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LotQualityStatus"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "lotNo",
-          "qualityStatus"
-        ]
-      },
-      "StockBalanceDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "item": {
-            "$ref": "#/components/schemas/StockItemDto"
-          },
-          "businessUnit": {
-            "$ref": "#/components/schemas/ReferenceDto"
-          },
-          "location": {
-            "$ref": "#/components/schemas/ReferenceDto"
-          },
-          "bin": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StockBinDto"
-              }
-            ]
-          },
-          "lot": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StockLotDto"
-              }
-            ]
-          },
-          "owner": {
-            "nullable": true,
-            "description": "Null berarti perusahaan",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ReferenceDto"
-              }
-            ]
-          },
-          "qtyOnHand": {
-            "type": "string"
-          },
-          "qtyAvailable": {
-            "type": "string",
-            "description": "Dikurangi yang dipesan; nol bila lotnya belum lolos QC"
-          }
-        },
-        "required": [
-          "id",
-          "item",
-          "businessUnit",
-          "location",
-          "bin",
-          "lot",
-          "owner",
-          "qtyOnHand",
-          "qtyAvailable"
         ]
       },
       "StockBalancePageDto": {
@@ -12739,22 +14984,6 @@
           "lines"
         ]
       },
-      "CreatedDocumentDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "docNo": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "docNo"
-        ]
-      },
       "UpdateTransferDto": {
         "type": "object",
         "properties": {
@@ -12834,6 +15063,12 @@
             "items": {
               "$ref": "#/components/schemas/BusinessUnitDto"
             }
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDto"
+            }
           }
         },
         "required": [
@@ -12843,7 +15078,8 @@
           "active",
           "version",
           "roles",
-          "businessUnits"
+          "businessUnits",
+          "departments"
         ]
       },
       "UserPageDto": {
@@ -12897,6 +15133,33 @@
           "exclusive"
         ]
       },
+      "DepartmentOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "businessUnitId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null = semua BU"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "businessUnitId"
+        ]
+      },
       "UserFormOptionsDto": {
         "type": "object",
         "properties": {
@@ -12911,11 +15174,18 @@
             "items": {
               "$ref": "#/components/schemas/BusinessUnitDto"
             }
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepartmentOptionDto"
+            }
           }
         },
         "required": [
           "roles",
-          "businessUnits"
+          "businessUnits",
+          "departments"
         ]
       },
       "CreateUserDto": {
@@ -12932,6 +15202,14 @@
             }
           },
           "businessUnitIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "departmentIds": {
+            "description": "Tempat user mengajukan permintaan; untuk supervisor, departemen yang ia setujui",
             "type": "array",
             "items": {
               "type": "string",
@@ -12976,6 +15254,14 @@
             }
           },
           "businessUnitIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "departmentIds": {
+            "description": "Tempat user mengajukan permintaan; untuk supervisor, departemen yang ia setujui",
             "type": "array",
             "items": {
               "type": "string",

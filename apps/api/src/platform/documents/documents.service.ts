@@ -11,6 +11,8 @@ const TABLES = {
   item_request: 'mdm.item_request',
   customer_request: 'mdm.customer_request',
   stock_transfer: 'inventory.stock_transfer',
+  issue_request: 'inventory.issue_request',
+  tool_loan: 'inventory.tool_loan',
   item_lot: 'inventory.item_lot',
 } as const;
 

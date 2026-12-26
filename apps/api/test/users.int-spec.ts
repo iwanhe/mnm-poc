@@ -81,6 +81,8 @@ describe('matriks role x endpoint', () => {
   const READERS = ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN');
   const FINANCE_READERS: RoleCode[] = ['FINANCE', 'DIRECTOR', 'AUDITOR'];
   const TRANSFER_MAKERS: RoleCode[] = ['WAREHOUSE', 'PPIC', 'PRODUCTION_OPERATOR'];
+  const GOODS_READERS_ACTIVE: RoleCode[] = ['DEPT_USER', 'DEPT_SUPERVISOR', 'WAREHOUSE'];
+  const GOODS_READERS: RoleCode[] = [...GOODS_READERS_ACTIVE, 'FINANCE', 'DIRECTOR', 'AUDITOR'];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
     'get /api/v1/approvals/delegations/candidates': BUSINESS_ROLES,
@@ -192,6 +194,26 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/stock-transfers/{id}/post': TRANSFER_MAKERS,
     'post /api/v1/stock-transfers/{id}/receive': ['WAREHOUSE'],
     'post /api/v1/stock-transfers/{id}/reserve': TRANSFER_MAKERS,
+    'get /api/v1/departments/mine': READERS,
+    'get /api/v1/issue-requests': GOODS_READERS,
+    'post /api/v1/issue-requests': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'get /api/v1/issue-requests/{id}': GOODS_READERS,
+    'put /api/v1/issue-requests/{id}': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'post /api/v1/issue-requests/{id}/close': GOODS_READERS_ACTIVE,
+    'post /api/v1/issue-requests/{id}/issue': ['WAREHOUSE'],
+    'post /api/v1/issue-requests/{id}/return-old-part': ['WAREHOUSE'],
+    'post /api/v1/issue-requests/{id}/reverse-issue': ['WAREHOUSE'],
+    'post /api/v1/issue-requests/{id}/submit': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'post /api/v1/issue-requests/{id}/withdraw': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'get /api/v1/tool-loans': GOODS_READERS,
+    'post /api/v1/tool-loans': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'get /api/v1/tool-loans/{id}': GOODS_READERS,
+    'put /api/v1/tool-loans/{id}': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'post /api/v1/tool-loans/{id}/cancel': GOODS_READERS_ACTIVE,
+    'post /api/v1/tool-loans/{id}/lend': ['WAREHOUSE'],
+    'post /api/v1/tool-loans/{id}/return': ['WAREHOUSE'],
+    'post /api/v1/tool-loans/{id}/submit': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+    'post /api/v1/tool-loans/{id}/withdraw': ['DEPT_USER', 'DEPT_SUPERVISOR'],
     'get /api/v1/users': ['SYSTEM_ADMIN', 'AUDITOR'],
     'post /api/v1/users': ['SYSTEM_ADMIN'],
     'get /api/v1/users/form-options': ['SYSTEM_ADMIN'],
@@ -430,5 +452,47 @@ describe('kelola user', () => {
     expect(body.items.map((user: { username: string }) => user.username)).toEqual(['cici', 'root']);
     await call(root.cookie, 'get', 'users?pageSize=1000').expect(400);
     await call(root.cookie, 'get', 'users?page=0').expect(400);
+  });
+});
+
+describe('departemen user', () => {
+  const department = async (code: string, unit: string | null) =>
+    (
+      await admin.query<{ id: string }>(
+        `insert into mdm.department (organization_id, code, name, business_unit_id)
+         values ($1, $2, $2, $3) on conflict (organization_id, code) do update set name = $2
+         returning id`,
+        [organizationId, code, unit],
+      )
+    ).rows[0]!.id;
+  const save = (username: string, roles: RoleCode[], departmentIds: string[]) =>
+    call(root.cookie, 'post', 'users', {
+      username,
+      displayName: username,
+      roles,
+      businessUnitIds: [bu.PRT],
+      departmentIds,
+    });
+
+  it('harus di BU user, dan satu departemen hanya punya satu supervisor aktif', async () => {
+    const [prod, shared, lem] = [
+      await department('PROD', bu.PRT),
+      await department('UMUM', null),
+      await department('LEMPROD', bu.LEM),
+    ];
+    expect((await save('dewi', ['DEPT_USER'], [lem])).body.code).toBe('DEPARTMENT_INVALID');
+    expect((await save('dewi', ['DEPT_USER'], [prod, shared])).status).toBe(201);
+    expect((await listed('dewi')).departments).toMatchObject([{ code: 'PROD' }, { code: 'UMUM' }]);
+
+    const results = await Promise.all(
+      ['spv1', 'spv2'].map((name) => save(name, ['DEPT_SUPERVISOR'], [prod])),
+    );
+    expect(results.map(({ status }) => status).sort()).toEqual([201, 409]);
+    const [first] = (await call(root.cookie, 'get', 'users?search=spv')).body.items;
+    const toggle = (user: { id: string }, action: string, version: number) =>
+      call(root.cookie, 'post', `users/${user.id}/${action}`, { version });
+    await toggle(first, 'deactivate', 1).expect(204);
+    await save('spv3', ['DEPT_SUPERVISOR'], [prod]).expect(201);
+    expect((await toggle(first, 'activate', 2)).body.code).toBe('SUPERVISOR_EXISTS');
   });
 });

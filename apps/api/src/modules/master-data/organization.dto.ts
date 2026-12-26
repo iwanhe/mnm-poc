@@ -49,6 +49,11 @@ export class ReferenceDto {
   name!: string;
 }
 
+export class MyDepartmentDto extends ReferenceDto {
+  @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Null = semua BU' })
+  businessUnitId!: string | null;
+}
+
 export class BusinessUnitDto extends ReferenceDto {}
 
 export class MasterDto extends ReferenceDto {

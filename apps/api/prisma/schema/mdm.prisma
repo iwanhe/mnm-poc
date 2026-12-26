@@ -9,9 +9,12 @@ model Department {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  businessUnit BusinessUnit? @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "department_business_unit_fk")
-  journalLines JournalLine[]
-  stockLedgers StockLedger[]
+  businessUnit  BusinessUnit?    @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "department_business_unit_fk")
+  journalLines  JournalLine[]
+  stockLedgers  StockLedger[]
+  users         UserDepartment[]
+  issueRequests IssueRequest[]
+  toolLoans     ToolLoan[]
 
   @@unique([organizationId, code], map: "department_code_uk")
   @@unique([organizationId, id], map: "department_organization_id_uk")
@@ -32,9 +35,10 @@ model Warehouse {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  businessUnit BusinessUnit  @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "warehouse_business_unit_fk")
-  locations    Location[]
-  stockLedgers StockLedger[]
+  businessUnit  BusinessUnit   @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "warehouse_business_unit_fk")
+  locations     Location[]
+  stockLedgers  StockLedger[]
+  issueRequests IssueRequest[]
 
   @@unique([organizationId, code], map: "warehouse_code_uk")
   @@unique([organizationId, id], map: "warehouse_organization_id_uk")
@@ -63,6 +67,7 @@ model Location {
   stockLedgers               StockLedger[]
   stockTransferFromLocations StockTransfer[] @relation("stockTransferFromLocation")
   stockTransferToLocations   StockTransfer[] @relation("stockTransferToLocation")
+  toolLoans                  ToolLoan[]
 
   @@unique([organizationId, code], map: "location_code_uk")
   @@unique([organizationId, id], map: "location_organization_id_uk")
@@ -295,14 +300,15 @@ model Item {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  itemCategory   ItemCategory    @relation(fields: [organizationId, itemCategoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_item_category_fk")
-  uom            Uom             @relation(fields: [organizationId, uomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_uom_fk")
-  request        ItemRequest?
-  conversions    UomConversion[]
-  itemLots       ItemLot[]
-  stockBalances  StockBalance[]
-  itemValuations ItemValuation[]
-  stockLedgers   StockLedger[]
+  itemCategory      ItemCategory       @relation(fields: [organizationId, itemCategoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_item_category_fk")
+  uom               Uom                @relation(fields: [organizationId, uomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_uom_fk")
+  request           ItemRequest?
+  conversions       UomConversion[]
+  itemLots          ItemLot[]
+  stockBalances     StockBalance[]
+  itemValuations    ItemValuation[]
+  stockLedgers      StockLedger[]
+  issueRequestLines IssueRequestLine[]
 
   @@unique([organizationId, code], map: "item_code_uk")
   @@unique([organizationId, id], map: "item_organization_id_uk")

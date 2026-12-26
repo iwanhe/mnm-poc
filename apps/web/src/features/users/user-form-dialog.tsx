@@ -26,6 +26,7 @@ export function UserFormDialog({ options, user, onClose, onSaved }: Props) {
   const [access, setAccess] = useState<Access>({
     roles: user?.roles.map((role) => role.code) ?? [],
     businessUnitIds: user?.businessUnits.map((unit) => unit.id) ?? [],
+    departmentIds: user?.departments.map((department) => department.id) ?? [],
   });
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);

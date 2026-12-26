@@ -11,6 +11,7 @@ import type { FormOptions, RoleCode } from './types';
 export interface Access {
   roles: RoleCode[];
   businessUnitIds: string[];
+  departmentIds: string[];
 }
 
 interface Props {
@@ -31,10 +32,26 @@ export function AccessFields({ options, value, onChange }: Props) {
     const role = options.roles.find((option) => option.code === code);
     // Role eksklusif menggantikan pilihan lain, dan tidak memakai penugasan BU.
     if (role?.exclusive && !value.roles.includes(code)) {
-      onChange({ roles: [code], businessUnitIds: [] });
+      onChange({ roles: [code], businessUnitIds: [], departmentIds: [] });
     } else {
       onChange({ ...value, roles: toggle(value.roles, code) });
     }
+  }
+
+  const inUnits = (units: string[]) =>
+    options.departments.filter(
+      ({ businessUnitId }) => !businessUnitId || units.includes(businessUnitId),
+    );
+
+  /** Departemen di BU yang dilepas ikut dilepas. */
+  function toggleUnit(id: string) {
+    const businessUnitIds = toggle(value.businessUnitIds, id);
+    const allowed = inUnits(businessUnitIds).map((department) => department.id);
+    onChange({
+      ...value,
+      businessUnitIds,
+      departmentIds: value.departmentIds.filter((department) => allowed.includes(department)),
+    });
   }
 
   return (
@@ -74,12 +91,7 @@ export function AccessFields({ options, value, onChange }: Props) {
                   <Checkbox
                     size="small"
                     checked={value.businessUnitIds.includes(unit.id)}
-                    onChange={() =>
-                      onChange({
-                        ...value,
-                        businessUnitIds: toggle(value.businessUnitIds, unit.id),
-                      })
-                    }
+                    onChange={() => toggleUnit(unit.id)}
                   />
                 }
               />
@@ -90,6 +102,36 @@ export function AccessFields({ options, value, onChange }: Props) {
               Direktur membaca semua BU. Pilih BU tempat ia boleh memberi approval.
             </FormHelperText>
           )}
+        </FormControl>
+      )}
+
+      {!exclusive && value.businessUnitIds.length > 0 && (
+        <FormControl component="fieldset">
+          <FormLabel component="legend">Departemen</FormLabel>
+          <FormGroup sx={{ display: 'grid', gridTemplateColumns: { sm: '1fr 1fr' } }}>
+            {inUnits(value.businessUnitIds).map((department) => (
+              <FormControlLabel
+                key={department.id}
+                label={department.name}
+                control={
+                  <Checkbox
+                    size="small"
+                    checked={value.departmentIds.includes(department.id)}
+                    onChange={() =>
+                      onChange({
+                        ...value,
+                        departmentIds: toggle(value.departmentIds, department.id),
+                      })
+                    }
+                  />
+                }
+              />
+            ))}
+          </FormGroup>
+          <FormHelperText sx={{ mx: 0 }}>
+            Tempat user mengajukan permintaan. Untuk supervisor: departemen yang ia setujui, satu
+            supervisor per departemen.
+          </FormHelperText>
         </FormControl>
       )}
     </>

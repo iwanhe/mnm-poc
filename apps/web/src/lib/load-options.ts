@@ -1,4 +1,5 @@
 import 'server-only';
+import type { components } from '@mbms/api-client';
 import { optionOf } from '@/features/master-data/types';
 import type { serverApi } from './server-api';
 
@@ -40,9 +41,16 @@ export const loadOptions = {
   /**
    * Lokasi, atau bin bila lokasinya memakai bin. Nilainya `lokasi/bin`; baca dengan `placeOf`.
    */
-  places: async (api: Api) => {
+  places: async (
+    api: Api,
+    filter: { warehouseId?: string; type?: components['schemas']['LocationType'] } = {},
+  ) => {
     const [locations, bins] = await Promise.all([
-      loadAll((page) => api.GET('/api/v1/locations', firstHundred(page))),
+      loadAll((page) =>
+        api.GET('/api/v1/locations', {
+          params: { query: { active: true, page, pageSize: 100, ...filter } },
+        }),
+      ),
       loadAll((page) => api.GET('/api/v1/bins', firstHundred(page))),
     ]);
     return locations.flatMap(({ id, code, name, binControl }) =>
@@ -52,6 +60,16 @@ export const loadOptions = {
             .map((bin) => ({ value: `${id}/${bin.id}`, label: `${code} / ${bin.code} - ${name}` }))
         : [{ value: `${id}/`, label: `${code} - ${name}` }],
     );
+  },
+
+  warehouses: async (api: Api) =>
+    (await loadAll((page) => api.GET('/api/v1/warehouses', firstHundred(page)))).map(optionOf),
+
+  /** Departemen tempat user ini boleh mengajukan. */
+  myDepartments: async (api: Api) => {
+    const { data } = await api.GET('/api/v1/departments/mine');
+    if (!data) throw new Error('Gagal memuat departemen');
+    return data.map(optionOf);
   },
 
   /** BU yang boleh dibaca user. */

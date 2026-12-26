@@ -5,6 +5,8 @@ import Typography from '@mui/material/Typography';
 const PATHS: Record<string, string> = {
   IR: '/request-item',
   CR: '/request-customer',
+  IQ: '/permintaan-barang',
+  TL: '/pinjam-tools',
 };
 
 export function DocumentLink(props: { docType: string; docId: string; docNo: string }) {

@@ -72,7 +72,19 @@ const PERMISSION_ROLES = {
   'stock-transfer.read': ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN'),
   'stock-transfer.receive': ['WAREHOUSE'],
   'stock-transfer.create': ['WAREHOUSE', 'PPIC', 'PRODUCTION_OPERATOR'],
+  // Milik sendiri dan departemennya; melihat semuanya butuh `goods-request-all.read`.
+  'goods-request.read': [
+    'DEPT_USER',
+    'DEPT_SUPERVISOR',
+    'WAREHOUSE',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ],
+  'goods-request-all.read': ['WAREHOUSE', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'goods-request.create': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+  // Menutup permintaan yang tidak dipenuhi penuh (REQ-5.18).
+  'goods-request.close': ['DEPT_USER', 'DEPT_SUPERVISOR', 'WAREHOUSE'],
   'stock-count.plan': ['FINANCE'],
   'stock-count.snapshot': ['PPIC'],
   'stock-count.enter': ['WAREHOUSE'],

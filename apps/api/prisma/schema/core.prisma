@@ -84,6 +84,9 @@ model AppUser {
   lotStatusChanges    LotStatusChange[]
   stockTransactions   StockLedger[]
   stockTransfers      StockTransfer[]
+  departments         UserDepartment[]
+  issueRequests       IssueRequest[]
+  toolLoans           ToolLoan[]
 
   @@unique([organizationId, username], map: "app_user_username_uk")
   @@unique([organizationId, id], map: "app_user_organization_id_uk")
@@ -146,5 +149,21 @@ model DocSequence {
 
   @@id([organizationId, buCode, docType, period])
   @@map("doc_sequence")
+  @@schema("core")
+}
+
+model UserDepartment {
+  id             String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  userId         String @map("user_id") @db.Uuid
+  departmentId   String @map("department_id") @db.Uuid
+
+  user       AppUser    @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "user_department_user_fk")
+  department Department @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "user_department_department_fk")
+
+  @@unique([organizationId, userId, departmentId], map: "user_department_key_uk")
+  @@unique([organizationId, id], map: "user_department_organization_id_uk")
+  @@index([organizationId, departmentId], map: "user_department_department_ix")
+  @@map("user_department")
   @@schema("core")
 }

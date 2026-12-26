@@ -1,9 +1,9 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
 import type { Metadata } from 'next';
 import { AccessDenied } from '@/components/access-denied';
 import { DataTable } from '@/components/data-table';
+import { DocumentActions } from '@/components/document-actions';
 import { DocumentChip } from '@/components/document-chip';
 import { FactList } from '@/components/fact-list';
 import { PageHeader } from '@/components/page-header';
@@ -30,14 +30,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <PageHeader
         title={transfer.transferNo}
         action={
-          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+          <DocumentActions>
             {transfer.commands.includes('update') && (
               <Button variant="outlined" href={`/stok/transfer/${id}/ubah`}>
                 Ubah
               </Button>
             )}
             <TransferActions transfer={transfer} />
-          </Stack>
+          </DocumentActions>
         }
       />
       <FactList

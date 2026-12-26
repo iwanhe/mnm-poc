@@ -13,6 +13,7 @@ import { UomsController } from './uoms.controller.js';
 import { VendorsController } from './vendors.controller.js';
 import { WarehousesController } from './warehouses.controller.js';
 import { UomConverter } from './uom-converter.service.js';
+import { DepartmentAccess } from './department-access.service.js';
 import { MasterRecords } from './master-records.service.js';
 
 @Module({
@@ -31,7 +32,7 @@ import { MasterRecords } from './master-records.service.js';
     VendorsController,
     WarehousesController,
   ],
-  providers: [MasterRecords, UomConverter],
-  exports: [MasterRecords, UomConverter],
+  providers: [DepartmentAccess, MasterRecords, UomConverter],
+  exports: [DepartmentAccess, MasterRecords, UomConverter],
 })
 export class MasterDataModule {}

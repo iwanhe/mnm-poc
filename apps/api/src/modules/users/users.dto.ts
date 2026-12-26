@@ -1,10 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { ArrayUnique, IsArray, IsIn, IsInt, IsUUID, Matches } from 'class-validator';
 import { RoleDto } from '../../platform/auth/auth.dto.js';
 import { ROLE_CODES, type RoleCode } from '../../platform/auth/roles.js';
 import { TextField } from '../../platform/http/fields.js';
-import { BusinessUnitDto } from '../master-data/organization.dto.js';
+import { BusinessUnitDto, ReferenceDto } from '../master-data/organization.dto.js';
 
 class UserAccessDto {
   @TextField()
@@ -21,6 +21,16 @@ class UserAccessDto {
   @ArrayUnique()
   @IsUUID(undefined, { each: true })
   businessUnitIds!: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    description: 'Tempat user mengajukan permintaan; untuk supervisor, departemen yang ia setujui',
+  })
+  @IsArray()
+  @ArrayUnique()
+  @IsUUID(undefined, { each: true })
+  departmentIds: string[] = [];
 }
 
 export class CreateUserDto extends UserAccessDto {
@@ -57,6 +67,9 @@ export class UserDto {
 
   @ApiProperty({ type: [BusinessUnitDto] })
   businessUnits!: BusinessUnitDto[];
+
+  @ApiProperty({ type: [ReferenceDto] })
+  departments!: ReferenceDto[];
 }
 
 export class UserPageDto {
@@ -75,12 +88,20 @@ export class RoleOptionDto extends RoleDto {
   exclusive!: boolean;
 }
 
+export class DepartmentOptionDto extends ReferenceDto {
+  @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Null = semua BU' })
+  businessUnitId!: string | null;
+}
+
 export class UserFormOptionsDto {
   @ApiProperty({ type: [RoleOptionDto] })
   roles!: RoleOptionDto[];
 
   @ApiProperty({ type: [BusinessUnitDto] })
   businessUnits!: BusinessUnitDto[];
+
+  @ApiProperty({ type: [DepartmentOptionDto] })
+  departments!: DepartmentOptionDto[];
 }
 
 export class TemporaryPasswordDto {

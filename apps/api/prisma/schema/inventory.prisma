@@ -59,6 +59,7 @@ model StockBalance {
   ownerCustomer      Customer?           @relation(fields: [organizationId, ownerCustomerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_owner_customer_fk")
   stockTransferLines StockTransferLine[]
   stockReservations  StockReservation[]
+  toolLoanLines      ToolLoanLine[]
 
   @@unique([organizationId, itemId, locationId, binId, lotId, ownerCustomerId], map: "stock_balance_key_uk")
   @@unique([organizationId, id], map: "stock_balance_organization_id_uk")
@@ -223,5 +224,106 @@ model StockReservation {
   @@index([organizationId, balanceId], map: "stock_reservation_balance_ix")
   @@index([organizationId, sourceType, sourceId], map: "stock_reservation_source_ix")
   @@map("stock_reservation")
+  @@schema("inventory")
+}
+
+model IssueRequest {
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  requestNo      String    @map("request_no")
+  status         String    @default("DRAFT")
+  departmentId   String    @map("department_id") @db.Uuid
+  warehouseId    String    @map("warehouse_id") @db.Uuid
+  needDate       DateTime? @map("need_date") @db.Date
+  purpose        String
+  requestedBy    String    @map("requested_by") @db.Uuid
+  version        Int       @default(1)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  department Department         @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "issue_request_department_fk")
+  warehouse  Warehouse          @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "issue_request_warehouse_fk")
+  requester  AppUser            @relation(fields: [organizationId, requestedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "issue_request_requested_by_fk")
+  lines      IssueRequestLine[]
+
+  @@unique([organizationId, requestNo], map: "issue_request_request_no_uk")
+  @@unique([organizationId, id], map: "issue_request_organization_id_uk")
+  @@index([organizationId, departmentId], map: "issue_request_department_ix")
+  @@index([organizationId, warehouseId], map: "issue_request_warehouse_ix")
+  @@index([organizationId, requestedBy], map: "issue_request_requested_by_ix")
+  @@map("issue_request")
+  @@schema("inventory")
+}
+
+model IssueRequestLine {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  requestId      String  @map("request_id") @db.Uuid
+  lineNo         Int     @map("line_no")
+  itemId         String  @map("item_id") @db.Uuid
+  qtyRequested   Decimal @map("qty_requested") @db.Decimal(18, 6)
+  qtyIssued      Decimal @default(0) @map("qty_issued") @db.Decimal(18, 6)
+  oldPartReturn  Boolean @default(false) @map("old_part_return")
+  qtyOldReturned Decimal @default(0) @map("qty_old_returned") @db.Decimal(18, 6)
+  notes          String?
+
+  request IssueRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "issue_request_line_request_fk")
+  item    Item         @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "issue_request_line_item_fk")
+
+  @@unique([organizationId, requestId, lineNo], map: "issue_request_line_line_no_uk")
+  @@unique([organizationId, requestId, itemId], map: "issue_request_line_item_uk")
+  @@unique([organizationId, id], map: "issue_request_line_organization_id_uk")
+  @@index([organizationId, itemId], map: "issue_request_line_item_ix")
+  @@map("issue_request_line")
+  @@schema("inventory")
+}
+
+model ToolLoan {
+  id                String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  loanNo            String    @map("loan_no")
+  status            String    @default("DRAFT")
+  departmentId      String    @map("department_id") @db.Uuid
+  fromLocationId    String    @map("from_location_id") @db.Uuid
+  borrowerName      String    @map("borrower_name")
+  plannedReturnDate DateTime  @map("planned_return_date") @db.Date
+  actualReturnDate  DateTime? @map("actual_return_date") @db.Date
+  returnNote        String?   @map("return_note")
+  requestedBy       String    @map("requested_by") @db.Uuid
+  version           Int       @default(1)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  department   Department     @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "tool_loan_department_fk")
+  fromLocation Location       @relation(fields: [organizationId, fromLocationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "tool_loan_from_location_fk")
+  requester    AppUser        @relation(fields: [organizationId, requestedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "tool_loan_requested_by_fk")
+  lines        ToolLoanLine[]
+
+  @@unique([organizationId, loanNo], map: "tool_loan_loan_no_uk")
+  @@unique([organizationId, id], map: "tool_loan_organization_id_uk")
+  @@index([organizationId, departmentId], map: "tool_loan_department_ix")
+  @@index([organizationId, fromLocationId], map: "tool_loan_from_location_ix")
+  @@index([organizationId, requestedBy], map: "tool_loan_requested_by_ix")
+  @@map("tool_loan")
+  @@schema("inventory")
+}
+
+model ToolLoanLine {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  loanId         String  @map("loan_id") @db.Uuid
+  lineNo         Int     @map("line_no")
+  balanceId      String  @map("balance_id") @db.Uuid
+  qty            Decimal @db.Decimal(18, 6)
+  conditionNote  String? @map("condition_note")
+
+  loan    ToolLoan     @relation(fields: [organizationId, loanId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "tool_loan_line_loan_fk")
+  balance StockBalance @relation(fields: [organizationId, balanceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "tool_loan_line_balance_fk")
+
+  @@unique([organizationId, loanId, lineNo], map: "tool_loan_line_line_no_uk")
+  @@unique([organizationId, loanId, balanceId], map: "tool_loan_line_balance_uk")
+  @@unique([organizationId, id], map: "tool_loan_line_organization_id_uk")
+  @@index([organizationId, balanceId], map: "tool_loan_line_balance_ix")
+  @@map("tool_loan_line")
   @@schema("inventory")
 }
