@@ -33,6 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
       path="/master/bin"
       title="Bin"
       noun="bin"
+      named={false}
       resource="bins"
       params={params}
       data={data}

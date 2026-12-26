@@ -5,7 +5,7 @@ import { organizationId } from '../src/platform/config/organization-id.ts';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
-/** Data dummy dari FRS bagian 4.2 s.d. 4.5. Aman dijalankan ulang; data yang sudah ada dibiarkan. */
+/** Data dummy dari FRS bagian 4.2 s.d. 4.15. Aman dijalankan ulang; data yang sudah ada dibiarkan. */
 const DEPARTMENTS = [
   ['PRT-PROD', 'Produksi Printing', 'PRT'],
   ['ENG-WORKSHOP', 'Workshop Engineering', 'ENG'],
@@ -32,6 +32,54 @@ const LOCATIONS = [
 const BINS = [
   ['PRT-RM-A01', 'PRT-RM'],
   ['PRT-RM-A02', 'PRT-RM'],
+];
+const UOMS = [
+  ['KG', 'Kilogram'],
+  ['MTR', 'Meter'],
+  ['RIM', 'Rim'],
+  ['LBR', 'Lembar'],
+  ['PCS', 'Pieces'],
+  ['LTR', 'Liter'],
+];
+const CONVERSIONS = [['RIM', 'LBR', '500']];
+const ITEM_TYPES = [
+  ['RM', 'Raw Material', true, true],
+  ['PM', 'Packaging', true, false],
+  ['WP', 'WIP', true, false],
+  ['FG', 'Finished Goods', true, true],
+  ['BP', 'By-product', true, false],
+  ['JS', 'Jasa', false, false],
+  ['SU', 'Supporting', true, false],
+];
+const ITEM_CATEGORIES = [
+  ['RM', 'HVS', 'Kertas HVS', 'QUARANTINE'],
+  ['RM', 'TNT', 'Tinta', 'QUARANTINE'],
+  ['PM', 'KRT', 'Karton', 'PASS'],
+  ['FG', 'KMS', 'Kemasan cetak', 'QUARANTINE'],
+  ['BP', 'AVL', 'Aval', 'PASS'],
+  ['SU', 'SPR', 'Sparepart', 'PASS'],
+];
+const REASON_CODES = [
+  ['BEG', 'Saldo awal', 'IN', false, false],
+  ['TOLLIN', 'Material titipan customer', 'IN', true, true],
+  ['AVAL', 'Penerimaan aval', 'IN', true, false],
+  ['SP2ND', 'Sparepart bekas diterima kembali', 'IN', true, false],
+  ['SUSUT_OPS', 'Susut atau rusak sebelum produksi', 'OUT', false, false],
+  ['MUSNAH', 'Pemusnahan', 'OUT', false, false],
+  ['ADJ', 'Penyesuaian', 'BOTH', false, false],
+];
+const CURRENCIES = [
+  ['IDR', 'Rupiah'],
+  ['USD', 'Dolar Amerika Serikat'],
+];
+const PAYMENT_TERMS = [
+  ['TUNAI', 'Tunai', 0],
+  ['NET30', '30 hari', 30],
+  ['NET60', '60 hari', 60],
+];
+const VENDORS = [
+  ['V-KERTAS', 'Vendor Kertas Contoh', 'GOODS', 'Kudus', 'NET30'],
+  ['V-BUBUT', 'Bengkel Bubut Contoh', 'SUBCON', 'Semarang', 'TUNAI'],
 ];
 
 if (process.env.NODE_ENV === 'production') {
@@ -74,6 +122,52 @@ try {
     BINS,
     `insert into mdm.bin (organization_id, code, location_id)
      select organization_id, $1, id from mdm.location where code = $2 and bin_control
+     on conflict (organization_id, code) do nothing`,
+  );
+  const organization = 'core.current_organization_id()';
+  await insert(
+    UOMS,
+    `insert into mdm.uom (organization_id, code, name) values (${organization}, $1, $2)
+     on conflict (organization_id, code) do nothing`,
+  );
+  await insert(
+    CONVERSIONS,
+    `insert into mdm.uom_conversion (organization_id, from_uom_id, to_uom_id, factor)
+     select a.organization_id, a.id, b.id, $3
+       from mdm.uom a join mdm.uom b on b.code = $2 where a.code = $1
+     on conflict do nothing`,
+  );
+  await insert(
+    ITEM_TYPES,
+    `insert into mdm.item_type (organization_id, code, name, stockable, lot_control)
+     values (${organization}, $1, $2, $3, $4) on conflict (organization_id, code) do nothing`,
+  );
+  await insert(
+    ITEM_CATEGORIES,
+    `insert into mdm.item_category (organization_id, item_type_id, code, name, default_lot_status)
+     select organization_id, id, $2, $3, $4 from mdm.item_type where code = $1
+     on conflict (organization_id, item_type_id, code) do nothing`,
+  );
+  await insert(
+    REASON_CODES,
+    `insert into mdm.reason_code
+       (organization_id, code, name, direction, zero_value, customer_owned)
+     values (${organization}, $1, $2, $3, $4, $5) on conflict (organization_id, code) do nothing`,
+  );
+  await insert(
+    CURRENCIES,
+    `insert into mdm.currency (organization_id, code, name) values (${organization}, $1, $2)
+     on conflict (organization_id, code) do nothing`,
+  );
+  await insert(
+    PAYMENT_TERMS,
+    `insert into mdm.payment_term (organization_id, code, name, days)
+     values (${organization}, $1, $2, $3) on conflict (organization_id, code) do nothing`,
+  );
+  await insert(
+    VENDORS,
+    `insert into mdm.vendor (organization_id, code, name, type, city, payment_term_id)
+     select organization_id, $1, $2, $3, $4, id from mdm.payment_term where code = $5
      on conflict (organization_id, code) do nothing`,
   );
   await client.query('commit');

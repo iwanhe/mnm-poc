@@ -18,6 +18,14 @@ const MASTERS = {
   warehouse: { table: 'mdm.warehouse', label: 'Gudang' },
   location: { table: 'mdm.location', label: 'Lokasi' },
   bin: { table: 'mdm.bin', label: 'Bin' },
+  uom: { table: 'mdm.uom', label: 'Satuan' },
+  uom_conversion: { table: 'mdm.uom_conversion', label: 'Konversi satuan' },
+  item_type: { table: 'mdm.item_type', label: 'Tipe item' },
+  item_category: { table: 'mdm.item_category', label: 'Kategori item' },
+  reason_code: { table: 'mdm.reason_code', label: 'Kode alasan' },
+  currency: { table: 'mdm.currency', label: 'Mata uang' },
+  payment_term: { table: 'mdm.payment_term', label: 'Termin pembayaran' },
+  vendor: { table: 'mdm.vendor', label: 'Vendor' },
 } as const;
 
 export type Master = keyof typeof MASTERS;
@@ -65,6 +73,32 @@ export class MasterRecords {
     if (!row.active) {
       throw new ConflictException({ code: 'PARENT_INACTIVE', message: `${label} sudah nonaktif` });
     }
+  }
+
+  /** `insert` memakai `skipDuplicates`, jadi hasil kosong berarti kodenya sudah dipakai. */
+  async create<D extends Prisma.InputJsonObject & { code: string }>(
+    tx: Tx,
+    ctx: ActorContext,
+    master: Master,
+    data: D,
+    insert: (row: D & { organizationId: string }) => Promise<{ id: string }[]>,
+  ): Promise<void> {
+    const [created] = await insert({ ...data, organizationId: ctx.organizationId });
+    if (!created) throw codeTaken(data.code);
+    await this.record(tx, ctx, master, 'created', created.id, data);
+  }
+
+  /** Dipanggil setelah `lock`. */
+  async update<D extends Prisma.InputJsonObject>(
+    tx: Tx,
+    ctx: ActorContext,
+    master: Master,
+    id: string,
+    changes: D,
+    save: (row: D & { version: { increment: number } }) => Promise<unknown>,
+  ): Promise<void> {
+    await save({ ...changes, version: { increment: 1 } });
+    await this.record(tx, ctx, master, 'updated', id, changes);
   }
 
   /** Dipanggil setelah `lock`. */

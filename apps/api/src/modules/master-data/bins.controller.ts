@@ -13,7 +13,7 @@ import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-ac
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService, type Tx } from '../../platform/db/db.service.js';
 import { CreateMaster, ListMaster, SetMasterActive } from './master-endpoints.js';
-import { codeTaken, MasterRecords, pageOf } from './master-records.service.js';
+import { MasterRecords, pageOf } from './master-records.service.js';
 import { BinPageDto, CreateBinDto, ListBinsQuery, SetActiveDto } from './organization.dto.js';
 
 /** Bin hanya punya kode, jadi tidak ada yang bisa diubah selain statusnya. */
@@ -62,13 +62,9 @@ export class BinsController {
           message: 'Lokasi ini tidak memakai bin',
         });
       }
-      const [created] = await tx.bin.createManyAndReturn({
-        data: { organizationId: ctx.organizationId, ...body },
-        select: { id: true },
-        skipDuplicates: true,
-      });
-      if (!created) throw codeTaken(body.code);
-      await this.records.record(tx, ctx, 'bin', 'created', created.id, { ...body });
+      await this.records.create(tx, ctx, 'bin', { ...body }, (row) =>
+        tx.bin.createManyAndReturn({ data: row, select: { id: true }, skipDuplicates: true }),
+      );
     });
   }
 

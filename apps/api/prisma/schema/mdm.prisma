@@ -85,3 +85,171 @@ model Bin {
   @@map("bin")
   @@schema("mdm")
 }
+
+model Uom {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "uom_organization_fk")
+  conversionsFrom UomConversion[] @relation("from")
+  conversionsTo   UomConversion[] @relation("to")
+
+  @@unique([organizationId, code], map: "uom_code_uk")
+  @@unique([organizationId, id], map: "uom_organization_id_uk")
+  @@map("uom")
+  @@schema("mdm")
+}
+
+/// Index unik per pasangan satuan (uom_conversion_pair_uk) ada di migrasi.
+model UomConversion {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  fromUomId      String   @map("from_uom_id") @db.Uuid
+  toUomId        String   @map("to_uom_id") @db.Uuid
+  factor         Decimal  @db.Decimal(18, 8)
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  fromUom Uom @relation("from", fields: [organizationId, fromUomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "uom_conversion_from_uom_fk")
+  toUom   Uom @relation("to", fields: [organizationId, toUomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "uom_conversion_to_uom_fk")
+
+  @@unique([organizationId, id], map: "uom_conversion_organization_id_uk")
+  @@index([organizationId, fromUomId], map: "uom_conversion_from_ix")
+  @@index([organizationId, toUomId], map: "uom_conversion_to_ix")
+  @@map("uom_conversion")
+  @@schema("mdm")
+}
+
+model ItemType {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  stockable      Boolean  @default(true)
+  lotControl     Boolean  @default(false) @map("lot_control")
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "item_type_organization_fk")
+  categories   ItemCategory[]
+
+  @@unique([organizationId, code], map: "item_type_code_uk")
+  @@unique([organizationId, id], map: "item_type_organization_id_uk")
+  @@map("item_type")
+  @@schema("mdm")
+}
+
+model ItemCategory {
+  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  itemTypeId       String   @map("item_type_id") @db.Uuid
+  code             String
+  name             String
+  defaultLotStatus String   @default("PASS") @map("default_lot_status")
+  costClass        String   @default("UNM") @map("cost_class")
+  active           Boolean  @default(true)
+  version          Int      @default(1)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  itemType ItemType @relation(fields: [organizationId, itemTypeId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_category_item_type_fk")
+
+  @@unique([organizationId, itemTypeId, code], map: "item_category_code_uk")
+  @@unique([organizationId, id], map: "item_category_organization_id_uk")
+  @@map("item_category")
+  @@schema("mdm")
+}
+
+model ReasonCode {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  direction      String   @default("BOTH")
+  zeroValue      Boolean  @default(false) @map("zero_value")
+  customerOwned  Boolean  @default(false) @map("customer_owned")
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "reason_code_organization_fk")
+
+  @@unique([organizationId, code], map: "reason_code_code_uk")
+  @@unique([organizationId, id], map: "reason_code_organization_id_uk")
+  @@map("reason_code")
+  @@schema("mdm")
+}
+
+model Currency {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "currency_organization_fk")
+
+  @@unique([organizationId, code], map: "currency_code_uk")
+  @@unique([organizationId, id], map: "currency_organization_id_uk")
+  @@map("currency")
+  @@schema("mdm")
+}
+
+model PaymentTerm {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  days           Int
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "payment_term_organization_fk")
+  vendors      Vendor[]
+
+  @@unique([organizationId, code], map: "payment_term_code_uk")
+  @@unique([organizationId, id], map: "payment_term_organization_id_uk")
+  @@map("payment_term")
+  @@schema("mdm")
+}
+
+model Vendor {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  type           String
+  npwp           String?
+  city           String?
+  phone          String?
+  paymentTermId  String?  @map("payment_term_id") @db.Uuid
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_organization_fk")
+  paymentTerm  PaymentTerm? @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_term_fk")
+
+  @@unique([organizationId, code], map: "vendor_code_uk")
+  @@unique([organizationId, id], map: "vendor_organization_id_uk")
+  @@index([organizationId, paymentTermId], map: "vendor_payment_term_ix")
+  @@map("vendor")
+  @@schema("mdm")
+}

@@ -23,3 +23,17 @@ export const formatRupiah = (value: string) => rupiah.format(value as `${number}
 
 /** Hari ini di Jakarta, berbentuk YYYY-MM-DD. */
 export const today = () => isoDate.format(new Date());
+
+const decimal = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 });
+
+export const formatDecimal = (value: string) => decimal.format(value as `${number}`);
+
+/**
+ * Membaca angka yang diketik user: koma untuk desimal, titik hanya sebagai pemisah ribuan.
+ * Null bila tidak jelas, misalnya "0.5", supaya "1.000" tidak pernah terbaca sebagai satu.
+ */
+export function parseDecimal(text: string): string | null {
+  const value = text.trim();
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)(,\d+)?$/.test(value)) return null;
+  return value.replaceAll('.', '').replace(',', '.');
+}

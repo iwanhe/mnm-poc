@@ -5,13 +5,7 @@ import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-ac
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService, type Tx } from '../../platform/db/db.service.js';
 import { CreateMaster, ListMaster, SetMasterActive, UpdateMaster } from './master-endpoints.js';
-import {
-  codeTaken,
-  MasterRecords,
-  matching,
-  pageOf,
-  stillInUse,
-} from './master-records.service.js';
+import { MasterRecords, matching, pageOf, stillInUse } from './master-records.service.js';
 import {
   ByBusinessUnitQuery,
   CreateWarehouseDto,
@@ -60,13 +54,9 @@ export class WarehousesController {
     assertCanActIn(ctx, body.businessUnitId);
     return this.db.run(ctx, async (tx) => {
       await this.records.requireActive(tx, 'business_unit', body.businessUnitId);
-      const [created] = await tx.warehouse.createManyAndReturn({
-        data: { organizationId: ctx.organizationId, ...body },
-        select: { id: true },
-        skipDuplicates: true,
-      });
-      if (!created) throw codeTaken(body.code);
-      await this.records.record(tx, ctx, 'warehouse', 'created', created.id, { ...body });
+      await this.records.create(tx, ctx, 'warehouse', { ...body }, (row) =>
+        tx.warehouse.createManyAndReturn({ data: row, select: { id: true }, skipDuplicates: true }),
+      );
     });
   }
 
@@ -78,11 +68,9 @@ export class WarehousesController {
   ): Promise<void> {
     return this.db.run(ctx, async (tx) => {
       await this.lock(tx, ctx, id, version);
-      await tx.warehouse.update({
-        where: { id },
-        data: { ...changes, version: { increment: 1 } },
-      });
-      await this.records.record(tx, ctx, 'warehouse', 'updated', id, changes);
+      await this.records.update(tx, ctx, 'warehouse', id, { ...changes }, (data) =>
+        tx.warehouse.update({ where: { id }, data }),
+      );
     });
   }
 

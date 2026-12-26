@@ -13,6 +13,7 @@ import {
 import {
   BooleanFilter,
   CodeField,
+  emptyToNull,
   MasterQuery,
   TextField,
   VersionDto,
@@ -37,10 +38,6 @@ export const LOCATION_TYPES = [
 ] as const;
 export type LocationType = (typeof LOCATION_TYPES)[number];
 
-/** Isian opsional: teks kosong disimpan sebagai null. */
-const emptyToNull = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() || null : value;
-
 export class ReferenceDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -54,7 +51,7 @@ export class ReferenceDto {
 
 export class BusinessUnitDto extends ReferenceDto {}
 
-class MasterDto extends ReferenceDto {
+export class MasterDto extends ReferenceDto {
   @ApiProperty()
   active!: boolean;
 
