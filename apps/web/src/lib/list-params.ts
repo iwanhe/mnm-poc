@@ -37,6 +37,9 @@ export function listParams(raw: RawParams): ListParams {
   };
 }
 
+/** Semua nilai parameter yang boleh diisi lebih dari sekali. */
+export const all = (value: string | string[] | undefined): string[] => [value ?? []].flat();
+
 /** Tanggal `YYYY-MM-DD` yang sah, selain itu diabaikan. */
 export function dateParam(value: string | string[] | undefined): string | undefined {
   const text = first(value);

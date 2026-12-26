@@ -7,7 +7,6 @@ import { DocumentChip } from '@/components/document-chip';
 import { ListFilter } from '@/components/list-filter';
 import { PageHeader } from '@/components/page-header';
 import { can, requireUser } from '@/features/auth/current-user';
-import { loadPaymentTerms } from '@/features/customers/payment-terms';
 import { CustomerRequestForm } from '@/features/customers/request-form';
 import {
   CUSTOMER_REQUEST_STATUSES,
@@ -16,6 +15,7 @@ import {
 import { optionsOf } from '@/features/master-data/types';
 import { formatDateTime } from '@/lib/format';
 import { listParams, oneOf, type RawParams } from '@/lib/list-params';
+import { loadOptions } from '@/lib/load-options';
 import { serverApi } from '@/lib/server-api';
 
 export const metadata: Metadata = { title: 'Request customer' };
@@ -35,7 +35,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
     api.GET('/api/v1/customer-requests', {
       params: { query: { search, page, pageSize: PAGE_SIZE, ...(status && { status }) } },
     }),
-    can(user, 'customer-request.create') ? loadPaymentTerms(api) : undefined,
+    can(user, 'customer-request.create') ? loadOptions.paymentTerms(api) : undefined,
   ]);
   if (!data) throw new Error('Gagal memuat request customer');
 

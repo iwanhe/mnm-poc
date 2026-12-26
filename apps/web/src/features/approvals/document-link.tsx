@@ -9,6 +9,7 @@ const PATHS: Record<string, string> = {
   TL: '/pinjam-tools',
   SC: '/stok/opname',
   PR: '/pembelian/pr',
+  PO: '/pembelian/po',
 };
 
 export function DocumentLink(props: { docType: string; docId: string; docNo: string }) {

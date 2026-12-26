@@ -9,6 +9,14 @@ type Api = Awaited<ReturnType<typeof serverApi>>;
 export const loadReasons = (api: Api) =>
   loadAll((page) => api.GET('/api/v1/reason-codes', firstHundred(page)));
 
+/** Baris PR yang belum dipesan, dibatasi ke `ids` yang dipilih user. */
+export async function loadOpenLines(api: Api, ids: string[]) {
+  const lines = await loadAll((page) =>
+    api.GET('/api/v1/purchase-orders/open-lines', { params: { query: { page, pageSize: 100 } } }),
+  );
+  return lines.filter(({ id }) => ids.includes(id));
+}
+
 const firstHundred = (page: number) => ({
   params: { query: { active: true, page, pageSize: 100 } },
 });
@@ -34,6 +42,12 @@ export const loadOptions = {
 
   customers: async (api: Api) =>
     (await loadAll((page) => api.GET('/api/v1/customers', firstHundred(page)))).map(optionOf),
+
+  paymentTerms: async (api: Api) =>
+    (await loadAll((page) => api.GET('/api/v1/payment-terms', firstHundred(page)))).map(optionOf),
+
+  vendors: async (api: Api) =>
+    (await loadAll((page) => api.GET('/api/v1/vendors', firstHundred(page)))).map(optionOf),
 
   departments: async (api: Api) =>
     (await loadAll((page) => api.GET('/api/v1/departments', firstHundred(page)))).map(optionOf),

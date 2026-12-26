@@ -45,7 +45,9 @@ export type FormField =
       filter?: BalanceFilter;
     })
   /** Hanya ditampilkan, tidak dikirim. */
-  | (BaseField & { type: 'fixed'; value: string });
+  | (BaseField & { type: 'fixed'; value: string })
+  /** Dikirim tanpa ditampilkan, misalnya id baris asalnya. */
+  | (BaseField & { type: 'hidden'; value: string });
 
 interface Props {
   field: FormField;
@@ -59,6 +61,8 @@ export function Field({ field, problem }: Props) {
   const error = problem !== undefined;
 
   switch (field.type) {
+    case 'hidden':
+      return <input type="hidden" name={name} value={field.value} />;
     case 'fixed':
       return (
         <TextField

@@ -51,6 +51,13 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
         label: 'Purchase Requisition',
         permission: 'purchase-requisition.read',
       },
+      {
+        href: '/pembelian/kebutuhan',
+        label: 'Kebutuhan pembelian',
+        permission: 'purchase-order.create',
+      },
+      { href: '/pembelian/rfq', label: 'RFQ', permission: 'rfq.read' },
+      { href: '/pembelian/po', label: 'Purchase Order', permission: 'purchase-order.read' },
     ],
   },
   {

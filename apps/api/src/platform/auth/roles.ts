@@ -103,6 +103,9 @@ const PERMISSION_ROLES = {
   'purchase-requisition.create': ['DEPT_USER', 'DEPT_SUPERVISOR'],
   // Menutup sisa yang tidak jadi dibeli.
   'purchase-requisition.close': ['DEPT_USER', 'DEPT_SUPERVISOR', 'PROCUREMENT'],
+  'rfq.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'purchase-order.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'purchase-order.create': ['PROCUREMENT'],
 } as const satisfies Record<string, readonly RoleCode[]>;
 
 export type Permission = keyof typeof PERMISSION_ROLES;
