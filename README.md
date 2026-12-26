@@ -113,6 +113,16 @@ await this.approvals.submit(tx, ctx, {
 - Approver bisa menunjuk pengganti untuk rentang tanggal tertentu. Pengganti harus punya semua role dan BU yang sama, dan hanya berpengaruh pada langkah yang memakai `assigneeId`. Untuk langkah lain, semua pemegang role di BU itu memang sudah bisa memutuskan.
 - `history()` tidak memeriksa hak baca. Periksa dulu bahwa user boleh membaca dokumennya.
 
+### Halaman web
+
+Menambah halaman:
+
+1. Buat `apps/web/src/app/(workspace)/<nama>/page.tsx`. Muat data di server dengan `serverApi()`, dan tampilkan `<AccessDenied />` bila `can(user, '...')` bernilai false.
+2. Daftarkan di `apps/web/src/features/shell/navigation.ts`. Menu dan breadcrumb mengikuti daftar itu. Menu yang tersembunyi bukan pengaman; yang menolak akses adalah API.
+3. Pakai komponen bersama di `apps/web/src/components/`: `PageHeader`, `DataTable` dan `Pagination`, serta `ConfirmCommandDialog` untuk tombol yang mengubah data.
+
+Client Component mengubah data lewat `browserApi`, lalu memanggil `router.refresh()`. Waktu, tanggal, dan rupiah diformat lewat `apps/web/src/lib/format.ts`.
+
 ### Database
 
 | Role | Dipakai oleh | Hak |

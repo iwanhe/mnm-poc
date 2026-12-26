@@ -1,16 +1,11 @@
 'use client';
 
-import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { ConfirmCommandDialog } from '@/components/confirm-command-dialog';
 import { type Outcome, outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 import { TemporaryPasswordDialog } from './temporary-password-dialog';
@@ -48,12 +43,9 @@ export function UserActions({ user, options }: { user: User; options: FormOption
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState<'edit' | Command>();
   const [password, setPassword] = useState<string>();
-  const [error, setError] = useState<string>();
-  const [pending, setPending] = useState(false);
 
   function choose(next: 'edit' | Command) {
     setAnchor(null);
-    setError(undefined);
     setOpen(next);
   }
 
@@ -61,15 +53,6 @@ export function UserActions({ user, options }: { user: User; options: FormOption
   function finish() {
     setOpen(undefined);
     router.refresh();
-  }
-
-  async function confirm(command: Command) {
-    setPending(true);
-    const outcome = await send(command, user);
-    setPending(false);
-    if (!outcome.ok) return setError(outcome.problem);
-    if (outcome.data?.temporaryPassword) setPassword(outcome.data.temporaryPassword);
-    finish();
   }
 
   const command = open === 'edit' ? undefined : open;
@@ -96,27 +79,14 @@ export function UserActions({ user, options }: { user: User; options: FormOption
         <UserFormDialog options={options} user={user} onClose={finish} onSaved={finish} />
       )}
       {command && (
-        <Dialog open onClose={pending ? undefined : finish} maxWidth="xs">
-          <DialogTitle>
-            {COMMANDS[command].label} {user.username}?
-          </DialogTitle>
-          <DialogContent>
-            {error && (
-              <Alert severity="error" sx={{ mb: 2 }}>
-                {error}
-              </Alert>
-            )}
-            <DialogContentText>{COMMANDS[command].explanation}</DialogContentText>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={finish} disabled={pending}>
-              Batal
-            </Button>
-            <Button onClick={() => confirm(command)} loading={pending} variant="contained">
-              {COMMANDS[command].label}
-            </Button>
-          </DialogActions>
-        </Dialog>
+        <ConfirmCommandDialog
+          title={`${COMMANDS[command].label} ${user.username}?`}
+          explanation={COMMANDS[command].explanation}
+          confirmLabel={COMMANDS[command].label}
+          send={() => send(command, user)}
+          onDone={(data) => setPassword(data?.temporaryPassword)}
+          onClose={() => setOpen(undefined)}
+        />
       )}
       {password && (
         <TemporaryPasswordDialog

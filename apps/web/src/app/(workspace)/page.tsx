@@ -1,12 +1,17 @@
+import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { requireUser } from '@/features/auth/current-user';
+import { can, requireUser } from '@/features/auth/current-user';
 import { serverApi } from '@/lib/server-api';
 
 export default async function HomePage() {
   const user = await requireUser();
   const api = await serverApi();
-  const { data: businessUnits, response } = await api.GET('/api/v1/business-units');
-  if (!businessUnits) throw new Error(`Gagal memuat Business Unit (HTTP ${response.status})`);
+  const [units, inbox] = await Promise.all([
+    api.GET('/api/v1/business-units'),
+    can(user, 'approval.decide') ? api.GET('/api/v1/approvals/inbox') : undefined,
+  ]);
+  if (!units.data || (inbox && !inbox.data)) throw new Error('Gagal memuat beranda');
+  const waiting = inbox?.data?.length ?? 0;
 
   return (
     <>
@@ -14,12 +19,23 @@ export default async function HomePage() {
         Halo, {user.displayName}
       </Typography>
       <Typography>Role: {user.roles.map((role) => role.name).join(', ')}</Typography>
-      {businessUnits.length > 0 && (
-        <Typography>Business Unit: {businessUnits.map((unit) => unit.name).join(', ')}</Typography>
+      {units.data.length > 0 && (
+        <Typography>Business Unit: {units.data.map((unit) => unit.name).join(', ')}</Typography>
       )}
-      <Typography color="text.secondary" sx={{ mt: 2 }}>
-        Belum ada modul yang aktif. Master data menyusul di langkah berikutnya.
-      </Typography>
+      {inbox && (
+        <>
+          <Typography sx={{ mt: 3, mb: 1 }}>
+            {waiting > 0
+              ? `${waiting} dokumen menunggu keputusan Anda.`
+              : 'Tidak ada dokumen yang menunggu keputusan Anda.'}
+          </Typography>
+          {waiting > 0 && (
+            <Button variant="contained" href="/approval">
+              Buka Approval Inbox
+            </Button>
+          )}
+        </>
+      )}
     </>
   );
 }
