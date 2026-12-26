@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+
+savePrefix: ''
+
+# Script instalasi paket ditolak kecuali disetujui di sini. Kelima paket ini
+# sudah membawa binary siap pakai, jadi tidak perlu menjalankan script-nya.
+allowBuilds:
+  '@scarf/scarf': false
+  '@swc/core': false
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

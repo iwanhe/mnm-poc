@@ -6,7 +6,34 @@
 > - Arsitektur dan lingkup: [Solution Blueprint R1](docs/MNM-ERP-SOLUTION-BLUEPRINT-NEXTJS-NESTJS-POSTGRESQL-R1.md)
 > - Langkah kerja: [Rencana implementasi R1](docs/MNM-IMPLEMENTATION-PLAN-R1.md)
 >
-> Panduan di bawah ini berlaku untuk POC APEX.
+> Panduan mulai bagian "Isi repository" berlaku untuk POC APEX.
+
+## Menjalankan aplikasi baru
+
+Prasyarat: Node.js 26, pnpm 12, dan Docker.
+
+```bash
+pnpm install
+pnpm dev        # menyalakan PostgreSQL di Docker, lalu API dan web
+```
+
+| Alamat | Isi |
+| --- | --- |
+| http://localhost:3000 | Web (Next.js) |
+| http://localhost:3001/api/v1/health/ready | API (NestJS), termasuk cek database |
+
+Port 5432 sudah terpakai? Jalankan dengan `MBMS_DB_PORT=5433` dan sesuaikan `DATABASE_URL` di `apps/api/.env`.
+
+| Perintah | Fungsi |
+| --- | --- |
+| `pnpm lint`, `pnpm typecheck`, `pnpm format:check` | Pemeriksaan statis |
+| `pnpm test` | Unit test |
+| `pnpm test:integration` | Test dengan PostgreSQL sungguhan lewat Testcontainers (perlu Docker) |
+| `pnpm api-client:generate` | Membuat ulang klien API setelah endpoint berubah |
+| `pnpm db:down` | Mematikan database lokal; data tetap tersimpan |
+
+---
+
 
 Prototype MVP sistem ERP **PT. Multisarana Niaga Mandiri** di **Oracle APEX 26.2** (APEXlang), untuk sandbox **oracleapex.com**. Isinya sebagai berikut.
 

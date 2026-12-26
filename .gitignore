@@ -1,2 +1,20 @@
 __pycache__/
 *.pyc
+
+# Node / Next.js / NestJS
+node_modules/
+.next/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Artefak APEX yang memang di-commit
+!/dist/
+!/dist/mbms-apexlang.zip
+
+# Rahasia lokal
+.env
+.env.*
+!.env.example

@@ -1,0 +1,22 @@
+# Hanya kode stack baru yang diformat; POC APEX dan dokumen dibiarkan.
+/.claude
+/.github/workflows/deploy-oci.yml
+/.github/workflows/e2e-playwright.yml
+/.github/workflows/validate-apex.yml
+/apex
+/apex-static
+/database
+/dist
+/docs
+/scripts
+/tests/e2e
+/tools
+/README.md
+pnpm-lock.yaml
+node_modules
+.next
+.turbo
+dist
+next-env.d.ts
+packages/api-client/openapi.json
+packages/api-client/src/schema.d.ts
