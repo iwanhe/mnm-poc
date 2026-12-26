@@ -79,6 +79,7 @@ describe('matriks role x endpoint', () => {
   // Endpoint baru wajib ditambahkan di sini; test gagal bila ada yang belum terdaftar.
   const BUSINESS_ROLES = ROLE_CODES.filter((role) => !['SYSTEM_ADMIN', 'AUDITOR'].includes(role));
   const READERS = ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN');
+  const FINANCE_READERS: RoleCode[] = ['FINANCE', 'DIRECTOR', 'AUDITOR'];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
     'get /api/v1/approvals/delegations/candidates': BUSINESS_ROLES,
@@ -160,6 +161,20 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/vendors': ['MASTER_DATA'],
     'put /api/v1/vendors/{id}': ['MASTER_DATA'],
     'put /api/v1/vendors/{id}/active': ['MASTER_DATA'],
+    'get /api/v1/accounts': FINANCE_READERS,
+    'post /api/v1/accounts': ['FINANCE'],
+    'put /api/v1/accounts/{id}': ['FINANCE'],
+    'put /api/v1/accounts/{id}/active': ['FINANCE'],
+    'get /api/v1/fiscal-periods': FINANCE_READERS,
+    'post /api/v1/fiscal-periods': ['FINANCE'],
+    'post /api/v1/fiscal-periods/{id}/close': ['FINANCE'],
+    'post /api/v1/fiscal-periods/{id}/reopen': ['FINANCE'],
+    'get /api/v1/journals': FINANCE_READERS,
+    'get /api/v1/journals/{id}': FINANCE_READERS,
+    'get /api/v1/posting-rules': FINANCE_READERS,
+    'post /api/v1/posting-rules': ['FINANCE'],
+    'put /api/v1/posting-rules/{id}': ['FINANCE'],
+    'put /api/v1/posting-rules/{id}/active': ['FINANCE'],
     'get /api/v1/users': ['SYSTEM_ADMIN', 'AUDITOR'],
     'post /api/v1/users': ['SYSTEM_ADMIN'],
     'get /api/v1/users/form-options': ['SYSTEM_ADMIN'],

@@ -4,6 +4,11 @@ const dateTime = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'Asia/Jakarta',
 });
 const date = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' });
+const month = new Intl.DateTimeFormat('id-ID', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 const rupiah = new Intl.NumberFormat('id-ID', {
   style: 'currency',
   currency: 'IDR',
@@ -17,6 +22,9 @@ export const formatDateTime = (value: string) => `${dateTime.format(new Date(val
 
 /** Tanggal tanpa jam berbentuk YYYY-MM-DD. */
 export const formatDate = (value: string) => date.format(new Date(value));
+
+/** Bulan dari tanggal pertamanya, misalnya "Januari 2026". */
+export const formatMonth = (value: string) => month.format(new Date(value));
 
 /** Nilai dikirim API sebagai teks desimal supaya tidak dibulatkan. */
 export const formatRupiah = (value: string) => rupiah.format(value as `${number}`);

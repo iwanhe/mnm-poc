@@ -91,6 +91,32 @@ const ITEMS = [
   ['RM', 'TNT', 'Tinta cetak hitam', 'KG'],
   ['SU', 'SPR', 'Bearing 6204', 'PCS'],
 ];
+// Akun dan aturan posting sementara, sampai versi resmi dari Finance tersedia.
+const ACCOUNTS = [
+  ['1-1310', 'Persediaan bahan (dummy)', 'ASSET'],
+  ['1-1320', 'Persediaan barang jadi (dummy)', 'ASSET'],
+  ['1-1330', 'Persediaan sparepart (dummy)', 'ASSET'],
+  ['1-1390', 'Barang dalam proses (dummy)', 'ASSET'],
+  ['2-1190', 'Penerimaan belum ditagih (dummy)', 'LIABILITY'],
+  ['3-9000', 'Saldo awal persediaan (dummy)', 'EQUITY'],
+  ['5-1000', 'Pemakaian bahan (dummy)', 'EXPENSE'],
+  ['5-2000', 'Pemakaian sparepart (dummy)', 'EXPENSE'],
+  ['6-9000', 'Selisih dan susut persediaan (dummy)', 'EXPENSE'],
+];
+const POSTING_RULES = [
+  ['INVENTORY', null, null, '1-1310'],
+  ['INVENTORY', null, 'KMS', '1-1320'],
+  ['INVENTORY', null, 'SPR', '1-1330'],
+  ['RECEIPT', null, null, '2-1190'],
+  ['PROD_RECEIPT', null, null, '1-1390'],
+  ['ISSUE', null, null, '5-1000'],
+  ['ISSUE', null, 'SPR', '5-2000'],
+  ['MISC_IN', null, null, '6-9000'],
+  ['MISC_IN', 'BEG', null, '3-9000'],
+  ['MISC_OUT', null, null, '6-9000'],
+  ['COUNT_ADJ_IN', null, null, '6-9000'],
+  ['COUNT_ADJ_OUT', null, null, '6-9000'],
+];
 
 if (process.env.NODE_ENV === 'production') {
   console.error('Data dummy tidak boleh diisi di produksi.');
@@ -203,6 +229,27 @@ try {
      select c.organization_id, c.prefix || '.0000000001', $3, c.id, u.id, c.stockable,
             c.lot_control, c.cost_class
        from category c join started s on s.item_category_id = c.id join mdm.uom u on u.code = $4`,
+  );
+  await insert(
+    ACCOUNTS,
+    `insert into finance.account (organization_id, code, name, type)
+     values (${organization}, $1, $2, $3) on conflict (organization_id, code) do nothing`,
+  );
+  await insert(
+    POSTING_RULES,
+    `insert into finance.posting_rule
+       (organization_id, purpose, reason_code_id, item_category_id, account_id)
+     select organization_id, $1, (select id from mdm.reason_code where code = $2),
+            (select id from mdm.item_category where code = $3), id
+       from finance.account where code = $4
+     on conflict do nothing`,
+  );
+  // Tahun ini, supaya transaksi percobaan langsung bisa dijurnal.
+  await client.query(
+    `insert into finance.fiscal_period (organization_id, month)
+     select ${organization}, make_date(extract(year from now() at time zone 'Asia/Jakarta')::int, m, 1)
+       from generate_series(1, 12) m
+      where not exists (select 1 from finance.fiscal_period)`,
   );
   await client.query('commit');
   console.log('Data dummy sudah diisi.');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listParams, masterQuery } from './list-params';
+import { dateParam, listParams, masterQuery } from './list-params';
 
 describe('listParams', () => {
   it('mengabaikan isi URL yang tidak dikenal', () => {
@@ -14,5 +14,16 @@ describe('listParams', () => {
       '/x?cari=rak+%26+besi&gudang=abc&urut=-name',
     );
     expect(listParams({}).linkTo('/x', {})).toBe('/x');
+  });
+});
+
+describe('dateParam', () => {
+  it.each([
+    ['2026-02-28', '2026-02-28'],
+    ['2026-02-30', undefined],
+    ['28/02/2026', undefined],
+    [undefined, undefined],
+  ])('%s -> %s', (value, expected) => {
+    expect(dateParam(value)).toBe(expected);
   });
 });

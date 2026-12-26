@@ -16,6 +16,8 @@ model Organization {
   paymentTerms  PaymentTerm[]
   vendors       Vendor[]
   customers     Customer[]
+  accounts      Account[]
+  fiscalPeriods FiscalPeriod[]
 
   @@map("organization")
   @@schema("core")
@@ -33,10 +35,13 @@ model BusinessUnit {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "business_unit_organization_fk")
 
-  userScopes  UserBuScope[]
-  approvals   ApprovalInstance[]
-  departments Department[]
-  warehouses  Warehouse[]
+  userScopes   UserBuScope[]
+  approvals    ApprovalInstance[]
+  departments  Department[]
+  warehouses   Warehouse[]
+  journals     Journal[]
+  journalLines JournalLine[]
+  postingRules PostingRule[]
 
   @@unique([organizationId, code], map: "business_unit_code_uk")
   // Target composite foreign key, supaya referensi tidak bisa menyeberang organisasi.
@@ -73,6 +78,7 @@ model AppUser {
   delegationsGiven    ApprovalDelegation[] @relation("delegator")
   delegationsReceived ApprovalDelegation[] @relation("delegate")
   auditEvents         AuditEvent[]
+  journals            Journal[]
 
   @@unique([organizationId, username], map: "app_user_username_uk")
   @@unique([organizationId, id], map: "app_user_organization_id_uk")

@@ -60,6 +60,9 @@ const PERMISSION_ROLES = {
   'customer-request.read': ['SALES', 'MASTER_DATA', 'DIRECTOR', 'AUDITOR'],
   'customer-request-all.read': ['MASTER_DATA', 'DIRECTOR', 'AUDITOR'],
   'customer-request.create': ['SALES', 'MASTER_DATA'],
+  // Akun, periode, dan aturan posting berlaku untuk semua BU.
+  'finance.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'finance-setup.manage': ['FINANCE'],
   // Role mana yang memutuskan dokumen tertentu ditentukan langkah approval-nya.
   'approval.decide': BUSINESS_ROLES,
   'stock.read': ROLE_CODES,

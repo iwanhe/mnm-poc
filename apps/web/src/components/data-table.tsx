@@ -18,6 +18,8 @@ interface Column<Row> {
   render: (row: Row) => ReactNode;
   /** Nama urutan di API. Kosong berarti kolomnya tidak bisa diurutkan. */
   sortKey?: string;
+  /** Kanan untuk angka. */
+  align?: 'inherit' | 'right';
 }
 
 interface Props<Row> {
@@ -25,7 +27,7 @@ interface Props<Row> {
   columns: [Column<Row>, ...Column<Row>[]];
   rows: Row[];
   rowKey: (row: Row) => string;
-  actions?: (row: Row) => ReactNode;
+  actions?: ((row: Row) => ReactNode) | undefined;
   emptyText: string;
   /** Urutan sekarang, misalnya `name` atau `-name`, dan alamat untuk urutan lain. */
   sort?: { value: string; linkTo: (sort: string) => string };
@@ -40,8 +42,14 @@ export function DataTable<Row>({ columns, rows, rowKey, actions, emptyText, sort
     <Table size="small">
       <TableHead sx={{ display: { xs: 'none', md: 'table-header-group' } }}>
         <TableRow>
-          {columns.map(({ header, sortKey }) => {
-            if (!sort || !sortKey) return <TableCell key={header}>{header}</TableCell>;
+          {columns.map(({ header, sortKey, align = 'inherit' }) => {
+            if (!sort || !sortKey) {
+              return (
+                <TableCell key={header} align={align}>
+                  {header}
+                </TableCell>
+              );
+            }
             const descending = sort.value === `-${sortKey}`;
             const active = descending || sort.value === sortKey;
             const direction = descending ? 'desc' : 'asc';
@@ -77,8 +85,8 @@ export function DataTable<Row>({ columns, rows, rowKey, actions, emptyText, sort
                 ))}
               </Box>
             </TableCell>
-            {others.map(({ header, render }) => (
-              <TableCell key={header} sx={wide}>
+            {others.map(({ header, render, align = 'inherit' }) => (
+              <TableCell key={header} align={align} sx={wide}>
                 {render(row)}
               </TableCell>
             ))}

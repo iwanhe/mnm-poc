@@ -37,6 +37,15 @@ export function listParams(raw: RawParams): ListParams {
   };
 }
 
+/** Tanggal `YYYY-MM-DD` yang sah, selain itu diabaikan. */
+export function dateParam(value: string | string[] | undefined): string | undefined {
+  const text = first(value);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(text) ? new Date(text) : undefined;
+  return date && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text)
+    ? text
+    : undefined;
+}
+
 /** Parameter yang sama untuk semua daftar master di API. */
 export const masterQuery = ({ search, status, sort, page }: ListParams, pageSize: number) => ({
   search,

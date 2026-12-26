@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bootstrapRoles } from '../scripts/bootstrap-roles.ts';
 import { createTestDatabase, prisma, type TestDatabase } from './support/test-database.ts';
 
-const SCHEMAS = ['core', 'mdm', 'inventory', 'workflow', 'audit', 'integration'];
+const SCHEMAS = ['core', 'mdm', 'inventory', 'finance', 'workflow', 'audit', 'integration'];
 const PERMISSION_DENIED = '42501';
 
 let db: TestDatabase;

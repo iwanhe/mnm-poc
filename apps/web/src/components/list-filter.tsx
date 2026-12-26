@@ -21,16 +21,17 @@ interface Props {
   searchLabel: string;
   search: string;
   selects?: FilterSelect[];
+  dates?: Omit<FilterSelect, 'options'>[];
   /** Urutan yang dipertahankan saat menyaring. */
   sort?: string;
 }
 
 /** Mengirim filter sebagai parameter URL, jadi hasilnya bisa dibagikan dan di-refresh. */
-export function ListFilter({ searchLabel, search, selects = [], sort }: Props) {
+export function ListFilter({ searchLabel, search, selects = [], dates = [], sort }: Props) {
   return (
     <Stack
       // Isian mengikuti URL, termasuk setelah tombol kembali di browser.
-      key={JSON.stringify([search, selects.map(({ value }) => value)])}
+      key={JSON.stringify([search, [...dates, ...selects].map(({ value }) => value)])}
       component="form"
       role="search"
       direction={{ xs: 'column', md: 'row' }}
@@ -45,6 +46,17 @@ export function ListFilter({ searchLabel, search, selects = [], sort }: Props) {
         sx={{ flexGrow: 1, maxWidth: { md: 360 } }}
         slotProps={{ htmlInput: { maxLength: 100 } }}
       />
+      {dates.map(({ name, label, value }) => (
+        <TextField
+          key={name}
+          type="date"
+          name={name}
+          label={label}
+          size="small"
+          defaultValue={value}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+      ))}
       {selects.map(({ name, label, value, options }) => (
         <TextField
           key={name}

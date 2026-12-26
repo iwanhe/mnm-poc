@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup 
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), dan langkah 9 (item, customer, dan request-nya). Modul transaksi belum ada.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), dan langkah 10 (GL inti dan aturan posting). Modul transaksi belum ada.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -282,15 +282,18 @@ Dikerjakan dalam dua PR: 9a untuk butir 0 sampai 4, 9b untuk customer.
 
 R1 meminta aturan posting dibangun bersama transaksi sumbernya, jadi GL inti mendahului stok. AP, AR, Cash, dan laporan keuangan tetap di Fase 5.
 
-1. Buat `finance.account`, `fiscal_period`, `journal`, `journal_line`, dan `posting_rule`. Baris jurnal membawa dimensi BU, proyek, Job, dan cost center.
-2. Sediakan satu fungsi yang dipanggil modul lain:
+1. Buat `finance.account`, `fiscal_period`, `journal`, `journal_line`, dan `posting_rule`. Baris jurnal membawa dimensi BU dan departemen (cost center). Kolom proyek dan Job ditambahkan bersama modulnya, supaya langsung punya foreign key.
+   - Periode dibuka 12 bulan sekaligus per tahun, ditutup berurutan setelah bulannya lewat, dan dibuka lagi dari yang terakhir dengan alasan.
+2. Sediakan satu fungsi yang dipanggil modul lain, `JournalService.post`:
 
 ```ts
-postJournal(tx, ctx, input: {
+post(tx, ctx, input: {
   journalDate: string;
+  businessUnitId: string;                  // pemilik dokumen sumber, menentukan nomor jurnal
+  description: string;
   source: { type: string; id: string };
-  lines: { accountId: string; debit: string; credit: string;
-           buId?: string; projectId?: string; jobId?: string; costCenterId?: string }[];
+  lines: { accountId: string; businessUnitId: string; departmentId?: string;
+           debit: string; credit: string }[];
 }): Promise<{ id: string; journalNo: string }>
 ```
 
@@ -298,6 +301,7 @@ postJournal(tx, ctx, input: {
 4. Jurnal `POSTED` tidak bisa diubah atau dihapus. Koreksi memakai jurnal balik yang menunjuk jurnal asal.
 5. Tolak posting ke periode yang sudah ditutup. Unik per `(organization_id, source_type, source_id)` untuk mencegah jurnal ganda.
 6. Aturan posting memetakan jenis transaksi, kategori item, dan BU ke akun. Transaksi tanpa aturan ditolak, bukan diposting ke akun penampung.
+   - Kegunaan `INVENTORY` menunjuk akun persediaan; kegunaan lain menunjuk akun lawan setiap jenis transaksi. Aturan bisa menyebut kode alasan, kategori, dan BU; yang paling khusus didahulukan, dengan urutan itu.
 
 **Selesai bila** jurnal tidak seimbang, jurnal kosong, periode tertutup, dan sumber ganda semuanya ditolak database.
 

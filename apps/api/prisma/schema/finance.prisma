@@ -1,0 +1,126 @@
+model Account {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  type           String
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "account_organization_fk")
+  journalLines JournalLine[]
+  postingRules PostingRule[]
+
+  @@unique([organizationId, code], map: "account_code_uk")
+  @@unique([organizationId, id], map: "account_organization_id_uk")
+  @@map("account")
+  @@schema("finance")
+}
+
+model FiscalPeriod {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  month          DateTime @db.Date
+  status         String   @default("OPEN")
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fiscal_period_organization_fk")
+  journals     Journal[]
+
+  @@unique([organizationId, month], map: "fiscal_period_month_uk")
+  @@unique([organizationId, id], map: "fiscal_period_organization_id_uk")
+  @@map("fiscal_period")
+  @@schema("finance")
+}
+
+/// Hanya ditulis lewat JournalService.
+model Journal {
+  id                String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  journalNo         String   @map("journal_no")
+  journalDate       DateTime @map("journal_date") @db.Date
+  fiscalPeriodId    String   @map("fiscal_period_id") @db.Uuid
+  businessUnitId    String   @map("business_unit_id") @db.Uuid
+  description       String
+  sourceType        String   @map("source_type")
+  sourceId          String   @map("source_id") @db.Uuid
+  reversedJournalId String?  @map("reversed_journal_id") @db.Uuid
+  total             Decimal  @db.Decimal(18, 2)
+  createdBy         String   @map("created_by") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  fiscalPeriod    FiscalPeriod  @relation(fields: [organizationId, fiscalPeriodId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_fiscal_period_fk")
+  businessUnit    BusinessUnit  @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_business_unit_fk")
+  reversedJournal Journal?      @relation("journalReversedJournal", fields: [organizationId, reversedJournalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_reversed_journal_fk")
+  creator         AppUser       @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_created_by_fk")
+  reversal        Journal?      @relation("journalReversedJournal")
+  lines           JournalLine[]
+
+  @@unique([organizationId, journalNo], map: "journal_journal_no_uk")
+  @@unique([organizationId, sourceType, sourceId], map: "journal_source_uk")
+  @@unique([organizationId, reversedJournalId], map: "journal_reversed_journal_uk")
+  @@unique([organizationId, id], map: "journal_organization_id_uk")
+  @@index([organizationId, fiscalPeriodId], map: "journal_fiscal_period_ix")
+  @@index([organizationId, businessUnitId], map: "journal_business_unit_ix")
+  @@index([organizationId, createdBy], map: "journal_created_by_ix")
+  @@index([organizationId, journalDate], map: "journal_date_ix")
+  @@map("journal")
+  @@schema("finance")
+}
+
+model JournalLine {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  journalId      String  @map("journal_id") @db.Uuid
+  lineNo         Int     @map("line_no")
+  accountId      String  @map("account_id") @db.Uuid
+  businessUnitId String  @map("business_unit_id") @db.Uuid
+  departmentId   String? @map("department_id") @db.Uuid
+  debit          Decimal @default(0) @db.Decimal(18, 2)
+  credit         Decimal @default(0) @db.Decimal(18, 2)
+
+  journal      Journal      @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_journal_fk")
+  account      Account      @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_account_fk")
+  businessUnit BusinessUnit @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_business_unit_fk")
+  department   Department?  @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_department_fk")
+
+  @@unique([organizationId, journalId, lineNo], map: "journal_line_line_no_uk")
+  @@unique([organizationId, id], map: "journal_line_organization_id_uk")
+  @@index([organizationId, accountId], map: "journal_line_account_ix")
+  @@index([organizationId, businessUnitId], map: "journal_line_business_unit_ix")
+  @@index([organizationId, departmentId], map: "journal_line_department_ix")
+  @@map("journal_line")
+  @@schema("finance")
+}
+
+model PostingRule {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  purpose        String
+  reasonCodeId   String?  @map("reason_code_id") @db.Uuid
+  itemCategoryId String?  @map("item_category_id") @db.Uuid
+  businessUnitId String?  @map("business_unit_id") @db.Uuid
+  accountId      String   @map("account_id") @db.Uuid
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  reasonCode   ReasonCode?   @relation(fields: [organizationId, reasonCodeId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "posting_rule_reason_code_fk")
+  itemCategory ItemCategory? @relation(fields: [organizationId, itemCategoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "posting_rule_item_category_fk")
+  businessUnit BusinessUnit? @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "posting_rule_business_unit_fk")
+  account      Account       @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "posting_rule_account_fk")
+
+  @@unique([organizationId, purpose, reasonCodeId, itemCategoryId, businessUnitId], map: "posting_rule_key_uk")
+  @@unique([organizationId, id], map: "posting_rule_organization_id_uk")
+  @@index([organizationId, reasonCodeId], map: "posting_rule_reason_code_ix")
+  @@index([organizationId, itemCategoryId], map: "posting_rule_item_category_ix")
+  @@index([organizationId, businessUnitId], map: "posting_rule_business_unit_ix")
+  @@index([organizationId, accountId], map: "posting_rule_account_ix")
+  @@map("posting_rule")
+  @@schema("finance")
+}
