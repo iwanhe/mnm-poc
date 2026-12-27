@@ -18,6 +18,8 @@ import {
   EDITABLE,
   wrongStatus,
 } from '../../platform/documents/documents.service.js';
+import { BudgetControl } from '../engineering/budget-control.service.js';
+import { toWbsLink, wbsLink } from '../engineering/wbs-link.dto.js';
 import { assertReadable } from '../inventory/goods-access.js';
 import { reference, stockItem, toStockItem } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
@@ -72,7 +74,7 @@ const full = {
       requisitionLine: {
         select: {
           item: { select: { ...stockItem.select, stockable: true } },
-          requisition: { select: { id: true, prNo: true, jobId: true } },
+          requisition: { select: { id: true, prNo: true, jobId: true, wbsId: true } },
         },
       },
       serviceReceipts: {
@@ -84,6 +86,7 @@ const full = {
           reference: true,
           qty: true,
           job: { select: { id: true, jobNo: true } },
+          wbs: wbsLink,
         },
         orderBy: { receiptNo: 'asc' },
       },
@@ -104,6 +107,7 @@ export type OrderFull = Prisma.PurchaseOrderGetPayload<{ select: typeof full }>;
 export class PurchaseOrdersService implements OnModuleInit {
   constructor(
     @Inject(ApprovalService) private readonly approvals: ApprovalService,
+    @Inject(BudgetControl) private readonly budgets: BudgetControl,
     @Inject(DocumentsService) private readonly documents: DocumentsService,
     @Inject(RequisitionLines) private readonly requisitions: RequisitionLines,
   ) {}
@@ -199,7 +203,7 @@ export class PurchaseOrdersService implements OnModuleInit {
         };
       }),
       serviceReceipts: row.lines.flatMap(({ serviceReceipts, requisitionLine }) =>
-        serviceReceipts.map(({ job, receiptNo, ...receipt }) => ({
+        serviceReceipts.map(({ job, wbs, receiptNo, ...receipt }) => ({
           id: receipt.id,
           docNo: receiptNo,
           cancelled: receipt.status === 'CANCELLED',
@@ -207,7 +211,8 @@ export class PurchaseOrdersService implements OnModuleInit {
           reference: receipt.reference,
           itemName: requisitionLine.item.name,
           qty: receipt.qty.toFixed(),
-          job: { id: job.id, docNo: job.jobNo },
+          job: job && { id: job.id, docNo: job.jobNo },
+          wbs: wbs && toWbsLink(wbs),
         })),
       ),
       receipts: row.receipts.map(({ grNo, receiptDate, ...receipt }) => ({
@@ -260,11 +265,13 @@ export class PurchaseOrdersService implements OnModuleInit {
       },
       select: { id: true },
     });
-    await writeLines(tx, ctx, id, lines);
-    await this.requisitions.refresh(
-      tx,
-      lines.map((line) => line.requisitionLineId),
-    );
+    await this.budgets.guard(tx, wbsOf(source.lines), async () => {
+      await writeLines(tx, ctx, id, lines);
+      await this.requisitions.refresh(
+        tx,
+        lines.map((line) => line.requisitionLineId),
+      );
+    });
     await this.documents.record(tx, ctx, 'purchase_order', 'created', id, { poNo });
     return { id, docNo: poNo };
   }
@@ -306,8 +313,10 @@ export class PurchaseOrdersService implements OnModuleInit {
         version: { increment: 1 },
       },
     });
-    await writeLines(tx, ctx, id, lines);
-    await this.requisitions.refresh(tx, touched);
+    await this.budgets.guard(tx, wbsOf(source.lines), async () => {
+      await writeLines(tx, ctx, id, lines);
+      await this.requisitions.refresh(tx, touched);
+    });
     await this.documents.record(tx, ctx, 'purchase_order', 'updated', id);
   }
 
@@ -568,6 +577,9 @@ async function writeLines(
     });
   }
 }
+
+const wbsOf = (lines: { requisition: { wbsId: string | null } }[]) =>
+  lines.map(({ requisition }) => requisition.wbsId);
 
 function commandsFor(ctx: ActorContext, row: Row): OrderCommand[] {
   const { status, warehouse } = row;

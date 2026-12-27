@@ -3,6 +3,7 @@ import type { ActorContext } from '../../platform/db/actor-context.js';
 import type { Tx } from '../../platform/db/db.service.js';
 import { Decimal } from '../../platform/db/sql.js';
 import { NumberingService } from '../../platform/numbering/numbering.service.js';
+import type { ProjectCostType } from '../engineering/project-budgets.dto.js';
 
 export interface JournalLineInput {
   accountId: string;
@@ -10,6 +11,9 @@ export interface JournalLineInput {
   departmentId?: string | null | undefined;
   /** Hanya untuk baris barang dalam proses: jumlahnya per Job adalah saldo WIP Job itu. */
   jobId?: string | null | undefined;
+  /** Hanya untuk baris biaya proyek: jumlahnya per pekerjaan adalah biaya aktualnya. */
+  wbsId?: string | null | undefined;
+  projectCostType?: ProjectCostType | null | undefined;
   /** Rupiah, maksimal 2 desimal. Isi salah satu; sisi lainnya '0'. */
   debit: string;
   credit: string;
@@ -72,6 +76,8 @@ export class JournalService {
           businessUnitId: line.businessUnitId,
           departmentId: line.departmentId,
           jobId: line.jobId,
+          wbsId: line.wbsId,
+          projectCostType: line.projectCostType as ProjectCostType | null,
           debit: credit.toFixed(),
           credit: debit.toFixed(),
         })),
@@ -91,6 +97,7 @@ export class JournalService {
       throw new Error(`Jurnal ${source.type} tidak seimbang`);
     }
     await assertJobsOpen(tx, lines);
+    await assertProjectsOpen(tx, lines);
     const fiscalPeriodId = await openPeriod(tx, journalDate);
     const { code } = await tx.businessUnit.findUniqueOrThrow({ where: { id: businessUnitId } });
     const journalNo = await this.numbering.next(tx, ctx, 'JV', code, journalDate);
@@ -116,6 +123,8 @@ export class JournalService {
         ...line,
         departmentId: line.departmentId ?? null,
         jobId: line.jobId ?? null,
+        wbsId: line.wbsId ?? null,
+        projectCostType: line.projectCostType ?? null,
         organizationId,
         journalId: id,
         lineNo: index + 1,
@@ -140,6 +149,23 @@ async function assertJobsOpen(tx: Tx, lines: JournalLineInput[]): Promise<void> 
     throw new ConflictException({
       code: 'JOB_CLOSED',
       message: `Job ${closed.jobNo} sudah ditutup. Buka kembali dulu untuk mencatat biayanya.`,
+    });
+  }
+}
+
+/** Biaya proyek yang sudah ditutup tidak bisa berubah lagi. */
+async function assertProjectsOpen(tx: Tx, lines: JournalLineInput[]): Promise<void> {
+  const ids = [...new Set(lines.flatMap(({ wbsId }) => wbsId ?? []))];
+  if (ids.length === 0) return;
+  const projects = await tx.$queryRaw<{ projectNo: string; status: string }[]>`
+    select project_no as "projectNo", status from engineering.project
+     where id in (select project_id from engineering.wbs where id = any(${ids}::uuid[]))
+     order by id for share`;
+  const closed = projects.find(({ status }) => status !== 'ACTIVE');
+  if (closed) {
+    throw new ConflictException({
+      code: 'PROJECT_CLOSED',
+      message: `Proyek ${closed.projectNo} sedang tidak berjalan, jadi biayanya tidak bisa dicatat`,
     });
   }
 }

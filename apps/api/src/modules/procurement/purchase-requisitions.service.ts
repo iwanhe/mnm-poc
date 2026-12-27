@@ -11,6 +11,8 @@ import {
   EDITABLE,
   wrongStatus,
 } from '../../platform/documents/documents.service.js';
+import { BudgetControl } from '../engineering/budget-control.service.js';
+import { toWbsLink, wbsLink } from '../engineering/wbs-link.dto.js';
 import {
   assertReadable,
   assertRequester,
@@ -51,6 +53,7 @@ const summary = {
 const full = {
   ...summary,
   job: { select: { id: true, jobNo: true } },
+  wbs: wbsLink,
   lines: {
     select: {
       id: true,
@@ -67,11 +70,12 @@ const full = {
 type Row = Prisma.PurchaseRequisitionGetPayload<{ select: typeof summary }>;
 type Full = Prisma.PurchaseRequisitionGetPayload<{ select: typeof full }>;
 
-/** Permintaan pembelian untuk stok. Tujuan job dan proyek menyusul bersama modulnya. */
+/** Permintaan pembelian untuk stok, satu Job, atau satu pekerjaan proyek. */
 @Injectable()
 export class PurchaseRequisitionsService implements OnModuleInit {
   constructor(
     @Inject(ApprovalService) private readonly approvals: ApprovalService,
+    @Inject(BudgetControl) private readonly budgets: BudgetControl,
     @Inject(DocumentsService) private readonly documents: DocumentsService,
     @Inject(DepartmentAccess) private readonly departments: DepartmentAccess,
   ) {}
@@ -129,6 +133,7 @@ export class PurchaseRequisitionsService implements OnModuleInit {
     return {
       ...toRow(row),
       job: row.job && { id: row.job.id, docNo: row.job.jobNo },
+      wbs: row.wbs && toWbsLink(row.wbs),
       lines: row.lines.map((line) => ({
         ...line,
         item: toStockItem(line.item),
@@ -205,7 +210,7 @@ export class PurchaseRequisitionsService implements OnModuleInit {
         ...(needsDirector(total) ? [{ role: 'DIRECTOR' } as const] : []),
       ],
     });
-    await this.setStatus(tx, id, 'SUBMITTED');
+    await this.budgets.guard(tx, [requisition.wbs?.id], () => this.setStatus(tx, id, 'SUBMITTED'));
   }
 
   withdraw(tx: Tx, ctx: ActorContext, id: string): Promise<void> {
@@ -244,14 +249,23 @@ export class PurchaseRequisitionsService implements OnModuleInit {
   ) {
     const department = await this.departments.requireMember(tx, ctx, input.departmentId);
     const warehouse = await requireWarehouse(tx, ctx, department, input.warehouseId);
-    // Jasa hanya untuk Job, karena biayanya butuh tujuan selain stok.
-    await requireStockItems(tx, lines, Boolean(input.jobId));
+    const { jobId, wbsId } = input;
+    if (jobId && wbsId) {
+      throw new BadRequestException({
+        code: 'TARGET_AMBIGUOUS',
+        message: 'Satu PR hanya untuk satu Job atau satu pekerjaan proyek',
+      });
+    }
+    // Jasa hanya untuk Job atau proyek, karena biayanya butuh tujuan selain stok.
+    await requireStockItems(tx, lines, Boolean(jobId ?? wbsId));
     totalOf(lines.map((line) => lineAmount(line.qty, line.estPrice)));
-    if (input.jobId) await requireJob(tx, input.jobId, warehouse.businessUnitId);
+    if (jobId) await requireJob(tx, jobId, warehouse.businessUnitId);
+    if (wbsId) await this.budgets.requireWbs(tx, wbsId, warehouse.businessUnitId);
     return {
       businessUnitId: warehouse.businessUnitId,
       data: {
-        jobId: input.jobId ?? null,
+        jobId: jobId ?? null,
+        wbsId: wbsId ?? null,
         departmentId: input.departmentId,
         warehouseId: input.warehouseId,
         purpose: input.purpose,

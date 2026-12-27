@@ -6493,6 +6493,70 @@
         ]
       }
     },
+    "/api/v1/projects/{id}/cost-control": {
+      "get": {
+        "operationId": "getProjectCostControl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CostControlLineDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Anggaran dibandingkan dengan pesanan, barang yang diterima, dan biaya aktual",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
     "/api/v1/projects/{id}/cancel": {
       "post": {
         "operationId": "cancelProject",
@@ -24093,6 +24157,58 @@
           "commands"
         ]
       },
+      "CostControlLineDto": {
+        "type": "object",
+        "properties": {
+          "wbsId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wbsCode": {
+            "type": "string"
+          },
+          "wbsName": {
+            "type": "string"
+          },
+          "costType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectCostType"
+              }
+            ]
+          },
+          "budget": {
+            "type": "string",
+            "description": "Versi yang berlaku"
+          },
+          "committed": {
+            "type": "string",
+            "description": "Sudah diminta atau dipesan, belum diterima"
+          },
+          "inStock": {
+            "type": "string",
+            "description": "Sudah diterima untuk pekerjaan ini, belum dipakai"
+          },
+          "actual": {
+            "type": "string",
+            "description": "Sudah menjadi biaya di buku besar"
+          },
+          "available": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "wbsId",
+          "wbsCode",
+          "wbsName",
+          "costType",
+          "budget",
+          "committed",
+          "inStock",
+          "actual",
+          "available"
+        ]
+      },
       "CreateProjectDto": {
         "type": "object",
         "properties": {
@@ -24692,6 +24808,7 @@
           "MACHINE_ABSORBED",
           "LABOUR_ABSORBED",
           "OVERHEAD_ABSORBED",
+          "PROJECT_COST",
           "COGS",
           "REVENUE",
           "UNBILLED",
@@ -27473,6 +27590,35 @@
           "amount"
         ]
       },
+      "WbsLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectNo": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "projectNo",
+          "code",
+          "name"
+        ]
+      },
       "OrderServiceReceiptDto": {
         "type": "object",
         "properties": {
@@ -27500,7 +27646,22 @@
             "type": "string"
           },
           "job": {
-            "$ref": "#/components/schemas/DocumentLinkDto"
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "wbs": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WbsLinkDto"
+              }
+            ]
           }
         },
         "required": [
@@ -27511,7 +27672,8 @@
           "reference",
           "itemName",
           "qty",
-          "job"
+          "job",
+          "wbs"
         ]
       },
       "OrderReceiptDto": {
@@ -28051,6 +28213,15 @@
               }
             ]
           },
+          "wbs": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WbsLinkDto"
+              }
+            ]
+          },
           "lines": {
             "type": "array",
             "items": {
@@ -28098,6 +28269,7 @@
           "createdAt",
           "version",
           "job",
+          "wbs",
           "lines",
           "openCommitment",
           "commands",
@@ -28144,6 +28316,12 @@
             "nullable": true,
             "description": "Untuk material Job"
           },
+          "wbsId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Pekerjaan proyek yang menanggung biayanya"
+          },
           "departmentId": {
             "type": "string",
             "format": "uuid"
@@ -28169,6 +28347,7 @@
         },
         "required": [
           "jobId",
+          "wbsId",
           "departmentId",
           "warehouseId",
           "needDate",
@@ -28184,6 +28363,12 @@
             "format": "uuid",
             "nullable": true,
             "description": "Untuk material Job"
+          },
+          "wbsId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Pekerjaan proyek yang menanggung biayanya"
           },
           "departmentId": {
             "type": "string",
@@ -28213,6 +28398,7 @@
         },
         "required": [
           "jobId",
+          "wbsId",
           "departmentId",
           "warehouseId",
           "needDate",

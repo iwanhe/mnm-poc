@@ -6,6 +6,7 @@ model PurchaseRequisition {
   departmentId   String   @map("department_id") @db.Uuid
   warehouseId    String   @map("warehouse_id") @db.Uuid
   jobId          String?  @map("job_id") @db.Uuid
+  wbsId          String?  @map("wbs_id") @db.Uuid
   purpose        String
   needDate       DateTime @map("need_date") @db.Date
   requestedBy    String   @map("requested_by") @db.Uuid
@@ -16,6 +17,7 @@ model PurchaseRequisition {
   department Department                @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_department_fk")
   warehouse  Warehouse                 @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_warehouse_fk")
   job        Job?                      @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_job_fk")
+  wbs        Wbs?                      @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_wbs_fk")
   requester  AppUser                   @relation(fields: [organizationId, requestedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_requested_by_fk")
   lines      PurchaseRequisitionLine[]
 
@@ -24,6 +26,7 @@ model PurchaseRequisition {
   @@index([organizationId, departmentId], map: "purchase_requisition_department_ix")
   @@index([organizationId, warehouseId], map: "purchase_requisition_warehouse_ix")
   @@index([organizationId, jobId], map: "purchase_requisition_job_ix")
+  @@index([organizationId, wbsId], map: "purchase_requisition_wbs_ix")
   @@index([organizationId, requestedBy], map: "purchase_requisition_requested_by_ix")
   @@index([organizationId, status], map: "purchase_requisition_status_ix")
   @@map("purchase_requisition")
@@ -272,7 +275,8 @@ model ServiceReceipt {
   receiptNo      String   @map("receipt_no")
   status         String   @default("POSTED")
   orderLineId    String   @map("order_line_id") @db.Uuid
-  jobId          String   @map("job_id") @db.Uuid
+  jobId          String?  @map("job_id") @db.Uuid
+  wbsId          String?  @map("wbs_id") @db.Uuid
   receiptDate    DateTime @map("receipt_date") @db.Date
   reference      String
   qty            Decimal  @db.Decimal(18, 6)
@@ -284,7 +288,8 @@ model ServiceReceipt {
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   orderLine PurchaseOrderLine @relation(fields: [organizationId, orderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_order_line_fk")
-  job       Job               @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_job_fk")
+  job       Job?              @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_job_fk")
+  wbs       Wbs?              @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_wbs_fk")
   journal   Journal           @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_journal_fk")
   creator   AppUser           @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_created_by_fk")
 
@@ -292,6 +297,7 @@ model ServiceReceipt {
   @@unique([organizationId, id], map: "service_receipt_organization_id_uk")
   @@index([organizationId, orderLineId], map: "service_receipt_order_line_ix")
   @@index([organizationId, jobId], map: "service_receipt_job_ix")
+  @@index([organizationId, wbsId], map: "service_receipt_wbs_ix")
   @@index([organizationId, journalId], map: "service_receipt_journal_ix")
   @@index([organizationId, createdBy], map: "service_receipt_created_by_ix")
   @@map("service_receipt")

@@ -9,6 +9,7 @@ import { IdempotencyService } from '../../platform/idempotency/idempotency.servi
 import { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import {
   CancelProjectDto,
+  CostControlLineDto,
   CreateProjectDto,
   CreateWbsDto,
   ListProjectsQuery,
@@ -64,6 +65,19 @@ export class ProjectsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ProjectDetailDto> {
     return this.db.run(ctx, (tx) => this.projects.detail(tx, ctx, id));
+  }
+
+  @ReadEndpoint(':id/cost-control', {
+    operationId: 'getProjectCostControl',
+    summary: 'Anggaran dibandingkan dengan pesanan, barang yang diterima, dan biaya aktual',
+    permission: 'project-cost.read',
+    type: [CostControlLineDto],
+  })
+  costControl(
+    @Actor() ctx: ActorContext,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<CostControlLineDto[]> {
+    return this.db.run(ctx, (tx) => this.projects.costControl(tx, ctx, id));
   }
 
   @CreateEndpoint('', {

@@ -11,6 +11,7 @@ import { FactList } from '@/components/fact-list';
 import { PageHeader } from '@/components/page-header';
 import { ApprovalPanel } from '@/features/approvals/approval-panel';
 import { can, requireUser } from '@/features/auth/current-user';
+import { WbsLink } from '@/features/projects/wbs-link';
 import { OrderActions } from '@/features/purchasing/order-actions';
 import {
   CancelServiceButton,
@@ -191,13 +192,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 { header: 'Tanggal', render: (receipt) => formatDate(receipt.receiptDate) },
                 { header: 'Referensi', render: (receipt) => receipt.reference },
                 {
-                  header: 'Job',
-                  render: ({ job }) =>
-                    can(user, 'job.read') ? (
+                  header: 'Untuk',
+                  render: ({ job, wbs }) => {
+                    if (wbs) return <WbsLink wbs={wbs} linked={can(user, 'project.read')} />;
+                    if (!job) return '-';
+                    return can(user, 'job.read') ? (
                       <Link href={`/produksi/job/${job.id}`}>{job.docNo}</Link>
                     ) : (
                       job.docNo
-                    ),
+                    );
+                  },
                 },
                 {
                   header: 'Qty',

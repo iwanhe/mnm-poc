@@ -90,7 +90,11 @@ export class RequisitionLines {
       qty: true,
       qtyOrdered: true,
       requisition: {
-        select: { status: true, warehouse: { select: { id: true, businessUnitId: true } } },
+        select: {
+          status: true,
+          wbsId: true,
+          warehouse: { select: { id: true, businessUnitId: true } },
+        },
       },
     } as const;
     const where = { id: { in: lineIds } };

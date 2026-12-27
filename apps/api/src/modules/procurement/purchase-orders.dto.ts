@@ -21,6 +21,7 @@ import {
   VersionDto,
 } from '../../platform/http/fields.js';
 import { PositiveQuantity, StockItemDto } from '../inventory/stock.dto.js';
+import { WbsLinkDto } from '../engineering/wbs-link.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
 
 // Kebutuhan: baris PR yang belum dipesan
@@ -194,8 +195,11 @@ export class OrderServiceReceiptDto extends DocumentLinkDto {
   @ApiProperty()
   qty!: string;
 
-  @ApiProperty({ type: DocumentLinkDto })
-  job!: DocumentLinkDto;
+  @ApiProperty({ type: DocumentLinkDto, nullable: true })
+  job!: DocumentLinkDto | null;
+
+  @ApiProperty({ type: WbsLinkDto, nullable: true })
+  wbs!: WbsLinkDto | null;
 }
 
 export class OrderRevisionDto {

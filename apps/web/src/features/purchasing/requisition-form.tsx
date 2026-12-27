@@ -23,17 +23,21 @@ interface Props {
     needDate: string;
     lines: LineDefaults[];
   };
+  /** Pekerjaan proyek yang menanggung biayanya. */
+  forWork?: { wbsId: string; label: string };
   departments: Option[];
   warehouses: Option[];
 }
 
-export function RequisitionForm({ requisition, forJob, departments, warehouses }: Props) {
+export function RequisitionForm(props: Props) {
+  const { requisition, forJob, forWork, departments, warehouses } = props;
   const path = '/pembelian/pr';
   const lines: LineDefaults[] | undefined = requisition?.lines ?? forJob?.lines;
 
   function save({ text, idempotencyKey }: FormValues, lines: FormValues[]) {
     const body = {
       jobId: requisition?.job?.id ?? forJob?.id ?? null,
+      wbsId: requisition?.wbs?.id ?? forWork?.wbsId ?? null,
       departmentId: text('departmentId'),
       warehouseId: text('warehouseId'),
       needDate: text('needDate'),
@@ -90,7 +94,9 @@ export function RequisitionForm({ requisition, forJob, departments, warehouses }
           type: 'text',
           name: 'purpose',
           label: 'Keperluan',
-          value: requisition?.purpose ?? (forJob ? `Material Job ${forJob.jobNo}` : ''),
+          value:
+            requisition?.purpose ??
+            (forJob ? `Material Job ${forJob.jobNo}` : (forWork?.label ?? '')),
           maxLength: 500,
           required: true,
           wide: true,
@@ -102,8 +108,8 @@ export function RequisitionForm({ requisition, forJob, departments, warehouses }
           type: 'item',
           name: 'itemId',
           label: 'Item',
-          // Jasa vendor hanya bisa dibeli untuk Job.
-          stockable: !(requisition?.job ?? forJob),
+          // Jasa vendor hanya bisa dibeli untuk Job atau proyek.
+          stockable: !(requisition?.job ?? requisition?.wbs ?? forJob ?? forWork),
           wide: true,
           ...(line && { value: line.item }),
         },

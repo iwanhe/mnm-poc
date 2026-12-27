@@ -11,6 +11,7 @@ import { FactList } from '@/components/fact-list';
 import { PageHeader } from '@/components/page-header';
 import { ApprovalPanel } from '@/features/approvals/approval-panel';
 import { can, requireUser } from '@/features/auth/current-user';
+import { WbsLink } from '@/features/projects/wbs-link';
 import { RequisitionActions } from '@/features/purchasing/requisition-actions';
 import { REQUISITION_STATUSES } from '@/features/purchasing/types';
 import { ItemCell } from '@/features/stock/stock-key-columns';
@@ -79,6 +80,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     ) : (
                       requisition.job.docNo
                     ),
+                  ] as const,
+                ]
+              : []),
+            ...(requisition.wbs
+              ? [
+                  [
+                    'Proyek',
+                    <WbsLink key="wbs" wbs={requisition.wbs} linked={can(user, 'project.read')} />,
                   ] as const,
                 ]
               : []),

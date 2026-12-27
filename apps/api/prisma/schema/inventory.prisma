@@ -123,6 +123,7 @@ model StockLedger {
   reasonCodeId     String?  @map("reason_code_id") @db.Uuid
   departmentId     String?  @map("department_id") @db.Uuid
   jobId            String?  @map("job_id") @db.Uuid
+  wbsId            String?  @map("wbs_id") @db.Uuid
   contraAccountId  String?  @map("contra_account_id") @db.Uuid
   reference        String?
   sourceType       String?  @map("source_type")
@@ -141,6 +142,7 @@ model StockLedger {
   reasonCode       ReasonCode?       @relation(fields: [organizationId, reasonCodeId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_reason_code_fk")
   department       Department?       @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_department_fk")
   job              Job?              @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_job_fk")
+  wbs              Wbs?              @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_wbs_fk")
   contraAccount    Account?          @relation(fields: [organizationId, contraAccountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_contra_account_fk")
   reversedLedger   StockLedger?      @relation("stockLedgerReversedLedger", fields: [organizationId, reversedLedgerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_reversed_ledger_fk")
   creator          AppUser           @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_created_by_fk")
@@ -157,6 +159,7 @@ model StockLedger {
   @@index([organizationId, lotId], map: "stock_ledger_lot_ix")
   @@index([organizationId, ownerCustomerId], map: "stock_ledger_owner_customer_ix")
   @@index([organizationId, jobId], map: "stock_ledger_job_ix")
+  @@index([organizationId, wbsId], map: "stock_ledger_wbs_ix")
   @@index([organizationId, reasonCodeId], map: "stock_ledger_reason_code_ix")
   @@index([organizationId, departmentId], map: "stock_ledger_department_ix")
   @@index([organizationId, contraAccountId], map: "stock_ledger_contra_account_ix")

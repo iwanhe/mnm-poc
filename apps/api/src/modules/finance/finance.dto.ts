@@ -101,6 +101,7 @@ export const POSTING_PURPOSES = [
   'MACHINE_ABSORBED',
   'LABOUR_ABSORBED',
   'OVERHEAD_ABSORBED',
+  'PROJECT_COST',
   'COGS',
   'REVENUE',
   'UNBILLED',
@@ -118,6 +119,7 @@ export const JOB_PURPOSES: readonly string[] = [
   'MACHINE_ABSORBED',
   'LABOUR_ABSORBED',
   'OVERHEAD_ABSORBED',
+  'PROJECT_COST',
 ];
 export type PostingPurpose = (typeof POSTING_PURPOSES)[number];
 

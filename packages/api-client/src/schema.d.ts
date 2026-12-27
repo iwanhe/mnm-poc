@@ -1285,6 +1285,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{id}/cost-control": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Anggaran dibandingkan dengan pesanan, barang yang diterima, dan biaya aktual */
+        get: operations["getProjectCostControl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{id}/cancel": {
         parameters: {
             query?: never;
@@ -4947,6 +4964,22 @@ export interface components {
             budgets: components["schemas"]["ProjectBudgetLinkDto"][];
             commands: components["schemas"]["ProjectCommand"][];
         };
+        CostControlLineDto: {
+            /** Format: uuid */
+            wbsId: string;
+            wbsCode: string;
+            wbsName: string;
+            costType: components["schemas"]["ProjectCostType"];
+            /** @description Versi yang berlaku */
+            budget: string;
+            /** @description Sudah diminta atau dipesan, belum diterima */
+            committed: string;
+            /** @description Sudah diterima untuk pekerjaan ini, belum dipakai */
+            inStock: string;
+            /** @description Sudah menjadi biaya di buku besar */
+            actual: string;
+            available: string;
+        };
         CreateProjectDto: {
             name: string;
             contractNo: string;
@@ -5112,7 +5145,7 @@ export interface components {
             lines: components["schemas"]["JournalLineDto"][];
         };
         /** @enum {string} */
-        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE";
+        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "PROJECT_COST" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE";
         PostingRuleDto: {
             /** Format: uuid */
             id: string;
@@ -5843,6 +5876,15 @@ export interface components {
             unitPrice: string | null;
             amount: string | null;
         };
+        WbsLinkDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            projectNo: string;
+            code: string;
+            name: string;
+        };
         OrderServiceReceiptDto: {
             /** Format: uuid */
             id: string;
@@ -5853,7 +5895,8 @@ export interface components {
             reference: string;
             itemName: string;
             qty: string;
-            job: components["schemas"]["DocumentLinkDto"];
+            job: components["schemas"]["DocumentLinkDto"] | null;
+            wbs: components["schemas"]["WbsLinkDto"] | null;
         };
         OrderReceiptDto: {
             /** Format: uuid */
@@ -5999,6 +6042,7 @@ export interface components {
             createdAt: string;
             version: number;
             job: components["schemas"]["DocumentLinkDto"] | null;
+            wbs: components["schemas"]["WbsLinkDto"] | null;
             lines: components["schemas"]["RequisitionLineDto"][];
             /** @description Nilai yang masih dicadangkan: diajukan dan belum masuk PO */
             openCommitment: string;
@@ -6022,6 +6066,11 @@ export interface components {
              * @description Untuk material Job
              */
             jobId: string | null;
+            /**
+             * Format: uuid
+             * @description Pekerjaan proyek yang menanggung biayanya
+             */
+            wbsId: string | null;
             /** Format: uuid */
             departmentId: string;
             /** Format: uuid */
@@ -6037,6 +6086,11 @@ export interface components {
              * @description Untuk material Job
              */
             jobId: string | null;
+            /**
+             * Format: uuid
+             * @description Pekerjaan proyek yang menanggung biayanya
+             */
+            wbsId: string | null;
             /** Format: uuid */
             departmentId: string;
             /** Format: uuid */
@@ -12043,6 +12097,51 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getProjectCostControl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostControlLineDto"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

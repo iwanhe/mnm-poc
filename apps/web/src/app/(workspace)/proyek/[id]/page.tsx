@@ -10,6 +10,7 @@ import { DocumentChip } from '@/components/document-chip';
 import { FactList } from '@/components/fact-list';
 import { PageHeader } from '@/components/page-header';
 import { can, requireUser } from '@/features/auth/current-user';
+import { CostControlSection } from '@/features/projects/cost-control-section';
 import {
   AddWbsButton,
   CancelProjectButton,
@@ -34,6 +35,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     api.GET('/api/v1/projects/{id}', { params: { path: { id } } }),
   );
   const plans = project.commands.includes('plan');
+  const buys = project.status === 'ACTIVE' && can(user, 'purchase-requisition.create');
   const priced = can(user, 'project-cost.read');
   const { quotation } = project;
   return (
@@ -131,6 +133,15 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   align: 'right' as const,
                   render: (row: Project['wbs'][number]) => (
                     <DocumentActions>
+                      {row.leaf && buys && (
+                        <Button
+                          size="small"
+                          href={`/pembelian/pr/baru?proyek=${id}&pekerjaan=${row.id}`}
+                          aria-label={`Minta pembelian untuk ${row.code}`}
+                        >
+                          Minta beli
+                        </Button>
+                      )}
                       <WbsButtons project={project} wbs={row} />
                     </DocumentActions>
                   ),
@@ -139,6 +150,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             : []),
         ]}
       />
+      {priced && <CostControlSection projectId={id} />}
       <Typography {...heading}>BOQ</Typography>
       {plans && project.wbs.length > 0 && (
         <Stack direction="row" sx={{ my: 1 }}>

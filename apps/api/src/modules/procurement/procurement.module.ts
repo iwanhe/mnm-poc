@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { EngineeringModule } from '../engineering/engineering.module.js';
 import { FinanceModule } from '../finance/finance.module.js';
 import { InventoryModule } from '../inventory/inventory.module.js';
 import { MasterDataModule } from '../master-data/master-data.module.js';
@@ -15,7 +16,7 @@ import { ServiceReceiptsController } from './service-receipts.controller.js';
 import { ServiceReceiptsService } from './service-receipts.service.js';
 
 @Module({
-  imports: [FinanceModule, InventoryModule, MasterDataModule],
+  imports: [EngineeringModule, FinanceModule, InventoryModule, MasterDataModule],
   controllers: [
     GoodsReceiptsController,
     PurchaseOrdersController,
