@@ -1,5 +1,6 @@
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Metadata } from 'next';
 import { AccessDenied } from '@/components/access-denied';
@@ -9,6 +10,7 @@ import { DocumentChip } from '@/components/document-chip';
 import { FactList } from '@/components/fact-list';
 import { PageHeader } from '@/components/page-header';
 import { can, requireUser } from '@/features/auth/current-user';
+import { JOB_STATUSES, type JobStatus } from '@/features/production/types';
 import { SalesOrderActions } from '@/features/sales/sales-order-actions';
 import { PRICE_SOURCES, SALES_ORDER_STATUSES, SALES_TYPES } from '@/features/sales/types';
 import { formatDate, formatDateTime, formatDecimal, formatRupiah } from '@/lib/format';
@@ -98,6 +100,22 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           },
           { header: 'Tanggal kirim', render: (line) => formatDate(line.dueDate) },
           {
+            header: 'Job',
+            render: (line) =>
+              line.jobs.length === 0 ? (
+                '-'
+              ) : (
+                <Stack component="span">
+                  {line.jobs.map((job) => (
+                    <Link key={job.id} href={`/produksi/job/${job.id}`}>
+                      {job.docNo}, {formatDecimal(job.qty)} (
+                      {JOB_STATUSES[job.status as JobStatus].toLowerCase()})
+                    </Link>
+                  ))}
+                </Stack>
+              ),
+          },
+          {
             header: 'Toleransi',
             render: (line) =>
               `+${formatDecimal(line.overPct)}% / -${formatDecimal(line.underPct)}%`,
@@ -118,6 +136,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               ]
             : []),
         ]}
+        actions={
+          order.commands.includes('job')
+            ? (line) =>
+                line.item && (
+                  <Button
+                    size="small"
+                    aria-label={`Buat Job ${line.description}`}
+                    href={`/produksi/job/baru?so=${id}&baris=${line.id}`}
+                  >
+                    Buat Job
+                  </Button>
+                )
+            : undefined
+        }
       />
     </>
   );

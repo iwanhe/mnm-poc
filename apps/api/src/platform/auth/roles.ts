@@ -148,6 +148,20 @@ const PERMISSION_ROLES = {
     'DIRECTOR',
     'AUDITOR',
   ],
+  'job.read': [
+    'SALES',
+    'PPIC',
+    'PRODUCTION_MANAGER',
+    'PRODUCTION_OPERATOR',
+    'QC',
+    'WAREHOUSE',
+    'PROCUREMENT',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ],
+  // Sales boleh mengajukan Job, tetapi yang menyetujui tetap Manajer Produksi.
+  'job.create': ['SALES', 'PPIC'],
   'recipe.create': ['PPIC', 'PRODUCTION_MANAGER'],
   // Menghentikan recipe yang berlaku sama beratnya dengan menyetujuinya.
   'recipe.retire': ['PRODUCTION_MANAGER'],

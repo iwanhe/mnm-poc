@@ -12070,6 +12070,510 @@
         ]
       }
     },
+    "/api/v1/jobs": {
+      "get": {
+        "operationId": "listJobs",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/JobStatus"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/JobType"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Job Order di BU user",
+        "tags": [
+          "jobs"
+        ]
+      },
+      "post": {
+        "operationId": "createJob",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJobDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat draft dari baris Sales Order, quotation, atau kebutuhan internal",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}": {
+      "get": {
+        "operationId": "getJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Job Order beserta kebutuhan material, proses, dan Job turunannya",
+        "tags": [
+          "jobs"
+        ]
+      },
+      "put": {
+        "operationId": "updateJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateJobDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah draft atau yang ditolak; kebutuhannya dihitung ulang",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/submit": {
+      "post": {
+        "operationId": "submitJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan ke Manajer Produksi",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik kembali menjadi draft",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/cancel": {
+      "post": {
+        "operationId": "cancelJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelJobDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan Job yang belum berjalan, beserta turunannya",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
     "/api/v1/recipes": {
       "get": {
         "operationId": "listRecipes",
@@ -16111,6 +16615,8 @@
           "work-rate.read",
           "work-rate.manage",
           "recipe.read",
+          "job.read",
+          "job.create",
           "recipe.create",
           "recipe.retire"
         ]
@@ -23220,6 +23726,481 @@
           "reason"
         ]
       },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SUBMITTED",
+          "REJECTED",
+          "APPROVED",
+          "IN_PROGRESS",
+          "COMPLETED",
+          "CLOSED",
+          "CANCELLED"
+        ]
+      },
+      "JobType": {
+        "type": "string",
+        "enum": [
+          "REGULAR",
+          "PROOF",
+          "SERVICE",
+          "INTERNAL",
+          "TRIAL",
+          "REWORK"
+        ]
+      },
+      "JobRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobNo": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobType"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobStatus"
+              }
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "customer": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null untuk kebutuhan sendiri"
+          },
+          "parent": {
+            "nullable": true,
+            "description": "Untuk Job turunan",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "jobNo",
+          "type",
+          "status",
+          "item",
+          "qty",
+          "dueDate",
+          "customer",
+          "parent",
+          "version"
+        ]
+      },
+      "JobPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "JobMaterialDto": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qtyRequired": {
+            "type": "string"
+          },
+          "madeBy": {
+            "nullable": true,
+            "description": "Job turunan pembuatnya",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "made": {
+            "type": "boolean",
+            "description": "Dibuat sendiri: Job turunannya dibuat saat Job ini disetujui"
+          }
+        },
+        "required": [
+          "item",
+          "qtyRequired",
+          "madeBy",
+          "made"
+        ]
+      },
+      "JobOperationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "workCenter": {
+            "nullable": true,
+            "description": "Null: dikerjakan vendor",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "machineHours": {
+            "type": "string"
+          },
+          "labourHours": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "workCenter",
+          "machineHours",
+          "labourHours"
+        ]
+      },
+      "JobChildDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobStatus"
+              }
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "status",
+          "item",
+          "qty"
+        ]
+      },
+      "JobDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobNo": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobType"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobStatus"
+              }
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "customer": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null untuk kebutuhan sendiri"
+          },
+          "parent": {
+            "nullable": true,
+            "description": "Untuk Job turunan",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "location": {
+            "description": "Lokasi staging produksi",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "salesOrder": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "quotation": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobMaterialDto"
+            }
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobOperationDto"
+            }
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobChildDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "update",
+                "submit",
+                "withdraw",
+                "cancel"
+              ]
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "jobNo",
+          "type",
+          "status",
+          "item",
+          "qty",
+          "dueDate",
+          "customer",
+          "parent",
+          "version",
+          "businessUnit",
+          "location",
+          "recipe",
+          "salesOrder",
+          "quotation",
+          "notes",
+          "createdBy",
+          "createdAt",
+          "materials",
+          "operations",
+          "children",
+          "commands",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "JobSource": {
+        "type": "string",
+        "enum": [
+          "SALES_ORDER",
+          "PROOF",
+          "INTERNAL",
+          "TRIAL"
+        ]
+      },
+      "CreateJobDto": {
+        "type": "object",
+        "properties": {
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobSource"
+              }
+            ]
+          },
+          "sourceLineId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Baris Sales Order, atau baris quotation untuk proof"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Hanya untuk kebutuhan internal dan trial"
+          }
+        },
+        "required": [
+          "qty",
+          "dueDate",
+          "locationId",
+          "notes",
+          "source",
+          "sourceLineId",
+          "itemId"
+        ]
+      },
+      "UpdateJobDto": {
+        "type": "object",
+        "properties": {
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "qty",
+          "dueDate",
+          "locationId",
+          "notes",
+          "version"
+        ]
+      },
+      "CancelJobDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ]
+      },
       "RecipeStatus": {
         "type": "string",
         "enum": [
@@ -25636,6 +26617,30 @@
           "PRICE_LIST"
         ]
       },
+      "SalesOrderJobDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "status",
+          "qty"
+        ]
+      },
       "SalesOrderLineDto": {
         "type": "object",
         "properties": {
@@ -25683,6 +26688,12 @@
           "amount": {
             "type": "string",
             "nullable": true
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesOrderJobDto"
+            }
           }
         },
         "required": [
@@ -25696,7 +26707,8 @@
           "overPct",
           "underPct",
           "unitPrice",
-          "amount"
+          "amount",
+          "jobs"
         ]
       },
       "SalesOrderDetailDto": {
@@ -25789,7 +26801,8 @@
               "enum": [
                 "update",
                 "confirm",
-                "cancel"
+                "cancel",
+                "job"
               ]
             }
           }

@@ -66,6 +66,7 @@ describe('matriks hak akses', () => {
     ['quotation', 'quotation.create', ['SALES']],
     ['harga jual', 'sales-price.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'SALES']],
     ['SO', 'sales-order.create', ['SALES']],
+    ['Job Order', 'job.create', ['PPIC', 'SALES']],
     ['laporan', 'report.read', everyoneExcept('SYSTEM_ADMIN')],
     [
       'ekspor laporan',

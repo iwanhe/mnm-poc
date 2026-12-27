@@ -164,6 +164,7 @@ model QuotationLine {
   inquiryLine InquiryLine      @relation(fields: [organizationId, inquiryLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_line_inquiry_line_fk")
   estimate    Estimate?        @relation(fields: [organizationId, estimateId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_line_estimate_fk")
   orderLines  SalesOrderLine[]
+  jobs        Job[]
 
   @@unique([organizationId, quotationId, inquiryLineId], map: "quotation_line_inquiry_line_uk")
   @@unique([organizationId, quotationId, lineNo], map: "quotation_line_line_no_uk")
@@ -293,6 +294,7 @@ model SalesOrderLine {
   uom           Uom                 @relation(fields: [organizationId, uomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_line_uom_fk")
   quotationLine QuotationLine?      @relation(fields: [organizationId, quotationLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_line_quotation_line_fk")
   agreementLine PriceAgreementLine? @relation(fields: [organizationId, agreementLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_line_agreement_line_fk")
+  jobs          Job[]
 
   @@unique([organizationId, orderId, lineNo], map: "sales_order_line_line_no_uk")
   @@unique([organizationId, id], map: "sales_order_line_organization_id_uk")

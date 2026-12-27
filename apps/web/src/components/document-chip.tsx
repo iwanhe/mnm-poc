@@ -16,6 +16,8 @@ const COLORS: Record<string, ChipProps['color']> = {
   AWARDED: 'success',
   SENT: 'info',
   CONFIRMED: 'info',
+  IN_PROGRESS: 'warning',
+  COMPLETED: 'success',
   ACCEPTED: 'success',
   DECLINED: 'error',
   COUNTING: 'info',

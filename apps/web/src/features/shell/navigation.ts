@@ -80,7 +80,10 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
   },
   {
     label: 'Produksi',
-    items: [{ href: '/produksi/recipe', label: 'Recipe', permission: 'recipe.read' }],
+    items: [
+      { href: '/produksi/job', label: 'Job Order', permission: 'job.read' },
+      { href: '/produksi/recipe', label: 'Recipe', permission: 'recipe.read' },
+    ],
   },
   {
     label: 'Laporan',

@@ -30,6 +30,7 @@ const TABLES = {
   quotation: 'sales.quotation',
   price_agreement: 'sales.price_agreement',
   sales_order: 'sales.sales_order',
+  job: 'production.job',
 } as const;
 
 export type DocumentTable = keyof typeof TABLES;
@@ -63,6 +64,10 @@ export class DocumentsService {
     salesType = '000',
   ): Promise<string> {
     return this.numbering.nextSales(tx, ctx, document, salesType, await today(tx));
+  }
+
+  async nextJobNumber(tx: Tx, ctx: ActorContext, ioCode: string): Promise<string> {
+    return this.numbering.nextJob(tx, ctx, ioCode, await today(tx));
   }
 
   /**

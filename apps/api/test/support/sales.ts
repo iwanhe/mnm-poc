@@ -19,6 +19,7 @@ export function selling(f: ReturnType<typeof stockFixture>) {
     as.mgr = await f.user('mgr', ['PRODUCTION_MANAGER'], ['PRT', 'LEM']);
     as.dira = await f.user('dira', ['DIRECTOR'], ['PRT', 'LEM', 'ENG']);
     await f.query(`update mdm.item_category set material_group = 'PAPER' where code = 'HVS'`);
+    await f.query(`update mdm.location set io_code = '331' where code = 'PRT-WIP_STAGING'`);
     for (const [name, code] of [
       ['BOX', 'RM.BHN.0000000101'],
       ['LEMBAR', 'RM.BHN.0000000102'],
@@ -239,7 +240,36 @@ export function selling(f: ReturnType<typeof stockFixture>) {
     ...more,
   });
 
+  /** SO BOX yang sudah dikonfirmasi, dari price list. */
+  const confirmedOrder = async (qty = '10000', line: object = {}, more: object = {}) => {
+    const price = await approvedPrice('PRICE_LIST', [priceLine('BOX', '400')], more);
+    const id = await make(
+      'sales-orders',
+      orderBody('PRICE_LIST', null, [orderLine(price.line, qty, line)], more),
+    );
+    await ok(command(`sales-orders/${id}`, 'confirm'));
+    return { id, line: (await get(`sales-orders/${id}`)).lines[0].id as string };
+  };
+
+  const jobBody = (more: object = {}) => ({
+    source: 'INTERNAL',
+    sourceLineId: null,
+    itemId: null,
+    qty: '10000',
+    dueDate: '2027-02-01',
+    locationId: f.loc['PRT-WIP_STAGING'],
+    notes: null,
+    ...more,
+  });
+  const approveJob = async (id: string) => {
+    await ok(command(`jobs/${id}`, 'submit', {}, as.ppic));
+    await ok(f.approve(id, as.mgr));
+  };
+
   return {
+    confirmedOrder,
+    jobBody,
+    approveJob,
     accepted,
     acceptQuotation,
     priceBody,

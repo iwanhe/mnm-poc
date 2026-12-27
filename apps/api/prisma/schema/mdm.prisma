@@ -75,6 +75,7 @@ model Location {
   toolLoans                  ToolLoan[]
   stockCounts                StockCount[]
   avalConversions            AvalConversion[]
+  jobs                       Job[]
 
   @@unique([organizationId, code], map: "location_code_uk")
   @@unique([organizationId, id], map: "location_organization_id_uk")
@@ -338,6 +339,8 @@ model Item {
   estimateLineItems        EstimateLine[]            @relation("estimateLineItem")
   priceAgreementLines      PriceAgreementLine[]
   salesOrderLines          SalesOrderLine[]
+  jobs                     Job[]
+  jobMaterials             JobMaterial[]
 
   @@unique([organizationId, code], map: "item_code_uk")
   @@unique([organizationId, id], map: "item_organization_id_uk")

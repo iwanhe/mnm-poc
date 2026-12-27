@@ -51,6 +51,7 @@ model BusinessUnit {
   estimates            Estimate[]
   priceAgreements      PriceAgreement[]
   salesOrders          SalesOrder[]
+  jobs                 Job[]
 
   @@unique([organizationId, code], map: "business_unit_code_uk")
   // Target composite foreign key, supaya referensi tidak bisa menyeberang organisasi.
@@ -108,6 +109,7 @@ model AppUser {
   quotations             Quotation[]
   priceAgreements        PriceAgreement[]
   salesOrders            SalesOrder[]
+  jobs                   Job[]
 
   @@unique([organizationId, username], map: "app_user_username_uk")
   @@unique([organizationId, id], map: "app_user_organization_id_uk")

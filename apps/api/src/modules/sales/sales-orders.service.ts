@@ -67,6 +67,11 @@ const full = {
       underPct: true,
       quotationLineId: true,
       agreementLineId: true,
+      itemId: true,
+      jobs: {
+        select: { id: true, jobNo: true, status: true, qty: true },
+        orderBy: { id: 'asc' },
+      },
     },
     orderBy: { lineNo: 'asc' },
   },
@@ -135,6 +140,8 @@ export class SalesOrdersService {
     });
     if (!row) throw documentNotFound();
     const priced = seesPrices(ctx);
+    const plans =
+      permissionsOf(ctx.roles).includes('job.create') && ctx.buIds.includes(row.businessUnitId);
     return {
       ...toRow(ctx, row),
       businessUnit: row.businessUnit,
@@ -158,8 +165,16 @@ export class SalesOrdersService {
         underPct: line.underPct.toFixed(),
         unitPrice: priced ? line.unitPrice.toFixed() : null,
         amount: priced ? lineAmount(line.qty, line.unitPrice).toFixed() : null,
+        jobs: line.jobs.map(({ jobNo, qty, ...job }) => ({
+          ...job,
+          docNo: jobNo,
+          qty: qty.toFixed(),
+        })),
       })),
-      commands: commandsFor(ctx, row),
+      commands: [
+        ...commandsFor(ctx, row),
+        ...(plans && row.status === 'CONFIRMED' ? (['job'] as const) : []),
+      ],
     };
   }
 
@@ -250,6 +265,11 @@ export class SalesOrdersService {
   ): Promise<void> {
     const row = await this.lock(tx, ctx, id, version);
     if (!CANCELLABLE.includes(row.status)) throw wrongStatus('Sales Order ini sudah selesai');
+    const job = await tx.job.findFirst({
+      where: { salesOrderLine: { orderId: id }, status: { not: 'CANCELLED' } },
+      select: { jobNo: true },
+    });
+    if (job) throw wrongStatus(`Batalkan dulu Job ${job.jobNo} dari Sales Order ini`);
     await tx.salesOrder.update({
       where: { id },
       data: { status: 'CANCELLED', version: { increment: 1 } },
