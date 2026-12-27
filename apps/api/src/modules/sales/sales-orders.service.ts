@@ -425,6 +425,8 @@ export class SalesOrdersService {
         message: `Quotation ${quotation.quotationNo} belum diterima customer`,
       });
     }
+    const project = await projectOf(tx, id);
+    if (project) throw wrongStatus(`Quotation ini sudah menjadi proyek ${project.projectNo}`);
     const ordered = await orderedQty(tx, 'quotation', id, exceptOrderId);
     return {
       terms: {
@@ -524,6 +526,13 @@ function toLine(source: PriceSource, price: PricedLine, line: SalesOrderLineInpu
     agreementLineId: source === 'QUOTATION' ? null : price.id,
   };
 }
+
+/** Proyek yang memakai quotation ini. Quotation yang sama tidak bisa menjadi SO. */
+export const projectOf = (tx: Tx, quotationId: string) =>
+  tx.project.findFirst({
+    where: { quotationId, status: { not: 'CANCELLED' } },
+    select: { id: true, projectNo: true },
+  });
 
 const seesPrices = (ctx: ActorContext) => permissionsOf(ctx.roles).includes('sales-price.read');
 

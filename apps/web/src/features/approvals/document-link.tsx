@@ -14,6 +14,7 @@ const PATHS: Record<string, string> = {
   JO: '/produksi/job',
   XM: '/produksi/tambah-material',
   RO: '/produksi/job',
+  BG: '/proyek/anggaran',
   QT: '/penjualan/quotation',
   PL: '/penjualan/harga',
 };

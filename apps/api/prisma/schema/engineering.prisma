@@ -1,0 +1,140 @@
+/// Proyek Engineering dari satu quotation yang diterima customer, beserta isi kontraknya.
+model Project {
+  id                String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  projectNo         String   @map("project_no")
+  status            String   @default("PLANNING")
+  businessUnitId    String   @map("business_unit_id") @db.Uuid
+  quotationId       String   @map("quotation_id") @db.Uuid
+  customerId        String   @map("customer_id") @db.Uuid
+  paymentTermId     String   @map("payment_term_id") @db.Uuid
+  name              String
+  contractNo        String   @map("contract_no")
+  contractDate      DateTime @map("contract_date") @db.Date
+  contractValue     Decimal  @map("contract_value") @db.Decimal(18, 2)
+  retentionPct      Decimal  @map("retention_pct") @db.Decimal(5, 2)
+  maintenanceMonths Int      @map("maintenance_months")
+  startDate         DateTime @map("start_date") @db.Date
+  endDate           DateTime @map("end_date") @db.Date
+  notes             String?
+  createdBy         String   @map("created_by") @db.Uuid
+  version           Int      @default(1)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  businessUnit BusinessUnit @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_business_unit_fk")
+  quotation    Quotation    @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_quotation_fk")
+  customer     Customer     @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_customer_fk")
+  paymentTerm  PaymentTerm  @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_payment_term_fk")
+  creator      AppUser      @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_created_by_fk")
+  wbs          Wbs[]
+  boqLines     BoqLine[]
+  budgets      Budget[]
+
+  @@unique([organizationId, projectNo], map: "project_project_no_uk")
+  @@unique([organizationId, id], map: "project_organization_id_uk")
+  @@index([organizationId, businessUnitId], map: "project_business_unit_ix")
+  @@index([organizationId, quotationId], map: "project_quotation_ix")
+  @@index([organizationId, customerId], map: "project_customer_ix")
+  @@index([organizationId, paymentTermId], map: "project_payment_term_ix")
+  @@index([organizationId, createdBy], map: "project_created_by_ix")
+  @@index([organizationId, status], map: "project_status_ix")
+  @@map("project")
+  @@schema("engineering")
+}
+
+/// Pekerjaan bertingkat di satu proyek. Anggaran dan biaya hanya di tingkat terbawah.
+model Wbs {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  parentId       String?  @map("parent_id") @db.Uuid
+  code           String
+  name           String
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project     Project      @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_project_fk")
+  parent      Wbs?         @relation("wbsParent", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_parent_fk")
+  children    Wbs[]        @relation("wbsParent")
+  boqLines    BoqLine[]
+  budgetLines BudgetLine[]
+
+  @@unique([organizationId, projectId, code], map: "wbs_code_uk")
+  @@unique([organizationId, id], map: "wbs_organization_id_uk")
+  @@index([organizationId, parentId], map: "wbs_parent_ix")
+  @@map("wbs")
+  @@schema("engineering")
+}
+
+model BoqLine {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  lineNo         Int      @map("line_no")
+  wbsId          String   @map("wbs_id") @db.Uuid
+  itemId         String?  @map("item_id") @db.Uuid
+  description    String
+  qty            Decimal  @db.Decimal(18, 6)
+  uomId          String   @map("uom_id") @db.Uuid
+  lengthMm       Decimal? @map("length_mm") @db.Decimal(18, 6)
+  widthMm        Decimal? @map("width_mm") @db.Decimal(18, 6)
+  thicknessMm    Decimal? @map("thickness_mm") @db.Decimal(18, 6)
+  density        Decimal? @db.Decimal(18, 6)
+
+  project Project @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "boq_line_project_fk")
+  wbs     Wbs     @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "boq_line_wbs_fk")
+  item    Item?   @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "boq_line_item_fk")
+  uom     Uom     @relation(fields: [organizationId, uomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "boq_line_uom_fk")
+
+  @@unique([organizationId, projectId, lineNo], map: "boq_line_line_no_uk")
+  @@unique([organizationId, id], map: "boq_line_organization_id_uk")
+  @@index([organizationId, wbsId], map: "boq_line_wbs_ix")
+  @@index([organizationId, itemId], map: "boq_line_item_ix")
+  @@index([organizationId, uomId], map: "boq_line_uom_ix")
+  @@map("boq_line")
+  @@schema("engineering")
+}
+
+/// Satu versi anggaran proyek. Yang sudah diajukan tidak bisa diubah; perubahan berarti versi baru.
+model Budget {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  versionNo      Int      @map("version_no")
+  status         String   @default("DRAFT")
+  reason         String
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project Project      @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "budget_project_fk")
+  creator AppUser      @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "budget_created_by_fk")
+  lines   BudgetLine[]
+
+  @@unique([organizationId, projectId, versionNo], map: "budget_version_no_uk")
+  @@unique([organizationId, id], map: "budget_organization_id_uk")
+  @@index([organizationId, createdBy], map: "budget_created_by_ix")
+  @@map("budget")
+  @@schema("engineering")
+}
+
+model BudgetLine {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  budgetId       String  @map("budget_id") @db.Uuid
+  wbsId          String  @map("wbs_id") @db.Uuid
+  costType       String  @map("cost_type")
+  amount         Decimal @db.Decimal(18, 2)
+
+  budget Budget @relation(fields: [organizationId, budgetId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "budget_line_budget_fk")
+  wbs    Wbs    @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "budget_line_wbs_fk")
+
+  @@unique([organizationId, budgetId, wbsId, costType], map: "budget_line_cost_uk")
+  @@unique([organizationId, id], map: "budget_line_organization_id_uk")
+  @@index([organizationId, wbsId], map: "budget_line_wbs_ix")
+  @@map("budget_line")
+  @@schema("engineering")
+}

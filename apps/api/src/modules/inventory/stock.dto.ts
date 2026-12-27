@@ -36,8 +36,8 @@ export const PositiveQuantity = () =>
     Matches(new RegExp(POSITIVE_QTY)),
   );
 
-/** Harga satuan dalam Rupiah, opsional. */
-const OptionalCost = (description: string) =>
+/** Angka positif yang boleh kosong, misalnya harga satuan dalam Rupiah. */
+export const OptionalPositive = (description: string) =>
   applyDecorators(
     ApiProperty({ type: String, nullable: true, pattern: POSITIVE_QTY, description }),
     Transform(emptyToNull),
@@ -241,7 +241,7 @@ export class CreateMiscTransactionDto {
   @IdField()
   reasonCodeId!: string;
 
-  @OptionalCost('Barang masuk bernilai. Kosong berarti memakai harga rata-rata saat ini')
+  @OptionalPositive('Barang masuk bernilai. Kosong berarti memakai harga rata-rata saat ini')
   unitCost!: string | null;
 
   @OptionalId()

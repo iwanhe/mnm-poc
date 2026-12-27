@@ -5803,6 +5803,1072 @@
         ]
       }
     },
+    "/api/v1/projects/{id}/budgets": {
+      "post": {
+        "operationId": "createProjectBudget",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBudgetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat versi anggaran baru, disalin dari yang berlaku",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/project-budgets/{id}": {
+      "get": {
+        "operationId": "getProjectBudget",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBudgetDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Satu versi anggaran, dibandingkan dengan yang berlaku",
+        "tags": [
+          "projects"
+        ]
+      },
+      "put": {
+        "operationId": "updateProjectBudget",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBudgetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah draft atau yang ditolak",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/project-budgets/{id}/submit": {
+      "post": {
+        "operationId": "submitProjectBudget",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan ke Manajer Engineering, lalu Direktur",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/project-budgets/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawProjectBudget",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik kembali menjadi draft",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "operationId": "listProjects",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ProjectStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Proyek di BU user",
+        "tags": [
+          "projects"
+        ]
+      },
+      "post": {
+        "operationId": "createProject",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat proyek dari quotation yang diterima customer",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/sources": {
+      "get": {
+        "operationId": "listProjectSources",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectSourceDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Quotation Engineering yang diterima customer dan belum dikerjakan",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "get": {
+        "operationId": "getProject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Kontrak, WBS, BOQ, dan versi anggarannya",
+        "tags": [
+          "projects"
+        ]
+      },
+      "put": {
+        "operationId": "updateProject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah data proyek. Isi kontrak tetap setelah anggaran pertama disetujui",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/cancel": {
+      "post": {
+        "operationId": "cancelProject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan proyek yang anggarannya belum disetujui; quotation-nya bisa dipakai lagi",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/wbs": {
+      "post": {
+        "operationId": "addWbs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWbsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tambah pekerjaan; kodenya dibuat otomatis",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/wbs/{wbsId}": {
+      "put": {
+        "operationId": "renameWbs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "wbsId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameWbsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah nama pekerjaan",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/wbs/{wbsId}/remove": {
+      "post": {
+        "operationId": "removeWbs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "wbsId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hapus pekerjaan yang belum dipakai",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/boq": {
+      "put": {
+        "operationId": "saveBoq",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBoqDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ganti seluruh isi BOQ",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
     "/api/v1/accounts": {
       "get": {
         "operationId": "listAccounts",
@@ -19479,6 +20545,9 @@
           "job-cost.read",
           "job.close",
           "standard-cost.manage",
+          "project.read",
+          "project-cost.read",
+          "project.manage",
           "recipe.create",
           "recipe.retire"
         ]
@@ -22354,6 +23423,911 @@
           "version"
         ]
       },
+      "CreateBudgetDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreatedDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo"
+        ]
+      },
+      "DocumentLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo"
+        ]
+      },
+      "BudgetStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SUBMITTED",
+          "REJECTED",
+          "APPROVED",
+          "SUPERSEDED"
+        ]
+      },
+      "ProjectCostType": {
+        "type": "string",
+        "enum": [
+          "MATERIAL",
+          "SUBCON",
+          "LABOUR",
+          "MACHINE",
+          "OVERHEAD"
+        ]
+      },
+      "BudgetLineDto": {
+        "type": "object",
+        "properties": {
+          "wbsId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wbsCode": {
+            "type": "string"
+          },
+          "wbsName": {
+            "type": "string"
+          },
+          "costType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectCostType"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "description": "Nol: dihapus dari versi ini"
+          },
+          "current": {
+            "type": "string",
+            "nullable": true,
+            "description": "Di versi yang berlaku sekarang"
+          }
+        },
+        "required": [
+          "wbsId",
+          "wbsCode",
+          "wbsName",
+          "costType",
+          "amount",
+          "current"
+        ]
+      },
+      "BudgetCommand": {
+        "type": "string",
+        "enum": [
+          "update",
+          "submit",
+          "withdraw"
+        ]
+      },
+      "ProjectBudgetDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "versionNo": {
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BudgetStatus"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "contractValue": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string"
+          },
+          "currentTotal": {
+            "type": "string",
+            "nullable": true,
+            "description": "Jumlah versi yang berlaku sekarang"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetLineDto"
+            }
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetCommand"
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "project",
+          "projectName",
+          "versionNo",
+          "status",
+          "reason",
+          "contractValue",
+          "total",
+          "currentTotal",
+          "lines",
+          "createdBy",
+          "createdAt",
+          "version",
+          "commands",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "BudgetLineInput": {
+        "type": "object",
+        "properties": {
+          "wbsId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "costType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectCostType"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^(?!0+(\\.0+)?$)\\d{1,14}(\\.\\d{1,2})?$",
+            "example": "1500000"
+          }
+        },
+        "required": [
+          "wbsId",
+          "costType",
+          "amount"
+        ]
+      },
+      "SaveBudgetDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetLineInput"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "reason",
+          "lines"
+        ]
+      },
+      "ProjectStatus": {
+        "type": "string",
+        "enum": [
+          "PLANNING",
+          "ACTIVE",
+          "CLOSED",
+          "CANCELLED"
+        ]
+      },
+      "ProjectRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectStatus"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "contractValue": {
+            "type": "string",
+            "nullable": true,
+            "description": "Tanpa PPN. Null: tidak punya hak"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "projectNo",
+          "status",
+          "name",
+          "customer",
+          "startDate",
+          "endDate",
+          "contractValue",
+          "version"
+        ]
+      },
+      "ProjectPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "ProjectSourceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quotationNo": {
+            "type": "string"
+          },
+          "customer": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "quotationNo",
+          "customer",
+          "description",
+          "amount"
+        ]
+      },
+      "WbsDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "leaf": {
+            "type": "boolean",
+            "description": "Tingkat terbawah, tempat anggaran dan biaya dicatat"
+          },
+          "removable": {
+            "type": "boolean",
+            "description": "Belum dipakai BOQ, anggaran, atau pekerjaan di bawahnya"
+          },
+          "budget": {
+            "type": "string",
+            "nullable": true,
+            "description": "Anggaran yang berlaku"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "parentId",
+          "leaf",
+          "removable",
+          "budget"
+        ]
+      },
+      "StockItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string",
+            "description": "Kode satuan stok"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "uom"
+        ]
+      },
+      "BoqLineDto": {
+        "type": "object",
+        "properties": {
+          "lengthMm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Panjang, milimeter"
+          },
+          "widthMm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Lebar, milimeter"
+          },
+          "thicknessMm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Tebal, milimeter"
+          },
+          "density": {
+            "type": "string",
+            "nullable": true,
+            "description": "Massa jenis, kg per meter kubik"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wbsId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wbsCode": {
+            "type": "string"
+          },
+          "item": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockItemDto"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "uom": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "weightKg": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kilogram untuk seluruh qty"
+          }
+        },
+        "required": [
+          "lengthMm",
+          "widthMm",
+          "thicknessMm",
+          "density",
+          "id",
+          "wbsId",
+          "wbsCode",
+          "item",
+          "description",
+          "qty",
+          "uom",
+          "weightKg"
+        ]
+      },
+      "ProjectBudgetLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionNo": {
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BudgetStatus"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "versionNo",
+          "status",
+          "reason",
+          "total"
+        ]
+      },
+      "ProjectCommand": {
+        "type": "string",
+        "enum": [
+          "update",
+          "cancel",
+          "plan",
+          "budget"
+        ]
+      },
+      "ProjectDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectStatus"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "contractValue": {
+            "type": "string",
+            "nullable": true,
+            "description": "Tanpa PPN. Null: tidak punya hak"
+          },
+          "version": {
+            "type": "number"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "quotation": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "paymentTerm": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "contractNo": {
+            "type": "string"
+          },
+          "contractDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "retentionPct": {
+            "type": "string"
+          },
+          "maintenanceMonths": {
+            "type": "number"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "budget": {
+            "type": "string",
+            "nullable": true,
+            "description": "Jumlah anggaran yang berlaku"
+          },
+          "wbs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WbsDto"
+            }
+          },
+          "boq": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoqLineDto"
+            }
+          },
+          "budgets": {
+            "description": "Terbaru lebih dulu",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectBudgetLinkDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectCommand"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "projectNo",
+          "status",
+          "name",
+          "customer",
+          "startDate",
+          "endDate",
+          "contractValue",
+          "version",
+          "businessUnit",
+          "quotation",
+          "paymentTerm",
+          "contractNo",
+          "contractDate",
+          "retentionPct",
+          "maintenanceMonths",
+          "notes",
+          "createdBy",
+          "createdAt",
+          "budget",
+          "wbs",
+          "boq",
+          "budgets",
+          "commands"
+        ]
+      },
+      "CreateProjectDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "contractNo": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "contractDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "retentionPct": {
+            "type": "string",
+            "pattern": "^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$",
+            "example": "2.5"
+          },
+          "maintenanceMonths": {
+            "type": "number",
+            "description": "Masa pemeliharaan, bulan"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "quotationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "name",
+          "contractNo",
+          "contractDate",
+          "retentionPct",
+          "maintenanceMonths",
+          "startDate",
+          "endDate",
+          "notes",
+          "quotationId"
+        ]
+      },
+      "UpdateProjectDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "contractNo": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "contractDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "retentionPct": {
+            "type": "string",
+            "pattern": "^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$",
+            "example": "2.5"
+          },
+          "maintenanceMonths": {
+            "type": "number",
+            "description": "Masa pemeliharaan, bulan"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "contractNo",
+          "contractDate",
+          "retentionPct",
+          "maintenanceMonths",
+          "startDate",
+          "endDate",
+          "notes",
+          "version"
+        ]
+      },
+      "CancelProjectDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ]
+      },
+      "CreateWbsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "parentId"
+        ]
+      },
+      "RenameWbsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "BoqLineInput": {
+        "type": "object",
+        "properties": {
+          "wbsId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "uomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lengthMm": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "description": "Panjang, milimeter"
+          },
+          "widthMm": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "description": "Lebar, milimeter"
+          },
+          "thicknessMm": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "description": "Tebal, milimeter"
+          },
+          "density": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "description": "Massa jenis, kg per meter kubik"
+          }
+        },
+        "required": [
+          "wbsId",
+          "itemId",
+          "description",
+          "qty",
+          "uomId",
+          "lengthMm",
+          "widthMm",
+          "thicknessMm",
+          "density"
+        ]
+      },
+      "SaveBoqDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoqLineInput"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "lines"
+        ]
+      },
       "AccountType": {
         "type": "string",
         "enum": [
@@ -22867,31 +24841,6 @@
           "accountId"
         ]
       },
-      "StockItemDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "uom": {
-            "type": "string",
-            "description": "Kode satuan stok"
-          }
-        },
-        "required": [
-          "id",
-          "code",
-          "name",
-          "uom"
-        ]
-      },
       "AvalConversionDto": {
         "type": "object",
         "properties": {
@@ -23012,22 +24961,6 @@
           "targetLotNo",
           "weightKg",
           "baNo"
-        ]
-      },
-      "CreatedDocumentDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "docNo": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "docNo"
         ]
       },
       "StockCountStatus": {
@@ -25063,22 +26996,6 @@
           "notes",
           "lines",
           "version"
-        ]
-      },
-      "DocumentLinkDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "docNo": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "docNo"
         ]
       },
       "ReceiptRowDto": {
@@ -31581,6 +33498,16 @@
             "type": "string",
             "nullable": true
           },
+          "project": {
+            "nullable": true,
+            "description": "Proyek yang memakainya",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
           "response": {
             "type": "string",
             "nullable": true
@@ -31652,6 +33579,7 @@
           "inquiry",
           "paymentTerm",
           "notes",
+          "project",
           "response",
           "respondedAt",
           "createdBy",

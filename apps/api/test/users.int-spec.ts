@@ -123,6 +123,19 @@ describe('matriks role x endpoint', () => {
   const SO_READERS: RoleCode[] = [...INQUIRY_READERS, 'WAREHOUSE'];
   const JOB_READERS: RoleCode[] = [...RECIPE_READERS, 'WAREHOUSE', 'PROCUREMENT'];
   const COUNT_READERS: RoleCode[] = ['FINANCE', 'PPIC', 'WAREHOUSE', 'DIRECTOR', 'AUDITOR'];
+  const PROJECT_COST_READERS: RoleCode[] = [
+    'PROJECT_MANAGER',
+    'ENGINEERING_MANAGER',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ];
+  const PROJECT_READERS: RoleCode[] = [
+    ...PROJECT_COST_READERS,
+    'SALES',
+    'PROCUREMENT',
+    'WAREHOUSE',
+  ];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
     'get /api/v1/approvals/delegations/candidates': BUSINESS_ROLES,
@@ -309,6 +322,21 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/work-centers': ['MASTER_DATA'],
     'put /api/v1/work-centers/{id}': ['MASTER_DATA'],
     'put /api/v1/work-centers/{id}/active': ['MASTER_DATA'],
+    'get /api/v1/projects': PROJECT_READERS,
+    'get /api/v1/projects/sources': ['PROJECT_MANAGER'],
+    'get /api/v1/projects/{id}': PROJECT_READERS,
+    'post /api/v1/projects': ['PROJECT_MANAGER'],
+    'put /api/v1/projects/{id}': ['PROJECT_MANAGER'],
+    'post /api/v1/projects/{id}/cancel': ['PROJECT_MANAGER'],
+    'post /api/v1/projects/{id}/wbs': ['PROJECT_MANAGER'],
+    'put /api/v1/projects/{id}/wbs/{wbsId}': ['PROJECT_MANAGER'],
+    'post /api/v1/projects/{id}/wbs/{wbsId}/remove': ['PROJECT_MANAGER'],
+    'put /api/v1/projects/{id}/boq': ['PROJECT_MANAGER'],
+    'post /api/v1/projects/{id}/budgets': ['PROJECT_MANAGER'],
+    'get /api/v1/project-budgets/{id}': PROJECT_COST_READERS,
+    'put /api/v1/project-budgets/{id}': ['PROJECT_MANAGER'],
+    'post /api/v1/project-budgets/{id}/submit': ['PROJECT_MANAGER'],
+    'post /api/v1/project-budgets/{id}/withdraw': ['PROJECT_MANAGER'],
     'get /api/v1/standard-costs': FINANCE_READERS,
     'post /api/v1/standard-costs': ['FINANCE'],
     'get /api/v1/work-rates': FINANCE_READERS,

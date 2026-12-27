@@ -138,6 +138,7 @@ model Quotation {
   creator     AppUser         @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_created_by_fk")
   lines       QuotationLine[]
   salesOrders SalesOrder[]
+  projects    Project[]
 
   @@unique([organizationId, quotationNo], map: "quotation_quotation_no_uk")
   @@unique([organizationId, id], map: "quotation_organization_id_uk")

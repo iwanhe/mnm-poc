@@ -450,6 +450,14 @@ Alokasi bulanan biaya yang belum terserap (K-10, K-15) dikerjakan bersama tutup 
 2. Implementasikan `BudgetPort`: tersedia = anggaran disetujui − aktual − commitment terbuka.
 3. Fabrikasi dan machining berjalan sebagai Work Order di bawah proyek (D-20).
 
+Dikerjakan dalam tiga PR:
+
+- **20a (selesai):** proyek dari quotation Engineering yang diterima customer, isi kontrak, WBS sampai empat tingkat, BOQ dengan berat dari dimensi dan massa jenis, serta anggaran berversi dengan approval Manajer Engineering lalu Direktur. Quotation yang sama tidak bisa menjadi Sales Order dan proyek sekaligus.
+- **20b:** pemeriksaan anggaran di PR, PO, penerimaan jasa, dan pemakaian barang untuk proyek.
+- **20c:** Work Order fabrikasi, machining, instalasi, dan rework.
+
+Nilai kontrak diambil dari quotation dan belum bisa ditambah lewat adendum. Siapa yang menyetujui adendum perlu diputuskan lebih dulu.
+
 ### Langkah 21. Progres, retensi, dan EAC
 
 1. Klaim progres wajib punya bukti dan sertifikasi; retensi dicatat terpisah.

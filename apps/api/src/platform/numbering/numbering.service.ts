@@ -28,6 +28,7 @@ export const DOC_TYPES = {
   XM: 'Tambahan material Job',
   RO: 'Buka kembali Job',
   PRJ: 'Proyek',
+  BG: 'Anggaran proyek',
   JV: 'Jurnal',
 } as const;
 
