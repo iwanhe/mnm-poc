@@ -2371,6 +2371,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{id}/cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Biaya estimasi dan aktual per jenis, saldo WIP, dan hasil penutupannya */
+        get: operations["getJobCost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tutup Job; selisih biayanya dibagi ke stok, Job pemakai, dan HPP */
+        post: operations["closeJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajukan buka kembali ke Direktur, di bulan yang sama dengan penutupannya */
+        post: operations["reopenJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/reopen/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik pengajuan buka kembali */
+        post: operations["withdrawJobReopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{id}/materials": {
         parameters: {
             query?: never;
@@ -3711,7 +3779,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -5018,7 +5086,7 @@ export interface components {
             total: number;
         };
         /** @enum {string} */
-        StockTxnType: "RECEIPT" | "PROD_RECEIPT" | "ISSUE" | "RETURN" | "MISC_IN" | "MISC_OUT" | "DELIVERY" | "TRANSFER_OUT" | "TRANSFER_IN" | "CONV_OUT" | "CONV_IN" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "REVERSAL";
+        StockTxnType: "RECEIPT" | "PROD_RECEIPT" | "ISSUE" | "RETURN" | "MISC_IN" | "MISC_OUT" | "DELIVERY" | "TRANSFER_OUT" | "TRANSFER_IN" | "CONV_OUT" | "CONV_IN" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_ADJ" | "REVERSAL";
         StockTransactionDto: {
             /** Format: uuid */
             id: string;
@@ -5641,6 +5709,47 @@ export interface components {
         };
         CancelServiceReceiptDto: {
             /** @description Versi PO */
+            version: number;
+            reason: string;
+        };
+        /** @enum {string} */
+        CostType: "PAPER" | "INK" | "PLATE" | "OTHER" | "LABOUR" | "MACHINE" | "SUBCON" | "OVERHEAD";
+        JobCostLineDto: {
+            costType: components["schemas"]["CostType"];
+            estimate: string;
+            actual: string;
+        };
+        JobClosingDto: {
+            /** Format: date */
+            closingDate: string;
+            closedBy: string;
+            /** @description Biaya aktual dikurangi nilai hasil saat masuk stok */
+            variance: string;
+            /** @description Bagian yang masih di stok */
+            stockAmount: string;
+            /** @description Bagian yang dipakai Job lain yang masih terbuka */
+            otherJobAmount: string;
+            /** @description Sisanya, masuk harga pokok penjualan */
+            cogsAmount: string;
+            /** @description Alasan buka kembali yang diajukan */
+            reopenReason: string | null;
+        };
+        /** @enum {string} */
+        JobCostCommand: "close" | "reopen" | "withdraw";
+        JobCostDto: {
+            version: number;
+            lines: components["schemas"]["JobCostLineDto"][];
+            estimate: string;
+            actual: string;
+            /** @description Nilai hasil yang sudah masuk stok, dengan biaya estimasi */
+            received: string;
+            /** @description Saldo barang dalam proses di buku besar */
+            wip: string;
+            closing: components["schemas"]["JobClosingDto"] | null;
+            commands: components["schemas"]["JobCostCommand"][];
+        };
+        ReopenJobDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
             reason: string;
         };
@@ -6527,8 +6636,6 @@ export interface components {
             /** @description Null bila item ini belum pernah punya harga di BU-nya; harganya harus diisi */
             averageCost: string | null;
         };
-        /** @enum {string} */
-        CostType: "PAPER" | "INK" | "PLATE" | "OTHER" | "LABOUR" | "MACHINE" | "SUBCON" | "OVERHEAD";
         CostTotalDto: {
             costType: components["schemas"]["CostType"];
             amount: string;
@@ -15312,6 +15419,180 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getJobCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCostDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    closeJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    reopenJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReopenJobDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawJobReopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

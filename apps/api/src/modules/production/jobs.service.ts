@@ -222,7 +222,10 @@ export class JobsService implements OnModuleInit {
       })),
       commands: commandsFor(ctx, row),
       decidableStepId: await this.approvals.decidableStepOf(tx, ctx, id),
-      approvals: await this.approvals.history(tx, 'JO', id),
+      approvals: [
+        ...(await this.approvals.history(tx, 'RO', id)),
+        ...(await this.approvals.history(tx, 'JO', id)),
+      ],
     };
   }
 

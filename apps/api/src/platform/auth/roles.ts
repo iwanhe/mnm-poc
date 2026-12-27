@@ -211,6 +211,9 @@ const PERMISSION_ROLES = {
   // Gudang yang menerima, jadi hasil yang dilaporkan dihitung orang kedua.
   'job-output.receive': ['WAREHOUSE'],
   'job.complete': ['PPIC', 'PRODUCTION_MANAGER'],
+  // Biaya aktual per Job. Yang menutup Job adalah Finance, karena hasilnya jurnal.
+  'job-cost.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'job.close': ['FINANCE'],
   'recipe.create': ['PPIC', 'PRODUCTION_MANAGER'],
   // Menghentikan recipe yang berlaku sama beratnya dengan menyetujuinya.
   'recipe.retire': ['PRODUCTION_MANAGER'],

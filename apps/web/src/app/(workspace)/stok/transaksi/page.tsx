@@ -88,7 +88,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
             header: 'Qty',
             align: 'right',
             render: (row) =>
-              `${row.qty.startsWith('-') ? '' : '+'}${formatDecimal(row.qty)} ${row.item.uom}`,
+              row.txnType === 'COST_ADJ'
+                ? '-'
+                : `${row.qty.startsWith('-') ? '' : '+'}${formatDecimal(row.qty)} ${row.item.uom}`,
           },
           ...(can(user, 'stock-value.read')
             ? [

@@ -225,6 +225,15 @@ export function stockFixture() {
       [item[code], loc[location]],
     );
 
+  /** Saldo debit satu akun, untuk satu Job bila disebut. */
+  const balanceOf = (code: string, jobId: string | null = null) =>
+    number(
+      `select coalesce(sum(l.debit - l.credit), 0)::float8::text as n
+         from finance.journal_line l join finance.account a on a.id = l.account_id
+        where a.code = $1 and ($2::uuid is null or l.job_id = $2)`,
+      [code, jobId],
+    );
+
   /** Ledger, nilai per BU, dan akun persediaan di GL harus selalu sama. */
   const expectReconciled = async () => {
     const { rows } = await admin.query(`
@@ -266,6 +275,7 @@ export function stockFixture() {
     receive,
     number,
     onHand,
+    balanceOf,
     expectReconciled,
     appUrl: () => appUrl,
     db,

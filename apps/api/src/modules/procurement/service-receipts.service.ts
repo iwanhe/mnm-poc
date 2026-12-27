@@ -75,7 +75,6 @@ export class ServiceReceiptsService {
             itemCategoryId,
           }),
           businessUnitId,
-          jobId: job.id,
           debit: '0',
           credit: amount,
         },

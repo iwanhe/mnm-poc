@@ -185,6 +185,7 @@ model Job {
   reports         ProductionReport[]
   costEstimates   JobCostEstimate[]
   serviceReceipts ServiceReceipt[]
+  closings        JobClosing[]
 
   @@unique([organizationId, jobNo], map: "job_job_no_uk")
   @@unique([organizationId, id], map: "job_organization_id_uk")
@@ -328,5 +329,35 @@ model JobCostEstimate {
   @@unique([organizationId, jobId, costType], map: "job_cost_estimate_cost_type_uk")
   @@unique([organizationId, id], map: "job_cost_estimate_organization_id_uk")
   @@map("job_cost_estimate")
+  @@schema("production")
+}
+
+/// Penutupan Job. Selisih biaya aktual dan estimasi dibagi ke stok, Job pemakai, dan HPP (REQ-19.4).
+model JobClosing {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  jobId          String   @map("job_id") @db.Uuid
+  status         String   @default("POSTED")
+  closingDate    DateTime @map("closing_date") @db.Date
+  variance       Decimal  @db.Decimal(18, 2)
+  stockAmount    Decimal  @map("stock_amount") @db.Decimal(18, 2)
+  otherJobAmount Decimal  @map("other_job_amount") @db.Decimal(18, 2)
+  cogsAmount     Decimal  @map("cogs_amount") @db.Decimal(18, 2)
+  journalId      String?  @map("journal_id") @db.Uuid
+  reopenReason   String?  @map("reopen_reason")
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  job     Job      @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_closing_job_fk")
+  journal Journal? @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_closing_journal_fk")
+  creator AppUser  @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_closing_created_by_fk")
+
+  @@unique([organizationId, id], map: "job_closing_organization_id_uk")
+  @@index([organizationId, jobId], map: "job_closing_job_ix")
+  @@index([organizationId, journalId], map: "job_closing_journal_ix")
+  @@index([organizationId, createdBy], map: "job_closing_created_by_ix")
+  @@map("job_closing")
   @@schema("production")
 }

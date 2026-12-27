@@ -42,6 +42,13 @@ export class JobCosting {
     return (_sum.amount ?? ZERO).dividedBy(qty).toDecimalPlaces(6);
   }
 
+  /** Estimasi per jenis biaya: yang sudah dibekukan, atau hitungan hari ini bila belum. */
+  async estimateOf(tx: Tx, jobId: string): Promise<Map<CostType, Amount>> {
+    const frozen = await tx.jobCostEstimate.findMany({ where: { jobId } });
+    if (frozen.length === 0) return this.estimate(tx, jobId);
+    return new Map(frozen.map(({ costType, amount }) => [costType as CostType, amount]));
+  }
+
   /**
    * Harga rata-rata dan tarif hari ini kali kebutuhan Job. Material yang belum pernah dibeli dan
    * mesin yang belum bertarif dihitung nol (K-10); selisihnya masuk saat Job ditutup.

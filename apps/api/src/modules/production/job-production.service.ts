@@ -434,7 +434,8 @@ export class JobProduction {
     const line = async (purpose: PostingPurpose, debit: Amount, credit: Amount) => ({
       accountId: await this.rules.accountFor(tx, { purpose, businessUnitId }),
       businessUnitId,
-      jobId,
+      // Hanya barang dalam proses yang menyebut Job, supaya saldonya per Job bisa dibaca langsung.
+      jobId: purpose === 'WIP' ? jobId : null,
       debit: debit.toFixed(),
       credit: credit.toFixed(),
     });

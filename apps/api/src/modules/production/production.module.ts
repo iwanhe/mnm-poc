@@ -5,6 +5,8 @@ import { MasterDataModule } from '../master-data/master-data.module.js';
 import { JobMaterialsController, MaterialAdditionsController } from './job-materials.controller.js';
 import { JobProductionController } from './job-production.controller.js';
 import { JobProduction } from './job-production.service.js';
+import { JobClosing } from './job-closing.service.js';
+import { JobCostController } from './job-cost.controller.js';
 import { JobCosting } from './job-costing.service.js';
 import { JobMaterials } from './job-materials.service.js';
 import { JobsController } from './jobs.controller.js';
@@ -20,6 +22,7 @@ import { WorkRates } from './work-rates.service.js';
 @Module({
   imports: [FinanceModule, InventoryModule, MasterDataModule],
   controllers: [
+    JobCostController,
     JobMaterialsController,
     JobProductionController,
     JobsController,
@@ -29,6 +32,7 @@ import { WorkRates } from './work-rates.service.js';
     WorkRatesController,
   ],
   providers: [
+    JobClosing,
     JobCosting,
     JobMaterials,
     JobProduction,

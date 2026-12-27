@@ -78,6 +78,8 @@ describe('matriks hak akses', () => {
     ['K-09', 'material-addition.create', ['PPIC', 'PRODUCTION_OPERATOR']],
     ['laporan produksi', 'production-report.create', ['PRODUCTION_OPERATOR']],
     ['terima hasil', 'job-output.receive', ['WAREHOUSE']],
+    ['biaya Job', 'job-cost.read', ['AUDITOR', 'DIRECTOR', 'FINANCE']],
+    ['tutup Job', 'job.close', ['FINANCE']],
     ['selesaikan Job', 'job.complete', ['PPIC', 'PRODUCTION_MANAGER']],
     ['laporan', 'report.read', everyoneExcept('SYSTEM_ADMIN')],
     [
