@@ -36,6 +36,8 @@ model FiscalPeriod {
   organizationId String   @map("organization_id") @db.Uuid
   month          DateTime @db.Date
   status         String   @default("OPEN")
+  /// Alasan permintaan buka kembali yang terakhir.
+  reopenReason   String?  @map("reopen_reason")
   version        Int      @default(1)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)

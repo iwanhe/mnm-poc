@@ -163,6 +163,7 @@ const ACCOUNTS = [
   ['5-3300', 'Listrik dan overhead pabrik (dummy)', 'EXPENSE'],
   ['5-0300', 'Rugi proyek yang dicadangkan (dummy)', 'EXPENSE'],
   ['2-1300', 'Cadangan rugi proyek (dummy)', 'LIABILITY'],
+  ['3-2000', 'Saldo laba (dummy)', 'EQUITY'],
 ];
 /** Akun beban yang dibagi ke Job dan proyek tiap akhir bulan. */
 const COST_POOLS = [
@@ -202,6 +203,7 @@ const POSTING_RULES = [
   ['SALES_RETURN', null, null, '4-9000'],
   ['PROJECT_LOSS', null, null, '5-0300'],
   ['LOSS_PROVISION', null, null, '2-1300'],
+  ['RETAINED_EARNINGS', null, null, '3-2000'],
 ];
 
 if (process.env.NODE_ENV === 'production') {

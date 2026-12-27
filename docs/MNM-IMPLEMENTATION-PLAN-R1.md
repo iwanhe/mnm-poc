@@ -512,7 +512,10 @@ Dikerjakan dalam empat PR:
 - **24b (selesai):** proses akhir bulan per BU, bisa diulang karena yang dibukukan hanya selisihnya.
   - Akun beban ditandai sebagai biaya mesin, tenaga kerja, atau overhead. Yang belum terserap tarif dibagi menurut biaya jam sejenis di bulan itu; selama jam belum dicatat, menurut nilai material yang keluar (K-10, K-15). Bagian Job dan proyek yang sudah ditutup, atau bulan tanpa kegiatan, masuk HPP.
   - Pendapatan proyek diakui kumulatif: nilai kontrak setelah nota kredit, dikali biaya aktual dibagi EAC terbaru (K-17). Kerugian yang diperkirakan dicadangkan sebesar bagian yang belum tercermin.
-- **24c:** checklist rekonsiliasi, tutup periode, buka kembali dengan approval Direktur (K-23), dan jurnal penutup tahunan.
+- **24c (selesai):** tutup periode, berurutan dan untuk semua BU.
+  - Checklist menghitung saldo setiap buku pembantu dari dokumennya, lalu membandingkannya dengan buku besar. Juga diperiksa: proses akhir bulan, dokumen yang menunggu approval, dan mutasi bank yang belum diimpor atau dicocokkan. Periode tidak bisa ditutup selama ada yang belum beres.
+  - Pemeriksaan yang sama berjalan setelah setiap tes integrasi yang memakai data stok.
+  - Menutup Desember sekaligus memindahkan laba rugi ke saldo laba per BU. Buka kembali diputuskan Direktur (K-23), dan jurnal penutupnya dibalik.
 - **24d:** neraca saldo, laba rugi per BU, neraca, dan arus kas, sampai ke jurnal dan dokumen sumbernya.
 
 **Fase 5 selesai bila** setiap subledger cocok dengan GL dan setiap angka bisa ditelusuri ke dokumen sumber.

@@ -5,43 +5,42 @@ import { MasterFormButton } from '@/features/master-data/master-form-button';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 import { formatMonth } from '@/lib/format';
-import type { FiscalPeriod } from './types';
+import type { PeriodClosing } from './types';
 
-export function PeriodActions({ period }: { period: FiscalPeriod }) {
-  const params = { path: { id: period.id } };
+export function PeriodActions({ closing }: { closing: PeriodClosing }) {
+  const params = { path: { id: closing.id } };
+  const december = closing.month.slice(5, 7) === '12';
+  const all = {
+    close: {
+      label: 'Tutup periode',
+      explanation: `Transaksi dan jurnal bertanggal di bulan ini akan ditolak, untuk semua BU.${
+        december ? ' Laba rugi setahun dipindah ke saldo laba.' : ''
+      }`,
+      send: () => outcomeOf(browserApi.POST('/api/v1/fiscal-periods/{id}/close', { params })),
+    },
+    reopen: {
+      label: 'Minta dibuka lagi',
+      explanation:
+        'Diputuskan Direktur. Setelah disetujui, bulan ini bisa menerima transaksi lagi.',
+      secondary: true,
+      note: { label: 'Alasan', required: true },
+      send: (reason: string) =>
+        outcomeOf(
+          browserApi.POST('/api/v1/fiscal-periods/{id}/reopen', { params, body: { reason } }),
+        ),
+    },
+    withdraw: {
+      label: 'Tarik permintaan',
+      explanation: 'Periodenya tetap tertutup.',
+      secondary: true,
+      send: () =>
+        outcomeOf(browserApi.POST('/api/v1/fiscal-periods/{id}/withdraw-reopen', { params })),
+    },
+  };
   return (
     <CommandButtons
-      docNo={formatMonth(period.month)}
-      commands={[
-        ...(period.canClose
-          ? [
-              {
-                label: 'Tutup',
-                explanation:
-                  'Transaksi dan jurnal bertanggal di bulan ini akan ditolak, untuk semua BU.',
-                send: () =>
-                  outcomeOf(browserApi.POST('/api/v1/fiscal-periods/{id}/close', { params })),
-              },
-            ]
-          : []),
-        ...(period.canReopen
-          ? [
-              {
-                label: 'Buka lagi',
-                explanation: 'Transaksi bertanggal di bulan ini bisa dicatat lagi.',
-                secondary: true,
-                note: { label: 'Alasan', required: true },
-                send: (reason: string) =>
-                  outcomeOf(
-                    browserApi.POST('/api/v1/fiscal-periods/{id}/reopen', {
-                      params,
-                      body: { reason },
-                    }),
-                  ),
-              },
-            ]
-          : []),
-      ]}
+      docNo={formatMonth(closing.month)}
+      commands={closing.commands.map((command) => all[command])}
     />
   );
 }

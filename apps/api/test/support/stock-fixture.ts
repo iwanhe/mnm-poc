@@ -1,7 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import type { Server } from 'node:http';
 import { Client } from 'pg';
-import { afterAll, beforeAll, beforeEach, expect } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
+import { reconcile } from '../../src/modules/closing/subledgers.js';
 import type { PostingPurpose } from '../../src/modules/finance/finance.dto.js';
 import { StockPostingService } from '../../src/modules/inventory/stock-posting.service.js';
 import type { StockMove } from '../../src/modules/inventory/stock.types.js';
@@ -184,6 +185,25 @@ export function stockFixture() {
     users.fina = await user('fina', ['FINANCE'], ['PRT', 'LEM', 'ENG']);
   });
 
+  let tampered = false;
+  /** Untuk tes yang mengubah buku atau dokumennya langsung di database. */
+  const allowMismatch = () => {
+    tampered = true;
+  };
+  beforeEach(() => {
+    tampered = false;
+  });
+  /** Setiap buku pembantu harus cocok dengan buku besar, apa pun yang dilakukan tesnya. */
+  afterEach(async () => {
+    if (tampered) return;
+    const books = await app.get(DbService).run(users.fina, reconcile);
+    expect(
+      books
+        .filter(({ subledger, ledger }) => !subledger.equals(ledger))
+        .map(({ purposes, subledger, ledger }) => `${purposes}: ${subledger} / ${ledger}`),
+    ).toEqual([]);
+  });
+
   const join = (as: SignedInUser, code: string) =>
     insert('core.user_department', { user_id: as.userId, department_id: dept[code] });
 
@@ -277,6 +297,7 @@ export function stockFixture() {
     onHand,
     balanceOf,
     expectReconciled,
+    allowMismatch,
     appUrl: () => appUrl,
     db,
     service: <T>(type: abstract new (...args: never[]) => T): T =>
@@ -320,6 +341,7 @@ const ACCOUNTS: [string, string, PostingPurpose[]][] = [
   ['HPP', 'EXPENSE', ['COGS']],
   ['PROYEK', 'EXPENSE', ['PROJECT_COST']],
   ['RUGIPROYEK', 'EXPENSE', ['PROJECT_LOSS']],
+  ['LABA', 'EQUITY', ['RETAINED_EARNINGS']],
   ['CADANGAN', 'LIABILITY', ['LOSS_PROVISION']],
   ['PENDAPATAN', 'REVENUE', ['REVENUE']],
   ['BELUMTAGIH', 'ASSET', ['UNBILLED']],

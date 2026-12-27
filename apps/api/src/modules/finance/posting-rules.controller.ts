@@ -29,7 +29,7 @@ import {
   type PostingPurpose,
   UpdatePostingRuleDto,
 } from './finance.dto.js';
-import { ALLOCATION_PURPOSES, PostingRules } from './posting-rules.service.js';
+import { ALLOCATION_PURPOSES, CONTROLLED_PURPOSES, PostingRules } from './posting-rules.service.js';
 
 const MANAGE = 'finance-setup.manage';
 const reference = { select: { id: true, code: true, name: true } } as const;
@@ -129,7 +129,9 @@ export class PostingRulesController {
   ): Promise<void> {
     return this.db.run(ctx, async (tx) => {
       await this.records.lock(tx, 'posting_rule', id, version);
-      const { purpose } = await tx.postingRule.findUniqueOrThrow({ where: { id } });
+      const rule = await tx.postingRule.findUniqueOrThrow({ where: { id } });
+      const { purpose } = rule;
+      if (accountId !== rule.accountId) await assertEmpty(tx, rule);
       await this.requireAccount(tx, purpose, accountId);
       await this.rules.guardInventory(tx, () =>
         this.records.update(tx, ctx, 'posting_rule', id, { accountId }, (data) =>
@@ -168,4 +170,25 @@ export class PostingRulesController {
       });
     }
   }
+}
+
+/**
+ * Saldo dari buku pembantu tidak ikut pindah ke akun baru, jadi keduanya tidak akan cocok lagi
+ * saat tutup buku.
+ */
+async function assertEmpty(
+  tx: Tx,
+  { purpose, accountId }: { purpose: string; accountId: string },
+): Promise<void> {
+  if (!CONTROLLED_PURPOSES.some((name) => name === purpose)) return;
+  const [row] = await tx.$queryRaw<{ used: boolean }[]>`
+    select exists (select from finance.ledger_line
+                    where account_id = ${accountId}::uuid and not year_closing
+                    group by business_unit_id having sum(amount) <> 0) as used`;
+  if (!row!.used) return;
+  throw new ConflictException({
+    code: 'ACCOUNT_HAS_BALANCE',
+    message:
+      'Akun lama masih punya saldo dari modulnya. Tambah aturan untuk kategori atau BU yang baru, atau tunggu sampai saldonya nol.',
+  });
 }

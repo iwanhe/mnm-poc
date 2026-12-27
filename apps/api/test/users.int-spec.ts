@@ -389,6 +389,8 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/bank-accounts/{id}/matches': ['FINANCE'],
     'post /api/v1/bank-accounts/{id}/matches/auto': ['FINANCE'],
     'post /api/v1/bank-matches/{id}/cancel': ['FINANCE'],
+    'get /api/v1/fiscal-periods/{id}/closing': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
+    'post /api/v1/fiscal-periods/{id}/withdraw-reopen': ['FINANCE'],
     'get /api/v1/fiscal-periods/{id}/month-end': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
     'post /api/v1/fiscal-periods/{id}/month-end': ['FINANCE'],
     'get /api/v1/manual-journals': ['FINANCE', 'DIRECTOR', 'AUDITOR'],

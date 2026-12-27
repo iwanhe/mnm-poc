@@ -285,6 +285,7 @@ describe('sampel', () => {
   });
 
   it('hasil produksi tidak mengurangi stok', async () => {
+    f.allowMismatch();
     await f.join(uji, 'PRT');
     await f.post([
       {

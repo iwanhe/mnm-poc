@@ -81,6 +81,7 @@ describe('biaya standar', () => {
   });
 
   it('material yang belum pernah dibeli disebut, bukan diam-diam dihitung nol', async () => {
+    f.allowMismatch();
     await f.query('delete from inventory.item_valuation where item_id = $1', [item.TINTA]);
     await f.query('alter table inventory.stock_ledger disable trigger stock_ledger_immutable');
     await f.query('delete from inventory.stock_ledger where item_id = $1', [item.TINTA]);

@@ -272,6 +272,7 @@ describe('penutupan proyek', () => {
   });
 
   it('menemukan biaya yang tidak cocok dengan buku besar', async () => {
+    f.allowMismatch();
     await work();
     await ok(act('complete'));
     await claimAll();

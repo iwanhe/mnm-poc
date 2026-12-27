@@ -5,7 +5,7 @@ import { AccessDenied } from '@/components/access-denied';
 import { DataTable } from '@/components/data-table';
 import { PageHeader } from '@/components/page-header';
 import { can, requireUser } from '@/features/auth/current-user';
-import { FiscalYearForm, PeriodActions } from '@/features/finance/period-actions';
+import { FiscalYearForm } from '@/features/finance/period-actions';
 import { formatMonth, today } from '@/lib/format';
 import { serverApi } from '@/lib/server-api';
 
@@ -49,7 +49,6 @@ export default async function Page() {
             ),
           },
         ]}
-        actions={canManage ? (row) => <PeriodActions period={row} /> : undefined}
       />
     </>
   );

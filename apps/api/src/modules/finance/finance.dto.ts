@@ -149,6 +149,7 @@ export const POSTING_PURPOSES = [
   'SALES_RETURN',
   'PROJECT_LOSS',
   'LOSS_PROVISION',
+  'RETAINED_EARNINGS',
 ] as const;
 
 /** Akunnya satu per BU, tanpa kategori item. */
@@ -167,6 +168,7 @@ export const JOB_PURPOSES: readonly string[] = [
   'SALES_RETURN',
   'PROJECT_LOSS',
   'LOSS_PROVISION',
+  'RETAINED_EARNINGS',
 ];
 export type PostingPurpose = (typeof POSTING_PURPOSES)[number];
 

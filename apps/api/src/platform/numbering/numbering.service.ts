@@ -38,6 +38,7 @@ export const DOC_TYPES = {
   RT: 'Retur customer',
   CN: 'Nota kredit',
   MJ: 'Jurnal manual',
+  FP: 'Buka kembali periode',
   JV: 'Jurnal',
 } as const;
 

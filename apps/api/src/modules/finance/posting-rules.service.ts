@@ -29,6 +29,7 @@ export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
   SALES_RETURN: 'retur dan potongan penjualan',
   PROJECT_LOSS: 'rugi proyek yang dicadangkan',
   LOSS_PROVISION: 'cadangan rugi proyek',
+  RETAINED_EARNINGS: 'saldo laba',
 };
 
 /**

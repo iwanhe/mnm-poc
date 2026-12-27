@@ -12,6 +12,7 @@ export type TaxKind = Schemas['TaxKind'];
 export type ManualJournal = Schemas['ManualJournalDetailDto'];
 export type PostingPurpose = Schemas['PostingPurpose'];
 
+export type PeriodClosing = Schemas['PeriodClosingDto'];
 export type MonthEndUnit = Schemas['MonthEndUnitDto'];
 export type CostPool = Schemas['CostPool'];
 
@@ -63,6 +64,7 @@ export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
   SALES_RETURN: 'Retur dan potongan penjualan',
   PROJECT_LOSS: 'Rugi proyek yang dicadangkan',
   LOSS_PROVISION: 'Cadangan rugi proyek',
+  RETAINED_EARNINGS: 'Saldo laba',
 };
 
 /** Nama sumber jurnal. Tambahkan saat modul sumbernya dibuat. */
@@ -82,6 +84,7 @@ export const JOURNAL_SOURCES: Record<string, string> = {
   RECEIPT_ALLOCATION: 'Pelunasan faktur customer',
   CREDIT_NOTE: 'Nota kredit',
   MANUAL_JOURNAL: 'Jurnal manual',
+  YEAR_CLOSING: 'Penutup tahun',
   COST_ALLOCATION: 'Pembagian biaya akhir bulan',
   PROJECT_REVENUE: 'Pendapatan proyek akhir bulan',
   JOURNAL_REVERSAL: 'Jurnal balik',
