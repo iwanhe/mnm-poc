@@ -14,16 +14,34 @@ import {
   TextField,
   VersionDto,
 } from '../../platform/http/fields.js';
-import { MasterDto, ReferenceDto } from '../master-data/organization.dto.js';
+import { MasterDto, ReferenceDto, UpdateNameDto } from '../master-data/organization.dto.js';
 
 // Akun
 
 export const ACCOUNT_TYPES = ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE'] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
+/** Biaya yang diserap ke Job dan proyek lewat tarif per jam. */
+export const COST_POOLS = ['MACHINE', 'LABOUR', 'OVERHEAD'] as const;
+export type CostPool = (typeof COST_POOLS)[number];
+
+const CostPoolField = () => (target: object, key: string) => {
+  ApiPropertyOptional({
+    enum: COST_POOLS,
+    enumName: 'CostPool',
+    nullable: true,
+    description: 'Hanya akun beban. Isinya dibagi ke Job dan proyek tiap akhir bulan',
+  })(target, key);
+  IsOptional()(target, key);
+  IsIn(COST_POOLS)(target, key);
+};
+
 export class AccountDto extends MasterDto {
   @ApiProperty({ enum: ACCOUNT_TYPES, enumName: 'AccountType' })
   type!: AccountType;
+
+  @ApiProperty({ enum: COST_POOLS, enumName: 'CostPool', nullable: true })
+  costPool!: CostPool | null;
 }
 
 export class AccountPageDto {
@@ -51,6 +69,14 @@ export class CreateAccountDto {
   @ApiProperty({ enum: ACCOUNT_TYPES, enumName: 'AccountType' })
   @IsIn(ACCOUNT_TYPES)
   type!: AccountType;
+
+  @CostPoolField()
+  costPool?: CostPool | null;
+}
+
+export class UpdateAccountDto extends UpdateNameDto {
+  @CostPoolField()
+  costPool?: CostPool | null;
 }
 
 // Periode
@@ -121,6 +147,8 @@ export const POSTING_PURPOSES = [
   'CONTRACT_BALANCE',
   'CUSTOMER_ADVANCE',
   'SALES_RETURN',
+  'PROJECT_LOSS',
+  'LOSS_PROVISION',
 ] as const;
 
 /** Akunnya satu per BU, tanpa kategori item. */
@@ -137,6 +165,8 @@ export const JOB_PURPOSES: readonly string[] = [
   'CONTRACT_BALANCE',
   'CUSTOMER_ADVANCE',
   'SALES_RETURN',
+  'PROJECT_LOSS',
+  'LOSS_PROVISION',
 ];
 export type PostingPurpose = (typeof POSTING_PURPOSES)[number];
 

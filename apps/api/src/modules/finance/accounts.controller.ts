@@ -1,8 +1,16 @@
-import { Body, Controller, Inject, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Actor } from '../../platform/auth/auth.decorators.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
-import { DbService } from '../../platform/db/db.service.js';
+import { DbService, type Tx } from '../../platform/db/db.service.js';
 import {
   CreateMaster,
   ListMaster,
@@ -15,13 +23,17 @@ import {
   pageOf,
   stillInUse,
 } from '../master-data/master-records.service.js';
-import { SetActiveDto, UpdateNameDto } from '../master-data/organization.dto.js';
+import { SetActiveDto } from '../master-data/organization.dto.js';
 import {
   type AccountType,
+  type CostPool,
   AccountPageDto,
   CreateAccountDto,
   ListAccountsQuery,
+  UpdateAccountDto,
 } from './finance.dto.js';
+
+import { ALLOCATION_PURPOSES } from './posting-rules.service.js';
 
 const MANAGE = 'finance-setup.manage';
 
@@ -40,11 +52,23 @@ export class AccountsController {
     return this.db.run(ctx, async (tx) => {
       const rows = await tx.account.findMany({
         where,
-        select: { id: true, code: true, name: true, type: true, active: true, version: true },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          type: true,
+          costPool: true,
+          active: true,
+          version: true,
+        },
         ...pageOf(query),
       });
       return {
-        items: rows.map((row) => ({ ...row, type: row.type as AccountType })),
+        items: rows.map((row) => ({
+          ...row,
+          type: row.type as AccountType,
+          costPool: row.costPool as CostPool | null,
+        })),
         total: await tx.account.count({ where }),
       };
     });
@@ -52,22 +76,26 @@ export class AccountsController {
 
   @CreateMaster('Account', MANAGE)
   create(@Actor() ctx: ActorContext, @Body() body: CreateAccountDto): Promise<void> {
-    return this.db.run(ctx, (tx) =>
-      this.records.create(tx, ctx, 'account', { ...body }, (data) =>
+    return this.db.run(ctx, (tx) => {
+      assertPoolType(body.type, body.costPool);
+      return this.records.create(tx, ctx, 'account', { ...body }, (data) =>
         tx.account.createManyAndReturn({ data, select: { id: true }, skipDuplicates: true }),
-      ),
-    );
+      );
+    });
   }
 
   @UpdateMaster('Account', MANAGE)
   update(
     @Actor() ctx: ActorContext,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() { version, name }: UpdateNameDto,
+    @Body() { version, name, costPool }: UpdateAccountDto,
   ): Promise<void> {
     return this.db.run(ctx, async (tx) => {
       await this.records.lock(tx, 'account', id, version);
-      await this.records.update(tx, ctx, 'account', id, { name }, (data) =>
+      if (costPool) await assertPool(tx, id, costPool);
+      // Tidak dikirim berarti tidak berubah.
+      const changes = { name, ...(costPool !== undefined && { costPool }) };
+      await this.records.update(tx, ctx, 'account', id, changes, (data) =>
         tx.account.update({ where: { id }, data }),
       );
     });
@@ -88,6 +116,29 @@ export class AccountsController {
         throw stillInUse('Akun ini masih dipakai tarif pajak yang aktif');
       }
       await this.records.setActive(tx, ctx, 'account', id, active);
+    });
+  }
+}
+
+function assertPoolType(type: string, costPool: CostPool | null | undefined): void {
+  if (costPool && type !== 'EXPENSE') {
+    throw new BadRequestException({
+      code: 'COST_POOL_TYPE',
+      message: 'Hanya akun beban yang bisa dibagi ke Job dan proyek',
+    });
+  }
+}
+
+async function assertPool(tx: Tx, accountId: string, costPool: CostPool): Promise<void> {
+  const account = await tx.account.findUniqueOrThrow({
+    where: { id: accountId },
+    include: { postingRules: { where: { purpose: { in: [...ALLOCATION_PURPOSES] } }, take: 1 } },
+  });
+  assertPoolType(account.type, costPool);
+  if (account.postingRules.length > 0) {
+    throw new BadRequestException({
+      code: 'COST_POOL_CIRCULAR',
+      message: 'Akun ini menerima hasil pembagian biaya, jadi tidak bisa menjadi sumbernya',
     });
   }
 }

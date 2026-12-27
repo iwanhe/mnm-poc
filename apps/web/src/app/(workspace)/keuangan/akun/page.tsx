@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { AccessDenied } from '@/components/access-denied';
 import { can, requireUser } from '@/features/auth/current-user';
 import { AccountForm } from '@/features/finance/account-form';
-import { ACCOUNT_TYPES } from '@/features/finance/types';
+import { ACCOUNT_TYPES, COST_POOLS } from '@/features/finance/types';
 import { MasterList, PAGE_SIZE } from '@/features/master-data/master-list';
 import { optionsOf } from '@/features/master-data/types';
 import { listParams, masterQuery, oneOf, type RawParams } from '@/lib/list-params';
@@ -34,7 +34,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
       filters={[
         { name: 'jenis', label: 'Jenis', value: type ?? '', options: optionsOf(ACCOUNT_TYPES) },
       ]}
-      columns={[{ header: 'Jenis', render: (row) => ACCOUNT_TYPES[row.type] }]}
+      columns={[
+        { header: 'Jenis', render: (row) => ACCOUNT_TYPES[row.type] },
+        {
+          header: 'Dibagi sebagai',
+          render: (row) => (row.costPool ? COST_POOLS[row.costPool] : '-'),
+        },
+      ]}
       manage={
         can(user, 'finance-setup.manage')
           ? { add: <AccountForm />, edit: (row) => <AccountForm record={row} /> }

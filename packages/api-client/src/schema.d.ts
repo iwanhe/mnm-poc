@@ -4108,6 +4108,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fiscal-periods/{id}/month-end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Biaya yang belum terserap dan pendapatan proyek satu bulan, per BU */
+        get: operations["getMonthEnd"];
+        put?: never;
+        /** Bukukan selisihnya untuk satu BU. Bisa diulang setelah ada transaksi susulan */
+        post: operations["runMonthEnd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/goods-receipts": {
         parameters: {
             query?: never;
@@ -5330,7 +5348,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "payable.read" | "payable.manage" | "receivable.read" | "receivable.manage" | "bank.read" | "bank.manage" | "manual-journal.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "customer-return.read" | "customer-return.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "project.read" | "project-cost.read" | "project.manage" | "project.close" | "work-order.read" | "work-order.manage" | "work-order.issue" | "work-order.report" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "payable.read" | "payable.manage" | "receivable.read" | "receivable.manage" | "bank.read" | "bank.manage" | "manual-journal.manage" | "month-end.run" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "customer-return.read" | "customer-return.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "project.read" | "project-cost.read" | "project.manage" | "project.close" | "work-order.read" | "work-order.manage" | "work-order.issue" | "work-order.report" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -6778,6 +6796,8 @@ export interface components {
         };
         /** @enum {string} */
         AccountType: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE";
+        /** @enum {string} */
+        CostPool: "MACHINE" | "LABOUR" | "OVERHEAD";
         AccountDto: {
             /** Format: uuid */
             id: string;
@@ -6786,6 +6806,7 @@ export interface components {
             active: boolean;
             version: number;
             type: components["schemas"]["AccountType"];
+            costPool: components["schemas"]["CostPool"] | null;
         };
         AccountPageDto: {
             items: components["schemas"]["AccountDto"][];
@@ -6795,6 +6816,15 @@ export interface components {
             code: string;
             name: string;
             type: components["schemas"]["AccountType"];
+            /** @description Hanya akun beban. Isinya dibagi ke Job dan proyek tiap akhir bulan */
+            costPool?: components["schemas"]["CostPool"] | null;
+        };
+        UpdateAccountDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            name: string;
+            /** @description Hanya akun beban. Isinya dibagi ke Job dan proyek tiap akhir bulan */
+            costPool?: components["schemas"]["CostPool"] | null;
         };
         BankAccountDto: {
             /** Format: uuid */
@@ -6989,7 +7019,7 @@ export interface components {
             reason: string;
         };
         /** @enum {string} */
-        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "PROJECT_COST" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE" | "PAYABLE" | "VENDOR_ADVANCE" | "RECEIVABLE" | "RETENTION" | "CONTRACT_BALANCE" | "CUSTOMER_ADVANCE" | "SALES_RETURN";
+        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "PROJECT_COST" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE" | "PAYABLE" | "VENDOR_ADVANCE" | "RECEIVABLE" | "RETENTION" | "CONTRACT_BALANCE" | "CUSTOMER_ADVANCE" | "SALES_RETURN" | "PROJECT_LOSS" | "LOSS_PROVISION";
         PostingRuleDto: {
             /** Format: uuid */
             id: string;
@@ -8986,6 +9016,69 @@ export interface components {
         };
         UnmatchBankDto: {
             reason: string;
+        };
+        MonthEndCostDto: {
+            costType: components["schemas"]["CostPool"];
+            /** @description Biaya yang tercatat di akun kelompok ini */
+            actual: string;
+            /** @description Yang sudah dibebankan lewat tarif per jam */
+            absorbed: string;
+            /** @description Yang sudah dibagi oleh proses akhir bulan */
+            allocated: string;
+            /** @description Yang masih harus dibagi. Negatif bila tarifnya terlalu tinggi */
+            remaining: string;
+            /** @description Yang harus dibereskan lebih dulu */
+            problem: string | null;
+        };
+        MonthEndProjectDto: {
+            project: components["schemas"]["DocumentLinkDto"];
+            name: string;
+            /** @description Nilai kontrak setelah nota kredit, sebelum PPN */
+            contractPrice: string;
+            /** @description Sampai akhir bulan ini */
+            actual: string;
+            eac: string;
+            /**
+             * Format: date
+             * @description Bulan EAC diisi
+             */
+            estimatedAt: string | null;
+            /** @description Persen, dua desimal */
+            completion: string;
+            /** @description Pendapatan yang seharusnya diakui sampai akhir bulan ini */
+            revenue: string;
+            /** @description Pendapatan yang belum dibukukan */
+            revenueChange: string;
+            /** @description Cadangan rugi yang seharusnya ada di akhir bulan ini */
+            provision: string;
+            provisionChange: string;
+        };
+        MonthEndRunDto: {
+            /** Format: uuid */
+            id: string;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            journals: components["schemas"]["DocumentLinkDto"][];
+        };
+        MonthEndUnitDto: {
+            businessUnit: components["schemas"]["ReferenceDto"];
+            costs: components["schemas"]["MonthEndCostDto"][];
+            projects: components["schemas"]["MonthEndProjectDto"][];
+            runs: components["schemas"]["MonthEndRunDto"][];
+            /** @description Ada yang perlu dibukukan, dan user ini boleh melakukannya */
+            canRun: boolean;
+        };
+        MonthEndDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            month: string;
+            units: components["schemas"]["MonthEndUnitDto"][];
+        };
+        RunMonthEndDto: {
+            /** Format: uuid */
+            businessUnitId: string;
         };
         ReceiptRowDto: {
             /** Format: uuid */
@@ -16716,7 +16809,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateNameDto"];
+                "application/json": components["schemas"]["UpdateAccountDto"];
             };
         };
         responses: {
@@ -24658,6 +24751,90 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getMonthEnd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthEndDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    runMonthEnd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunMonthEndDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

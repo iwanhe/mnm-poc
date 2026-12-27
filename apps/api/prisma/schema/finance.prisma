@@ -4,6 +4,8 @@ model Account {
   code           String
   name           String
   type           String
+  /// Kelompok biaya yang dibagi ke Job dan proyek tiap akhir bulan (K-15).
+  costPool       String?  @map("cost_pool")
   active         Boolean  @default(true)
   version        Int      @default(1)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -38,8 +40,9 @@ model FiscalPeriod {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fiscal_period_organization_fk")
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fiscal_period_organization_fk")
   journals     Journal[]
+  monthEndRuns MonthEndRun[]
 
   @@unique([organizationId, month], map: "fiscal_period_month_uk")
   @@unique([organizationId, id], map: "fiscal_period_organization_id_uk")
@@ -82,6 +85,8 @@ model Journal {
   receiptAllocations  ReceiptAllocation[]
   creditNotes         CreditNote[]
   manualJournals      ManualJournal[]
+  monthEndRuns        MonthEndRun[]
+  projectRevenues     ProjectRevenue[]
 
   @@unique([organizationId, journalNo], map: "journal_journal_no_uk")
   @@unique([organizationId, sourceType, sourceId], map: "journal_source_uk")
@@ -749,5 +754,78 @@ model ManualJournalLine {
   @@index([organizationId, businessUnitId], map: "manual_journal_line_business_unit_ix")
   @@index([organizationId, departmentId], map: "manual_journal_line_department_ix")
   @@map("manual_journal_line")
+  @@schema("finance")
+}
+
+/// Satu kali proses akhir bulan untuk satu BU. Bisa diulang: yang dibukukan hanya selisihnya.
+model MonthEndRun {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  fiscalPeriodId String   @map("fiscal_period_id") @db.Uuid
+  businessUnitId String   @map("business_unit_id") @db.Uuid
+  journalId      String?  @map("journal_id") @db.Uuid
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  fiscalPeriod    FiscalPeriod     @relation(fields: [organizationId, fiscalPeriodId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "month_end_run_fiscal_period_fk")
+  businessUnit    BusinessUnit     @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "month_end_run_business_unit_fk")
+  journal         Journal?         @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "month_end_run_journal_fk")
+  creator         AppUser          @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "month_end_run_created_by_fk")
+  allocations     CostAllocation[]
+  projectRevenues ProjectRevenue[]
+
+  @@unique([organizationId, id], map: "month_end_run_organization_id_uk")
+  @@index([organizationId, fiscalPeriodId], map: "month_end_run_fiscal_period_ix")
+  @@index([organizationId, businessUnitId], map: "month_end_run_business_unit_ix")
+  @@index([organizationId, journalId], map: "month_end_run_journal_ix")
+  @@index([organizationId, createdBy], map: "month_end_run_created_by_ix")
+  @@map("month_end_run")
+  @@schema("finance")
+}
+
+/// Biaya mesin, tenaga kerja, dan overhead yang belum terserap tarif, dibagi ke Job, proyek, dan HPP.
+model CostAllocation {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  monthEndRunId  String  @map("month_end_run_id") @db.Uuid
+  costType       String  @map("cost_type")
+  jobId          String? @map("job_id") @db.Uuid
+  wbsId          String? @map("wbs_id") @db.Uuid
+  amount         Decimal @db.Decimal(18, 2)
+
+  monthEndRun MonthEndRun @relation(fields: [organizationId, monthEndRunId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "cost_allocation_month_end_run_fk")
+  job         Job?        @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "cost_allocation_job_fk")
+  wbs         Wbs?        @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "cost_allocation_wbs_fk")
+
+  @@unique([organizationId, id], map: "cost_allocation_organization_id_uk")
+  @@index([organizationId, monthEndRunId], map: "cost_allocation_month_end_run_ix")
+  @@index([organizationId, jobId], map: "cost_allocation_job_ix")
+  @@index([organizationId, wbsId], map: "cost_allocation_wbs_ix")
+  @@map("cost_allocation")
+  @@schema("finance")
+}
+
+/// Pendapatan dan cadangan rugi satu proyek yang dibukukan di satu proses akhir bulan (K-17).
+model ProjectRevenue {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  monthEndRunId  String  @map("month_end_run_id") @db.Uuid
+  projectId      String  @map("project_id") @db.Uuid
+  contractPrice  Decimal @map("contract_price") @db.Decimal(18, 2)
+  actualCost     Decimal @map("actual_cost") @db.Decimal(18, 2)
+  eac            Decimal @db.Decimal(18, 2)
+  revenue        Decimal @db.Decimal(18, 2)
+  provision      Decimal @db.Decimal(18, 2)
+  journalId      String  @map("journal_id") @db.Uuid
+
+  monthEndRun MonthEndRun @relation(fields: [organizationId, monthEndRunId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_revenue_month_end_run_fk")
+  project     Project     @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_revenue_project_fk")
+  journal     Journal     @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_revenue_journal_fk")
+
+  @@unique([organizationId, id], map: "project_revenue_organization_id_uk")
+  @@index([organizationId, monthEndRunId], map: "project_revenue_month_end_run_ix")
+  @@index([organizationId, projectId], map: "project_revenue_project_ix")
+  @@index([organizationId, journalId], map: "project_revenue_journal_ix")
+  @@map("project_revenue")
   @@schema("finance")
 }

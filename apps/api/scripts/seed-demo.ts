@@ -158,6 +158,17 @@ const ACCOUNTS = [
   ['5-9200', 'Biaya tenaga kerja diserap (dummy)', 'EXPENSE'],
   ['5-9300', 'Overhead diserap (dummy)', 'EXPENSE'],
   ['6-9000', 'Selisih dan susut persediaan (dummy)', 'EXPENSE'],
+  ['5-3100', 'Penyusutan dan perawatan mesin (dummy)', 'EXPENSE'],
+  ['5-3200', 'Gaji produksi (dummy)', 'EXPENSE'],
+  ['5-3300', 'Listrik dan overhead pabrik (dummy)', 'EXPENSE'],
+  ['5-0300', 'Rugi proyek yang dicadangkan (dummy)', 'EXPENSE'],
+  ['2-1300', 'Cadangan rugi proyek (dummy)', 'LIABILITY'],
+];
+/** Akun beban yang dibagi ke Job dan proyek tiap akhir bulan. */
+const COST_POOLS = [
+  ['5-3100', 'MACHINE'],
+  ['5-3200', 'LABOUR'],
+  ['5-3300', 'OVERHEAD'],
 ];
 const POSTING_RULES = [
   ['INVENTORY', null, null, '1-1310'],
@@ -189,6 +200,8 @@ const POSTING_RULES = [
   ['CONTRACT_BALANCE', null, null, '1-1280'],
   ['CUSTOMER_ADVANCE', null, null, '2-1200'],
   ['SALES_RETURN', null, null, '4-9000'],
+  ['PROJECT_LOSS', null, null, '5-0300'],
+  ['LOSS_PROVISION', null, null, '2-1300'],
 ];
 
 if (process.env.NODE_ENV === 'production') {
@@ -317,6 +330,10 @@ try {
     ACCOUNTS,
     `insert into finance.account (organization_id, code, name, type)
      values (${organization}, $1, $2, $3) on conflict (organization_id, code) do nothing`,
+  );
+  await insert(
+    COST_POOLS,
+    `update finance.account set cost_pool = $2 where code = $1 and cost_pool is null`,
   );
   await insert(
     POSTING_RULES,

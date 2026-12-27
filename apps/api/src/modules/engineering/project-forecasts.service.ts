@@ -12,6 +12,7 @@ import {
 } from '../../platform/documents/documents.service.js';
 import { rupiah } from '../../platform/money/amounts.js';
 import type { ProjectForecastDto, SaveEstimateDto } from './project-forecasts.dto.js';
+import { provisionOf } from './project-completion.js';
 import { notLeaf } from './projects.service.js';
 import { compareCodes } from './wbs.js';
 
@@ -66,7 +67,7 @@ export class ProjectForecasts {
       remaining: sumOf(rows, remainingOf).toFixed(2),
       eac: eac.toFixed(2),
       margin: margin.toFixed(2),
-      provision: provisionOf(margin, actual, eac).toFixed(2),
+      provision: provisionOf(contractValue, actual, eac).toFixed(2),
       outdated:
         status === 'ACTIVE' &&
         !project.projectEstimates.some(({ period }) => isoDate(period) === month),
@@ -218,7 +219,9 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
                 from engineering.work_order_report r
                 join engineering.work_order_operation p on p.id = r.operation_id
                 join engineering.work_order o on o.id = p.work_order_id
-               where o.wbs_id in (select id from w) and r.status = 'POSTED') as gap`;
+               where o.wbs_id in (select id from w) and r.status = 'POSTED')
+           - (select coalesce(sum(amount), 0) from finance.cost_allocation
+               where wbs_id in (select id from w)) as gap`;
   const { orders, budgets, claims, unfinished, unbilled, undivided, committed, gap } = row!;
   return [
     ...(orders ? [`Work Order belum selesai: ${orders}.`] : []),
@@ -234,16 +237,6 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
 
 const remainingOf = ({ eac, actual, committed }: ForecastRow): Amount =>
   Decimal.max(eac.minus(actual).minus(committed), 0);
-
-/** Kerugian dikurangi yang sudah tercermin di progres biaya sampai sekarang. */
-function provisionOf(margin: Amount, actual: Amount, eac: Amount): Amount {
-  if (!margin.isNegative()) return ZERO;
-  return margin
-    .abs()
-    .times(eac.minus(actual))
-    .dividedBy(eac)
-    .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-}
 
 const sumOf = <T>(rows: readonly T[], value: (row: T) => Amount): Amount =>
   rows.reduce((total, row) => total.plus(value(row)), ZERO);

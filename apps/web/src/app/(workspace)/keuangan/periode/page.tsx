@@ -1,4 +1,5 @@
 import Chip from '@mui/material/Chip';
+import Link from '@mui/material/Link';
 import type { Metadata } from 'next';
 import { AccessDenied } from '@/components/access-denied';
 import { DataTable } from '@/components/data-table';
@@ -29,7 +30,12 @@ export default async function Page() {
         rowKey={(row) => row.id}
         emptyText="Belum ada periode. Transaksi stok baru bisa dicatat setelah tahunnya dibuka."
         columns={[
-          { header: 'Periode', render: (row) => formatMonth(row.month) },
+          {
+            header: 'Periode',
+            render: (row) => (
+              <Link href={`/keuangan/periode/${row.id}`}>{formatMonth(row.month)}</Link>
+            ),
+          },
           { header: 'Jumlah jurnal', render: (row) => row.journalCount },
           {
             header: 'Status',

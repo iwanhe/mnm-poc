@@ -509,7 +509,9 @@ Dikerjakan dalam lima bagian:
 Dikerjakan dalam empat PR:
 
 - **24a (selesai):** jurnal manual. Disetujui Finance lain, ditambah Direktur bila di atas Rp50 juta. Akun yang punya buku pembantu di modul lain (persediaan, WIP, biaya proyek, utang, piutang, uang muka, dan biaya yang diserap) tidak bisa dipakai. Pembatalannya membuat jurnal balik.
-- **24b:** proses akhir bulan per BU: membagi biaya yang belum terserap tarif (K-10, K-15), lalu mengakui pendapatan proyek menurut persentase penyelesaian dan cadangan ruginya (K-17).
+- **24b (selesai):** proses akhir bulan per BU, bisa diulang karena yang dibukukan hanya selisihnya.
+  - Akun beban ditandai sebagai biaya mesin, tenaga kerja, atau overhead. Yang belum terserap tarif dibagi menurut biaya jam sejenis di bulan itu; selama jam belum dicatat, menurut nilai material yang keluar (K-10, K-15). Bagian Job dan proyek yang sudah ditutup, atau bulan tanpa kegiatan, masuk HPP.
+  - Pendapatan proyek diakui kumulatif: nilai kontrak setelah nota kredit, dikali biaya aktual dibagi EAC terbaru (K-17). Kerugian yang diperkirakan dicadangkan sebesar bagian yang belum tercermin.
 - **24c:** checklist rekonsiliasi, tutup periode, buka kembali dengan approval Direktur (K-23), dan jurnal penutup tahunan.
 - **24d:** neraca saldo, laba rugi per BU, neraca, dan arus kas, sampai ke jurnal dan dokumen sumbernya.
 
