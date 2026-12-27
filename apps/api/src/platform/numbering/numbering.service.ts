@@ -31,6 +31,7 @@ export const DOC_TYPES = {
   BG: 'Anggaran proyek',
   WO: 'Work Order proyek',
   LK: 'Laporan kerja proyek',
+  PC: 'Klaim progres proyek',
   JV: 'Jurnal',
 } as const;
 

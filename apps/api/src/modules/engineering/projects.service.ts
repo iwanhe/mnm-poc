@@ -69,6 +69,7 @@ const full = {
       code: true,
       name: true,
       parentId: true,
+      contractAmount: true,
       _count: {
         select: {
           children: true,
@@ -76,6 +77,7 @@ const full = {
           budgetLines: true,
           requisitions: true,
           workOrders: true,
+          progressClaimLines: true,
         },
       },
     },
@@ -175,10 +177,10 @@ export class ProjectsService {
       budget: current ? amount(current.lines) : null,
       wbs: row.wbs
         .sort((a, b) => compareCodes(a.code, b.code))
-        .map(({ _count: used, ...wbs }) => ({
+        .map(({ _count: used, contractAmount, ...wbs }) => ({
           ...wbs,
           leaf: used.children === 0,
-          removable: used.children + usesOf(used) === 0,
+          removable: used.children + usesOf({ _count: used, contractAmount }) === 0,
           budget: current ? amount(under(row, current.lines, wbs.code)) : null,
         })),
       boq: row.boqLines.map((line) => ({
@@ -331,9 +333,9 @@ export class ProjectsService {
     if (parent && parent.code.split('.').length >= MAX_LEVEL) {
       throw invalid('WBS_TOO_DEEP', `WBS paling banyak ${MAX_LEVEL} tingkat`);
     }
-    if (parent && usesOf(parent._count) > 0) {
+    if (parent && usesOf(parent) > 0) {
       throw wrongStatus(
-        `${parent.code} sudah punya BOQ, anggaran, PR, atau Work Order, jadi tidak bisa dirinci lagi`,
+        `${parent.code} sudah punya nilai kontrak, BOQ, anggaran, PR, atau Work Order, jadi tidak bisa dirinci lagi`,
       );
     }
     const siblings = row.wbs.filter((wbs) => wbs.parentId === (parent?.id ?? null));
@@ -365,9 +367,9 @@ export class ProjectsService {
 
   async removeWbs(tx: Tx, ctx: ActorContext, id: string, wbsId: string): Promise<void> {
     const wbs = wbsOf(await this.lockOpen(tx, ctx, id), wbsId);
-    if (wbs._count.children + usesOf(wbs._count) > 0) {
+    if (wbs._count.children + usesOf(wbs) > 0) {
       throw wrongStatus(
-        `${wbs.code} masih dipakai BOQ, anggaran, PR, Work Order, atau pekerjaan di bawahnya`,
+        `${wbs.code} masih punya nilai kontrak, BOQ, anggaran, PR, Work Order, atau pekerjaan di bawahnya`,
       );
     }
     await tx.wbs.delete({ where: { id: wbsId } });
@@ -501,6 +503,14 @@ const toRow = (ctx: ActorContext, row: Row): ProjectRowDto => ({
 
 const invalid = (code: string, message: string) => new BadRequestException({ code, message });
 
-/** Dokumen yang menunjuk langsung ke satu pekerjaan. */
-const usesOf = (count: Full['wbs'][number]['_count']) =>
-  count.boqLines + count.budgetLines + count.requisitions + count.workOrders;
+/** Dokumen dan nilai yang menunjuk langsung ke satu pekerjaan. */
+const usesOf = ({
+  _count: count,
+  contractAmount,
+}: Pick<Full['wbs'][number], '_count' | 'contractAmount'>) =>
+  count.boqLines +
+  count.budgetLines +
+  count.requisitions +
+  count.workOrders +
+  count.progressClaimLines +
+  (contractAmount.isZero() ? 0 : 1);

@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { isUUID } from 'class-validator';
 import { databaseUrls } from './database-urls.js';
 import { organizationId } from './organization-id.js';
@@ -12,6 +13,8 @@ export interface AppConfig {
   /** Proxy yang header X-Forwarded-For-nya dipercaya (format `trust proxy` Express). */
   trustProxy: string;
   secureCookies: boolean;
+  /** Folder lampiran. Di produksi berada di volume yang ikut dicadangkan. */
+  uploadDir: string;
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -35,6 +38,9 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     throw new Error('WEB_ORIGIN harus memakai https di produksi');
   }
 
+  const uploadDir = env.UPLOAD_DIR ?? (isProduction ? '' : 'var/uploads');
+  if (!uploadDir) throw new Error('UPLOAD_DIR wajib diisi di produksi');
+
   return {
     port,
     databaseUrl: databaseUrls(env).app,
@@ -42,5 +48,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     webOrigin,
     trustProxy: env.TRUST_PROXY ?? 'loopback',
     secureCookies: isProduction,
+    uploadDir: resolve(uploadDir),
   };
 }

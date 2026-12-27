@@ -56,6 +56,7 @@ Angkanya ada di `apps/api/src/platform/auth/auth.policy.ts`.
 
 - Request selain GET wajib membawa header `Origin` yang sama dengan `WEB_ORIGIN`. Browser mengirimnya sendiri; di curl atau Postman, tambahkan manual.
 - Di UAT dan produksi, satu reverse proxy melayani web dan meneruskan `/api` ke API. Proxy harus memakai HTTPS, dan alamatnya diisi di `TRUST_PROXY`.
+- Lampiran disimpan di folder `UPLOAD_DIR`, bawaannya `apps/api/var/uploads`. Di produksi folder ini wajib diisi, tidak boleh bisa dibuka dari web, dan ikut dicadangkan bersama database. Reverse proxy harus menerima request sampai 11 MB.
 
 ### Role dan lingkup BU
 

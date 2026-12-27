@@ -21,6 +21,7 @@ describe('loadConfig', () => {
     DATABASE_URL: 'postgres://mbms_app:x@db/mbms',
     ORGANIZATION_ID: '01980000-0000-7000-8000-0000000000aa',
     WEB_ORIGIN: 'https://mbms.contoh.id',
+    UPLOAD_DIR: '/srv/mbms/uploads',
   };
 
   it('memakai cookie secure di produksi', () => {
@@ -30,6 +31,7 @@ describe('loadConfig', () => {
 
   it.each([
     ['DATABASE_URL', undefined],
+    ['UPLOAD_DIR', undefined],
     ['ORGANIZATION_ID', undefined],
     ['ORGANIZATION_ID', 'mnm'],
     ['WEB_ORIGIN', undefined],
