@@ -3,6 +3,7 @@ import Chip, { type ChipProps } from '@mui/material/Chip';
 /** Arti warna sama di semua dokumen, jadi statusnya cukup diberi label di setiap modul. */
 const COLORS: Record<string, ChipProps['color']> = {
   SUBMITTED: 'warning',
+  CERTIFIED: 'info',
   REJECTED: 'error',
   APPROVED: 'info',
   RELEASED: 'info',

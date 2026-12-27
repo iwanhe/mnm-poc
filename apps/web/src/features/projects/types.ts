@@ -46,3 +46,15 @@ export const WORK_ORDER_STATUSES: Record<Schemas['WorkOrderStatus'], string> = {
   COMPLETED: 'Selesai',
   CANCELLED: 'Dibatalkan',
 };
+
+export type ProjectProgress = Schemas['ProjectProgressDto'];
+export type ProgressClaim = Schemas['ClaimDetailDto'];
+
+export const CLAIM_STATUSES: Record<Schemas['ClaimStatus'], string> = {
+  DRAFT: 'Draft',
+  SUBMITTED: 'Menunggu sertifikasi',
+  REJECTED: 'Perlu diperbaiki',
+  CERTIFIED: 'Menunggu customer',
+  ACCEPTED: 'Disetujui customer',
+  CANCELLED: 'Dibatalkan',
+};

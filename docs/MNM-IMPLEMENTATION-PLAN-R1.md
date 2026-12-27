@@ -464,6 +464,13 @@ Nilai kontrak diambil dari quotation dan belum bisa ditambah lewat adendum. Siap
 2. Hitung ETC, EAC, dan perkiraan margin per proyek.
 3. Penutupan proyek menunggu rekonsiliasi komersial, operasional, dan keuangan.
 
+Dikerjakan dalam dua PR:
+
+- **21a (selesai):** nilai kontrak dibagi ke setiap pekerjaan, lalu diklaim menurut persen selesai kumulatif. Klaim wajib berlampiran bukti, disertifikasi Manajer Engineering, dan baru menjadi dasar tagihan setelah BAST customer dilampirkan. Progres yang turun perlu alasan dan persetujuan Direktur. Retensi dihitung dari nilai kumulatif dan dicatat terpisah.
+- **21b:** perkiraan sisa bulanan, EAC, tanda rugi, dan penutupan proyek.
+
+Lampiran disimpan di folder `UPLOAD_DIR` server, di luar database. Folder itu wajib ikut backup harian di langkah 25.
+
 **Fase 4 selesai bila** proyek tidak bisa melewati anggaran tanpa revisi yang disetujui, dan biayanya cocok dengan GL.
 
 ## Fase 5 – Finance

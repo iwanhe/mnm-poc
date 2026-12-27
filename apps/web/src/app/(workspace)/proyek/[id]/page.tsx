@@ -17,6 +17,7 @@ import {
   NewBudgetButton,
   WbsButtons,
 } from '@/features/projects/project-actions';
+import { ProgressSection } from '@/features/projects/progress-section';
 import { BUDGET_STATUSES, type Project, PROJECT_STATUSES } from '@/features/projects/types';
 import { formatDate, formatDateTime, formatDecimal, formatRupiah } from '@/lib/format';
 import { loadDocument } from '@/lib/load-document';
@@ -161,6 +162,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         ]}
       />
       {priced && <CostControlSection projectId={id} />}
+      {priced && <ProgressSection projectId={id} />}
       <Typography {...heading}>BOQ</Typography>
       {plans && project.wbs.length > 0 && (
         <Stack direction="row" sx={{ my: 1 }}>

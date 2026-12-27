@@ -22,14 +22,15 @@ model Project {
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  businessUnit BusinessUnit @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_business_unit_fk")
-  quotation    Quotation    @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_quotation_fk")
-  customer     Customer     @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_customer_fk")
-  paymentTerm  PaymentTerm  @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_payment_term_fk")
-  creator      AppUser      @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_created_by_fk")
-  wbs          Wbs[]
-  boqLines     BoqLine[]
-  budgets      Budget[]
+  businessUnit   BusinessUnit    @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_business_unit_fk")
+  quotation      Quotation       @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_quotation_fk")
+  customer       Customer        @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_customer_fk")
+  paymentTerm    PaymentTerm     @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_payment_term_fk")
+  creator        AppUser         @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_created_by_fk")
+  wbs            Wbs[]
+  boqLines       BoqLine[]
+  budgets        Budget[]
+  progressClaims ProgressClaim[]
 
   @@unique([organizationId, projectNo], map: "project_project_no_uk")
   @@unique([organizationId, id], map: "project_organization_id_uk")
@@ -51,20 +52,22 @@ model Wbs {
   parentId       String?  @map("parent_id") @db.Uuid
   code           String
   name           String
+  contractAmount Decimal  @default(0) @map("contract_amount") @db.Decimal(18, 2)
   version        Int      @default(1)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  project         Project               @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_project_fk")
-  parent          Wbs?                  @relation("wbsParent", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_parent_fk")
-  children        Wbs[]                 @relation("wbsParent")
-  boqLines        BoqLine[]
-  budgetLines     BudgetLine[]
-  requisitions    PurchaseRequisition[]
-  serviceReceipts ServiceReceipt[]
-  stockLedgers    StockLedger[]
-  journalLines    JournalLine[]
-  workOrders      WorkOrder[]
+  project            Project               @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_project_fk")
+  parent             Wbs?                  @relation("wbsParent", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_parent_fk")
+  children           Wbs[]                 @relation("wbsParent")
+  boqLines           BoqLine[]
+  budgetLines        BudgetLine[]
+  requisitions       PurchaseRequisition[]
+  serviceReceipts    ServiceReceipt[]
+  stockLedgers       StockLedger[]
+  journalLines       JournalLine[]
+  workOrders         WorkOrder[]
+  progressClaimLines ProgressClaimLine[]
 
   @@unique([organizationId, projectId, code], map: "wbs_code_uk")
   @@unique([organizationId, id], map: "wbs_organization_id_uk")
@@ -246,5 +249,82 @@ model WorkOrderReport {
   @@index([organizationId, journalId], map: "work_order_report_journal_ix")
   @@index([organizationId, createdBy], map: "work_order_report_created_by_ix")
   @@map("work_order_report")
+  @@schema("engineering")
+}
+
+/// Klaim progres proyek: disertifikasi internal, lalu disetujui customer dengan BAST (REQ-21.1).
+model ProgressClaim {
+  id               String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  claimNo          String    @map("claim_no")
+  status           String    @default("DRAFT")
+  projectId        String    @map("project_id") @db.Uuid
+  claimDate        DateTime  @map("claim_date") @db.Date
+  description      String
+  correctionReason String?   @map("correction_reason")
+  grossAmount      Decimal   @default(0) @map("gross_amount") @db.Decimal(18, 2)
+  retentionAmount  Decimal   @default(0) @map("retention_amount") @db.Decimal(18, 2)
+  bastNo           String?   @map("bast_no")
+  bastDate         DateTime? @map("bast_date") @db.Date
+  createdBy        String    @map("created_by") @db.Uuid
+  version          Int       @default(1)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project  Project             @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "progress_claim_project_fk")
+  creator  AppUser             @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "progress_claim_created_by_fk")
+  lines    ProgressClaimLine[]
+  evidence ProgressEvidence[]
+
+  @@unique([organizationId, claimNo], map: "progress_claim_claim_no_uk")
+  @@unique([organizationId, id], map: "progress_claim_organization_id_uk")
+  @@index([organizationId, projectId], map: "progress_claim_project_ix")
+  @@index([organizationId, createdBy], map: "progress_claim_created_by_ix")
+  @@index([organizationId, status], map: "progress_claim_status_ix")
+  @@map("progress_claim")
+  @@schema("engineering")
+}
+
+/// Persen selesai kumulatif satu pekerjaan, dan nilai tambahannya dibanding klaim sebelumnya.
+model ProgressClaimLine {
+  id              String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId  String  @map("organization_id") @db.Uuid
+  progressClaimId String  @map("progress_claim_id") @db.Uuid
+  wbsId           String  @map("wbs_id") @db.Uuid
+  previousPct     Decimal @map("previous_pct") @db.Decimal(5, 2)
+  pct             Decimal @db.Decimal(5, 2)
+  amount          Decimal @db.Decimal(18, 2)
+
+  progressClaim ProgressClaim @relation(fields: [organizationId, progressClaimId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "progress_claim_line_progress_claim_fk")
+  wbs           Wbs           @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "progress_claim_line_wbs_fk")
+
+  @@unique([organizationId, progressClaimId, wbsId], map: "progress_claim_line_wbs_uk")
+  @@unique([organizationId, id], map: "progress_claim_line_organization_id_uk")
+  @@index([organizationId, wbsId], map: "progress_claim_line_wbs_ix")
+  @@map("progress_claim_line")
+  @@schema("engineering")
+}
+
+/// Lampiran klaim. Isinya di penyimpanan berkas server, dengan nama storage_key.
+model ProgressEvidence {
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  progressClaimId String   @map("progress_claim_id") @db.Uuid
+  kind            String
+  fileName        String   @map("file_name")
+  mimeType        String   @map("mime_type")
+  sizeBytes       Int      @map("size_bytes")
+  sha256          String
+  storageKey      String   @map("storage_key") @db.Uuid
+  createdBy       String   @map("created_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  progressClaim ProgressClaim @relation(fields: [organizationId, progressClaimId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "progress_evidence_progress_claim_fk")
+  creator       AppUser       @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "progress_evidence_created_by_fk")
+
+  @@unique([organizationId, progressClaimId, sha256], map: "progress_evidence_sha256_uk")
+  @@unique([organizationId, id], map: "progress_evidence_organization_id_uk")
+  @@index([organizationId, createdBy], map: "progress_evidence_created_by_ix")
+  @@map("progress_evidence")
   @@schema("engineering")
 }

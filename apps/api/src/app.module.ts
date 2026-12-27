@@ -17,6 +17,7 @@ import { AuthModule } from './platform/auth/auth.module.js';
 import { ConfigModule } from './platform/config/config.module.js';
 import { DatabaseModule } from './platform/db/database.module.js';
 import { DocumentsModule } from './platform/documents/documents.module.js';
+import { FilesModule } from './platform/files/files.module.js';
 import { HealthModule } from './platform/health/health.module.js';
 import { IdempotencyModule } from './platform/idempotency/idempotency.module.js';
 import { NumberingModule } from './platform/numbering/numbering.module.js';
@@ -32,6 +33,7 @@ import { NumberingModule } from './platform/numbering/numbering.module.js';
     IdempotencyModule,
     ApprovalModule,
     DocumentsModule,
+    FilesModule,
     MasterDataModule,
     ItemsModule,
     CustomersModule,
