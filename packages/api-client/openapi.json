@@ -18555,6 +18555,356 @@
         ]
       }
     },
+    "/api/v1/credit-notes": {
+      "get": {
+        "operationId": "listCreditNotes",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CreditNoteStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditNotePageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Nota kredit di BU user",
+        "tags": [
+          "receivables"
+        ]
+      },
+      "post": {
+        "operationId": "createCreditNote",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCreditNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan nota kredit atas retur, atau koreksi administratif satu faktur",
+        "tags": [
+          "receivables"
+        ]
+      }
+    },
+    "/api/v1/credit-notes/{id}": {
+      "get": {
+        "operationId": "getCreditNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditNoteDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Isi nota kredit",
+        "tags": [
+          "receivables"
+        ]
+      }
+    },
+    "/api/v1/credit-notes/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawCreditNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik sebelum diputuskan",
+        "tags": [
+          "receivables"
+        ]
+      }
+    },
+    "/api/v1/credit-notes/{id}/cancel": {
+      "post": {
+        "operationId": "cancelCreditNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelCustomerInvoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan yang sudah berlaku dan balik jurnalnya",
+        "tags": [
+          "receivables"
+        ]
+      }
+    },
     "/api/v1/billable-documents": {
       "get": {
         "operationId": "listBillableDocuments",
@@ -22352,6 +22702,210 @@
         ]
       }
     },
+    "/api/v1/customer-returns": {
+      "get": {
+        "operationId": "listCustomerReturns",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerReturnPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retur customer di BU user",
+        "tags": [
+          "sales"
+        ]
+      },
+      "post": {
+        "operationId": "createCustomerReturn",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerReturnDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Terima barang retur; ditahan sampai diputuskan QC",
+        "tags": [
+          "sales"
+        ]
+      }
+    },
+    "/api/v1/customer-returns/{id}": {
+      "get": {
+        "operationId": "getCustomerReturn",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerReturnDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Barang yang diretur dan keputusan QC-nya",
+        "tags": [
+          "sales"
+        ]
+      }
+    },
     "/api/v1/deliveries": {
       "get": {
         "operationId": "listDeliveries",
@@ -25677,6 +26231,8 @@
           "delivery.read",
           "delivery.create",
           "delivery.confirm",
+          "customer-return.read",
+          "customer-return.create",
           "work-rate.read",
           "work-rate.manage",
           "recipe.read",
@@ -31547,7 +32103,8 @@
           "RECEIVABLE",
           "RETENTION",
           "CONTRACT_BALANCE",
-          "CUSTOMER_ADVANCE"
+          "CUSTOMER_ADVANCE",
+          "SALES_RETURN"
         ]
       },
       "PostingRuleDto": {
@@ -37580,6 +38137,271 @@
           "applicationDate"
         ]
       },
+      "CreditNoteStatus": {
+        "type": "string",
+        "enum": [
+          "SUBMITTED",
+          "POSTED",
+          "REJECTED",
+          "CANCELLED"
+        ]
+      },
+      "CreditNoteRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "noteNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreditNoteStatus"
+              }
+            ]
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "customerReturn": {
+            "nullable": true,
+            "description": "Null: administratif",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "creditDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "totalAmount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "noteNo",
+          "status",
+          "customer",
+          "businessUnit",
+          "invoice",
+          "customerReturn",
+          "creditDate",
+          "totalAmount"
+        ]
+      },
+      "CreditNotePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreditNoteRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreditNoteCommand": {
+        "type": "string",
+        "enum": [
+          "withdraw",
+          "cancel"
+        ]
+      },
+      "CreditNoteDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "noteNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreditNoteStatus"
+              }
+            ]
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "customerReturn": {
+            "nullable": true,
+            "description": "Null: administratif",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "creditDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "totalAmount": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "taxNoteNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "netAmount": {
+            "type": "string"
+          },
+          "vatAmount": {
+            "type": "string"
+          },
+          "journal": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreditNoteCommand"
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "noteNo",
+          "status",
+          "customer",
+          "businessUnit",
+          "invoice",
+          "customerReturn",
+          "creditDate",
+          "totalAmount",
+          "reason",
+          "taxNoteNo",
+          "netAmount",
+          "vatAmount",
+          "journal",
+          "createdBy",
+          "createdAt",
+          "version",
+          "commands",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "CreateCreditNoteDto": {
+        "type": "object",
+        "properties": {
+          "returnId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "invoiceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^(?!0+(\\.0+)?$)\\d{1,14}(\\.\\d{1,2})?$",
+            "nullable": true,
+            "description": "Potongan sebelum PPN, hanya untuk koreksi administratif"
+          },
+          "creditDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "taxNoteNo": {
+            "type": "string",
+            "maxLength": 50,
+            "nullable": true
+          }
+        },
+        "required": [
+          "returnId",
+          "invoiceId",
+          "amount",
+          "creditDate",
+          "reason",
+          "taxNoteNo"
+        ]
+      },
+      "CancelCustomerInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ]
+      },
       "BillingKind": {
         "type": "string",
         "enum": [
@@ -37778,6 +38600,34 @@
           "withheldAmount"
         ]
       },
+      "InvoiceCreditDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreditNoteStatus"
+              }
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "note",
+          "status",
+          "date",
+          "amount"
+        ]
+      },
       "CustomerInvoiceLineDto": {
         "type": "object",
         "properties": {
@@ -37825,6 +38675,7 @@
         "type": "string",
         "enum": [
           "update",
+          "credit",
           "cancel"
         ]
       },
@@ -37914,6 +38765,13 @@
               "$ref": "#/components/schemas/InvoiceReceiptDto"
             }
           },
+          "credits": {
+            "description": "Nota kredit yang berlaku atau menunggu keputusan",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceCreditDto"
+            }
+          },
           "notes": {
             "type": "string",
             "nullable": true
@@ -37962,6 +38820,7 @@
           "retentionAmount",
           "outstanding",
           "receipts",
+          "credits",
           "notes",
           "journal",
           "lines",
@@ -38052,23 +38911,6 @@
           "version",
           "taxInvoiceNo",
           "notes"
-        ]
-      },
-      "CancelCustomerInvoiceDto": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "number",
-            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "version",
-          "reason"
         ]
       },
       "ReceivableInvoiceDto": {
@@ -40815,6 +41657,258 @@
           "total"
         ]
       },
+      "CustomerReturnRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "returnNo": {
+            "type": "string"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "receivedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "inspected": {
+            "type": "boolean",
+            "description": "QC sudah memutuskan semua lotnya"
+          },
+          "creditNote": {
+            "nullable": true,
+            "description": "Nota kreditnya",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "returnNo",
+          "delivery",
+          "customer",
+          "businessUnit",
+          "receivedDate",
+          "reason",
+          "inspected",
+          "creditNote"
+        ]
+      },
+      "CustomerReturnPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerReturnRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CustomerReturnLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string"
+          },
+          "lot": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "qualityStatus": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LotQualityStatus"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null bila tidak berhak"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "qty",
+          "uom",
+          "lot",
+          "qualityStatus",
+          "amount"
+        ]
+      },
+      "CustomerReturnDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "returnNo": {
+            "type": "string"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "receivedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "inspected": {
+            "type": "boolean",
+            "description": "QC sudah memutuskan semua lotnya"
+          },
+          "creditNote": {
+            "nullable": true,
+            "description": "Nota kreditnya",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerReturnLineDto"
+            }
+          },
+          "canCredit": {
+            "type": "boolean",
+            "description": "Bisa dibuatkan nota kredit oleh user ini"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "returnNo",
+          "delivery",
+          "customer",
+          "businessUnit",
+          "receivedDate",
+          "reason",
+          "inspected",
+          "creditNote",
+          "reference",
+          "lines",
+          "canCredit",
+          "createdBy",
+          "createdAt"
+        ]
+      },
+      "CustomerReturnLineInput": {
+        "type": "object",
+        "properties": {
+          "deliveryLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          }
+        },
+        "required": [
+          "deliveryLineId",
+          "qty"
+        ]
+      },
+      "CreateCustomerReturnDto": {
+        "type": "object",
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receivedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerReturnLineInput"
+            }
+          }
+        },
+        "required": [
+          "deliveryId",
+          "receivedDate",
+          "reference",
+          "reason",
+          "lines"
+        ]
+      },
       "DeliveryStatus": {
         "type": "string",
         "enum": [
@@ -40970,6 +42064,10 @@
             "type": "string",
             "nullable": true
           },
+          "qtyReturned": {
+            "type": "string",
+            "description": "Yang sudah dikembalikan customer"
+          },
           "amount": {
             "type": "string",
             "nullable": true,
@@ -40985,6 +42083,7 @@
           "qty",
           "uom",
           "qtyAccepted",
+          "qtyReturned",
           "amount"
         ]
       },
@@ -41079,7 +42178,8 @@
               "enum": [
                 "ship",
                 "cancel",
-                "confirm"
+                "confirm",
+                "return"
               ]
             }
           }

@@ -9,8 +9,13 @@ import { DocumentChip } from '@/components/document-chip';
 import { FactList } from '@/components/fact-list';
 import { PageHeader } from '@/components/page-header';
 import { can, requireUser } from '@/features/auth/current-user';
+import { CreditNoteButton } from '@/features/receivables/credit-note-actions';
 import { CustomerInvoiceActions } from '@/features/receivables/customer-invoice-actions';
-import { BILLING_KINDS, CUSTOMER_INVOICE_STATUSES } from '@/features/receivables/types';
+import {
+  BILLING_KINDS,
+  CREDIT_NOTE_STATUSES,
+  CUSTOMER_INVOICE_STATUSES,
+} from '@/features/receivables/types';
 import { formatDate, formatDateTime, formatDecimal, formatRupiah } from '@/lib/format';
 import { loadDocument } from '@/lib/load-document';
 import { serverApi } from '@/lib/server-api';
@@ -36,6 +41,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               Cetak
             </Button>
             <CustomerInvoiceActions invoice={invoice} />
+            {invoice.commands.includes('credit') && <CreditNoteButton invoiceId={id} />}
           </DocumentActions>
         }
       />
@@ -115,6 +121,29 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           { header: 'Nilai', align: 'right', render: (line) => formatRupiah(line.amount) },
         ]}
       />
+      {invoice.credits.length > 0 && (
+        <>
+          <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+            Nota kredit
+          </Typography>
+          <DataTable
+            rows={invoice.credits}
+            rowKey={(line) => line.note.id}
+            emptyText=""
+            columns={[
+              {
+                header: 'Nomor',
+                render: (line) => (
+                  <Link href={`/piutang/nota-kredit/${line.note.id}`}>{line.note.docNo}</Link>
+                ),
+              },
+              { header: 'Tanggal', render: (line) => formatDate(line.date) },
+              { header: 'Status', render: (line) => CREDIT_NOTE_STATUSES[line.status] },
+              { header: 'Jumlah', align: 'right', render: (line) => formatRupiah(line.amount) },
+            ]}
+          />
+        </>
+      )}
       {invoice.receipts.length > 0 && (
         <>
           <Typography component="h2" variant="h6" sx={{ mt: 3 }}>

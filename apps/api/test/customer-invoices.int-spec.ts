@@ -36,7 +36,7 @@ describe('faktur surat jalan', () => {
         { source: { id: one }, qty: '100', unitPrice: '400', amount: '40000.00' },
         { source: { id: two }, qty: '40', amount: '16000.00' },
       ],
-      commands: ['update', 'cancel'],
+      commands: ['update', 'credit', 'cancel'],
     });
     expect(await i.billable()).toEqual([]);
     expect(await balanceOf('BELUMTAGIH')).toBe('0');

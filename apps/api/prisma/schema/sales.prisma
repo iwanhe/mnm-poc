@@ -337,6 +337,7 @@ model Delivery {
   confirmer            AppUser?              @relation("deliveryConfirmedBy", fields: [organizationId, confirmedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_confirmed_by_fk")
   lines                DeliveryLine[]
   customerInvoiceLines CustomerInvoiceLine[]
+  customerReturns      CustomerReturn[]
 
   @@unique([organizationId, deliveryNo], map: "delivery_delivery_no_uk")
   @@unique([organizationId, id], map: "delivery_organization_id_uk")
@@ -362,10 +363,11 @@ model DeliveryLine {
   qtyAccepted      Decimal? @map("qty_accepted") @db.Decimal(18, 6)
   amount           Decimal? @db.Decimal(18, 2)
 
-  delivery       Delivery       @relation(fields: [organizationId, deliveryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_delivery_fk")
-  orderLine      SalesOrderLine @relation(fields: [organizationId, orderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_order_line_fk")
-  balance        StockBalance?  @relation("deliveryLineBalance", fields: [organizationId, balanceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_balance_fk")
-  transitBalance StockBalance?  @relation("deliveryLineTransitBalance", fields: [organizationId, transitBalanceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_transit_balance_fk")
+  delivery            Delivery             @relation(fields: [organizationId, deliveryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_delivery_fk")
+  orderLine           SalesOrderLine       @relation(fields: [organizationId, orderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_order_line_fk")
+  balance             StockBalance?        @relation("deliveryLineBalance", fields: [organizationId, balanceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_balance_fk")
+  transitBalance      StockBalance?        @relation("deliveryLineTransitBalance", fields: [organizationId, transitBalanceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_transit_balance_fk")
+  customerReturnLines CustomerReturnLine[]
 
   @@unique([organizationId, deliveryId, lineNo], map: "delivery_line_line_no_uk")
   @@unique([organizationId, id], map: "delivery_line_organization_id_uk")
@@ -373,5 +375,53 @@ model DeliveryLine {
   @@index([organizationId, balanceId], map: "delivery_line_balance_ix")
   @@index([organizationId, transitBalanceId], map: "delivery_line_transit_balance_ix")
   @@map("delivery_line")
+  @@schema("sales")
+}
+
+/// Barang yang dikembalikan customer. Diterima gudang sebagai lot tersendiri yang ditahan (REQ-23.4).
+model CustomerReturn {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  returnNo       String   @map("return_no")
+  deliveryId     String   @map("delivery_id") @db.Uuid
+  receivedDate   DateTime @map("received_date") @db.Date
+  reference      String?
+  reason         String
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  delivery    Delivery             @relation(fields: [organizationId, deliveryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_return_delivery_fk")
+  creator     AppUser              @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_return_created_by_fk")
+  lines       CustomerReturnLine[]
+  creditNotes CreditNote[]
+
+  @@unique([organizationId, returnNo], map: "customer_return_return_no_uk")
+  @@unique([organizationId, id], map: "customer_return_organization_id_uk")
+  @@index([organizationId, deliveryId], map: "customer_return_delivery_ix")
+  @@index([organizationId, createdBy], map: "customer_return_created_by_ix")
+  @@map("customer_return")
+  @@schema("sales")
+}
+
+model CustomerReturnLine {
+  id               String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId   String  @map("organization_id") @db.Uuid
+  customerReturnId String  @map("customer_return_id") @db.Uuid
+  deliveryLineId   String  @map("delivery_line_id") @db.Uuid
+  lotId            String? @map("lot_id") @db.Uuid
+  qty              Decimal @db.Decimal(18, 6)
+  amount           Decimal @db.Decimal(18, 2)
+
+  customerReturn CustomerReturn @relation(fields: [organizationId, customerReturnId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_return_line_customer_return_fk")
+  deliveryLine   DeliveryLine   @relation(fields: [organizationId, deliveryLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_return_line_delivery_line_fk")
+  lot            ItemLot?       @relation(fields: [organizationId, lotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_return_line_lot_fk")
+
+  @@unique([organizationId, customerReturnId, deliveryLineId], map: "customer_return_line_delivery_line_uk")
+  @@unique([organizationId, id], map: "customer_return_line_organization_id_uk")
+  @@index([organizationId, deliveryLineId], map: "customer_return_line_delivery_line_ix")
+  @@index([organizationId, lotId], map: "customer_return_line_lot_ix")
+  @@map("customer_return_line")
   @@schema("sales")
 }

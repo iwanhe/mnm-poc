@@ -497,7 +497,7 @@ Dikerjakan dalam lima bagian:
 
 - **23a (selesai):** faktur customer dari surat jalan yang ditandatangani, klaim progres, dan retensi. Nomornya 12 digit menurut pola FPM. Pendapatan sudah diakui saat pengiriman atau menurut kemajuan proyek, jadi faktur hanya memindahkannya menjadi piutang. Retensi dicatat terpisah tanpa PPN, dan baru bisa ditagih setelah progres 100% dan masa pemeliharaan lewat. Proyek tidak bisa ditutup selama ada klaim yang belum ditagih. Laporan umur piutang.
 - **23b (selesai):** penerimaan kas dari customer. Seluruh uangnya dicatat sebagai uang muka, lalu setiap alokasi memindahkannya ke piutang satu faktur, boleh sebagian dan boleh menyusul. PPh yang dipotong customer mengurangi piutang sebatas tarifnya, juga bila bukti potongnya datang belakangan. Penerimaan yang dibatalkan membuka lagi fakturnya.
-- **23c:** retur fisik dan administratif, dengan nota kredit.
+- **23c (selesai):** retur fisik dan nota kredit. Gudang menerima barang retur dari surat jalannya, dengan nilai persediaan aslinya, dan ditahan sebagai lot tersendiri sampai QC memutuskan. Nota kredit atas retur atau koreksi administratif disetujui Finance lain, ditambah Direktur bila di atas Rp50 juta. Bila fakturnya sudah dibayar, alokasi pembayarannya dibuka dulu supaya kelebihannya menjadi uang muka customer.
 - **23d:** impor mutasi bank dan pencocokannya.
 - **23e:** penjualan aval dengan berat timbang.
 

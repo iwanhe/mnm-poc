@@ -3,6 +3,8 @@ import { FinanceModule } from '../finance/finance.module.js';
 import { InventoryModule } from '../inventory/inventory.module.js';
 import { MasterDataModule } from '../master-data/master-data.module.js';
 import { ProductionModule } from '../production/production.module.js';
+import { CustomerReturnsController } from './customer-returns.controller.js';
+import { CustomerReturns } from './customer-returns.service.js';
 import { DeliveriesController } from './deliveries.controller.js';
 import { DeliveriesService } from './deliveries.service.js';
 import { EstimatesController } from './estimates.controller.js';
@@ -19,6 +21,7 @@ import { SalesOrdersService } from './sales-orders.service.js';
 @Module({
   imports: [FinanceModule, InventoryModule, MasterDataModule, ProductionModule],
   controllers: [
+    CustomerReturnsController,
     DeliveriesController,
     EstimatesController,
     InquiriesController,
@@ -27,6 +30,7 @@ import { SalesOrdersService } from './sales-orders.service.js';
     SalesOrdersController,
   ],
   providers: [
+    CustomerReturns,
     DeliveriesService,
     EstimatesService,
     InquiriesService,

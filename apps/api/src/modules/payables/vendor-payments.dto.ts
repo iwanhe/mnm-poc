@@ -30,7 +30,7 @@ export type PaymentKind = (typeof PAYMENT_KINDS)[number];
 export const PAYMENT_COMMANDS = ['update', 'submit', 'withdraw', 'pay', 'cancel'] as const;
 export type PaymentCommand = (typeof PAYMENT_COMMANDS)[number];
 
-const AMOUNT = '^(?!0+(\\.0+)?$)\\d{1,14}(\\.\\d{1,2})?$';
+export const AMOUNT = '^(?!0+(\\.0+)?$)\\d{1,14}(\\.\\d{1,2})?$';
 export const AmountField = () => (target: object, key: string) => {
   ApiProperty({ pattern: AMOUNT, example: '1500000' })(target, key);
   Matches(new RegExp(AMOUNT))(target, key);

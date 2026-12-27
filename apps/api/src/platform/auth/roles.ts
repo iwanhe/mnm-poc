@@ -188,6 +188,17 @@ const PERMISSION_ROLES = {
   // Gudang mengirim, dan Sales mencatat tanda terima customer yang menjadi dasar pendapatan.
   'delivery.create': ['WAREHOUSE'],
   'delivery.confirm': ['SALES'],
+  // Barang retur dihitung gudang, diputuskan mutunya oleh QC, lalu dikreditkan Finance.
+  'customer-return.read': [
+    'WAREHOUSE',
+    'SALES',
+    'QC',
+    'QC_SUPERVISOR',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ],
+  'customer-return.create': ['WAREHOUSE'],
   // Tarif per jam adalah biaya, jadi tidak terlihat oleh Produksi (REQ-17.10).
   'work-rate.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'work-rate.manage': ['FINANCE'],

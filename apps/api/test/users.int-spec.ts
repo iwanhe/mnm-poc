@@ -131,6 +131,15 @@ describe('matriks role x endpoint', () => {
   ];
   const PAYABLE_READERS: RoleCode[] = ['FINANCE', 'PROCUREMENT', 'DIRECTOR', 'AUDITOR'];
   const RECEIVABLE_READERS: RoleCode[] = ['FINANCE', 'SALES', 'DIRECTOR', 'AUDITOR'];
+  const RETURN_READERS: RoleCode[] = [
+    'AUDITOR',
+    'DIRECTOR',
+    'FINANCE',
+    'QC',
+    'QC_SUPERVISOR',
+    'SALES',
+    'WAREHOUSE',
+  ];
   const WORK_ORDER_READERS: RoleCode[] = [
     ...PROJECT_COST_READERS,
     'PRODUCTION_OPERATOR',
@@ -374,6 +383,14 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/vendor-invoices/{id}/advances': ['FINANCE'],
     'post /api/v1/vendor-invoices/{id}/advances/{applicationId}/cancel': ['FINANCE'],
     'get /api/v1/billable-documents': RECEIVABLE_READERS,
+    'get /api/v1/customer-returns': RETURN_READERS,
+    'get /api/v1/customer-returns/{id}': RETURN_READERS,
+    'post /api/v1/customer-returns': ['WAREHOUSE'],
+    'get /api/v1/credit-notes': RECEIVABLE_READERS,
+    'get /api/v1/credit-notes/{id}': RECEIVABLE_READERS,
+    'post /api/v1/credit-notes': ['FINANCE'],
+    'post /api/v1/credit-notes/{id}/withdraw': ['FINANCE'],
+    'post /api/v1/credit-notes/{id}/cancel': ['FINANCE'],
     'get /api/v1/receivable-invoices': RECEIVABLE_READERS,
     'get /api/v1/customer-receipts': RECEIVABLE_READERS,
     'get /api/v1/customer-receipts/{id}': RECEIVABLE_READERS,

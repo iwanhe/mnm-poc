@@ -27,7 +27,7 @@ export type BillingKind = (typeof BILLING_KINDS)[number];
 export const CUSTOMER_INVOICE_STATUSES = ['POSTED', 'CANCELLED'] as const;
 export type CustomerInvoiceStatus = (typeof CUSTOMER_INVOICE_STATUSES)[number];
 
-export const CUSTOMER_INVOICE_COMMANDS = ['update', 'cancel'] as const;
+export const CUSTOMER_INVOICE_COMMANDS = ['update', 'credit', 'cancel'] as const;
 export type CustomerInvoiceCommand = (typeof CUSTOMER_INVOICE_COMMANDS)[number];
 
 const KindProperty = () =>
@@ -207,6 +207,23 @@ export class InvoiceReceiptDto {
   withheldAmount!: string;
 }
 
+export const CREDIT_NOTE_STATUSES = ['SUBMITTED', 'POSTED', 'REJECTED', 'CANCELLED'] as const;
+export type CreditNoteStatus = (typeof CREDIT_NOTE_STATUSES)[number];
+
+export class InvoiceCreditDto {
+  @ApiProperty({ type: DocumentLinkDto })
+  note!: DocumentLinkDto;
+
+  @ApiProperty({ enum: CREDIT_NOTE_STATUSES, enumName: 'CreditNoteStatus' })
+  status!: CreditNoteStatus;
+
+  @ApiProperty({ format: 'date' })
+  date!: string;
+
+  @ApiProperty()
+  amount!: string;
+}
+
 export class CustomerInvoiceDetailDto extends CustomerInvoiceRowDto {
   @ApiProperty({ type: DocumentLinkDto, nullable: true })
   project!: DocumentLinkDto | null;
@@ -228,6 +245,12 @@ export class CustomerInvoiceDetailDto extends CustomerInvoiceRowDto {
 
   @ApiProperty({ type: [InvoiceReceiptDto] })
   receipts!: InvoiceReceiptDto[];
+
+  @ApiProperty({
+    type: [InvoiceCreditDto],
+    description: 'Nota kredit yang berlaku atau menunggu keputusan',
+  })
+  credits!: InvoiceCreditDto[];
 
   @ApiProperty({ type: String, nullable: true })
   notes!: string | null;

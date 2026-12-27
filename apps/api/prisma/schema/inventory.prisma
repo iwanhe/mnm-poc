@@ -9,15 +9,16 @@ model ItemLot {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  item             Item              @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_lot_item_fk")
-  sourceLot        ItemLot?          @relation("lotSource", fields: [organizationId, sourceLotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_lot_source_lot_fk")
-  splitLots        ItemLot[]         @relation("lotSource")
-  lotStatusChanges LotStatusChange[]
-  reworkJobs       Job[]
-  stockBalances    StockBalance[]
-  stockLedgers     StockLedger[]
-  avalConversions  AvalConversion[]
-  inspections      Inspection[]
+  item                Item                 @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_lot_item_fk")
+  sourceLot           ItemLot?             @relation("lotSource", fields: [organizationId, sourceLotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_lot_source_lot_fk")
+  splitLots           ItemLot[]            @relation("lotSource")
+  lotStatusChanges    LotStatusChange[]
+  reworkJobs          Job[]
+  stockBalances       StockBalance[]
+  stockLedgers        StockLedger[]
+  avalConversions     AvalConversion[]
+  inspections         Inspection[]
+  customerReturnLines CustomerReturnLine[]
 
   @@unique([organizationId, itemId, lotNo], map: "item_lot_lot_no_uk")
   @@unique([organizationId, id], map: "item_lot_organization_id_uk")
