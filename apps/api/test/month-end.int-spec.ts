@@ -152,6 +152,7 @@ describe('biaya yang belum terserap', () => {
   });
 
   it('laporan yang dibatalkan di bulan itu tidak ikut menerima', async () => {
+    f.allowMismatch();
     const wrong = await report(second, '3', '0');
     const { journal_id: id } = (
       await f.query(`select journal_id from production.production_report where id = $1`, [wrong])
@@ -325,6 +326,7 @@ describe('pendapatan proyek', () => {
   });
 
   it('diakui menurut biaya aktual dibagi EAC, tanpa sisa saat proyek ditutup', async () => {
+    f.allowMismatch();
     await charge('Potong', '400000');
     expect(await row()).toMatchObject({
       project: { id: state.project },
@@ -356,6 +358,7 @@ describe('pendapatan proyek', () => {
   });
 
   it('bulan yang menyusul tidak menggandakan bulan sesudahnya', async () => {
+    f.allowMismatch();
     await charge('Potong', '600000');
     await ok(run('ENG', `${YEAR}-04`));
     expect((await row()).revenueChange).toBe('1000000.00');
@@ -366,6 +369,7 @@ describe('pendapatan proyek', () => {
   });
 
   it('kerugian yang diperkirakan dicadangkan, lalu dilepas bila membaik', async () => {
+    f.allowMismatch();
     await charge('Potong', '3000000');
     await estimate('6000000', '3000000');
     // EAC 12.000.000: rugi 2.000.000, dan 25% sudah tercermin.

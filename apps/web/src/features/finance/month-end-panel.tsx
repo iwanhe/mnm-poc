@@ -58,7 +58,10 @@ export function MonthEndPanel({ periodId, unit }: { periodId: string; unit: Mont
                 header: 'Proyek',
                 render: (row) => (
                   <>
-                    <Link href={`/proyek/${row.project.id}`}>{row.project.docNo}</Link> {row.name}
+                    <Link href={`/proyek/${row.project.id}`} sx={{ whiteSpace: 'nowrap' }}>
+                      {row.project.docNo}
+                    </Link>{' '}
+                    {row.name}
                   </>
                 ),
               },

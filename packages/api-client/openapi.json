@@ -9779,144 +9779,6 @@
         ]
       }
     },
-    "/api/v1/fiscal-periods/{id}/close": {
-      "post": {
-        "operationId": "closeFiscalPeriod",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Tutup periode. Jurnal di bulan itu ditolak setelahnya",
-        "tags": [
-          "finance"
-        ]
-      }
-    },
-    "/api/v1/fiscal-periods/{id}/reopen": {
-      "post": {
-        "operationId": "reopenFiscalPeriod",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReopenPeriodDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Buka lagi periode yang terakhir ditutup",
-        "tags": [
-          "finance"
-        ]
-      }
-    },
     "/api/v1/journals": {
       "get": {
         "operationId": "listJournals",
@@ -20920,6 +20782,229 @@
           }
         },
         "summary": "Bukukan selisihnya untuk satu BU. Bisa diulang setelah ada transaksi susulan",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/fiscal-periods/{id}/closing": {
+      "get": {
+        "operationId": "getPeriodClosing",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodClosingDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Checklist penutupan periode",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/fiscal-periods/{id}/close": {
+      "post": {
+        "operationId": "closeFiscalPeriod",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tutup periode setelah semua checklist beres. Desember sekaligus menutup tahunnya",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/fiscal-periods/{id}/reopen": {
+      "post": {
+        "operationId": "reopenFiscalPeriod",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReopenPeriodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Minta periode yang terakhir ditutup dibuka lagi. Diputuskan Direktur",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/fiscal-periods/{id}/withdraw-reopen": {
+      "post": {
+        "operationId": "withdrawReopenFiscalPeriod",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik permintaan buka kembali",
         "tags": [
           "finance"
         ]
@@ -33038,18 +33123,6 @@
           "year"
         ]
       },
-      "ReopenPeriodDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "reason"
-        ]
-      },
       "JournalRowDto": {
         "type": "object",
         "properties": {
@@ -33594,7 +33667,8 @@
           "CUSTOMER_ADVANCE",
           "SALES_RETURN",
           "PROJECT_LOSS",
-          "LOSS_PROVISION"
+          "LOSS_PROVISION",
+          "RETAINED_EARNINGS"
         ]
       },
       "PostingRuleDto": {
@@ -41230,6 +41304,131 @@
         },
         "required": [
           "businessUnitId"
+        ]
+      },
+      "ClosingCheckDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Yang diperiksa"
+          },
+          "businessUnit": {
+            "nullable": true,
+            "description": "Null berarti semua BU",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "subledger": {
+            "type": "string",
+            "nullable": true,
+            "description": "Saldo menurut dokumennya"
+          },
+          "ledger": {
+            "type": "string",
+            "nullable": true,
+            "description": "Saldo menurut buku besar"
+          },
+          "problem": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null berarti sudah beres"
+          }
+        },
+        "required": [
+          "name",
+          "businessUnit",
+          "subledger",
+          "ledger",
+          "problem"
+        ]
+      },
+      "ClosingCommand": {
+        "type": "string",
+        "enum": [
+          "close",
+          "reopen",
+          "withdraw"
+        ]
+      },
+      "PeriodClosingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PeriodStatus"
+              }
+            ]
+          },
+          "checks": {
+            "description": "Kosong bila periodenya sudah ditutup",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosingCheckDto"
+            }
+          },
+          "hiddenProblems": {
+            "type": "number",
+            "description": "Masalah di BU yang tidak bisa dibaca user ini"
+          },
+          "reopenReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Alasan minta dibuka kembali"
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosingCommand"
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "month",
+          "status",
+          "checks",
+          "hiddenProblems",
+          "reopenReason",
+          "commands",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "ReopenPeriodDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "ReceiptRowDto": {

@@ -130,6 +130,21 @@ export class MonthEnd {
     return result;
   }
 
+  /** Yang masih harus dikerjakan di BU ini, atau null bila sudah beres. */
+  async pendingOf(tx: Tx, periodId: string, businessUnitId: string): Promise<string | null> {
+    const period = await periodOf(tx, periodId);
+    const costs = await costsOf(tx, period, businessUnitId);
+    const problem = costs.map(problemOf).find((text) => text !== null);
+    if (problem) return problem;
+    if (costs.some((row) => !remainingOf(row).isZero())) {
+      return 'Masih ada biaya yang belum dibagi ke Job dan proyek';
+    }
+    const projects = await projectsOf(tx, period, businessUnitId);
+    const waiting = projects.filter((row) => hasChange(changeOf(row)));
+    if (waiting.length === 0) return null;
+    return `Pendapatan belum dibukukan untuk ${waiting.map((row) => row.projectNo).join(', ')}`;
+  }
+
   async run(tx: Tx, ctx: ActorContext, periodId: string, businessUnitId: string): Promise<void> {
     assertCanActIn(ctx, businessUnitId);
     // Dua proses bersamaan akan membukukan selisih yang sama dua kali.
@@ -353,11 +368,10 @@ async function costsOf(tx: Tx, period: Period, businessUnitId: string): Promise<
     select k.cost_type as "costType",
            (select count(*)::int from finance.account a where a.cost_pool = k.cost_type) as accounts,
            (select coalesce(sum(l.debit - l.credit), 0)
-              from finance.journal_line l
-              join finance.journal j on j.id = l.journal_id
+              from finance.ledger_line l
               join finance.account a on a.id = l.account_id
              where a.cost_pool = k.cost_type and l.business_unit_id = ${businessUnitId}::uuid
-               and j.fiscal_period_id = ${period.id}::uuid) as actual,
+               and l.fiscal_period_id = ${period.id}::uuid and not l.year_closing) as actual,
            (select coalesce(sum(amount), 0) from absorbed b where b.cost_type = k.cost_type)
              as absorbed,
            (select coalesce(sum(c.amount), 0)

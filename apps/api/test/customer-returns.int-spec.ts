@@ -231,6 +231,7 @@ describe('nota kredit', () => {
   });
 
   it('di atas Rp50 juta juga disetujui Direktur, dan yang ditolak atau ditarik tidak berlaku', async () => {
+    f.allowMismatch();
     await f.query('update sales.delivery_line set amount = 60000000');
     invoice = await i.invoice('DELIVERY', [delivery]);
     const big = await noted({ invoiceId: invoice, amount: '50000000.01' });

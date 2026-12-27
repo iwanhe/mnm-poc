@@ -206,6 +206,11 @@ describe('penjagaan di database', () => {
 
 describe('Periode', () => {
   it('dibuka per tahun berurutan, ditutup berurutan, dan dibuka lagi dari belakang', async () => {
+    const director = await createSignedInUser(admin, organizationId, {
+      username: 'dira',
+      roles: ['DIRECTOR'],
+      buIds: [prt],
+    });
     expect(await periods()).toHaveLength(12);
     const skipped = await http(fina, 'post', 'fiscal-periods', { year: 2027 });
     expect(skipped.body.code).toBe('FISCAL_YEAR_ORDER');
@@ -219,8 +224,13 @@ describe('Periode', () => {
       http(fina, 'post', `fiscal-periods/${(await period(month)).id}/reopen`, body);
     expect((await reopen('2025-01')).body.code).toBe('PERIOD_NOT_REOPENABLE');
     expect((await reopen('2025-02', { reason: ' ' })).status).toBe(400);
-    expect((await reopen('2025-02')).status).toBe(204);
-    expect((await reopen('2025-01')).status).toBe(204);
+    for (const month of ['2025-02', '2025-01']) {
+      expect((await reopen(month)).status).toBe(204);
+      expect(await period(month)).toMatchObject({ status: 'CLOSED' });
+      const [step] = (await http(director, 'get', 'approvals/inbox')).body;
+      await http(director, 'post', `approvals/steps/${step.stepId}/approve`, {}).expect(204);
+      expect(await period(month)).toMatchObject({ status: 'OPEN' });
+    }
     await expect(post()).resolves.toBeDefined();
   });
 
