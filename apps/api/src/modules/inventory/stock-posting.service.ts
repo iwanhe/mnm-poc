@@ -15,6 +15,7 @@ import {
   type PostedStock,
   type StockMove,
   type StockPosting,
+  type StockRevaluation,
   type StockSource,
   type StockTxnType,
   UNCOUNTED_LOCATIONS,
@@ -42,6 +43,8 @@ interface Leg {
   pair?: Leg;
   /** Untuk transaksi balik: nilai asal, dan akun lawan yang dulu dipakai. */
   reversal?: { ledgerId: string; value: Decimal; contraAccountId: string | null };
+  /** Koreksi nilai yang diminta, bertanda. Qty-nya nol. */
+  adjustment?: Decimal;
   reasonCodeId: string | null;
   departmentId: string | null;
   /** Job yang menanggung biayanya, atau yang menghasilkan barangnya. */
@@ -87,6 +90,7 @@ const LABELS: Record<StockTxnType, string> = {
   CONV_IN: 'Konversi',
   COUNT_ADJ_IN: 'Selisih opname',
   COUNT_ADJ_OUT: 'Selisih opname',
+  COST_ADJ: 'Koreksi biaya',
   REVERSAL: 'Transaksi balik',
 };
 
@@ -137,6 +141,51 @@ export class StockPostingService {
     }
     const written = await this.write(tx, ctx, reversal, legs);
     return legs.map((leg) => written.get(leg)!);
+  }
+
+  /**
+   * Menyesuaikan nilai stok dengan biaya aktualnya. Yang tidak bisa dikurangkan dari persediaan,
+   * karena stoknya sudah keluar, masuk selisih harga.
+   */
+  async revalue(
+    tx: Tx,
+    ctx: ActorContext,
+    { entries, jobId, txnDate, source }: StockRevaluation,
+  ): Promise<void> {
+    const balances = await tx.stockBalance.findMany({
+      where: { id: { in: entries.map(({ balanceId }) => balanceId) } },
+      include: {
+        item: { select: { itemCategoryId: true } },
+        location: { select: { warehouse: { select: { id: true, businessUnitId: true } } } },
+      },
+    });
+    const legs = entries.map(({ balanceId, value }): Leg => {
+      const { itemId, item, location, locationId, binId, lotId } = balances.find(
+        ({ id }) => id === balanceId,
+      )!;
+      return {
+        txnType: 'COST_ADJ',
+        itemId,
+        itemCategoryId: item.itemCategoryId,
+        businessUnitId: location.warehouse.businessUnitId,
+        warehouseId: location.warehouse.id,
+        locationId,
+        binId,
+        lotId,
+        ownerCustomerId: null,
+        qty: ZERO,
+        valued: true,
+        unitCost: null,
+        adjustment: value,
+        reasonCodeId: null,
+        departmentId: null,
+        jobId,
+        reference: null,
+        value: ZERO,
+        contraAccountId: null,
+      };
+    });
+    await this.write(tx, ctx, { txnDate, source }, legs);
   }
 
   private async legsOf(tx: Tx, ctx: ActorContext, move: StockMove): Promise<[Leg, Leg?]> {
@@ -232,7 +281,7 @@ export class StockPostingService {
       include: { item: true, reversals: { select: { qty: true, value: true, contraValue: true } } },
     });
     if (!original) throw documentNotFound();
-    if (['REVERSAL', 'TRANSFER_OUT', 'TRANSFER_IN'].includes(original.txnType)) {
+    if (['REVERSAL', 'COST_ADJ', 'TRANSFER_OUT', 'TRANSFER_IN'].includes(original.txnType)) {
       throw new ConflictException({
         code: 'NOT_REVERSIBLE',
         message: 'Transaksi ini tidak bisa dibalik. Koreksi dengan transfer atau transaksi baru.',
@@ -293,9 +342,10 @@ export class StockPostingService {
         message: 'Tanggal transaksi tidak boleh lebih dari hari ini',
       });
     }
-    await assertNotCounting(tx, legs, source);
+    const moving = legs.filter(({ adjustment }) => !adjustment);
+    await assertNotCounting(tx, moving, source);
     const valuations = await lockValuations(tx, ctx, legs);
-    for (const leg of [...legs].sort(byBalanceKey)) await changeBalance(tx, ctx, leg, reserved);
+    for (const leg of moving.sort(byBalanceKey)) await changeBalance(tx, ctx, leg, reserved);
     for (const leg of legs) valueLeg(leg, valuations);
     await saveValuations(tx, valuations);
 
@@ -318,7 +368,7 @@ export class StockPostingService {
         ownerCustomerId: leg.ownerCustomerId,
         qty: leg.qty,
         value: leg.value,
-        contraValue: leg.reversal?.value ?? leg.value,
+        contraValue: contraOf(leg),
         valued: leg.valued,
         reasonCodeId: leg.reasonCodeId,
         departmentId: leg.departmentId,
@@ -376,7 +426,7 @@ export class StockPostingService {
   private async journalLines(tx: Tx, legs: Leg[]): Promise<JournalLineInput[]> {
     const lines = new JournalLines();
     for (const leg of legs) {
-      const contra = leg.reversal?.value ?? leg.value;
+      const contra = contraOf(leg);
       if (leg.value.isZero() && contra.isZero()) continue;
       // Pindah lokasi di BU yang sama tidak mengubah akun apa pun.
       const between = legs.find((other) => other.pair === leg) ?? leg.pair;
@@ -402,6 +452,9 @@ export class StockPostingService {
     return lines.toInput();
   }
 }
+
+/** Nilai di sisi lawan; selisihnya dengan `value` masuk akun selisih harga. */
+const contraOf = (leg: Leg): Decimal => leg.adjustment ?? leg.reversal?.value ?? leg.value;
 
 interface Dimensions {
   businessUnitId: string;
@@ -486,7 +539,10 @@ function valueLeg(leg: Leg, valuations: Map<string, Valuation>): void {
   const qty = leg.qty.abs();
   const average = () => totalValue.times(qty).dividedBy(qtyBefore).toDecimalPlaces(2);
 
-  if (leg.qty.isNegative()) {
+  if (leg.adjustment) {
+    // Stok yang sudah habis tidak bisa menanggung nilai.
+    leg.value = qtyBefore.isZero() ? ZERO : Decimal.max(leg.adjustment, totalValue.negated());
+  } else if (leg.qty.isNegative()) {
     const wanted = leg.reversal ? leg.reversal.value.abs() : average();
     // Yang menghabiskan stok membawa seluruh sisa nilai.
     const exhausts = qty.equals(qtyBefore);

@@ -91,7 +91,9 @@ describe('laporan produksi', () => {
     });
     // 2 jam mesin x 100.000, 4 jam orang x 20.000, dan 2 jam overhead x 30.000.
     expect(await balance('WIP', job)).toBe('340000');
-    expect(await balance('SERAP', job)).toBe('-340000');
+    // Hanya barang dalam proses yang menyebut Job.
+    expect(await balance('SERAP', job)).toBe('0');
+    expect(await f.balanceOf('SERAP')).toBe('-340000');
     const seen = await production(job);
     expect(seen).toMatchObject({
       operations: [

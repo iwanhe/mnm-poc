@@ -433,6 +433,13 @@ Dikerjakan dalam empat bagian:
 2. Pindahkan WIP ke barang jadi saat produksi diterima, dan ke HPP saat dikirim.
 3. Bandingkan standard, estimasi, dan aktual. Job hanya bisa ditutup bila WIP-nya nol.
 
+Dikerjakan dalam dua PR:
+
+- **19a (selesai):** biaya aktual per jenis, penutupan Job oleh Finance, dan buka kembali dengan approval Direktur di bulan yang sama. Saat ditutup, selisih aktual dan estimasi mengikuti barangnya: ke nilai persediaan untuk yang masih di stok, ke WIP Job lain yang memakainya, dan sisanya ke HPP. Job turunan ditutup sebelum induknya.
+- **19b:** biaya standar tahunan per produk dan laporan biaya Job.
+
+Alokasi bulanan biaya yang belum terserap (K-10, K-15) dikerjakan bersama tutup buku di langkah 24. Biaya gaji, listrik, dan penyusutan yang sebenarnya baru tercatat setelah AP dan jurnal manual ada.
+
 **Fase 3 selesai bila** satu job dari inquiry sampai pengiriman punya biaya yang cocok dengan GL.
 
 ## Fase 4 – Engineering

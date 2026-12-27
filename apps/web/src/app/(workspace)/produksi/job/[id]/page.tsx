@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/page-header';
 import { ApprovalPanel } from '@/features/approvals/approval-panel';
 import { can, requireUser } from '@/features/auth/current-user';
 import { JobActions } from '@/features/production/job-actions';
+import { JobCostSection } from '@/features/production/job-cost-section';
 import { JobMaterialsSection } from '@/features/production/job-materials-section';
 import { JobProductionSection } from '@/features/production/job-production-section';
 import { JOB_STATUSES, JOB_TYPES, type JobStatus } from '@/features/production/types';
@@ -117,6 +118,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <>
             <JobMaterialsSection job={job} />
             <JobProductionSection job={job} />
+            <JobCostSection job={job} />
           </>
         ) : (
           <>

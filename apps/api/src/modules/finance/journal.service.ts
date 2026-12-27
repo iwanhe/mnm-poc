@@ -8,6 +8,7 @@ export interface JournalLineInput {
   accountId: string;
   businessUnitId: string;
   departmentId?: string | null | undefined;
+  /** Hanya untuk baris barang dalam proses: jumlahnya per Job adalah saldo WIP Job itu. */
   jobId?: string | null | undefined;
   /** Rupiah, maksimal 2 desimal. Isi salah satu; sisi lainnya '0'. */
   debit: string;
@@ -89,6 +90,7 @@ export class JournalService {
     if (!total.equals(totalOf(lines, 'credit'))) {
       throw new Error(`Jurnal ${source.type} tidak seimbang`);
     }
+    await assertJobsOpen(tx, lines);
     const fiscalPeriodId = await openPeriod(tx, journalDate);
     const { code } = await tx.businessUnit.findUniqueOrThrow({ where: { id: businessUnitId } });
     const journalNo = await this.numbering.next(tx, ctx, 'JV', code, journalDate);
@@ -125,6 +127,22 @@ export class JournalService {
 
 const totalOf = (lines: JournalLineInput[], side: 'debit' | 'credit') =>
   lines.reduce((sum, line) => sum.plus(line[side]), new Decimal(0));
+
+/** Job yang sudah ditutup WIP-nya nol, dan harus tetap nol (REQ-19.7). */
+async function assertJobsOpen(tx: Tx, lines: JournalLineInput[]): Promise<void> {
+  const ids = [...new Set(lines.flatMap(({ jobId }) => jobId ?? []))].sort();
+  if (ids.length === 0) return;
+  const jobs = await tx.$queryRaw<{ jobNo: string; status: string }[]>`
+    select job_no as "jobNo", status from production.job
+     where id = any(${ids}::uuid[]) order by id for share`;
+  const closed = jobs.find(({ status }) => status === 'CLOSED');
+  if (closed) {
+    throw new ConflictException({
+      code: 'JOB_CLOSED',
+      message: `Job ${closed.jobNo} sudah ditutup. Buka kembali dulu untuk mencatat biayanya.`,
+    });
+  }
+}
 
 /** Mengunci periode, sehingga tidak bisa ditutup sebelum transaksi ini selesai. */
 async function openPeriod(tx: Tx, date: string): Promise<string> {

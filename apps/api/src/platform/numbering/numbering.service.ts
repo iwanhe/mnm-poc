@@ -26,6 +26,7 @@ export const DOC_TYPES = {
   QC: 'Hasil uji',
   LP: 'Laporan produksi',
   XM: 'Tambahan material Job',
+  RO: 'Buka kembali Job',
   PRJ: 'Proyek',
   JV: 'Jurnal',
 } as const;

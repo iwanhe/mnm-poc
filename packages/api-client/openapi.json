@@ -12226,6 +12226,239 @@
         ]
       }
     },
+    "/api/v1/jobs/{id}/cost": {
+      "get": {
+        "operationId": "getJobCost",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCostDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Biaya estimasi dan aktual per jenis, saldo WIP, dan hasil penutupannya",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/close": {
+      "post": {
+        "operationId": "closeJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tutup Job; selisih biayanya dibagi ke stok, Job pemakai, dan HPP",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/reopen": {
+      "post": {
+        "operationId": "reopenJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReopenJobDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan buka kembali ke Direktur, di bulan yang sama dengan penutupannya",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/reopen/withdraw": {
+      "post": {
+        "operationId": "withdrawJobReopen",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik pengajuan buka kembali",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
     "/api/v1/jobs/{id}/materials": {
       "get": {
         "operationId": "getJobMaterials",
@@ -19109,6 +19342,8 @@
           "production-report.create",
           "job-output.receive",
           "job.complete",
+          "job-cost.read",
+          "job.close",
           "recipe.create",
           "recipe.retire"
         ]
@@ -24068,6 +24303,7 @@
           "CONV_IN",
           "COUNT_ADJ_IN",
           "COUNT_ADJ_OUT",
+          "COST_ADJ",
           "REVERSAL"
         ]
       },
@@ -26357,6 +26593,162 @@
           "reason": {
             "type": "string",
             "maxLength": 100
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ]
+      },
+      "CostType": {
+        "type": "string",
+        "enum": [
+          "PAPER",
+          "INK",
+          "PLATE",
+          "OTHER",
+          "LABOUR",
+          "MACHINE",
+          "SUBCON",
+          "OVERHEAD"
+        ]
+      },
+      "JobCostLineDto": {
+        "type": "object",
+        "properties": {
+          "costType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CostType"
+              }
+            ]
+          },
+          "estimate": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "costType",
+          "estimate",
+          "actual"
+        ]
+      },
+      "JobClosingDto": {
+        "type": "object",
+        "properties": {
+          "closingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedBy": {
+            "type": "string"
+          },
+          "variance": {
+            "type": "string",
+            "description": "Biaya aktual dikurangi nilai hasil saat masuk stok"
+          },
+          "stockAmount": {
+            "type": "string",
+            "description": "Bagian yang masih di stok"
+          },
+          "otherJobAmount": {
+            "type": "string",
+            "description": "Bagian yang dipakai Job lain yang masih terbuka"
+          },
+          "cogsAmount": {
+            "type": "string",
+            "description": "Sisanya, masuk harga pokok penjualan"
+          },
+          "reopenReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Alasan buka kembali yang diajukan"
+          }
+        },
+        "required": [
+          "closingDate",
+          "closedBy",
+          "variance",
+          "stockAmount",
+          "otherJobAmount",
+          "cogsAmount",
+          "reopenReason"
+        ]
+      },
+      "JobCostCommand": {
+        "type": "string",
+        "enum": [
+          "close",
+          "reopen",
+          "withdraw"
+        ]
+      },
+      "JobCostDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobCostLineDto"
+            }
+          },
+          "estimate": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          },
+          "received": {
+            "type": "string",
+            "description": "Nilai hasil yang sudah masuk stok, dengan biaya estimasi"
+          },
+          "wip": {
+            "type": "string",
+            "description": "Saldo barang dalam proses di buku besar"
+          },
+          "closing": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobClosingDto"
+              }
+            ]
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobCostCommand"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "lines",
+          "estimate",
+          "actual",
+          "received",
+          "wip",
+          "closing",
+          "commands"
+        ]
+      },
+      "ReopenJobDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200
           }
         },
         "required": [
@@ -29675,19 +30067,6 @@
           "item",
           "qty",
           "averageCost"
-        ]
-      },
-      "CostType": {
-        "type": "string",
-        "enum": [
-          "PAPER",
-          "INK",
-          "PLATE",
-          "OTHER",
-          "LABOUR",
-          "MACHINE",
-          "SUBCON",
-          "OVERHEAD"
         ]
       },
       "CostTotalDto": {

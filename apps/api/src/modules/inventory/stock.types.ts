@@ -1,3 +1,4 @@
+import type { Prisma } from '../../generated/prisma/client.js';
 import type { LocationType } from '../master-data/organization.dto.js';
 
 export const STOCK_TXN_TYPES = [
@@ -14,6 +15,7 @@ export const STOCK_TXN_TYPES = [
   'CONV_IN',
   'COUNT_ADJ_IN',
   'COUNT_ADJ_OUT',
+  'COST_ADJ',
   'REVERSAL',
 ] as const;
 export type StockTxnType = (typeof STOCK_TXN_TYPES)[number];
@@ -26,7 +28,7 @@ export type LotQualityStatus = (typeof LOT_QUALITY_STATUSES)[number];
  * bekas tidak menurunkan harga sparepart baru. Stok bernilai tidak bisa dipindah ke atau dari sini;
  * keluarkan dulu dengan alasan, supaya nilainya dibebankan.
  */
-const UNVALUED_LOCATIONS: readonly string[] = [
+export const UNVALUED_LOCATIONS: string[] = [
   'WASTE',
   'AVAL',
   'SPAREPART_2ND',
@@ -39,7 +41,7 @@ export const isValued = (locationType: string, ownerCustomerId: string | null): 
   ownerCustomerId === null && !UNVALUED_LOCATIONS.includes(locationType);
 
 /** Jenis transaksi yang bisa diminta modul lain. Transfer selalu dua baris, lihat `to`. */
-export type StockMoveType = Exclude<StockTxnType, 'TRANSFER_IN' | 'REVERSAL'>;
+export type StockMoveType = Exclude<StockTxnType, 'TRANSFER_IN' | 'COST_ADJ' | 'REVERSAL'>;
 
 export interface StockPlace {
   locationId: string;
@@ -86,6 +88,18 @@ export interface StockPosting {
   moves: StockMove[];
   /** Stoknya sudah dipesan dokumen ini lewat ReservationService, dan pesanannya ikut terpakai. */
   reserved?: boolean;
+}
+
+/** Koreksi nilai stok tanpa mengubah qty. Akun lawannya barang dalam proses Job ini. */
+export interface StockRevaluation {
+  txnDate: string;
+  source: StockSource;
+  jobId: string;
+  entries: {
+    balanceId: string;
+    /** Positif menambah nilai, negatif menguranginya. */
+    value: Prisma.Decimal;
+  }[];
 }
 
 export interface PostedStock {

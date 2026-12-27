@@ -22,6 +22,7 @@ export const TXN_TYPES: Record<StockTxnType, string> = {
   CONV_IN: 'Konversi masuk',
   COUNT_ADJ_IN: 'Selisih lebih opname',
   COUNT_ADJ_OUT: 'Selisih kurang opname',
+  COST_ADJ: 'Koreksi biaya Job',
   REVERSAL: 'Transaksi balik',
 };
 
