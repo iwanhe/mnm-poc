@@ -7107,6 +7107,185 @@
         ]
       }
     },
+    "/api/v1/projects/{id}/forecast": {
+      "get": {
+        "operationId": "getProjectForecast",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectForecastDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Perkiraan biaya akhir, margin, dan yang menghalangi penutupan proyek",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/estimate": {
+      "put": {
+        "operationId": "saveProjectEstimate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveEstimateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Isi perkiraan sisa biaya bulan ini",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/close": {
+      "post": {
+        "operationId": "closeProject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tutup proyek yang pekerjaannya, tagihannya, dan biayanya sudah selesai",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
     "/api/v1/projects": {
       "get": {
         "operationId": "listProjects",
@@ -22595,6 +22774,7 @@
           "project.read",
           "project-cost.read",
           "project.manage",
+          "project.close",
           "work-order.read",
           "work-order.manage",
           "work-order.issue",
@@ -26236,6 +26416,193 @@
           "lines"
         ]
       },
+      "ForecastLineDto": {
+        "type": "object",
+        "properties": {
+          "wbsId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "budget": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          },
+          "committed": {
+            "type": "string",
+            "description": "Dipesan, direncanakan, atau diterima dan belum dipakai"
+          },
+          "remaining": {
+            "type": "string"
+          },
+          "eac": {
+            "type": "string",
+            "description": "Biaya akhir yang diperkirakan"
+          }
+        },
+        "required": [
+          "wbsId",
+          "code",
+          "name",
+          "budget",
+          "actual",
+          "committed",
+          "remaining",
+          "eac"
+        ]
+      },
+      "EstimateHistoryDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "format": "date",
+            "description": "Tanggal pertama bulannya"
+          },
+          "eac": {
+            "type": "string"
+          },
+          "margin": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "period",
+          "eac",
+          "margin",
+          "createdBy",
+          "updatedAt"
+        ]
+      },
+      "ProjectForecastDto": {
+        "type": "object",
+        "properties": {
+          "contractValue": {
+            "type": "string"
+          },
+          "budget": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          },
+          "committed": {
+            "type": "string"
+          },
+          "remaining": {
+            "type": "string"
+          },
+          "eac": {
+            "type": "string",
+            "description": "Biaya akhir yang diperkirakan"
+          },
+          "margin": {
+            "type": "string",
+            "description": "Nilai kontrak dikurangi EAC; negatif berarti rugi"
+          },
+          "provision": {
+            "type": "string",
+            "description": "Bagian kerugian yang belum tercakup progres, usulan cadangan"
+          },
+          "outdated": {
+            "type": "boolean",
+            "description": "Perkiraan bulan ini belum diisi"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastLineDto"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstimateHistoryDto"
+            }
+          },
+          "canEstimate": {
+            "type": "boolean"
+          },
+          "canClose": {
+            "type": "boolean",
+            "description": "User ini boleh menutup proyek bila tidak ada penghalang"
+          },
+          "blockers": {
+            "description": "Yang harus selesai sebelum proyek ditutup",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "contractValue",
+          "budget",
+          "actual",
+          "committed",
+          "remaining",
+          "eac",
+          "margin",
+          "provision",
+          "outdated",
+          "lines",
+          "history",
+          "canEstimate",
+          "canClose",
+          "blockers"
+        ]
+      },
+      "EstimateLineInput": {
+        "type": "object",
+        "properties": {
+          "wbsId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "remaining": {
+            "type": "string",
+            "pattern": "^\\d{1,14}(\\.\\d{1,2})?$",
+            "description": "Di luar yang sudah dipakai atau dipesan"
+          }
+        },
+        "required": [
+          "wbsId",
+          "remaining"
+        ]
+      },
+      "SaveEstimateDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstimateLineInput"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "lines"
+        ]
+      },
       "ProjectStatus": {
         "type": "string",
         "enum": [
@@ -26281,6 +26648,11 @@
             "nullable": true,
             "description": "Tanpa PPN. Null: tidak punya hak"
           },
+          "losing": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Diperkirakan rugi. Null: tidak punya hak"
+          },
           "version": {
             "type": "number"
           }
@@ -26294,6 +26666,7 @@
           "startDate",
           "endDate",
           "contractValue",
+          "losing",
           "version"
         ]
       },
@@ -26561,6 +26934,11 @@
             "nullable": true,
             "description": "Tanpa PPN. Null: tidak punya hak"
           },
+          "losing": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Diperkirakan rugi. Null: tidak punya hak"
+          },
           "version": {
             "type": "number"
           },
@@ -26637,6 +27015,7 @@
           "startDate",
           "endDate",
           "contractValue",
+          "losing",
           "version",
           "businessUnit",
           "quotation",

@@ -60,6 +60,13 @@ export class ProjectRowDto {
   @ApiProperty({ type: String, nullable: true, description: 'Tanpa PPN. Null: tidak punya hak' })
   contractValue!: string | null;
 
+  @ApiProperty({
+    type: Boolean,
+    nullable: true,
+    description: 'Diperkirakan rugi. Null: tidak punya hak',
+  })
+  losing!: boolean | null;
+
   @ApiProperty()
   version!: number;
 }

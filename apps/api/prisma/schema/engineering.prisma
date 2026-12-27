@@ -22,15 +22,16 @@ model Project {
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  businessUnit   BusinessUnit    @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_business_unit_fk")
-  quotation      Quotation       @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_quotation_fk")
-  customer       Customer        @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_customer_fk")
-  paymentTerm    PaymentTerm     @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_payment_term_fk")
-  creator        AppUser         @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_created_by_fk")
-  wbs            Wbs[]
-  boqLines       BoqLine[]
-  budgets        Budget[]
-  progressClaims ProgressClaim[]
+  businessUnit     BusinessUnit      @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_business_unit_fk")
+  quotation        Quotation         @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_quotation_fk")
+  customer         Customer          @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_customer_fk")
+  paymentTerm      PaymentTerm       @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_payment_term_fk")
+  creator          AppUser           @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_created_by_fk")
+  wbs              Wbs[]
+  boqLines         BoqLine[]
+  budgets          Budget[]
+  progressClaims   ProgressClaim[]
+  projectEstimates ProjectEstimate[]
 
   @@unique([organizationId, projectNo], map: "project_project_no_uk")
   @@unique([organizationId, id], map: "project_organization_id_uk")
@@ -57,17 +58,18 @@ model Wbs {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  project            Project               @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_project_fk")
-  parent             Wbs?                  @relation("wbsParent", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_parent_fk")
-  children           Wbs[]                 @relation("wbsParent")
-  boqLines           BoqLine[]
-  budgetLines        BudgetLine[]
-  requisitions       PurchaseRequisition[]
-  serviceReceipts    ServiceReceipt[]
-  stockLedgers       StockLedger[]
-  journalLines       JournalLine[]
-  workOrders         WorkOrder[]
-  progressClaimLines ProgressClaimLine[]
+  project              Project               @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_project_fk")
+  parent               Wbs?                  @relation("wbsParent", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_parent_fk")
+  children             Wbs[]                 @relation("wbsParent")
+  boqLines             BoqLine[]
+  budgetLines          BudgetLine[]
+  requisitions         PurchaseRequisition[]
+  serviceReceipts      ServiceReceipt[]
+  stockLedgers         StockLedger[]
+  journalLines         JournalLine[]
+  workOrders           WorkOrder[]
+  progressClaimLines   ProgressClaimLine[]
+  projectEstimateLines ProjectEstimateLine[]
 
   @@unique([organizationId, projectId, code], map: "wbs_code_uk")
   @@unique([organizationId, id], map: "wbs_organization_id_uk")
@@ -326,5 +328,46 @@ model ProgressEvidence {
   @@unique([organizationId, id], map: "progress_evidence_organization_id_uk")
   @@index([organizationId, createdBy], map: "progress_evidence_created_by_ix")
   @@map("progress_evidence")
+  @@schema("engineering")
+}
+
+/// Perkiraan sisa biaya proyek yang diperbarui Manajer Proyek setiap bulan (REQ-21.4).
+model ProjectEstimate {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  period         DateTime @db.Date
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project Project               @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_estimate_project_fk")
+  creator AppUser               @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_estimate_created_by_fk")
+  lines   ProjectEstimateLine[]
+
+  @@unique([organizationId, projectId, period], map: "project_estimate_period_uk")
+  @@unique([organizationId, id], map: "project_estimate_organization_id_uk")
+  @@index([organizationId, createdBy], map: "project_estimate_created_by_ix")
+  @@map("project_estimate")
+  @@schema("engineering")
+}
+
+/// Eac: yang sudah dipakai atau dipesan saat itu, ditambah perkiraan sisanya.
+model ProjectEstimateLine {
+  id                String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId    String  @map("organization_id") @db.Uuid
+  projectEstimateId String  @map("project_estimate_id") @db.Uuid
+  wbsId             String  @map("wbs_id") @db.Uuid
+  remaining         Decimal @db.Decimal(18, 2)
+  eac               Decimal @db.Decimal(18, 2)
+
+  projectEstimate ProjectEstimate @relation(fields: [organizationId, projectEstimateId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_estimate_line_project_estimate_fk")
+  wbs             Wbs             @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_estimate_line_wbs_fk")
+
+  @@unique([organizationId, projectEstimateId, wbsId], map: "project_estimate_line_wbs_uk")
+  @@unique([organizationId, id], map: "project_estimate_line_organization_id_uk")
+  @@index([organizationId, wbsId], map: "project_estimate_line_wbs_ix")
+  @@map("project_estimate_line")
   @@schema("engineering")
 }

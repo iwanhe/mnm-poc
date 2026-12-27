@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–24 mengikuti [FRS Fase
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), langkah 18 (produksi, QC, dan pengiriman), langkah 19 (job costing), dan langkah 20 (proyek dan anggaran). Langkah berikutnya adalah 21.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), langkah 18 (produksi, QC, dan pengiriman), langkah 19 (job costing), langkah 20 (proyek dan anggaran), dan langkah 21 (progres, retensi, dan EAC). Langkah berikutnya adalah 22.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -467,7 +467,7 @@ Nilai kontrak diambil dari quotation dan belum bisa ditambah lewat adendum. Siap
 Dikerjakan dalam dua PR:
 
 - **21a (selesai):** nilai kontrak dibagi ke setiap pekerjaan, lalu diklaim menurut persen selesai kumulatif. Klaim wajib berlampiran bukti, disertifikasi Manajer Engineering, dan baru menjadi dasar tagihan setelah BAST customer dilampirkan. Progres yang turun perlu alasan dan persetujuan Direktur. Retensi dihitung dari nilai kumulatif dan dicatat terpisah.
-- **21b:** perkiraan sisa bulanan, EAC, tanda rugi, dan penutupan proyek.
+- **21b (selesai):** Manajer Proyek mengisi perkiraan sisa per pekerjaan setiap bulan. EAC = aktual + dipesan atau direncanakan + perkiraan sisa, dan pesanan baru mengambil dari perkiraan sisa itu. Proyek yang EAC-nya melebihi nilai kontrak ditandai rugi, dengan usulan cadangan. Finance menutup proyek setelah Work Order dan pesanan selesai, progresnya disetujui customer 100%, dan biayanya cocok dengan buku besar. Syarat tagihan lengkap ditambahkan di langkah 23.
 
 Lampiran disimpan di folder `UPLOAD_DIR` server, di luar database. Folder itu wajib ikut backup harian di langkah 25.
 

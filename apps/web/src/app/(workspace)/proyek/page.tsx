@@ -1,5 +1,7 @@
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Metadata } from 'next';
 import { AccessDenied } from '@/components/access-denied';
@@ -84,7 +86,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
             : []),
           {
             header: 'Status',
-            render: (row) => <DocumentChip status={row.status} labels={PROJECT_STATUSES} />,
+            render: (row) => (
+              <Stack direction="row" spacing={0.5} component="span">
+                <DocumentChip status={row.status} labels={PROJECT_STATUSES} />
+                {row.losing && <Chip size="small" color="error" label="Diperkirakan rugi" />}
+              </Stack>
+            ),
           },
         ]}
       />
