@@ -31,6 +31,31 @@ export function CancelProjectButton({ project }: { project: Project }) {
   );
 }
 
+export function CloseProjectButton(props: {
+  project: Pick<Project, 'id' | 'projectNo' | 'version'>;
+}) {
+  const { id, projectNo, version } = props.project;
+  return (
+    <CommandButtons
+      docNo={projectNo}
+      commands={[
+        {
+          label: 'Tutup proyek',
+          explanation:
+            'Setelah ditutup, biaya dan klaim progres tidak bisa dicatat lagi, dan proyek tidak bisa dibuka kembali.',
+          send: () =>
+            outcomeOf(
+              browserApi.POST('/api/v1/projects/{id}/close', {
+                params: { path: { id } },
+                body: { version },
+              }),
+            ),
+        },
+      ]}
+    />
+  );
+}
+
 export function NewBudgetButton({ project }: { project: Project }) {
   const router = useRouter();
   if (!project.commands.includes('budget')) return null;

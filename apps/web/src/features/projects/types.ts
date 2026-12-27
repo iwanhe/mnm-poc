@@ -58,3 +58,5 @@ export const CLAIM_STATUSES: Record<Schemas['ClaimStatus'], string> = {
   ACCEPTED: 'Disetujui customer',
   CANCELLED: 'Dibatalkan',
 };
+
+export type ProjectForecast = Schemas['ProjectForecastDto'];

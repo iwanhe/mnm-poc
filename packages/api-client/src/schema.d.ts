@@ -1437,6 +1437,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{id}/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Perkiraan biaya akhir, margin, dan yang menghalangi penutupan proyek */
+        get: operations["getProjectForecast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Isi perkiraan sisa biaya bulan ini */
+        put: operations["saveProjectEstimate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tutup proyek yang pekerjaannya, tagihannya, dan biayanya sudah selesai */
+        post: operations["closeProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -4432,7 +4483,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "project.read" | "project-cost.read" | "project.manage" | "work-order.read" | "work-order.manage" | "work-order.issue" | "work-order.report" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "project.read" | "project-cost.read" | "project.manage" | "project.close" | "work-order.read" | "work-order.manage" | "work-order.issue" | "work-order.report" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -5400,6 +5451,64 @@ export interface components {
             reason: string;
             lines: components["schemas"]["BudgetLineInput"][];
         };
+        ForecastLineDto: {
+            /** Format: uuid */
+            wbsId: string;
+            code: string;
+            name: string;
+            budget: string;
+            actual: string;
+            /** @description Dipesan, direncanakan, atau diterima dan belum dipakai */
+            committed: string;
+            remaining: string;
+            /** @description Biaya akhir yang diperkirakan */
+            eac: string;
+        };
+        EstimateHistoryDto: {
+            /**
+             * Format: date
+             * @description Tanggal pertama bulannya
+             */
+            period: string;
+            eac: string;
+            margin: string;
+            createdBy: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ProjectForecastDto: {
+            contractValue: string;
+            budget: string;
+            actual: string;
+            committed: string;
+            remaining: string;
+            /** @description Biaya akhir yang diperkirakan */
+            eac: string;
+            /** @description Nilai kontrak dikurangi EAC; negatif berarti rugi */
+            margin: string;
+            /** @description Bagian kerugian yang belum tercakup progres, usulan cadangan */
+            provision: string;
+            /** @description Perkiraan bulan ini belum diisi */
+            outdated: boolean;
+            lines: components["schemas"]["ForecastLineDto"][];
+            history: components["schemas"]["EstimateHistoryDto"][];
+            canEstimate: boolean;
+            /** @description User ini boleh menutup proyek bila tidak ada penghalang */
+            canClose: boolean;
+            /** @description Yang harus selesai sebelum proyek ditutup */
+            blockers: string[];
+        };
+        EstimateLineInput: {
+            /** Format: uuid */
+            wbsId: string;
+            /** @description Di luar yang sudah dipakai atau dipesan */
+            remaining: string;
+        };
+        SaveEstimateDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            lines: components["schemas"]["EstimateLineInput"][];
+        };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "CLOSED" | "CANCELLED";
         ProjectRowDto: {
@@ -5415,6 +5524,8 @@ export interface components {
             endDate: string;
             /** @description Tanpa PPN. Null: tidak punya hak */
             contractValue: string | null;
+            /** @description Diperkirakan rugi. Null: tidak punya hak */
+            losing: boolean | null;
             version: number;
         };
         ProjectPageDto: {
@@ -5495,6 +5606,8 @@ export interface components {
             endDate: string;
             /** @description Tanpa PPN. Null: tidak punya hak */
             contractValue: string | null;
+            /** @description Diperkirakan rugi. Null: tidak punya hak */
+            losing: boolean | null;
             version: number;
             businessUnit: components["schemas"]["ReferenceDto"];
             quotation: components["schemas"]["DocumentLinkDto"];
@@ -13281,6 +13394,137 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getProjectForecast: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectForecastDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    saveProjectEstimate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveEstimateDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    closeProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

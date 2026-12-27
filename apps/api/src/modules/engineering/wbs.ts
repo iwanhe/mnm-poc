@@ -18,3 +18,12 @@ export const leavesOf = async (tx: Tx, projectId: string): Promise<Set<string>> 
   });
   return new Set(rows.map(({ id }) => id));
 };
+
+/** Proyek berjalan yang diperkirakan rugi, untuk ditandai di daftar proyek. */
+export async function losingProjects(tx: Tx, ids: string[]): Promise<Set<string>> {
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    select p.id from engineering.project p join engineering.wbs_forecast f on f.project_id = p.id
+     where p.id = any(${ids}::uuid[]) group by p.id, p.contract_value
+    having sum(f.eac) > p.contract_value`;
+  return new Set(rows.map(({ id }) => id));
+}

@@ -8,6 +8,8 @@ import { ProgressClaimsController } from './progress-claims.controller.js';
 import { ProgressClaims } from './progress-claims.service.js';
 import { ProjectBudgetsController } from './project-budgets.controller.js';
 import { ProjectBudgets } from './project-budgets.service.js';
+import { ProjectForecastsController } from './project-forecasts.controller.js';
+import { ProjectForecasts } from './project-forecasts.service.js';
 import { ProjectsController } from './projects.controller.js';
 import { ProjectsService } from './projects.service.js';
 import { WorkOrdersController } from './work-orders.controller.js';
@@ -18,10 +20,18 @@ import { WorkOrdersService } from './work-orders.service.js';
   controllers: [
     ProgressClaimsController,
     ProjectBudgetsController,
+    ProjectForecastsController,
     ProjectsController,
     WorkOrdersController,
   ],
-  providers: [BudgetControl, ProgressClaims, ProjectBudgets, ProjectsService, WorkOrdersService],
+  providers: [
+    BudgetControl,
+    ProgressClaims,
+    ProjectBudgets,
+    ProjectForecasts,
+    ProjectsService,
+    WorkOrdersService,
+  ],
   exports: [BudgetControl],
 })
 export class EngineeringModule {}

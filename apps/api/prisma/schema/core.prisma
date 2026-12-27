@@ -128,6 +128,7 @@ model AppUser {
   workOrderReports       WorkOrderReport[]
   progressClaims         ProgressClaim[]
   progressEvidences      ProgressEvidence[]
+  projectEstimates       ProjectEstimate[]
 
   @@unique([organizationId, username], map: "app_user_username_uk")
   @@unique([organizationId, id], map: "app_user_organization_id_uk")

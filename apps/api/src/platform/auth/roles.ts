@@ -238,6 +238,8 @@ const PERMISSION_ROLES = {
   'project-cost.read': ['PROJECT_MANAGER', 'ENGINEERING_MANAGER', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   // Anggarannya tetap disetujui Manajer Engineering dan Direktur (K-18).
   'project.manage': ['PROJECT_MANAGER'],
+  // Sama dengan Job: yang menutup adalah Finance, setelah biayanya cocok dengan buku besar.
+  'project.close': ['FINANCE'],
   'work-order.read': [
     'PROJECT_MANAGER',
     'ENGINEERING_MANAGER',

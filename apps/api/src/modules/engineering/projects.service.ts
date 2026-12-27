@@ -30,7 +30,7 @@ import type {
   ProjectSourceDto,
   ProjectStatus,
 } from './projects.dto.js';
-import { compareCodes, leavesOf } from './wbs.js';
+import { compareCodes, leavesOf, losingProjects } from './wbs.js';
 
 type Amount = InstanceType<typeof Decimal>;
 
@@ -78,6 +78,7 @@ const full = {
           requisitions: true,
           workOrders: true,
           progressClaimLines: true,
+          projectEstimateLines: true,
         },
       },
     },
@@ -123,8 +124,9 @@ export class ProjectsService {
       skip: (page - 1) * pageSize,
       take: pageSize,
     });
+    const losing = await this.losing(tx, ctx, rows);
     return {
-      items: rows.map((row) => toRow(ctx, row)),
+      items: rows.map((row) => toRow(ctx, row, losing)),
       total: await tx.project.count({ where }),
     };
   }
@@ -163,7 +165,7 @@ export class ProjectsService {
       priced ? totalOf(lines.map((line) => line.amount)).toFixed(2) : null;
     const current = row.budgets.find(({ status }) => status === 'APPROVED');
     return {
-      ...toRow(ctx, row),
+      ...toRow(ctx, row, await this.losing(tx, ctx, [row])),
       businessUnit: row.businessUnit,
       quotation: { id: row.quotation.id, docNo: row.quotation.quotationNo },
       paymentTerm: row.paymentTerm,
@@ -206,6 +208,15 @@ export class ProjectsService {
       })),
       commands: commandsFor(ctx, row),
     };
+  }
+
+  private losing(tx: Tx, ctx: ActorContext, rows: Row[]): Promise<Set<string> | null> {
+    return seesCost(ctx)
+      ? losingProjects(
+          tx,
+          rows.map(({ id }) => id),
+        )
+      : Promise.resolve(null);
   }
 
   async costControl(tx: Tx, ctx: ActorContext, id: string): Promise<CostControlLineDto[]> {
@@ -489,7 +500,7 @@ function commandsFor(ctx: ActorContext, row: Full): ProjectCommand[] {
 
 const PREPARING: readonly string[] = ['DRAFT', 'SUBMITTED', 'REJECTED'];
 
-const toRow = (ctx: ActorContext, row: Row): ProjectRowDto => ({
+const toRow = (ctx: ActorContext, row: Row, losing: Set<string> | null): ProjectRowDto => ({
   id: row.id,
   projectNo: row.projectNo,
   status: row.status as ProjectStatus,
@@ -498,6 +509,7 @@ const toRow = (ctx: ActorContext, row: Row): ProjectRowDto => ({
   startDate: isoDate(row.startDate),
   endDate: isoDate(row.endDate),
   contractValue: seesCost(ctx) ? row.contractValue.toFixed(2) : null,
+  losing: losing && losing.has(row.id),
   version: row.version,
 });
 
@@ -513,4 +525,5 @@ const usesOf = ({
   count.requisitions +
   count.workOrders +
   count.progressClaimLines +
+  count.projectEstimateLines +
   (contractAmount.isZero() ? 0 : 1);
