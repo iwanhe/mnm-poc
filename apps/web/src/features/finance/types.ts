@@ -40,6 +40,7 @@ export const JOURNAL_SOURCES: Record<string, string> = {
   STOCK_POSTING: 'Transaksi stok',
   PRODUCTION_REPORT: 'Laporan produksi',
   JOB_CLOSING: 'Penutupan Job',
+  WORK_ORDER_REPORT: 'Jam kerja proyek',
   DELIVERY: 'Surat jalan',
   SERVICE_RECEIPT: 'Jasa vendor',
   JOURNAL_REVERSAL: 'Jurnal balik',

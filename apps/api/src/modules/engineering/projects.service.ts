@@ -69,7 +69,15 @@ const full = {
       code: true,
       name: true,
       parentId: true,
-      _count: { select: { children: true, boqLines: true, budgetLines: true } },
+      _count: {
+        select: {
+          children: true,
+          boqLines: true,
+          budgetLines: true,
+          requisitions: true,
+          workOrders: true,
+        },
+      },
     },
   },
   boqLines: {
@@ -170,7 +178,7 @@ export class ProjectsService {
         .map(({ _count: used, ...wbs }) => ({
           ...wbs,
           leaf: used.children === 0,
-          removable: used.children + used.boqLines + used.budgetLines === 0,
+          removable: used.children + usesOf(used) === 0,
           budget: current ? amount(under(row, current.lines, wbs.code)) : null,
         })),
       boq: row.boqLines.map((line) => ({
@@ -323,9 +331,9 @@ export class ProjectsService {
     if (parent && parent.code.split('.').length >= MAX_LEVEL) {
       throw invalid('WBS_TOO_DEEP', `WBS paling banyak ${MAX_LEVEL} tingkat`);
     }
-    if (parent && parent._count.boqLines + parent._count.budgetLines > 0) {
+    if (parent && usesOf(parent._count) > 0) {
       throw wrongStatus(
-        `${parent.code} sudah punya BOQ atau anggaran, jadi tidak bisa dirinci lagi`,
+        `${parent.code} sudah punya BOQ, anggaran, PR, atau Work Order, jadi tidak bisa dirinci lagi`,
       );
     }
     const siblings = row.wbs.filter((wbs) => wbs.parentId === (parent?.id ?? null));
@@ -357,8 +365,10 @@ export class ProjectsService {
 
   async removeWbs(tx: Tx, ctx: ActorContext, id: string, wbsId: string): Promise<void> {
     const wbs = wbsOf(await this.lockOpen(tx, ctx, id), wbsId);
-    if (wbs._count.children + wbs._count.boqLines + wbs._count.budgetLines > 0) {
-      throw wrongStatus(`${wbs.code} masih dipakai BOQ, anggaran, atau pekerjaan di bawahnya`);
+    if (wbs._count.children + usesOf(wbs._count) > 0) {
+      throw wrongStatus(
+        `${wbs.code} masih dipakai BOQ, anggaran, PR, Work Order, atau pekerjaan di bawahnya`,
+      );
     }
     await tx.wbs.delete({ where: { id: wbsId } });
     await this.documents.record(tx, ctx, 'project', 'wbs_removed', id, { code: wbs.code });
@@ -490,3 +500,7 @@ const toRow = (ctx: ActorContext, row: Row): ProjectRowDto => ({
 });
 
 const invalid = (code: string, message: string) => new BadRequestException({ code, message });
+
+/** Dokumen yang menunjuk langsung ke satu pekerjaan. */
+const usesOf = (count: Full['wbs'][number]['_count']) =>
+  count.boqLines + count.budgetLines + count.requisitions + count.workOrders;

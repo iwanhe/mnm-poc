@@ -82,6 +82,8 @@ const MATERIAL_GROUPS = [
 const WORK_CENTERS = [
   ['CETAK-1', 'Mesin cetak offset', 'PRT'],
   ['POTONG-1', 'Mesin potong', 'PRT'],
+  ['LAS-1', 'Bengkel las', 'ENG'],
+  ['BUBUT-1', 'Mesin bubut', 'ENG'],
   ['CAMPUR-1', 'Tangki pencampur lem', 'LEM'],
 ];
 const REASON_CODES = [

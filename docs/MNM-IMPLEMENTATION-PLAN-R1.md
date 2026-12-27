@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–24 mengikuti [FRS Fase
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), langkah 18 (produksi, QC, dan pengiriman), dan langkah 19 (job costing). Langkah berikutnya adalah 20.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), langkah 18 (produksi, QC, dan pengiriman), langkah 19 (job costing), dan langkah 20 (proyek dan anggaran). Langkah berikutnya adalah 21.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -454,7 +454,7 @@ Dikerjakan dalam tiga PR:
 
 - **20a (selesai):** proyek dari quotation Engineering yang diterima customer, isi kontrak, WBS sampai empat tingkat, BOQ dengan berat dari dimensi dan massa jenis, serta anggaran berversi dengan approval Manajer Engineering lalu Direktur. Quotation yang sama tidak bisa menjadi Sales Order dan proyek sekaligus.
 - **20b (selesai):** PR dan jasa untuk satu pekerjaan proyek, dengan anggaran yang diperiksa dan dikunci di PR, PO, dan penerimaan jasa. Tersedia = anggaran - dipesan - diterima tetapi belum dipakai - aktual. Aktualnya dibaca langsung dari buku besar, jadi selalu cocok dengan GL.
-- **20c:** Work Order fabrikasi, machining, instalasi, dan rework.
+- **20c (selesai):** Work Order fabrikasi, machining, instalasi, dan rework di bawah WBS. Rencana jamnya memegang anggaran sejak dirilis. Material dan jam yang dicatat langsung menjadi biaya proyek.
 
 Nilai kontrak diambil dari quotation dan belum bisa ditambah lewat adendum. Siapa yang menyetujui adendum perlu diputuskan lebih dulu.
 

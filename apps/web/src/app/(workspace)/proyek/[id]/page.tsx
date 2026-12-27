@@ -36,6 +36,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   );
   const plans = project.commands.includes('plan');
   const buys = project.status === 'ACTIVE' && can(user, 'purchase-requisition.create');
+  const works = project.status === 'ACTIVE' && can(user, 'work-order.manage');
   const priced = can(user, 'project-cost.read');
   const { quotation } = project;
   return (
@@ -140,6 +141,15 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                           aria-label={`Minta pembelian untuk ${row.code}`}
                         >
                           Minta beli
+                        </Button>
+                      )}
+                      {row.leaf && works && (
+                        <Button
+                          size="small"
+                          href={`/proyek/work-order/baru?pekerjaan=${row.id}`}
+                          aria-label={`Buat Work Order untuk ${row.code}`}
+                        >
+                          Work Order
                         </Button>
                       )}
                       <WbsButtons project={project} wbs={row} />

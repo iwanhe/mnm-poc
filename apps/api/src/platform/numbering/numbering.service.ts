@@ -29,6 +29,8 @@ export const DOC_TYPES = {
   RO: 'Buka kembali Job',
   PRJ: 'Proyek',
   BG: 'Anggaran proyek',
+  WO: 'Work Order proyek',
+  LK: 'Laporan kerja proyek',
   JV: 'Jurnal',
 } as const;
 

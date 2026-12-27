@@ -205,7 +205,7 @@ export class JobProduction {
       throw invalid('REPORT_EMPTY', 'Isi hasil, jam kerja, atau waste');
     }
 
-    const cost = await this.costOf(tx, operation.workCenterId, input.reportDate, {
+    const cost = await this.rates.costOf(tx, operation.workCenterId, input.reportDate, {
       machineHours,
       labourHours,
     });
@@ -393,26 +393,6 @@ export class JobProduction {
       where: { id },
       data: { ...(status && { status }), version: { increment: 1 } },
     });
-  }
-
-  /** Jam kerja kali tarif di tanggal laporan. Mesin yang belum bertarif berbiaya nol (K-10). */
-  private async costOf(
-    tx: Tx,
-    workCenterId: string | null,
-    date: string,
-    hours: { machineHours: Amount; labourHours: Amount },
-  ) {
-    const rate =
-      workCenterId === null
-        ? undefined
-        : (await this.rates.current(tx, [workCenterId], date)).get(workCenterId);
-    const times = (qty: Amount, price: Amount | undefined) =>
-      qty.times(price ?? 0).toDecimalPlaces(2);
-    return {
-      machineCost: times(hours.machineHours, rate?.machineRate),
-      labourCost: times(hours.labourHours, rate?.labourRate),
-      overheadCost: times(hours.machineHours, rate?.overheadRate),
-    };
   }
 
   /** Biaya jam masuk barang dalam proses Job, lawannya biaya yang diserap. */
