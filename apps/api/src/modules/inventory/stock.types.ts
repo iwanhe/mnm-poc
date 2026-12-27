@@ -96,7 +96,8 @@ export interface StockPosting {
 export interface StockRevaluation {
   txnDate: string;
   source: StockSource;
-  jobId: string;
+  /** Job yang ditutup. Kosong berarti selisih faktur vendor. */
+  jobId?: string;
   entries: {
     balanceId: string;
     /** Positif menambah nilai, negatif menguranginya. */

@@ -76,6 +76,8 @@ const CONTRA: Partial<Record<StockTxnType, PostingPurpose>> = {
   DELIVERY: 'COGS',
   COUNT_ADJ_IN: 'COUNT_ADJ_IN',
   COUNT_ADJ_OUT: 'COUNT_ADJ_OUT',
+  // Tanpa Job, koreksi nilai datang dari selisih faktur vendor.
+  COST_ADJ: 'RECEIPT',
 };
 
 const LABELS: Record<StockTxnType, string> = {
@@ -181,7 +183,7 @@ export class StockPostingService {
         adjustment: value,
         reasonCodeId: null,
         departmentId: null,
-        jobId,
+        jobId: jobId ?? null,
         wbsId: null,
         reference: null,
         value: ZERO,

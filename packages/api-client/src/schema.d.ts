@@ -2039,6 +2039,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tax-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar, disaring menurut BU user */
+        get: operations["listTaxRates"];
+        put?: never;
+        /** Buat */
+        post: operations["createTaxRate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tax-rates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah. Kode dan induknya tidak bisa diubah */
+        put: operations["updateTaxRate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tax-rates/{id}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Aktifkan atau nonaktifkan */
+        put: operations["setTaxRateActive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/aval-conversions": {
         parameters: {
             query?: never;
@@ -3296,6 +3348,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/unbilled-receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Barang dan jasa yang sudah diterima dan belum difaktur vendor */
+        get: operations["listUnbilledReceipts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Faktur vendor di BU user */
+        get: operations["listVendorInvoices"];
+        put?: never;
+        /** Catat faktur atas penerimaan, atau biaya umum tanpa PO */
+        post: operations["createVendorInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-invoices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Isi faktur, dibandingkan dengan PO dan penerimaannya */
+        get: operations["getVendorInvoice"];
+        /** Ubah draft atau yang ditolak */
+        put: operations["updateVendorInvoice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-invoices/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cocokkan lalu bukukan; yang berbeda harga dan tanpa PO diajukan dulu */
+        post: operations["submitVendorInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-invoices/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik kembali menjadi draft */
+        post: operations["withdrawVendorInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-invoices/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan; yang sudah dibukukan dibalik jurnalnya */
+        post: operations["cancelVendorInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/goods-receipts": {
         parameters: {
             query?: never;
@@ -4483,7 +4639,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "project.read" | "project-cost.read" | "project.manage" | "project.close" | "work-order.read" | "work-order.manage" | "work-order.issue" | "work-order.report" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "payable.read" | "payable.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "project.read" | "project-cost.read" | "project.manage" | "project.close" | "work-order.read" | "work-order.manage" | "work-order.issue" | "work-order.report" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -6024,7 +6180,7 @@ export interface components {
             lines: components["schemas"]["JournalLineDto"][];
         };
         /** @enum {string} */
-        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "PROJECT_COST" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE";
+        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "PROJECT_COST" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE" | "PAYABLE";
         PostingRuleDto: {
             /** Format: uuid */
             id: string;
@@ -6057,6 +6213,33 @@ export interface components {
         UpdatePostingRuleDto: {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
+            /** Format: uuid */
+            accountId: string;
+        };
+        /** @enum {string} */
+        TaxKind: "VAT_INPUT" | "VAT_OUTPUT" | "WITHHOLDING" | "WITHHELD";
+        TaxRateDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            active: boolean;
+            version: number;
+            kind: components["schemas"]["TaxKind"];
+            /** @description Persen dari dasar pengenaan pajak */
+            rate: string;
+            account: components["schemas"]["ReferenceDto"];
+        };
+        TaxRatePageDto: {
+            items: components["schemas"]["TaxRateDto"][];
+            total: number;
+        };
+        CreateTaxRateDto: {
+            code: string;
+            name: string;
+            kind: components["schemas"]["TaxKind"];
+            /** @example 2.5 */
+            rate: string;
             /** Format: uuid */
             accountId: string;
         };
@@ -7252,6 +7435,186 @@ export interface components {
              * @example 150000
              */
             overheadRate: string;
+        };
+        UnbilledReceiptDto: {
+            /** Format: uuid */
+            id: string;
+            vendor: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            order: components["schemas"]["DocumentLinkDto"];
+            receiptNo: string;
+            /** Format: date */
+            receiptDate: string;
+            /** @description Nomor surat jalan atau berita acara vendor */
+            reference: string;
+            item: components["schemas"]["StockItemDto"];
+            /** @description Yang belum difaktur */
+            qty: string;
+            /** @description Harga PO */
+            unitPrice: string;
+            amount: string;
+        };
+        /** @enum {string} */
+        InvoiceStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "POSTED" | "CANCELLED";
+        /** @enum {string} */
+        InvoiceKind: "ORDER" | "GENERAL";
+        InvoiceRowDto: {
+            /** Format: uuid */
+            id: string;
+            invoiceNo: string;
+            kind: components["schemas"]["InvoiceKind"];
+            status: components["schemas"]["InvoiceStatus"];
+            vendor: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            vendorInvoiceNo: string;
+            /** Format: date */
+            invoiceDate: string;
+            /** Format: date */
+            dueDate: string;
+            /** @description Yang harus dibayar */
+            totalAmount: string;
+        };
+        InvoicePageDto: {
+            items: components["schemas"]["InvoiceRowDto"][];
+            total: number;
+        };
+        InvoiceTaxDto: {
+            rate: components["schemas"]["ReferenceDto"];
+            pct: string;
+            amount: string;
+        };
+        InvoiceLineDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Baris penerimaannya
+             */
+            receiptId: string | null;
+            order: components["schemas"]["DocumentLinkDto"] | null;
+            receiptNo: string | null;
+            /** @description Akun biaya, untuk biaya umum */
+            account: components["schemas"]["ReferenceDto"] | null;
+            department: components["schemas"]["ReferenceDto"] | null;
+            description: string;
+            uom: string | null;
+            qty: string;
+            /** @description Yang diterima dan belum difaktur */
+            openQty: string | null;
+            unitPrice: string;
+            /** @description Harga PO */
+            orderPrice: string | null;
+            amount: string;
+            /** @description Nilai faktur dikurangi nilai penerimaannya */
+            variance: string;
+        };
+        /** @enum {string} */
+        InvoiceCommand: "update" | "submit" | "withdraw" | "cancel";
+        InvoiceDetailDto: {
+            /** Format: uuid */
+            id: string;
+            invoiceNo: string;
+            kind: components["schemas"]["InvoiceKind"];
+            status: components["schemas"]["InvoiceStatus"];
+            vendor: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            vendorInvoiceNo: string;
+            /** Format: date */
+            invoiceDate: string;
+            /** Format: date */
+            dueDate: string;
+            /** @description Yang harus dibayar */
+            totalAmount: string;
+            /** Format: date */
+            postingDate: string;
+            paymentTerm: components["schemas"]["ReferenceDto"];
+            netAmount: string;
+            vat: components["schemas"]["InvoiceTaxDto"] | null;
+            withholding: components["schemas"]["InvoiceTaxDto"] | null;
+            notes: string | null;
+            lines: components["schemas"]["InvoiceLineDto"][];
+            journal: components["schemas"]["DocumentLinkDto"] | null;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            commands: components["schemas"]["InvoiceCommand"][];
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
+        };
+        OrderInvoiceLineInput: {
+            /** Format: uuid */
+            receiptId: string;
+            /** @example 12.5 */
+            qty: string;
+            /** @example 1500 */
+            unitPrice: string;
+        };
+        GeneralInvoiceLineInput: {
+            /** Format: uuid */
+            accountId: string;
+            /** Format: uuid */
+            departmentId: string | null;
+            description: string;
+            /** @example 12.5 */
+            qty: string;
+            /** @example 1500 */
+            unitPrice: string;
+        };
+        SaveInvoiceDto: {
+            /** Format: uuid */
+            vendorId: string;
+            /** Format: uuid */
+            businessUnitId: string;
+            vendorInvoiceNo: string;
+            /** Format: date */
+            invoiceDate: string;
+            /** Format: date */
+            postingDate: string;
+            /** Format: uuid */
+            paymentTermId: string;
+            /** Format: uuid */
+            vatRateId: string | null;
+            vatAmount: string | null;
+            /** Format: uuid */
+            withholdingRateId: string | null;
+            withholdingAmount: string | null;
+            notes: string | null;
+            /** @description Untuk faktur atas penerimaan PO */
+            receipts: components["schemas"]["OrderInvoiceLineInput"][];
+            /** @description Untuk biaya umum tanpa PO */
+            expenses: components["schemas"]["GeneralInvoiceLineInput"][];
+        };
+        UpdateInvoiceDto: {
+            /** Format: uuid */
+            vendorId: string;
+            /** Format: uuid */
+            businessUnitId: string;
+            vendorInvoiceNo: string;
+            /** Format: date */
+            invoiceDate: string;
+            /** Format: date */
+            postingDate: string;
+            /** Format: uuid */
+            paymentTermId: string;
+            /** Format: uuid */
+            vatRateId: string | null;
+            vatAmount: string | null;
+            /** Format: uuid */
+            withholdingRateId: string | null;
+            withholdingAmount: string | null;
+            notes: string | null;
+            /** @description Untuk faktur atas penerimaan PO */
+            receipts: components["schemas"]["OrderInvoiceLineInput"][];
+            /** @description Untuk biaya umum tanpa PO */
+            expenses: components["schemas"]["GeneralInvoiceLineInput"][];
+            version: number;
+        };
+        InvoiceReasonDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            reason: string;
         };
         ReceiptRowDto: {
             /** Format: uuid */
@@ -15477,6 +15840,197 @@ export interface operations {
             };
         };
     };
+    listTaxRates: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                /** @description Hanya yang aktif, atau hanya yang nonaktif */
+                active?: boolean;
+                /** @description `-` berarti menurun */
+                sort?: "code" | "-code" | "name" | "-name";
+                kind?: components["schemas"]["TaxKind"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxRatePageDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createTaxRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaxRateDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateTaxRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNameDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    setTaxRateActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetActiveDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     listAvalConversions: {
         parameters: {
             query?: {
@@ -19921,6 +20475,396 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listUnbilledReceipts: {
+        parameters: {
+            query?: {
+                /** @description Hanya vendor ini */
+                vendorId?: string;
+                /** @description Hanya BU ini */
+                businessUnitId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnbilledReceiptDto"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listVendorInvoices: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["InvoiceStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicePageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createVendorInvoice: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveInvoiceDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getVendorInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateVendorInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateInvoiceDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    submitVendorInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawVendorInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelVendorInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceReasonDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

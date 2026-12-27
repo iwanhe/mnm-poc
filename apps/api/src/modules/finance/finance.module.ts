@@ -5,6 +5,7 @@ import { FiscalPeriodsController } from './fiscal-periods.controller.js';
 import { JournalService } from './journal.service.js';
 import { JournalsController } from './journals.controller.js';
 import { PostingRulesController } from './posting-rules.controller.js';
+import { TaxRatesController } from './tax-rates.controller.js';
 import { PostingRules } from './posting-rules.service.js';
 
 @Module({
@@ -14,6 +15,7 @@ import { PostingRules } from './posting-rules.service.js';
     FiscalPeriodsController,
     JournalsController,
     PostingRulesController,
+    TaxRatesController,
   ],
   providers: [JournalService, PostingRules],
   exports: [JournalService, PostingRules],

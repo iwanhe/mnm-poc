@@ -6,6 +6,8 @@ export type Account = Schemas['AccountDto'];
 export type AccountType = Schemas['AccountType'];
 export type FiscalPeriod = Schemas['FiscalPeriodDto'];
 export type PostingRule = Schemas['PostingRuleDto'];
+export type TaxRate = Schemas['TaxRateDto'];
+export type TaxKind = Schemas['TaxKind'];
 export type PostingPurpose = Schemas['PostingPurpose'];
 
 export const ACCOUNT_TYPES: Record<AccountType, string> = {
@@ -33,6 +35,7 @@ export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
   COUNT_ADJ_IN: 'Selisih lebih opname',
   COUNT_ADJ_OUT: 'Selisih kurang opname',
   COST_VARIANCE: 'Selisih harga persediaan',
+  PAYABLE: 'Utang usaha',
 };
 
 /** Nama sumber jurnal. Tambahkan saat modul sumbernya dibuat. */
@@ -43,5 +46,14 @@ export const JOURNAL_SOURCES: Record<string, string> = {
   WORK_ORDER_REPORT: 'Jam kerja proyek',
   DELIVERY: 'Surat jalan',
   SERVICE_RECEIPT: 'Jasa vendor',
+  VENDOR_INVOICE: 'Faktur vendor',
+  VENDOR_INVOICE_CANCELLATION: 'Pembatalan faktur vendor',
   JOURNAL_REVERSAL: 'Jurnal balik',
+};
+
+export const TAX_KINDS: Record<TaxKind, string> = {
+  VAT_INPUT: 'PPN masukan',
+  VAT_OUTPUT: 'PPN keluaran',
+  WITHHOLDING: 'PPh yang kita potong dari vendor',
+  WITHHELD: 'PPh yang dipotong customer',
 };

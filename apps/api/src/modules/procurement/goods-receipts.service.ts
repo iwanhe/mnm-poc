@@ -30,6 +30,7 @@ import type {
   ReturnToVendorDto,
 } from './goods-receipts.dto.js';
 import { type OrderFull, PurchaseOrdersService } from './purchase-orders.service.js';
+import { assertNotBilled } from './receipt-billing.js';
 
 const summary = {
   id: true,
@@ -221,6 +222,7 @@ export class GoodsReceiptsService {
     const order = await this.orders.lockForReceipt(tx, ctx, receipt.order.id, version);
     const line = receipt.lines.find((row) => row.id === lineId);
     if (!line) throw invalid('LINE_UNKNOWN', 'Baris ini bukan bagian dari penerimaan');
+    await assertNotBilled(tx, lineId, qty);
     await this.stock.reverse(tx, ctx, {
       txnDate: await today(tx),
       source: { type: 'GR', id, no: receipt.grNo },

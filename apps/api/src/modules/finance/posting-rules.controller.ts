@@ -95,7 +95,7 @@ export class PostingRulesController {
     if (JOB_PURPOSES.includes(purpose) && itemCategoryId) {
       throw new BadRequestException({
         code: 'CATEGORY_NOT_APPLICABLE',
-        message: 'Akun biaya Job satu per BU, tanpa kategori item',
+        message: 'Akun ini satu per BU, tanpa kategori item',
       });
     }
     const data = { purpose, reasonCodeId, itemCategoryId, businessUnitId, accountId };

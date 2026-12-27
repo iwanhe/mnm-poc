@@ -11,6 +11,7 @@ type Request = { params: { path: { id: string } }; body: { version: number; acti
 const SEND = {
   accounts: (r: Request) => browserApi.PUT('/api/v1/accounts/{id}/active', r),
   'posting-rules': (r: Request) => browserApi.PUT('/api/v1/posting-rules/{id}/active', r),
+  'tax-rates': (r: Request) => browserApi.PUT('/api/v1/tax-rates/{id}/active', r),
   'business-units': (r: Request) => browserApi.PUT('/api/v1/business-units/{id}/active', r),
   departments: (r: Request) => browserApi.PUT('/api/v1/departments/{id}/active', r),
   warehouses: (r: Request) => browserApi.PUT('/api/v1/warehouses/{id}/active', r),

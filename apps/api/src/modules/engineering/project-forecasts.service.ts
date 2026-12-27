@@ -204,6 +204,10 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
                where wbs_id in (select id from w))
            - (select coalesce(sum(amount), 0) from procurement.service_receipt
                where wbs_id in (select id from w) and status = 'POSTED')
+           - (select coalesce(sum(l.cost_amount), 0) from finance.vendor_invoice_line l
+                join finance.vendor_invoice i on i.id = l.vendor_invoice_id
+                join procurement.service_receipt s on s.id = l.service_receipt_id
+               where s.wbs_id in (select id from w) and i.status = 'POSTED')
            - (select coalesce(sum(r.machine_cost + r.labour_cost + r.overhead_cost), 0)
                 from engineering.work_order_report r
                 join engineering.work_order_operation p on p.id = r.operation_id
