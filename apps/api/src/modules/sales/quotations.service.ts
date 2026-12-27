@@ -26,6 +26,7 @@ import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
 import { InquiriesService } from './inquiries.service.js';
 import { orderedQty } from './price-agreements.service.js';
+import { projectOf } from './sales-orders.service.js';
 import type {
   CreateSalesQuotationDto,
   ListSalesQuotationsQuery,
@@ -149,13 +150,15 @@ export class QuotationsService implements OnModuleInit {
     const amount = amountOf(row);
     const cost = totalOf(row.lines.map(costOf));
     const ordered = await orderedQty(tx, 'quotation', id);
-    const open = row.lines.some((line) =>
-      line.inquiryLine.qty.greaterThan(ordered.get(line.id) ?? 0),
-    );
+    const project = await projectOf(tx, id);
+    const open =
+      !project &&
+      row.lines.some((line) => line.inquiryLine.qty.greaterThan(ordered.get(line.id) ?? 0));
     return {
       ...toRow(row),
       inquiry: { id: row.inquiry.id, docNo: row.inquiry.inquiryNo },
       paymentTerm: row.paymentTerm,
+      project: project && { id: project.id, docNo: project.projectNo },
       notes: row.notes,
       response: row.response,
       respondedAt: row.respondedAt,

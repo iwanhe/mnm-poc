@@ -215,6 +215,20 @@ const PERMISSION_ROLES = {
   'job-cost.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'job.close': ['FINANCE'],
   'standard-cost.manage': ['FINANCE'],
+  'project.read': [
+    'PROJECT_MANAGER',
+    'ENGINEERING_MANAGER',
+    'SALES',
+    'PROCUREMENT',
+    'WAREHOUSE',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ],
+  // Nilai kontrak, anggaran, dan biaya proyek.
+  'project-cost.read': ['PROJECT_MANAGER', 'ENGINEERING_MANAGER', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  // Anggarannya tetap disetujui Manajer Engineering dan Direktur (K-18).
+  'project.manage': ['PROJECT_MANAGER'],
   'recipe.create': ['PPIC', 'PRODUCTION_MANAGER'],
   // Menghentikan recipe yang berlaku sama beratnya dengan menyetujuinya.
   'recipe.retire': ['PRODUCTION_MANAGER'],

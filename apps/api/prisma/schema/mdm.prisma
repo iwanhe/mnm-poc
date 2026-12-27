@@ -128,6 +128,7 @@ model Uom {
   itemRequests    ItemRequest[]
   inquiryLines    InquiryLine[]
   salesOrderLines SalesOrderLine[]
+  boqLines        BoqLine[]
 
   @@unique([organizationId, code], map: "uom_code_uk")
   @@unique([organizationId, id], map: "uom_organization_id_uk")
@@ -270,6 +271,7 @@ model PaymentTerm {
   quotations       Quotation[]
   priceAgreements  PriceAgreement[]
   salesOrders      SalesOrder[]
+  projects         Project[]
 
   @@unique([organizationId, code], map: "payment_term_code_uk")
   @@unique([organizationId, id], map: "payment_term_organization_id_uk")
@@ -345,6 +347,7 @@ model Item {
   materialAdditions        MaterialAddition[]
   qcSpecs                  QcSpec[]
   standardCosts            StandardCost[]
+  boqLines                 BoqLine[]
 
   @@unique([organizationId, code], map: "item_code_uk")
   @@unique([organizationId, id], map: "item_organization_id_uk")
@@ -424,6 +427,7 @@ model Customer {
   inquirys        Inquiry[]
   priceAgreements PriceAgreement[]
   salesOrders     SalesOrder[]
+  projects        Project[]
 
   @@unique([organizationId, code], map: "customer_code_uk")
   @@unique([organizationId, id], map: "customer_organization_id_uk")

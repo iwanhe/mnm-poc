@@ -136,6 +136,9 @@ export class SalesQuotationDetailDto extends SalesQuotationRowDto {
   @ApiProperty({ type: String, nullable: true })
   notes!: string | null;
 
+  @ApiProperty({ type: DocumentLinkDto, nullable: true, description: 'Proyek yang memakainya' })
+  project!: DocumentLinkDto | null;
+
   @ApiProperty({ type: String, nullable: true })
   response!: string | null;
 

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CustomersModule } from './modules/customers/customers.module.js';
+import { EngineeringModule } from './modules/engineering/engineering.module.js';
 import { FinanceModule } from './modules/finance/finance.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { ItemsModule } from './modules/items/items.module.js';
@@ -34,6 +35,7 @@ import { NumberingModule } from './platform/numbering/numbering.module.js';
     MasterDataModule,
     ItemsModule,
     CustomersModule,
+    EngineeringModule,
     FinanceModule,
     InventoryModule,
     ProcurementModule,

@@ -94,6 +94,10 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Proyek',
+    items: [{ href: '/proyek', label: 'Daftar proyek', permission: 'project.read' }],
+  },
+  {
     label: 'Laporan',
     items: [{ href: '/laporan', label: 'Semua laporan', permission: 'report.read' }],
   },
