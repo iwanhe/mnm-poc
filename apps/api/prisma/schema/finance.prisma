@@ -79,6 +79,7 @@ model Journal {
   customerInvoices    CustomerInvoice[]
   customerReceipts    CustomerReceipt[]
   receiptAllocations  ReceiptAllocation[]
+  creditNotes         CreditNote[]
 
   @@unique([organizationId, journalNo], map: "journal_journal_no_uk")
   @@unique([organizationId, sourceType, sourceId], map: "journal_source_uk")
@@ -446,6 +447,7 @@ model CustomerInvoice {
   lines              CustomerInvoiceLine[] @relation("customerInvoiceLineCustomerInvoice")
   retentionLines     CustomerInvoiceLine[] @relation("customerInvoiceLineRetainedInvoice")
   receiptAllocations ReceiptAllocation[]
+  creditNotes        CreditNote[]
 
   @@unique([organizationId, invoiceNo], map: "customer_invoice_invoice_no_uk")
   @@unique([organizationId, id], map: "customer_invoice_organization_id_uk")
@@ -562,5 +564,41 @@ model ReceiptAllocation {
   @@index([organizationId, journalId], map: "receipt_allocation_journal_ix")
   @@index([organizationId, createdBy], map: "receipt_allocation_created_by_ix")
   @@map("receipt_allocation")
+  @@schema("finance")
+}
+
+/// Pengurang piutang atas barang yang diretur, atau koreksi administratif tanpa barang (REQ-23.4).
+model CreditNote {
+  id                String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  noteNo            String   @map("note_no")
+  status            String   @default("SUBMITTED")
+  customerInvoiceId String   @map("customer_invoice_id") @db.Uuid
+  customerReturnId  String?  @map("customer_return_id") @db.Uuid
+  creditDate        DateTime @map("credit_date") @db.Date
+  reason            String
+  taxNoteNo         String?  @map("tax_note_no")
+  netAmount         Decimal  @map("net_amount") @db.Decimal(18, 2)
+  vatAmount         Decimal  @default(0) @map("vat_amount") @db.Decimal(18, 2)
+  totalAmount       Decimal  @map("total_amount") @db.Decimal(18, 2)
+  journalId         String?  @map("journal_id") @db.Uuid
+  createdBy         String   @map("created_by") @db.Uuid
+  version           Int      @default(1)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  customerInvoice CustomerInvoice @relation(fields: [organizationId, customerInvoiceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "credit_note_customer_invoice_fk")
+  customerReturn  CustomerReturn? @relation(fields: [organizationId, customerReturnId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "credit_note_customer_return_fk")
+  journal         Journal?        @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "credit_note_journal_fk")
+  creator         AppUser         @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "credit_note_created_by_fk")
+
+  @@unique([organizationId, noteNo], map: "credit_note_note_no_uk")
+  @@unique([organizationId, id], map: "credit_note_organization_id_uk")
+  @@index([organizationId, customerInvoiceId], map: "credit_note_customer_invoice_ix")
+  @@index([organizationId, customerReturnId], map: "credit_note_customer_return_ix")
+  @@index([organizationId, journalId], map: "credit_note_journal_ix")
+  @@index([organizationId, createdBy], map: "credit_note_created_by_ix")
+  @@index([organizationId, status], map: "credit_note_status_ix")
+  @@map("credit_note")
   @@schema("finance")
 }

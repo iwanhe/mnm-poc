@@ -84,6 +84,9 @@ export class DeliveryLineDto {
   @ApiProperty({ type: String, nullable: true })
   qtyAccepted!: string | null;
 
+  @ApiProperty({ description: 'Yang sudah dikembalikan customer' })
+  qtyReturned!: string;
+
   @ApiProperty({
     type: String,
     nullable: true,
@@ -92,7 +95,7 @@ export class DeliveryLineDto {
   amount!: string | null;
 }
 
-export const DELIVERY_COMMANDS = ['ship', 'cancel', 'confirm'] as const;
+export const DELIVERY_COMMANDS = ['ship', 'cancel', 'confirm', 'return'] as const;
 export type DeliveryCommand = (typeof DELIVERY_COMMANDS)[number];
 
 export class DeliveryDetailDto extends DeliveryRowDto {

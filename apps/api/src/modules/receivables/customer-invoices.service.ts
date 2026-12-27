@@ -21,6 +21,7 @@ import { reference } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
 import type {
+  CreditNoteStatus,
   BillableDocumentDto,
   BillingKind,
   CancelCustomerInvoiceDto,
@@ -87,6 +88,10 @@ const full = {
   createdAt: true,
   creator: { select: { displayName: true } },
   version: true,
+  creditNotes: {
+    where: { status: { in: ['SUBMITTED', 'POSTED'] } },
+    orderBy: { id: 'asc' },
+  },
   receiptAllocations: {
     where: { status: 'POSTED' },
     include: { customerReceipt: { select: { receiptNo: true } } },
@@ -224,6 +229,12 @@ export class CustomerInvoices {
         date: isoDate(allocation.allocationDate),
         amount: allocation.amount.toFixed(2),
         withheldAmount: allocation.withheldAmount.toFixed(2),
+      })),
+      credits: row.creditNotes.map((note) => ({
+        note: { id: note.id, docNo: note.noteNo },
+        status: note.status as CreditNoteStatus,
+        date: isoDate(note.creditDate),
+        amount: note.totalAmount.toFixed(2),
       })),
       notes: row.notes,
       journal: { id: row.journal.id, docNo: row.journal.journalNo },
@@ -406,6 +417,9 @@ export class CustomerInvoices {
         );
       }
     }
+    if (row.creditNotes.length > 0) {
+      throw wrongStatus(`Batalkan dulu nota kredit ${row.creditNotes[0]!.noteNo}`);
+    }
     if (row.receiptAllocations.length > 0) {
       throw wrongStatus('Faktur ini sudah dibayar. Batalkan dulu alokasi pembayarannya.');
     }
@@ -525,7 +539,7 @@ const commandsFor = (
   status === 'POSTED' &&
   ctx.buIds.includes(businessUnitId) &&
   permissionsOf(ctx.roles).includes('receivable.manage')
-    ? ['update', 'cancel']
+    ? ['update', 'credit', 'cancel']
     : [];
 
 const toRow = (row: Row): CustomerInvoiceRowDto => ({

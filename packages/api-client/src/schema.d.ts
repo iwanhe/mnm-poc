@@ -3676,6 +3676,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/credit-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nota kredit di BU user */
+        get: operations["listCreditNotes"];
+        put?: never;
+        /** Ajukan nota kredit atas retur, atau koreksi administratif satu faktur */
+        post: operations["createCreditNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/credit-notes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Isi nota kredit */
+        get: operations["getCreditNote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/credit-notes/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik sebelum diputuskan */
+        post: operations["withdrawCreditNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/credit-notes/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan yang sudah berlaku dan balik jurnalnya */
+        post: operations["cancelCreditNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/billable-documents": {
         parameters: {
             query?: never;
@@ -4384,6 +4453,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customer-returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retur customer di BU user */
+        get: operations["listCustomerReturns"];
+        put?: never;
+        /** Terima barang retur; ditahan sampai diputuskan QC */
+        post: operations["createCustomerReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer-returns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Barang yang diretur dan keputusan QC-nya */
+        get: operations["getCustomerReturn"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/deliveries": {
         parameters: {
             query?: never;
@@ -5036,7 +5140,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "payable.read" | "payable.manage" | "receivable.read" | "receivable.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "project.read" | "project-cost.read" | "project.manage" | "project.close" | "work-order.read" | "work-order.manage" | "work-order.issue" | "work-order.report" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "payable.read" | "payable.manage" | "receivable.read" | "receivable.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "customer-return.read" | "customer-return.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "project.read" | "project-cost.read" | "project.manage" | "project.close" | "work-order.read" | "work-order.manage" | "work-order.issue" | "work-order.report" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -6606,7 +6710,7 @@ export interface components {
             lines: components["schemas"]["JournalLineDto"][];
         };
         /** @enum {string} */
-        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "PROJECT_COST" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE" | "PAYABLE" | "VENDOR_ADVANCE" | "RECEIVABLE" | "RETENTION" | "CONTRACT_BALANCE" | "CUSTOMER_ADVANCE";
+        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "PROJECT_COST" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE" | "PAYABLE" | "VENDOR_ADVANCE" | "RECEIVABLE" | "RETENTION" | "CONTRACT_BALANCE" | "CUSTOMER_ADVANCE" | "SALES_RETURN";
         PostingRuleDto: {
             /** Format: uuid */
             id: string;
@@ -8212,6 +8316,72 @@ export interface components {
             /** Format: date */
             applicationDate: string;
         };
+        /** @enum {string} */
+        CreditNoteStatus: "SUBMITTED" | "POSTED" | "REJECTED" | "CANCELLED";
+        CreditNoteRowDto: {
+            /** Format: uuid */
+            id: string;
+            noteNo: string;
+            status: components["schemas"]["CreditNoteStatus"];
+            customer: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            invoice: components["schemas"]["DocumentLinkDto"];
+            /** @description Null: administratif */
+            customerReturn: components["schemas"]["DocumentLinkDto"] | null;
+            /** Format: date */
+            creditDate: string;
+            totalAmount: string;
+        };
+        CreditNotePageDto: {
+            items: components["schemas"]["CreditNoteRowDto"][];
+            total: number;
+        };
+        /** @enum {string} */
+        CreditNoteCommand: "withdraw" | "cancel";
+        CreditNoteDetailDto: {
+            /** Format: uuid */
+            id: string;
+            noteNo: string;
+            status: components["schemas"]["CreditNoteStatus"];
+            customer: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            invoice: components["schemas"]["DocumentLinkDto"];
+            /** @description Null: administratif */
+            customerReturn: components["schemas"]["DocumentLinkDto"] | null;
+            /** Format: date */
+            creditDate: string;
+            totalAmount: string;
+            reason: string;
+            taxNoteNo: string | null;
+            netAmount: string;
+            vatAmount: string;
+            journal: components["schemas"]["DocumentLinkDto"] | null;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            commands: components["schemas"]["CreditNoteCommand"][];
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
+        };
+        CreateCreditNoteDto: {
+            /** Format: uuid */
+            returnId: string | null;
+            /** Format: uuid */
+            invoiceId: string | null;
+            /** @description Potongan sebelum PPN, hanya untuk koreksi administratif */
+            amount: string | null;
+            /** Format: date */
+            creditDate: string;
+            reason: string;
+            taxNoteNo: string | null;
+        };
+        CancelCustomerInvoiceDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            reason: string;
+        };
         /**
          * @description Surat jalan, klaim progres, atau retensi
          * @enum {string}
@@ -8275,6 +8445,13 @@ export interface components {
             /** @description PPh yang dipotong customer */
             withheldAmount: string;
         };
+        InvoiceCreditDto: {
+            note: components["schemas"]["DocumentLinkDto"];
+            status: components["schemas"]["CreditNoteStatus"];
+            /** Format: date */
+            date: string;
+            amount: string;
+        };
         CustomerInvoiceLineDto: {
             /** @description Surat jalan, klaim, atau faktur asalnya */
             source: components["schemas"]["DocumentLinkDto"];
@@ -8286,7 +8463,7 @@ export interface components {
             retentionAmount: string;
         };
         /** @enum {string} */
-        CustomerInvoiceCommand: "update" | "cancel";
+        CustomerInvoiceCommand: "update" | "credit" | "cancel";
         CustomerInvoiceDetailDto: {
             /** Format: uuid */
             id: string;
@@ -8312,6 +8489,8 @@ export interface components {
             /** @description Null bila dibatalkan */
             outstanding: string | null;
             receipts: components["schemas"]["InvoiceReceiptDto"][];
+            /** @description Nota kredit yang berlaku atau menunggu keputusan */
+            credits: components["schemas"]["InvoiceCreditDto"][];
             notes: string | null;
             journal: components["schemas"]["DocumentLinkDto"];
             lines: components["schemas"]["CustomerInvoiceLineDto"][];
@@ -8341,11 +8520,6 @@ export interface components {
             version: number;
             taxInvoiceNo: string | null;
             notes: string | null;
-        };
-        CancelCustomerInvoiceDto: {
-            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
-            version: number;
-            reason: string;
         };
         ReceivableInvoiceDto: {
             /** Format: uuid */
@@ -9104,6 +9278,73 @@ export interface components {
             totals: (string | null)[];
             total: number;
         };
+        CustomerReturnRowDto: {
+            /** Format: uuid */
+            id: string;
+            returnNo: string;
+            delivery: components["schemas"]["DocumentLinkDto"];
+            customer: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            /** Format: date */
+            receivedDate: string;
+            reason: string;
+            /** @description QC sudah memutuskan semua lotnya */
+            inspected: boolean;
+            /** @description Nota kreditnya */
+            creditNote: components["schemas"]["DocumentLinkDto"] | null;
+        };
+        CustomerReturnPageDto: {
+            items: components["schemas"]["CustomerReturnRowDto"][];
+            total: number;
+        };
+        CustomerReturnLineDto: {
+            /** Format: uuid */
+            id: string;
+            description: string;
+            qty: string;
+            uom: string;
+            lot: components["schemas"]["DocumentLinkDto"] | null;
+            qualityStatus: components["schemas"]["LotQualityStatus"] | null;
+            /** @description Null bila tidak berhak */
+            amount: string | null;
+        };
+        CustomerReturnDetailDto: {
+            /** Format: uuid */
+            id: string;
+            returnNo: string;
+            delivery: components["schemas"]["DocumentLinkDto"];
+            customer: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            /** Format: date */
+            receivedDate: string;
+            reason: string;
+            /** @description QC sudah memutuskan semua lotnya */
+            inspected: boolean;
+            /** @description Nota kreditnya */
+            creditNote: components["schemas"]["DocumentLinkDto"] | null;
+            reference: string | null;
+            lines: components["schemas"]["CustomerReturnLineDto"][];
+            /** @description Bisa dibuatkan nota kredit oleh user ini */
+            canCredit: boolean;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CustomerReturnLineInput: {
+            /** Format: uuid */
+            deliveryLineId: string;
+            /** @example 12.5 */
+            qty: string;
+        };
+        CreateCustomerReturnDto: {
+            /** Format: uuid */
+            deliveryId: string;
+            /** Format: date */
+            receivedDate: string;
+            reference: string | null;
+            reason: string;
+            lines: components["schemas"]["CustomerReturnLineInput"][];
+        };
         /** @enum {string} */
         DeliveryStatus: "DRAFT" | "SHIPPED" | "CONFIRMED" | "CANCELLED";
         DeliveryRowDto: {
@@ -9150,6 +9391,8 @@ export interface components {
             qty: string;
             uom: string;
             qtyAccepted: string | null;
+            /** @description Yang sudah dikembalikan customer */
+            qtyReturned: string;
             /** @description Pendapatan tanpa PPN. Null sebelum diterima, atau bila tidak berhak */
             amount: string | null;
         };
@@ -9177,7 +9420,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             lines: components["schemas"]["DeliveryLineDto"][];
-            commands: ("ship" | "cancel" | "confirm")[];
+            commands: ("ship" | "cancel" | "confirm" | "return")[];
         };
         DeliveryLineInput: {
             /** Format: uuid */
@@ -22509,6 +22752,246 @@ export interface operations {
             };
         };
     };
+    listCreditNotes: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["CreditNoteStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditNotePageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createCreditNote: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCreditNoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getCreditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditNoteDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawCreditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelCreditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelCustomerInvoiceDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     listBillableDocuments: {
         parameters: {
             query?: never;
@@ -25045,6 +25528,139 @@ export interface operations {
                 };
                 content: {
                     "text/csv": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listCustomerReturns: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerReturnPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createCustomerReturn: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomerReturnDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getCustomerReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerReturnDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
                 };
             };
         };

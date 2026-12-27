@@ -30,3 +30,12 @@ export const RECEIPT_STATUSES: Record<Schemas['CustomerInvoiceStatus'], string> 
   POSTED: 'Diterima',
   CANCELLED: 'Dibatalkan',
 };
+
+export type CreditNote = Schemas['CreditNoteDetailDto'];
+
+export const CREDIT_NOTE_STATUSES: Record<Schemas['CreditNoteStatus'], string> = {
+  SUBMITTED: 'Menunggu persetujuan',
+  POSTED: 'Berlaku',
+  REJECTED: 'Ditolak',
+  CANCELLED: 'Dibatalkan',
+};

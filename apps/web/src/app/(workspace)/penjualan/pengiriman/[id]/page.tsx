@@ -42,6 +42,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 Catat tanda terima
               </Button>
             )}
+            {delivery.commands.includes('return') && (
+              <Button variant="outlined" href={`${path}/retur`}>
+                Terima retur
+              </Button>
+            )}
           </DocumentActions>
         }
       />
@@ -108,6 +113,15 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             align: 'right',
             render: (line) => (line.qtyAccepted ? formatDecimal(line.qtyAccepted) : '-'),
           },
+          ...(delivery.lines.some(({ qtyReturned }) => Number(qtyReturned) > 0)
+            ? [
+                {
+                  header: 'Diretur',
+                  align: 'right' as const,
+                  render: (line: Delivery['lines'][number]) => formatDecimal(line.qtyReturned),
+                },
+              ]
+            : []),
           ...(priced
             ? [
                 {

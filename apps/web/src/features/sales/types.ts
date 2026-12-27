@@ -80,6 +80,7 @@ export const COST_TYPES: Record<Schemas['CostType'], string> = {
 };
 
 export type Delivery = Schemas['DeliveryDetailDto'];
+export type CustomerReturn = Schemas['CustomerReturnDetailDto'];
 export type Deliverable = Schemas['DeliverableDto'];
 
 export const DELIVERY_STATUSES: Record<Schemas['DeliveryStatus'], string> = {

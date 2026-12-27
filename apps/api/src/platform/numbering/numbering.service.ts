@@ -35,6 +35,8 @@ export const DOC_TYPES = {
   VI: 'Faktur vendor',
   VP: 'Pembayaran vendor',
   RV: 'Penerimaan kas dari customer',
+  RT: 'Retur customer',
+  CN: 'Nota kredit',
   JV: 'Jurnal',
 } as const;
 

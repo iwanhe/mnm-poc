@@ -134,6 +134,7 @@ const ACCOUNTS = [
   ['1-1390', 'Barang dalam proses (dummy)', 'ASSET'],
   ['1-1290', 'Piutang belum ditagih (dummy)', 'ASSET'],
   ['4-1000', 'Pendapatan penjualan (dummy)', 'REVENUE'],
+  ['4-9000', 'Retur dan potongan penjualan (dummy)', 'REVENUE'],
   ['5-0100', 'Harga pokok penjualan (dummy)', 'EXPENSE'],
   ['5-0200', 'Biaya proyek (dummy)', 'EXPENSE'],
   ['2-1190', 'Penerimaan belum ditagih (dummy)', 'LIABILITY'],
@@ -187,6 +188,7 @@ const POSTING_RULES = [
   ['RETENTION', null, null, '1-1220'],
   ['CONTRACT_BALANCE', null, null, '1-1280'],
   ['CUSTOMER_ADVANCE', null, null, '2-1200'],
+  ['SALES_RETURN', null, null, '4-9000'],
 ];
 
 if (process.env.NODE_ENV === 'production') {

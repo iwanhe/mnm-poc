@@ -120,6 +120,7 @@ export const POSTING_PURPOSES = [
   'RETENTION',
   'CONTRACT_BALANCE',
   'CUSTOMER_ADVANCE',
+  'SALES_RETURN',
 ] as const;
 
 /** Akunnya satu per BU, tanpa kategori item. */
@@ -135,6 +136,7 @@ export const JOB_PURPOSES: readonly string[] = [
   'RETENTION',
   'CONTRACT_BALANCE',
   'CUSTOMER_ADVANCE',
+  'SALES_RETURN',
 ];
 export type PostingPurpose = (typeof POSTING_PURPOSES)[number];
 

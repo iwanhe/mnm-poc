@@ -192,7 +192,9 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
              where c.project_id = ${projectId}::uuid and c.status not in ('ACCEPTED', 'CANCELLED'))
              as claims,
            (select string_agg(b.doc_no, ', ' order by b.doc_no) from finance.billable_document b
-             where b.project_id = ${projectId}::uuid and b.kind = 'PROGRESS') as unbilled,
+             where b.project_id = ${projectId}::uuid and b.kind = 'PROGRESS'
+            -- Koreksi turun dan naik yang saling menghapus tidak menyisakan tagihan.
+            having sum(b.amount + b.retention_amount) <> 0) as unbilled,
            (select string_agg(w.code || ' ' || w.name, ', ' order by w.code) from w
              where w.contract_amount > 0 and coalesce((
                select l.pct from engineering.progress_claim_line l

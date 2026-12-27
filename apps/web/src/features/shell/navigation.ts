@@ -77,6 +77,7 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
       },
       { href: '/penjualan/so', label: 'Sales Order', permission: 'sales-order.read' },
       { href: '/penjualan/pengiriman', label: 'Surat jalan', permission: 'delivery.read' },
+      { href: '/penjualan/retur', label: 'Retur customer', permission: 'customer-return.read' },
     ],
   },
   {
@@ -129,6 +130,7 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
       { href: '/piutang/belum-difaktur', label: 'Belum ditagih', permission: 'receivable.read' },
       { href: '/piutang/belum-lunas', label: 'Belum lunas', permission: 'receivable.read' },
       { href: '/piutang/penerimaan', label: 'Penerimaan kas', permission: 'receivable.read' },
+      { href: '/piutang/nota-kredit', label: 'Nota kredit', permission: 'receivable.read' },
     ],
   },
   {

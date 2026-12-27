@@ -87,6 +87,7 @@ const full = {
       qty: true,
       qtyAccepted: true,
       amount: true,
+      customerReturnLines: { select: { qty: true } },
       orderLine: {
         select: {
           description: true,
@@ -173,6 +174,7 @@ export class DeliveriesService {
         qty: line.qty.toFixed(),
         uom: line.orderLine.uom.code,
         qtyAccepted: line.qtyAccepted?.toFixed() ?? null,
+        qtyReturned: returnedQty(line).toFixed(),
         amount: priced ? (line.amount?.toFixed(2) ?? null) : null,
       })),
       commands: commandsFor(ctx, row),
@@ -628,7 +630,7 @@ const stocked = ({ lines }: Full, at: 'balance' | 'transitBalance') =>
 const reserveLines = (lines: Line[]) =>
   lines.map(({ balanceId, qty }) => ({ balanceId: balanceId!, qty: qty.toFixed() }));
 
-async function requirePlace(
+export async function requirePlace(
   tx: Tx,
   warehouseId: string,
   type: 'IN_TRANSIT' | 'HOLD',
@@ -650,7 +652,13 @@ async function requirePlace(
 const placeName = (balance: { location: { name: string }; bin: { code: string } | null }) =>
   balance.bin ? `${balance.location.name}, bin ${balance.bin.code}` : balance.location.name;
 
-function commandsFor(ctx: ActorContext, { status, order }: Row): DeliveryCommand[] {
+export const returnedQty = ({ customerReturnLines }: { customerReturnLines: { qty: Amount }[] }) =>
+  customerReturnLines.reduce((sum, { qty }) => sum.plus(qty), ZERO);
+
+const returnable = (line: Line): boolean =>
+  line.transitBalanceId !== null && returnedQty(line).lessThan(line.qtyAccepted ?? 0);
+
+function commandsFor(ctx: ActorContext, { status, order, lines }: Full): DeliveryCommand[] {
   if (!ctx.buIds.includes(order.businessUnitId)) return [];
   const permissions = permissionsOf(ctx.roles);
   return [
@@ -659,6 +667,11 @@ function commandsFor(ctx: ActorContext, { status, order }: Row): DeliveryCommand
       : []),
     ...(status === 'SHIPPED' && permissions.includes('delivery.confirm')
       ? (['confirm'] as const)
+      : []),
+    ...(status === 'CONFIRMED' &&
+    permissions.includes('customer-return.create') &&
+    lines.some(returnable)
+      ? (['return'] as const)
       : []),
   ];
 }
