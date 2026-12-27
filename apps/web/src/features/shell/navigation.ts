@@ -86,6 +86,13 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Mutu',
+    items: [
+      { href: '/mutu/uji', label: 'Hasil uji', permission: 'inspection.read' },
+      { href: '/mutu/spesifikasi', label: 'Spesifikasi uji', permission: 'inspection.read' },
+    ],
+  },
+  {
     label: 'Laporan',
     items: [{ href: '/laporan', label: 'Semua laporan', permission: 'report.read' }],
   },

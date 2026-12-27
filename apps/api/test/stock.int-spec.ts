@@ -343,7 +343,7 @@ describe('lot', () => {
 
   it('QC hanya mengubah lot di BU tugasnya, dan gudang tidak bisa', async () => {
     await receiveLot();
-    const other = await f.user('qc-lem', ['QC'], ['LEM']);
+    const other = await f.user('qc-lem', ['QC_SUPERVISOR'], ['LEM']);
     expect((await f.http(other, 'get', 'lots')).body.total).toBe(0);
     expect((await setStatus('PASS', other)).body.code).toBe('BU_FORBIDDEN');
     expect((await setStatus('PASS', users.gudang)).status).toBe(403);

@@ -64,6 +64,8 @@ export interface StockMove extends StockPlace {
   /** Hanya untuk `ISSUE` dan `PROD_RECEIPT`: akun lawannya barang dalam proses Job ini. */
   jobId?: string | null | undefined;
   reference?: string | null | undefined;
+  /** Status lot selain lolos yang boleh keluar, misalnya untuk sampel uji. */
+  alsoStatuses?: readonly LotQualityStatus[];
 }
 
 export interface StockSource {

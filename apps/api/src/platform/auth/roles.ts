@@ -29,6 +29,7 @@ const DEFINITIONS = {
   PRODUCTION_MANAGER: { name: 'Manajer Produksi', buAccess: 'assigned' },
   PRODUCTION_OPERATOR: { name: 'Operator Produksi', buAccess: 'assigned' },
   QC: { name: 'Quality Control', buAccess: 'assigned' },
+  QC_SUPERVISOR: { name: 'Supervisor QC', buAccess: 'assigned' },
   PROJECT_MANAGER: { name: 'Manajer Proyek', buAccess: 'assigned' },
   ENGINEERING_MANAGER: { name: 'Manajer Engineering', buAccess: 'assigned' },
   FINANCE: { name: 'Finance', buAccess: 'assigned' },
@@ -89,7 +90,22 @@ const PERMISSION_ROLES = {
   'stock-count.plan': ['FINANCE'],
   'stock-count.snapshot': ['PPIC'],
   'stock-count.enter': ['WAREHOUSE'],
-  'lot-quality.update': ['QC'],
+  // Memutuskan lot yang ditahan. Penguji lot itu ditolak walau punya role ini (K-11).
+  'lot-quality.update': ['QC_SUPERVISOR'],
+  'qc-spec.manage': ['QC_SUPERVISOR'],
+  'inspection.create': ['QC'],
+  'inspection.read': [
+    'QC',
+    'QC_SUPERVISOR',
+    'WAREHOUSE',
+    'PPIC',
+    'PRODUCTION_MANAGER',
+    'PRODUCTION_OPERATOR',
+    'PROCUREMENT',
+    'SALES',
+    'DIRECTOR',
+    'AUDITOR',
+  ],
   // PPIC meminta kekurangan material Job.
   // Milik sendiri dan departemennya; melihat semuanya butuh `purchase-requisition-all.read`.
   'purchase-requisition.read': [
@@ -154,6 +170,7 @@ const PERMISSION_ROLES = {
     'PRODUCTION_MANAGER',
     'PRODUCTION_OPERATOR',
     'QC',
+    'QC_SUPERVISOR',
     'SALES',
     'FINANCE',
     'DIRECTOR',
@@ -165,6 +182,7 @@ const PERMISSION_ROLES = {
     'PRODUCTION_MANAGER',
     'PRODUCTION_OPERATOR',
     'QC',
+    'QC_SUPERVISOR',
     'WAREHOUSE',
     'PROCUREMENT',
     'FINANCE',

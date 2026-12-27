@@ -14961,6 +14961,524 @@
         ]
       }
     },
+    "/api/v1/qc-specs": {
+      "get": {
+        "operationId": "listQcSpecs",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Spesifikasi uji yang berlaku per item",
+        "tags": [
+          "quality"
+        ]
+      },
+      "post": {
+        "operationId": "createQcSpec",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSpecDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat versi baru; langsung berlaku untuk uji berikutnya",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
+    "/api/v1/qc-specs/{id}": {
+      "get": {
+        "operationId": "getQcSpec",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Satu versi spesifikasi uji",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
+    "/api/v1/inspections": {
+      "get": {
+        "operationId": "listInspections",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/InspectionState"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": false,
+            "in": "query",
+            "description": "Hanya item ini",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectionPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hasil uji lot di BU user",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
+    "/api/v1/lots/{id}/inspections": {
+      "get": {
+        "operationId": "getLotInspections",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotInspectionsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Spesifikasi yang berlaku dan semua hasil uji satu lot",
+        "tags": [
+          "quality"
+        ]
+      },
+      "post": {
+        "operationId": "createInspection",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInspectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Catat hasil uji; lolos otomatis atau ditahan menunggu keputusan",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
+    "/api/v1/inspections/{id}/decide": {
+      "post": {
+        "operationId": "decideInspection",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideInspectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Putuskan lot yang ditahan (K-11)",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
     "/api/v1/reports": {
       "get": {
         "operationId": "listReports",
@@ -17917,6 +18435,7 @@
           "PRODUCTION_MANAGER",
           "PRODUCTION_OPERATOR",
           "QC",
+          "QC_SUPERVISOR",
           "PROJECT_MANAGER",
           "ENGINEERING_MANAGER",
           "FINANCE",
@@ -17976,6 +18495,9 @@
           "stock-count.snapshot",
           "stock-count.enter",
           "lot-quality.update",
+          "qc-spec.manage",
+          "inspection.create",
+          "inspection.read",
           "purchase-requisition.read",
           "purchase-requisition-all.read",
           "purchase-requisition.create",
@@ -27425,6 +27947,560 @@
           "machineRate",
           "labourRate",
           "overheadRate"
+        ]
+      },
+      "SpecParameterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "minValue": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxValue": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "unit",
+          "minValue",
+          "maxValue"
+        ]
+      },
+      "SpecDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "versionNo": {
+            "type": "number"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpecParameterDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "versionNo",
+          "notes",
+          "createdBy",
+          "createdAt",
+          "parameters"
+        ]
+      },
+      "SpecPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Hanya versi yang berlaku",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpecDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "SpecDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "versionNo": {
+            "type": "number"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpecParameterDto"
+            }
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Versi terakhir, yang dipakai untuk uji berikutnya"
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "versionNo",
+          "notes",
+          "createdBy",
+          "createdAt",
+          "parameters",
+          "current"
+        ]
+      },
+      "SpecParameterInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true
+          },
+          "minValue": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^-?\\d{1,12}(\\.\\d{1,6})?$"
+          },
+          "maxValue": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^-?\\d{1,12}(\\.\\d{1,6})?$"
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "minValue",
+          "maxValue"
+        ]
+      },
+      "CreateSpecDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpecParameterInput"
+            }
+          }
+        },
+        "required": [
+          "itemId",
+          "notes",
+          "parameters"
+        ]
+      },
+      "InspectionState": {
+        "type": "string",
+        "enum": [
+          "WAITING",
+          "DECIDED"
+        ]
+      },
+      "QcDecision": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "PASS_WITH_NOTE",
+          "HOLD",
+          "REWORK",
+          "REJECT"
+        ]
+      },
+      "InspectionRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inspectionNo": {
+            "type": "string"
+          },
+          "lotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lotNo": {
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "decision": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QcDecision"
+              }
+            ]
+          },
+          "inspectedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "inspectionNo",
+          "lotId",
+          "lotNo",
+          "item",
+          "passed",
+          "decision",
+          "inspectedBy",
+          "createdAt"
+        ]
+      },
+      "InspectionPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InspectionRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "InspectionResultDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "minValue": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxValue": {
+            "type": "string",
+            "nullable": true
+          },
+          "value": {
+            "type": "string",
+            "nullable": true
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "minValue",
+          "maxValue",
+          "value",
+          "ok",
+          "note"
+        ]
+      },
+      "InspectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inspectionNo": {
+            "type": "string"
+          },
+          "specVersion": {
+            "type": "number",
+            "nullable": true,
+            "description": "Versi spesifikasi yang dipakai"
+          },
+          "passed": {
+            "type": "boolean",
+            "description": "Semua parameter memenuhi batas"
+          },
+          "decision": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QcDecision"
+              }
+            ]
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null: menunggu, atau lolos otomatis"
+          },
+          "sampleQty": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sampel yang mengurangi stok"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "inspectedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InspectionResultDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "inspectionNo",
+          "specVersion",
+          "passed",
+          "decision",
+          "decisionNote",
+          "decidedBy",
+          "sampleQty",
+          "notes",
+          "inspectedBy",
+          "createdAt",
+          "version",
+          "results"
+        ]
+      },
+      "LotInspectionsDto": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "nullable": true,
+            "description": "Spesifikasi yang berlaku",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpecDto"
+              }
+            ]
+          },
+          "produced": {
+            "type": "boolean",
+            "description": "Hasil produksi: sampelnya tidak mengurangi stok"
+          },
+          "inspections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InspectionDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "inspect",
+                "decide",
+                "change"
+              ]
+            }
+          }
+        },
+        "required": [
+          "spec",
+          "produced",
+          "inspections",
+          "commands"
+        ]
+      },
+      "InspectionResultInput": {
+        "type": "object",
+        "properties": {
+          "parameterId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null hanya untuk lot yang itemnya belum punya spesifikasi"
+          },
+          "value": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^-?\\d{1,12}(\\.\\d{1,6})?$"
+          },
+          "ok": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Hanya untuk yang dinilai dengan mata; yang diukur dihitung sistem"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          }
+        },
+        "required": [
+          "parameterId",
+          "value",
+          "ok",
+          "note"
+        ]
+      },
+      "SampleInput": {
+        "type": "object",
+        "properties": {
+          "balanceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "balanceId",
+          "qty",
+          "departmentId"
+        ]
+      },
+      "CreateInspectionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi lot"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InspectionResultInput"
+            }
+          },
+          "sample": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SampleInput"
+              }
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "notes",
+          "results",
+          "sample"
+        ]
+      },
+      "DecideInspectionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "decision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QcDecision"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "version",
+          "decision",
+          "note"
         ]
       },
       "ReportSummaryDto": {
