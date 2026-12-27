@@ -93,6 +93,9 @@ export function assertMoveAllowed(move: StockMove, facts: MoveFacts): void {
   if (move.jobId && move.txnType !== 'ISSUE' && move.txnType !== 'PROD_RECEIPT') {
     throw new Error('Job hanya untuk pemakaian material dan hasil produksi');
   }
+  if (move.wbsId && move.txnType !== 'ISSUE') {
+    throw new Error('Pekerjaan proyek hanya untuk pemakaian material');
+  }
   // Modul Job memastikan pemiliknya sama dengan customer yang memesan jasanya.
   const forJob = move.txnType === 'ISSUE' && Boolean(move.jobId);
   if (owner && !forJob && (move.txnType === 'ISSUE' || move.txnType === 'CONV_OUT')) {

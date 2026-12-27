@@ -10,6 +10,7 @@ export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
   MACHINE_ABSORBED: 'biaya mesin yang diserap',
   LABOUR_ABSORBED: 'biaya tenaga kerja yang diserap',
   OVERHEAD_ABSORBED: 'overhead yang diserap',
+  PROJECT_COST: 'biaya proyek',
   COGS: 'harga pokok penjualan',
   REVENUE: 'pendapatan',
   UNBILLED: 'piutang belum ditagih',

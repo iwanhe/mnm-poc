@@ -78,22 +78,25 @@ model Journal {
 }
 
 model JournalLine {
-  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId String  @map("organization_id") @db.Uuid
-  journalId      String  @map("journal_id") @db.Uuid
-  lineNo         Int     @map("line_no")
-  accountId      String  @map("account_id") @db.Uuid
-  businessUnitId String  @map("business_unit_id") @db.Uuid
-  departmentId   String? @map("department_id") @db.Uuid
-  jobId          String? @map("job_id") @db.Uuid
-  debit          Decimal @default(0) @db.Decimal(18, 2)
-  credit         Decimal @default(0) @db.Decimal(18, 2)
+  id              String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId  String  @map("organization_id") @db.Uuid
+  journalId       String  @map("journal_id") @db.Uuid
+  lineNo          Int     @map("line_no")
+  accountId       String  @map("account_id") @db.Uuid
+  businessUnitId  String  @map("business_unit_id") @db.Uuid
+  departmentId    String? @map("department_id") @db.Uuid
+  jobId           String? @map("job_id") @db.Uuid
+  wbsId           String? @map("wbs_id") @db.Uuid
+  projectCostType String? @map("project_cost_type")
+  debit           Decimal @default(0) @db.Decimal(18, 2)
+  credit          Decimal @default(0) @db.Decimal(18, 2)
 
   journal      Journal      @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_journal_fk")
   account      Account      @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_account_fk")
   businessUnit BusinessUnit @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_business_unit_fk")
   department   Department?  @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_department_fk")
   job          Job?         @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_job_fk")
+  wbs          Wbs?         @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_wbs_fk")
 
   @@unique([organizationId, journalId, lineNo], map: "journal_line_line_no_uk")
   @@unique([organizationId, id], map: "journal_line_organization_id_uk")
@@ -101,6 +104,7 @@ model JournalLine {
   @@index([organizationId, businessUnitId], map: "journal_line_business_unit_ix")
   @@index([organizationId, departmentId], map: "journal_line_department_ix")
   @@index([organizationId, jobId], map: "journal_line_job_ix")
+  @@index([organizationId, wbsId], map: "journal_line_wbs_ix")
   @@map("journal_line")
   @@schema("finance")
 }

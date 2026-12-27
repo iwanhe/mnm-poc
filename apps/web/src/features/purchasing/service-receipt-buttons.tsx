@@ -14,7 +14,7 @@ export function ReceiveServiceButton(props: { order: Order; line: Order['lines']
       ariaLabel={`Terima jasa ${line.item.name}`}
       size="small"
       title={`Terima jasa ${order.vendor.name}`}
-      note={`${line.item.code} ${line.item.name}. Nilainya langsung menjadi biaya Job.`}
+      note={`${line.item.code} ${line.item.name}. Nilainya langsung menjadi biaya Job atau proyeknya.`}
       fields={[
         {
           type: 'text',
@@ -72,7 +72,7 @@ export function CancelServiceButton(props: {
       ariaLabel={`Batalkan ${receipt.docNo}`}
       size="small"
       title={`Batalkan ${receipt.docNo}`}
-      note="Biaya Job berkurang, dan sisa PO terbuka lagi."
+      note="Biaya Job atau proyeknya berkurang, dan sisa PO terbuka lagi."
       fields={[
         {
           type: 'text',

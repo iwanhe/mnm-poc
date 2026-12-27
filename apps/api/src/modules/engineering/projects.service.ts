@@ -14,9 +14,11 @@ import { lineAmount, totalOf } from '../../platform/money/amounts.js';
 import { reference, stockItem, toStockItem } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
-import type { BudgetStatus } from './project-budgets.dto.js';
+import { BudgetControl } from './budget-control.service.js';
+import { type BudgetStatus, PROJECT_COST_TYPES } from './project-budgets.dto.js';
 import type {
   BoqLineInput,
+  CostControlLineDto,
   CreateProjectDto,
   CreateWbsDto,
   ListProjectsQuery,
@@ -84,6 +86,7 @@ type Full = Prisma.ProjectGetPayload<{ select: typeof full }>;
 @Injectable()
 export class ProjectsService {
   constructor(
+    @Inject(BudgetControl) private readonly control: BudgetControl,
     @Inject(DocumentsService) private readonly documents: DocumentsService,
     @Inject(MasterRecords) private readonly records: MasterRecords,
   ) {}
@@ -193,6 +196,30 @@ export class ProjectsService {
       })),
       commands: commandsFor(ctx, row),
     };
+  }
+
+  async costControl(tx: Tx, ctx: ActorContext, id: string): Promise<CostControlLineDto[]> {
+    const found = await tx.project.count({
+      where: { id, businessUnitId: readableBusinessUnits(ctx) },
+    });
+    if (found === 0) throw documentNotFound();
+    return (await this.control.ofProject(tx, id))
+      .sort(
+        (a, b) =>
+          compareCodes(a.code, b.code) ||
+          PROJECT_COST_TYPES.indexOf(a.costType) - PROJECT_COST_TYPES.indexOf(b.costType),
+      )
+      .map((row) => ({
+        wbsId: row.wbsId,
+        wbsCode: row.code,
+        wbsName: row.name,
+        costType: row.costType,
+        budget: row.budget.toFixed(2),
+        committed: row.committed.toFixed(2),
+        inStock: row.inStock.toFixed(2),
+        actual: row.actual.toFixed(2),
+        available: row.available.toFixed(2),
+      }));
   }
 
   async create(

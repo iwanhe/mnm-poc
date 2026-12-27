@@ -23,7 +23,11 @@ import {
 } from '../../platform/http/fields.js';
 import { OptionalPositive, PositiveQuantity, StockItemDto } from '../inventory/stock.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
-import { ProjectBudgetLinkDto } from './project-budgets.dto.js';
+import {
+  PROJECT_COST_TYPES,
+  ProjectBudgetLinkDto,
+  type ProjectCostType,
+} from './project-budgets.dto.js';
 
 export const PROJECT_STATUSES = ['PLANNING', 'ACTIVE', 'CLOSED', 'CANCELLED'] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
@@ -201,6 +205,35 @@ export class ProjectDetailDto extends ProjectRowDto {
 
   @ApiProperty({ enum: PROJECT_COMMANDS, enumName: 'ProjectCommand', isArray: true })
   commands!: ProjectCommand[];
+}
+
+export class CostControlLineDto {
+  @ApiProperty({ format: 'uuid' })
+  wbsId!: string;
+
+  @ApiProperty()
+  wbsCode!: string;
+
+  @ApiProperty()
+  wbsName!: string;
+
+  @ApiProperty({ enum: PROJECT_COST_TYPES, enumName: 'ProjectCostType' })
+  costType!: ProjectCostType;
+
+  @ApiProperty({ description: 'Versi yang berlaku' })
+  budget!: string;
+
+  @ApiProperty({ description: 'Sudah diminta atau dipesan, belum diterima' })
+  committed!: string;
+
+  @ApiProperty({ description: 'Sudah diterima untuk pekerjaan ini, belum dipakai' })
+  inStock!: string;
+
+  @ApiProperty({ description: 'Sudah menjadi biaya di buku besar' })
+  actual!: string;
+
+  @ApiProperty()
+  available!: string;
 }
 
 export class ProjectContentDto {

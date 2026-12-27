@@ -110,6 +110,7 @@ const PERMISSION_ROLES = {
   // Milik sendiri dan departemennya; melihat semuanya butuh `purchase-requisition-all.read`.
   'purchase-requisition.read': [
     'PPIC',
+    'PROJECT_MANAGER',
     'DEPT_USER',
     'DEPT_SUPERVISOR',
     'PROCUREMENT',
@@ -118,15 +119,22 @@ const PERMISSION_ROLES = {
     'AUDITOR',
   ],
   'purchase-requisition-all.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
-  'purchase-requisition.create': ['DEPT_USER', 'DEPT_SUPERVISOR', 'PPIC'],
+  'purchase-requisition.create': ['DEPT_USER', 'DEPT_SUPERVISOR', 'PPIC', 'PROJECT_MANAGER'],
   // Menutup sisa yang tidak jadi dibeli.
-  'purchase-requisition.close': ['DEPT_USER', 'DEPT_SUPERVISOR', 'PPIC', 'PROCUREMENT'],
+  'purchase-requisition.close': [
+    'DEPT_USER',
+    'DEPT_SUPERVISOR',
+    'PPIC',
+    'PROJECT_MANAGER',
+    'PROCUREMENT',
+  ],
   'rfq.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
-  // Manajer Produksi menyatakan jasa vendor selesai.
+  // Manajer Produksi dan Manajer Proyek menyatakan jasa vendor selesai.
   'purchase-order.read': [
     'PROCUREMENT',
     'WAREHOUSE',
     'PRODUCTION_MANAGER',
+    'PROJECT_MANAGER',
     'FINANCE',
     'DIRECTOR',
     'AUDITOR',
@@ -135,7 +143,8 @@ const PERMISSION_ROLES = {
   'purchase-price.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'goods-receipt.read': ['PROCUREMENT', 'WAREHOUSE', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'goods-receipt.create': ['WAREHOUSE'],
-  'service-receipt.create': ['PRODUCTION_MANAGER'],
+  // Untuk Job oleh Manajer Produksi, dan untuk proyek oleh Manajer Proyek.
+  'service-receipt.create': ['PRODUCTION_MANAGER', 'PROJECT_MANAGER'],
   // Setiap laporan masih memeriksa haknya sendiri, lihat `report-definitions.ts`.
   'report.read': ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN'),
   'report-export.read': ['PROCUREMENT', 'WAREHOUSE', 'PPIC', 'FINANCE', 'DIRECTOR', 'AUDITOR'],

@@ -453,7 +453,7 @@ Alokasi bulanan biaya yang belum terserap (K-10, K-15) dikerjakan bersama tutup 
 Dikerjakan dalam tiga PR:
 
 - **20a (selesai):** proyek dari quotation Engineering yang diterima customer, isi kontrak, WBS sampai empat tingkat, BOQ dengan berat dari dimensi dan massa jenis, serta anggaran berversi dengan approval Manajer Engineering lalu Direktur. Quotation yang sama tidak bisa menjadi Sales Order dan proyek sekaligus.
-- **20b:** pemeriksaan anggaran di PR, PO, penerimaan jasa, dan pemakaian barang untuk proyek.
+- **20b (selesai):** PR dan jasa untuk satu pekerjaan proyek, dengan anggaran yang diperiksa dan dikunci di PR, PO, dan penerimaan jasa. Tersedia = anggaran - dipesan - diterima tetapi belum dipakai - aktual. Aktualnya dibaca langsung dari buku besar, jadi selalu cocok dengan GL.
 - **20c:** Work Order fabrikasi, machining, instalasi, dan rework.
 
 Nilai kontrak diambil dari quotation dan belum bisa ditambah lewat adendum. Siapa yang menyetujui adendum perlu diputuskan lebih dulu.

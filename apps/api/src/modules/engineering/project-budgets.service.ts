@@ -1,4 +1,10 @@
-import { BadRequestException, Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  type OnModuleInit,
+} from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { ApprovalService } from '../../platform/approval/approval.service.js';
 import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-access.js';
@@ -15,6 +21,7 @@ import {
 } from '../../platform/documents/documents.service.js';
 import { totalOf } from '../../platform/money/amounts.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
+import { BudgetControl, type CostControlRow } from './budget-control.service.js';
 import {
   type BudgetCommand,
   type BudgetLineInput,
@@ -54,6 +61,7 @@ type Full = Prisma.BudgetGetPayload<{ include: typeof full }>;
 export class ProjectBudgets implements OnModuleInit {
   constructor(
     @Inject(ApprovalService) private readonly approvals: ApprovalService,
+    @Inject(BudgetControl) private readonly control: BudgetControl,
     @Inject(DocumentsService) private readonly documents: DocumentsService,
   ) {}
 
@@ -68,11 +76,13 @@ export class ProjectBudgets implements OnModuleInit {
       onApproved: async (tx, _, { docId }) => {
         const { projectId } = await tx.budget.findUniqueOrThrow({ where: { id: docId } });
         await this.documents.lock(tx, 'project', projectId);
+        const before = await this.control.ofProject(tx, projectId);
         await tx.budget.updateMany({
           where: { projectId, status: 'APPROVED' },
           data: { status: 'SUPERSEDED', version: { increment: 1 } },
         });
         await setStatus(tx, docId, 'APPROVED');
+        await this.assertCovers(tx, projectId, before);
         await tx.project.update({
           where: { id: projectId },
           data: { status: 'ACTIVE', version: { increment: 1 } },
@@ -220,6 +230,21 @@ export class ProjectBudgets implements OnModuleInit {
 
   withdraw(tx: Tx, ctx: ActorContext, id: string): Promise<void> {
     return this.approvals.withdraw(tx, ctx, 'BG', id);
+  }
+
+  /** Anggaran tidak bisa diturunkan di bawah yang sudah terpakai atau dipesan. */
+  private async assertCovers(tx: Tx, projectId: string, before: CostControlRow[]): Promise<void> {
+    const old = new Map(before.map((row) => [row.wbsId + row.costType, row.budget]));
+    const short = (await this.control.ofProject(tx, projectId)).find(
+      ({ wbsId, costType, budget, available }) =>
+        available.isNegative() && budget.lessThan(old.get(wbsId + costType) ?? 0),
+    );
+    if (short) {
+      throw new ConflictException({
+        code: 'BUDGET_BELOW_USED',
+        message: `Anggaran ${short.code} ${short.name} di bawah yang sudah terpakai atau dipesan`,
+      });
+    }
   }
 
   /** Proyek dikunci lebih dulu, supaya WBS-nya tidak berubah selama anggarannya diperiksa. */

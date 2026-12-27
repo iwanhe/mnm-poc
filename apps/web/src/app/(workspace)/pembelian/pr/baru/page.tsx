@@ -12,7 +12,7 @@ import { serverApi } from '@/lib/server-api';
 export const metadata: Metadata = { title: 'Purchase Requisition baru' };
 
 interface Props {
-  searchParams: Promise<{ job?: string }>;
+  searchParams: Promise<{ job?: string; proyek?: string; pekerjaan?: string }>;
 }
 
 export default async function Page({ searchParams }: Props) {
@@ -23,8 +23,9 @@ export default async function Page({ searchParams }: Props) {
     loadOptions.myDepartments(api),
     loadOptions.warehouses(api),
   ]);
-  const { job: jobId } = await searchParams;
+  const { job: jobId, proyek, pekerjaan } = await searchParams;
   const forJob = jobId ? await shortageOf(api, jobId) : undefined;
+  const forWork = proyek && pekerjaan ? await workOf(api, proyek, pekerjaan) : undefined;
   return (
     <>
       <PageHeader title="Purchase Requisition baru" />
@@ -33,12 +34,21 @@ export default async function Page({ searchParams }: Props) {
       ) : (
         <RequisitionForm
           {...(forJob && { forJob })}
+          {...(forWork && { forWork })}
           departments={departments}
           warehouses={warehouses}
         />
       )}
     </>
   );
+}
+
+async function workOf(api: Awaited<ReturnType<typeof serverApi>>, id: string, wbsId: string) {
+  const project = await loadDocument(
+    api.GET('/api/v1/projects/{id}', { params: { path: { id } } }),
+  );
+  const wbs = project.wbs.find((row) => row.id === wbsId);
+  return wbs && { wbsId, label: `${project.projectNo} ${wbs.code} ${wbs.name}` };
 }
 
 /** Kekurangan material Job yang dibeli dan belum diminta. */

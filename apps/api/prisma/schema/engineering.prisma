@@ -55,11 +55,15 @@ model Wbs {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  project     Project      @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_project_fk")
-  parent      Wbs?         @relation("wbsParent", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_parent_fk")
-  children    Wbs[]        @relation("wbsParent")
-  boqLines    BoqLine[]
-  budgetLines BudgetLine[]
+  project         Project               @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_project_fk")
+  parent          Wbs?                  @relation("wbsParent", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "wbs_parent_fk")
+  children        Wbs[]                 @relation("wbsParent")
+  boqLines        BoqLine[]
+  budgetLines     BudgetLine[]
+  requisitions    PurchaseRequisition[]
+  serviceReceipts ServiceReceipt[]
+  stockLedgers    StockLedger[]
+  journalLines    JournalLine[]
 
   @@unique([organizationId, projectId, code], map: "wbs_code_uk")
   @@unique([organizationId, id], map: "wbs_organization_id_uk")

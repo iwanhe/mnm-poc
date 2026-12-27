@@ -19,6 +19,7 @@ import {
   PageQuery,
   TextField,
 } from '../../platform/http/fields.js';
+import { WbsLinkDto } from '../engineering/wbs-link.dto.js';
 import { PositiveQuantity, StockItemDto } from '../inventory/stock.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
 
@@ -105,6 +106,9 @@ export class RequisitionDetailDto extends RequisitionRowDto {
   @ApiProperty({ type: DocumentLinkDto, nullable: true })
   job!: DocumentLinkDto | null;
 
+  @ApiProperty({ type: WbsLinkDto, nullable: true })
+  wbs!: WbsLinkDto | null;
+
   @ApiProperty({ type: [RequisitionLineDto] })
   lines!: RequisitionLineDto[];
 
@@ -146,6 +150,10 @@ export class CreateRequisitionDto {
   @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Untuk material Job' })
   @OptionalId()
   jobId!: string | null;
+
+  @ApiProperty({ description: 'Pekerjaan proyek yang menanggung biayanya' })
+  @OptionalId()
+  wbsId!: string | null;
 
   @IdField()
   departmentId!: string;

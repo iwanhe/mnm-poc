@@ -23,6 +23,7 @@ export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
   MACHINE_ABSORBED: 'Biaya mesin yang diserap',
   LABOUR_ABSORBED: 'Biaya tenaga kerja yang diserap',
   OVERHEAD_ABSORBED: 'Overhead yang diserap',
+  PROJECT_COST: 'Biaya proyek',
   COGS: 'Harga pokok penjualan',
   REVENUE: 'Pendapatan',
   UNBILLED: 'Piutang belum ditagih',
