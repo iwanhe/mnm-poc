@@ -9192,6 +9192,16 @@
             }
           },
           {
+            "name": "lotId",
+            "required": false,
+            "in": "query",
+            "description": "Hanya lot ini",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "customerOwned",
             "required": false,
             "in": "query",
@@ -26996,6 +27006,33 @@
               }
             ]
           },
+          "origin": {
+            "nullable": true,
+            "description": "Untuk rework",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "reworkLot": {
+            "nullable": true,
+            "description": "Lot yang dikerjakan ulang",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "reworks": {
+            "description": "Job rework atas hasil Job ini",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentLinkDto"
+            }
+          },
           "notes": {
             "type": "string",
             "nullable": true
@@ -27065,6 +27102,9 @@
           "recipe",
           "salesOrder",
           "quotation",
+          "origin",
+          "reworkLot",
+          "reworks",
           "notes",
           "createdBy",
           "createdAt",
@@ -27082,7 +27122,8 @@
           "SALES_ORDER",
           "PROOF",
           "INTERNAL",
-          "TRIAL"
+          "TRIAL",
+          "REWORK"
         ]
       },
       "CreateJobDto": {
@@ -27117,7 +27158,7 @@
             "type": "string",
             "format": "uuid",
             "nullable": true,
-            "description": "Baris Sales Order, atau baris quotation untuk proof"
+            "description": "Baris Sales Order, baris quotation untuk proof, atau lot untuk rework"
           },
           "itemId": {
             "type": "string",

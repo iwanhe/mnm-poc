@@ -394,26 +394,27 @@ describe('matriks role x endpoint', () => {
   };
   const OWN_ACCOUNT_OR_PUBLIC = /\/(auth|health)\//;
 
-  it('setiap endpoint hanya terbuka untuk role yang terdaftar', async () => {
-    const endpoints = Object.entries(createOpenApiDocument(app).paths)
+  const endpoints = () =>
+    Object.entries(createOpenApiDocument(app).paths)
       .flatMap(([path, methods]) => Object.keys(methods).map((method) => `${method} ${path}`))
       .filter((endpoint) => !OWN_ACCOUNT_OR_PUBLIC.test(endpoint));
-    expect(endpoints.sort()).toEqual(Object.keys(ALLOWED).sort());
 
-    for (const role of ROLE_CODES) {
-      const { cookie } = await signedIn(`uji-${role.toLowerCase().replaceAll('_', '-')}`, [role]);
-      for (const endpoint of endpoints) {
-        const [method, path] = endpoint.split(' ') as [Method, string];
-        const target = path.replace('/api/v1/', '').replace('{id}', randomUUID());
-        const { status, body } = await call(cookie, method, target, {});
-        const denied = status === 403 && body.code === 'PERMISSION_DENIED';
-        expect({ role, endpoint, denied }).toEqual({
-          role,
-          endpoint,
-          denied: !ALLOWED[endpoint]!.includes(role),
-        });
-      }
+  it('setiap endpoint punya daftar role', () => {
+    expect(endpoints().sort()).toEqual(Object.keys(ALLOWED).sort());
+  });
+
+  // Satu test per role, supaya waktunya tidak menumpuk saat endpoint bertambah.
+  it.each(ROLE_CODES)('%s hanya bisa membuka endpoint yang mendaftarkannya', async (role) => {
+    const { cookie } = await signedIn('penguji', [role]);
+    const opened: string[] = [];
+    for (const endpoint of endpoints()) {
+      const [method, path] = endpoint.split(' ') as [Method, string];
+      const target = path.replace('/api/v1/', '').replace('{id}', randomUUID());
+      const { status, body } = await call(cookie, method, target, {});
+      if (status !== 403 || body.code !== 'PERMISSION_DENIED') opened.push(endpoint);
     }
+    const allowed = Object.keys(ALLOWED).filter((endpoint) => ALLOWED[endpoint]!.includes(role));
+    expect(opened.sort()).toEqual(allowed.sort());
   });
 
   it('daftar role di database sama dengan di kode', async () => {

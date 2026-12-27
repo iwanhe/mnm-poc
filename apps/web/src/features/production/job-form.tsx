@@ -10,9 +10,9 @@ import { formatDecimal } from '@/lib/format';
 import { onlyOption } from '@/lib/options';
 import type { Job } from './types';
 
-/** Baris Sales Order atau quotation asal Job. Kosong untuk kebutuhan sendiri dan trial. */
+/** Baris Sales Order, baris quotation, atau lot rework asal Job. Kosong untuk kebutuhan sendiri dan trial. */
 export interface JobOrigin {
-  source: 'SALES_ORDER' | 'PROOF';
+  source: 'SALES_ORDER' | 'PROOF' | 'REWORK';
   lineId: string;
   businessUnitId: string;
   description: string;

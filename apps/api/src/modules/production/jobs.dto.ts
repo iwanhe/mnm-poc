@@ -29,8 +29,7 @@ export const JOB_STATUSES = [
 ] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
-/** Rework dibuat dari hasil QC, jadi tidak ada di sini. */
-export const JOB_SOURCES = ['SALES_ORDER', 'PROOF', 'INTERNAL', 'TRIAL'] as const;
+export const JOB_SOURCES = ['SALES_ORDER', 'PROOF', 'INTERNAL', 'TRIAL', 'REWORK'] as const;
 export type JobSource = (typeof JOB_SOURCES)[number];
 
 export class JobRowDto {
@@ -131,6 +130,15 @@ export class JobDetailDto extends JobRowDto {
   @ApiProperty({ type: DocumentLinkDto, nullable: true })
   quotation!: DocumentLinkDto | null;
 
+  @ApiProperty({ type: DocumentLinkDto, nullable: true, description: 'Untuk rework' })
+  origin!: DocumentLinkDto | null;
+
+  @ApiProperty({ type: DocumentLinkDto, nullable: true, description: 'Lot yang dikerjakan ulang' })
+  reworkLot!: DocumentLinkDto | null;
+
+  @ApiProperty({ type: [DocumentLinkDto], description: 'Job rework atas hasil Job ini' })
+  reworks!: DocumentLinkDto[];
+
   @ApiProperty({ type: String, nullable: true })
   notes!: string | null;
 
@@ -194,7 +202,7 @@ export class CreateJobDto extends SaveJobDto {
     type: String,
     format: 'uuid',
     nullable: true,
-    description: 'Baris Sales Order, atau baris quotation untuk proof',
+    description: 'Baris Sales Order, baris quotation untuk proof, atau lot untuk rework',
   })
   @OptionalId()
   sourceLineId!: string | null;

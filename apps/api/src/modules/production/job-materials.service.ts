@@ -44,6 +44,8 @@ const job = {
   version: true,
   businessUnitId: true,
   locationId: true,
+  itemId: true,
+  reworkLotId: true,
   location: { select: { warehouseId: true } },
   materials: {
     select: {
@@ -228,7 +230,7 @@ export class JobMaterials {
     await this.stock.post(tx, ctx, {
       txnDate: await today(tx),
       source: { ...jobSource(id), no: row.jobNo },
-      moves: picked.map((held) => ({ ...moveOf(held), txnType: 'ISSUE', jobId: id })),
+      moves: picked.map((held) => ({ ...moveOf(held, row), txnType: 'ISSUE', jobId: id })),
       reserved: true,
     });
     await this.reservations.take(tx, jobSource(id), taken(picked), 'CONSUMED');
@@ -334,14 +336,15 @@ export class JobMaterials {
   private async transfer(
     tx: Tx,
     ctx: ActorContext,
-    { id, jobNo }: Job,
+    row: Job,
     picked: Held[],
     to: { locationId: string; binId?: string | null },
   ): Promise<void> {
+    const { id, jobNo } = row;
     await this.stock.post(tx, ctx, {
       txnDate: await today(tx),
       source: { ...jobSource(id), no: jobNo },
-      moves: picked.map((held) => ({ ...moveOf(held), txnType: 'TRANSFER_OUT', to })),
+      moves: picked.map((held) => ({ ...moveOf(held, row), txnType: 'TRANSFER_OUT', to })),
       reserved: true,
     });
     await this.reservations.take(tx, jobSource(id), taken(picked), 'CONSUMED');
@@ -353,7 +356,9 @@ const isOut = ({ locationId, location }: HeldBalance, row: Job): boolean =>
 
 const placeOf = ({ location: { id, code, name } }: HeldBalance) => ({ id, code, name });
 
-const moveOf = ({ balance, qty }: Held): Omit<StockMove, 'txnType'> => ({
+const moveOf = ({ balance, qty }: Held, row: Job): Omit<StockMove, 'txnType'> => ({
+  // Hanya lot Job rework ini yang boleh bergerak sebelum lolos QC.
+  ...(balance.lotId && balance.lotId === row.reworkLotId && { alsoStatuses: ['REWORK'] }),
   itemId: balance.itemId,
   locationId: balance.locationId,
   binId: balance.binId,
@@ -381,7 +386,8 @@ async function arrivedLines(tx: Tx, locationId: string, picked: Held[]) {
 
 /**
  * Stok yang boleh dipakai Job ini, dari yang paling lama. Untuk jasa, material customernya lebih
- * dulu; material customer lain tidak pernah terpilih.
+ * dulu; material customer lain tidak pernah terpilih. Job rework memakai lot yang diputuskan QC untuk
+ * dikerjakan ulang, juga bila lotnya ada di lokasi penahanan.
  */
 const freeStock = (tx: Tx, row: Job, itemId: string, customerId: string | null) =>
   tx.$queryRaw<{ id: string; qty: Amount }[]>`
@@ -390,10 +396,13 @@ const freeStock = (tx: Tx, row: Job, itemId: string, customerId: string | null) 
       join mdm.location l on l.id = b.location_id
       left join inventory.item_lot t on t.id = b.lot_id
      where b.item_id = ${itemId}::uuid and l.warehouse_id = ${row.location.warehouseId}::uuid
-       and l.active and l.type <> all(${NOT_FOR_USE})
+       and l.active
+       and (l.type <> all(${NOT_FOR_USE}) or (l.type = 'HOLD' and t.id = ${row.reworkLotId}::uuid))
        and (l.type <> 'WIP_STAGING' or l.id = ${row.locationId}::uuid)
        and b.qty_on_hand > b.qty_reserved
-       and (t.id is null or t.quality_status = 'PASS')
+       and case when ${row.reworkLotId}::uuid is not null and b.item_id = ${row.itemId}::uuid
+                then t.id = ${row.reworkLotId}::uuid and t.quality_status = 'REWORK'
+                else t.id is null or t.quality_status = 'PASS' end
        and (b.owner_customer_id is null or b.owner_customer_id = ${customerId}::uuid)
      order by b.owner_customer_id nulls last, t.created_at nulls first, b.id`;
 

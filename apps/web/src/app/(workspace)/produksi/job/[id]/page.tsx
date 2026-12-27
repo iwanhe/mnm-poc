@@ -90,6 +90,22 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 ]
               : []),
             ...(job.parent ? [['Job induk', link(PATH, job.parent, true)] as const] : []),
+            ...(job.origin && job.reworkLot
+              ? [
+                  ['Mengerjakan ulang hasil Job', link(PATH, job.origin, true)] as const,
+                  ['Lot', link('/stok/lot', job.reworkLot, can(user, 'stock.read'))] as const,
+                ]
+              : []),
+            ...(job.reworks.length > 0
+              ? [
+                  [
+                    'Dikerjakan ulang di',
+                    job.reworks.map((rework) => (
+                      <div key={rework.id}>{link(PATH, rework, true)}</div>
+                    )),
+                  ] as const,
+                ]
+              : []),
             ['Recipe', link('/produksi/recipe', job.recipe, can(user, 'recipe.read'))],
             ['Lokasi produksi', job.location.name],
             ['Selesai sebelum', formatDate(job.dueDate)],

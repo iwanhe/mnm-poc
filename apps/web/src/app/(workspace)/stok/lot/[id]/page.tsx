@@ -43,6 +43,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 Catat hasil uji
               </Button>
             )}
+            {lot.qualityStatus === 'REWORK' && quality?.produced && can(user, 'job.create') && (
+              <Button variant="contained" href={`/produksi/job/baru?lot=${id}`}>
+                Buat Job rework
+              </Button>
+            )}
             {quality?.commands.includes('decide') && quality.inspections[0] && (
               <DecideButton inspection={quality.inspections[0]} />
             )}

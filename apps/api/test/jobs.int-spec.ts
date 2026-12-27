@@ -221,7 +221,7 @@ describe('Job Order', () => {
       () => ({ itemId: item.BOX, locationId: loc['PRT-RM'] }),
       'LOCATION_UNKNOWN',
     ],
-    ['rework langsung', () => ({ itemId: item.BOX, source: 'REWORK' }), 'VALIDATION_FAILED'],
+    ['rework tanpa lot', () => ({ itemId: item.BOX, source: 'REWORK' }), 'SOURCE_REQUIRED'],
   ])('menolak %s', async (_, more, code) => {
     expect((await post(jobBody(more()))).code).toBe(code);
   });

@@ -24,13 +24,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!quality.commands.includes('inspect')) redirect(`/stok/lot/${id}`);
 
   const { data } = await api.GET('/api/v1/stock-balances', {
-    params: { query: { itemId: lot.item.id, search: lot.lotNo, page: 1, pageSize: 100 } },
+    params: { query: { lotId: id, page: 1, pageSize: 100 } },
   });
   // Sampel hasil produksi tidak mengurangi stok.
   const balances = quality.produced
     ? []
     : (data?.items ?? [])
-        .filter((row) => row.lot?.id === id && !row.owner && Number(row.qtyOnHand) > 0)
+        .filter((row) => !row.owner)
         .map((row) => ({
           value: row.id,
           label: `${row.location.name}, ${formatDecimal(row.qtyOnHand)} ${row.item.uom}`,
