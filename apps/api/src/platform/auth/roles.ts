@@ -121,6 +121,20 @@ const PERMISSION_ROLES = {
   'estimate.create': ['SALES', 'FINANCE'],
   'quotation.read': ['SALES', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'quotation.create': ['SALES'],
+  'price-agreement.read': ['SALES', 'MASTER_DATA', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'price-agreement.create': ['SALES', 'MASTER_DATA'],
+  'sales-order.read': [
+    'SALES',
+    'PPIC',
+    'PRODUCTION_MANAGER',
+    'WAREHOUSE',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ],
+  // PPIC, Produksi, dan Gudang mengerjakan SO tanpa melihat harganya.
+  'sales-price.read': ['SALES', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'sales-order.create': ['SALES'],
   // Tarif per jam adalah biaya, jadi tidak terlihat oleh Produksi (REQ-17.10).
   'work-rate.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'work-rate.manage': ['FINANCE'],

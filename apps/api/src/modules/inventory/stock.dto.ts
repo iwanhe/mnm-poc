@@ -27,7 +27,7 @@ import {
   type StockTxnType,
 } from './stock.types.js';
 
-const POSITIVE_QTY = '^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$';
+export const POSITIVE_QTY = '^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$';
 
 /** Kuantitas lebih dari nol, dikirim sebagai teks supaya tidak dibulatkan. */
 export const PositiveQuantity = () =>

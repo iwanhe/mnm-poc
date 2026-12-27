@@ -70,6 +70,12 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     items: [
       { href: '/penjualan/inquiry', label: 'Inquiry', permission: 'inquiry.read' },
       { href: '/penjualan/quotation', label: 'Quotation', permission: 'quotation.read' },
+      {
+        href: '/penjualan/harga',
+        label: 'Price list dan agreement',
+        permission: 'price-agreement.read',
+      },
+      { href: '/penjualan/so', label: 'Sales Order', permission: 'sales-order.read' },
     ],
   },
   {

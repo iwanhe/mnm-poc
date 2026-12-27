@@ -119,12 +119,13 @@ model Uom {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "uom_organization_fk")
-  conversionsFrom UomConversion[] @relation("from")
-  conversionsTo   UomConversion[] @relation("to")
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "uom_organization_fk")
+  conversionsFrom UomConversion[]  @relation("from")
+  conversionsTo   UomConversion[]  @relation("to")
   items           Item[]
   itemRequests    ItemRequest[]
   inquiryLines    InquiryLine[]
+  salesOrderLines SalesOrderLine[]
 
   @@unique([organizationId, code], map: "uom_code_uk")
   @@unique([organizationId, id], map: "uom_organization_id_uk")
@@ -265,6 +266,8 @@ model PaymentTerm {
   customerRequests CustomerRequest[]
   purchaseOrders   PurchaseOrder[]
   quotations       Quotation[]
+  priceAgreements  PriceAgreement[]
+  salesOrders      SalesOrder[]
 
   @@unique([organizationId, code], map: "payment_term_code_uk")
   @@unique([organizationId, id], map: "payment_term_organization_id_uk")
@@ -333,6 +336,8 @@ model Item {
   estimates                Estimate[]
   estimateLinesMade        EstimateLine[]            @relation("estimateLineMadeItem")
   estimateLineItems        EstimateLine[]            @relation("estimateLineItem")
+  priceAgreementLines      PriceAgreementLine[]
+  salesOrderLines          SalesOrderLine[]
 
   @@unique([organizationId, code], map: "item_code_uk")
   @@unique([organizationId, id], map: "item_organization_id_uk")
@@ -404,12 +409,14 @@ model Customer {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization  Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "customer_organization_fk")
-  paymentTerm   PaymentTerm       @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_payment_term_fk")
-  requests      CustomerRequest[]
-  stockBalances StockBalance[]
-  stockLedgers  StockLedger[]
-  inquirys      Inquiry[]
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "customer_organization_fk")
+  paymentTerm     PaymentTerm       @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_payment_term_fk")
+  requests        CustomerRequest[]
+  stockBalances   StockBalance[]
+  stockLedgers    StockLedger[]
+  inquirys        Inquiry[]
+  priceAgreements PriceAgreement[]
+  salesOrders     SalesOrder[]
 
   @@unique([organizationId, code], map: "customer_code_uk")
   @@unique([organizationId, id], map: "customer_organization_id_uk")

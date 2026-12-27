@@ -167,7 +167,86 @@ export function selling(f: ReturnType<typeof stockFixture>) {
     ...more,
   });
 
+  /** Quotation dengan satu baris yang sudah diterima customer; hasilnya id dan id barisnya. */
+  const accepted = async (
+    line: object = { manualCost: '300', costNote: 'Taksiran' },
+    more = {},
+  ) => {
+    const source = await inquiry({
+      lines: [{ itemId: null, description: 'Jasa desain', qty: '10', uomId: other.kg }],
+      ...more,
+    });
+    return acceptQuotation(source, line);
+  };
+  const acceptQuotation = async (source: { id: string; line: string }, line: object) => {
+    const id = await make('quotations', {
+      inquiryId: source.id,
+      ...quotationBody(source.line, line),
+    });
+    await ok(command(`quotations/${id}`, 'submit'));
+    await ok(f.approve(id, as.dira));
+    await ok(command(`quotations/${id}`, 'accept', { response: 'Email' }));
+    return { id, line: (await get(`quotations/${id}`)).lines[0].id as string };
+  };
+
+  const priceBody = (kind: 'PRICE_LIST' | 'AGREEMENT', lines: object[], more: object = {}) => ({
+    kind,
+    salesType: '101',
+    customerId: kind === 'AGREEMENT' ? other.customer : null,
+    validFrom: '2020-01-01',
+    validUntil: kind === 'AGREEMENT' ? '2099-12-31' : null,
+    customerPo: kind === 'AGREEMENT' ? 'KONTRAK-1' : null,
+    paymentTermId: kind === 'AGREEMENT' ? other.term : null,
+    notes: null,
+    lines,
+    ...more,
+  });
+  const priceLine = (code: string, unitPrice: string, maxQty: string | null = null) => ({
+    itemId: item[code],
+    unitPrice,
+    maxQty,
+  });
+  /** Harga yang sudah disetujui Direktur; hasilnya id dan id baris pertamanya. */
+  const approvedPrice = async (kind: 'PRICE_LIST' | 'AGREEMENT', lines: object[], more = {}) => {
+    const id = await make('price-agreements', priceBody(kind, lines, more));
+    await ok(command(`price-agreements/${id}`, 'submit'));
+    await ok(f.approve(id, as.dira));
+    return { id, line: (await get(`price-agreements/${id}`)).lines[0].id as string };
+  };
+
+  const orderLine = (priceLineId: string, qty: string, more: object = {}) => ({
+    priceLineId,
+    qty,
+    dueDate: '2027-02-01',
+    overPct: '0',
+    underPct: '0',
+    ...more,
+  });
+  const orderBody = (
+    source: 'QUOTATION' | 'AGREEMENT' | 'PRICE_LIST',
+    sourceId: string | null,
+    lines: object[],
+    more: object = {},
+  ) => ({
+    source,
+    sourceId,
+    salesType: source === 'PRICE_LIST' ? '101' : null,
+    customerId: source === 'PRICE_LIST' ? other.customer : null,
+    paymentTermId: source === 'PRICE_LIST' ? other.term : null,
+    customerPo: 'PO-1',
+    notes: null,
+    lines,
+    ...more,
+  });
+
   return {
+    accepted,
+    acceptQuotation,
+    priceBody,
+    priceLine,
+    approvedPrice,
+    orderLine,
+    orderBody,
     as,
     center,
     get,

@@ -137,6 +137,7 @@ model Quotation {
   paymentTerm PaymentTerm     @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_payment_term_fk")
   creator     AppUser         @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_created_by_fk")
   lines       QuotationLine[]
+  salesOrders SalesOrder[]
 
   @@unique([organizationId, quotationNo], map: "quotation_quotation_no_uk")
   @@unique([organizationId, id], map: "quotation_organization_id_uk")
@@ -159,9 +160,10 @@ model QuotationLine {
   manualCost     Decimal? @map("manual_cost") @db.Decimal(18, 2)
   costNote       String?  @map("cost_note")
 
-  quotation   Quotation   @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_line_quotation_fk")
-  inquiryLine InquiryLine @relation(fields: [organizationId, inquiryLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_line_inquiry_line_fk")
-  estimate    Estimate?   @relation(fields: [organizationId, estimateId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_line_estimate_fk")
+  quotation   Quotation        @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_line_quotation_fk")
+  inquiryLine InquiryLine      @relation(fields: [organizationId, inquiryLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_line_inquiry_line_fk")
+  estimate    Estimate?        @relation(fields: [organizationId, estimateId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_line_estimate_fk")
+  orderLines  SalesOrderLine[]
 
   @@unique([organizationId, quotationId, inquiryLineId], map: "quotation_line_inquiry_line_uk")
   @@unique([organizationId, quotationId, lineNo], map: "quotation_line_line_no_uk")
@@ -169,5 +171,135 @@ model QuotationLine {
   @@index([organizationId, inquiryLineId], map: "quotation_line_inquiry_line_ix")
   @@index([organizationId, estimateId], map: "quotation_line_estimate_ix")
   @@map("quotation_line")
+  @@schema("sales")
+}
+
+/// Harga yang disetujui Direktur: price list, atau agreement dengan satu customer.
+model PriceAgreement {
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  docNo          String    @map("doc_no")
+  kind           String
+  status         String    @default("DRAFT")
+  salesType      String    @map("sales_type")
+  businessUnitId String    @map("business_unit_id") @db.Uuid
+  customerId     String?   @map("customer_id") @db.Uuid
+  validFrom      DateTime  @map("valid_from") @db.Date
+  validUntil     DateTime? @map("valid_until") @db.Date
+  customerPo     String?   @map("customer_po")
+  paymentTermId  String?   @map("payment_term_id") @db.Uuid
+  notes          String?
+  createdBy      String    @map("created_by") @db.Uuid
+  version        Int       @default(1)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  businessUnit BusinessUnit         @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "price_agreement_business_unit_fk")
+  customer     Customer?            @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "price_agreement_customer_fk")
+  paymentTerm  PaymentTerm?         @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "price_agreement_payment_term_fk")
+  creator      AppUser              @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "price_agreement_created_by_fk")
+  lines        PriceAgreementLine[]
+  salesOrders  SalesOrder[]
+
+  @@unique([organizationId, docNo], map: "price_agreement_doc_no_uk")
+  @@unique([organizationId, id], map: "price_agreement_organization_id_uk")
+  @@index([organizationId, businessUnitId], map: "price_agreement_business_unit_ix")
+  @@index([organizationId, customerId], map: "price_agreement_customer_ix")
+  @@index([organizationId, paymentTermId], map: "price_agreement_payment_term_ix")
+  @@index([organizationId, createdBy], map: "price_agreement_created_by_ix")
+  @@index([organizationId, kind, status], map: "price_agreement_status_ix")
+  @@map("price_agreement")
+  @@schema("sales")
+}
+
+model PriceAgreementLine {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  agreementId    String   @map("agreement_id") @db.Uuid
+  lineNo         Int      @map("line_no")
+  itemId         String   @map("item_id") @db.Uuid
+  unitPrice      Decimal  @map("unit_price") @db.Decimal(18, 6)
+  maxQty         Decimal? @map("max_qty") @db.Decimal(18, 6)
+
+  agreement  PriceAgreement   @relation(fields: [organizationId, agreementId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "price_agreement_line_agreement_fk")
+  item       Item             @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "price_agreement_line_item_fk")
+  orderLines SalesOrderLine[]
+
+  @@unique([organizationId, agreementId, lineNo], map: "price_agreement_line_line_no_uk")
+  @@unique([organizationId, agreementId, itemId], map: "price_agreement_line_item_uk")
+  @@unique([organizationId, id], map: "price_agreement_line_organization_id_uk")
+  @@index([organizationId, itemId], map: "price_agreement_line_item_ix")
+  @@map("price_agreement_line")
+  @@schema("sales")
+}
+
+model SalesOrder {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  orderNo        String   @map("order_no")
+  status         String   @default("DRAFT")
+  salesType      String   @map("sales_type")
+  businessUnitId String   @map("business_unit_id") @db.Uuid
+  customerId     String   @map("customer_id") @db.Uuid
+  customerPo     String   @map("customer_po")
+  paymentTermId  String   @map("payment_term_id") @db.Uuid
+  quotationId    String?  @map("quotation_id") @db.Uuid
+  agreementId    String?  @map("agreement_id") @db.Uuid
+  notes          String?
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  businessUnit BusinessUnit     @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_business_unit_fk")
+  customer     Customer         @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_customer_fk")
+  paymentTerm  PaymentTerm      @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_payment_term_fk")
+  quotation    Quotation?       @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_quotation_fk")
+  agreement    PriceAgreement?  @relation(fields: [organizationId, agreementId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_agreement_fk")
+  creator      AppUser          @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_created_by_fk")
+  lines        SalesOrderLine[]
+
+  @@unique([organizationId, orderNo], map: "sales_order_order_no_uk")
+  @@unique([organizationId, id], map: "sales_order_organization_id_uk")
+  @@index([organizationId, businessUnitId], map: "sales_order_business_unit_ix")
+  @@index([organizationId, customerId], map: "sales_order_customer_ix")
+  @@index([organizationId, paymentTermId], map: "sales_order_payment_term_ix")
+  @@index([organizationId, quotationId], map: "sales_order_quotation_ix")
+  @@index([organizationId, agreementId], map: "sales_order_agreement_ix")
+  @@index([organizationId, createdBy], map: "sales_order_created_by_ix")
+  @@index([organizationId, status], map: "sales_order_status_ix")
+  @@map("sales_order")
+  @@schema("sales")
+}
+
+model SalesOrderLine {
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  orderId         String   @map("order_id") @db.Uuid
+  lineNo          Int      @map("line_no")
+  itemId          String?  @map("item_id") @db.Uuid
+  description     String
+  uomId           String   @map("uom_id") @db.Uuid
+  qty             Decimal  @db.Decimal(18, 6)
+  unitPrice       Decimal  @map("unit_price") @db.Decimal(18, 6)
+  dueDate         DateTime @map("due_date") @db.Date
+  overPct         Decimal  @default(0) @map("over_pct") @db.Decimal(5, 2)
+  underPct        Decimal  @default(0) @map("under_pct") @db.Decimal(5, 2)
+  quotationLineId String?  @map("quotation_line_id") @db.Uuid
+  agreementLineId String?  @map("agreement_line_id") @db.Uuid
+
+  order         SalesOrder          @relation(fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_line_order_fk")
+  item          Item?               @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_line_item_fk")
+  uom           Uom                 @relation(fields: [organizationId, uomId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_line_uom_fk")
+  quotationLine QuotationLine?      @relation(fields: [organizationId, quotationLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_line_quotation_line_fk")
+  agreementLine PriceAgreementLine? @relation(fields: [organizationId, agreementLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_line_agreement_line_fk")
+
+  @@unique([organizationId, orderId, lineNo], map: "sales_order_line_line_no_uk")
+  @@unique([organizationId, id], map: "sales_order_line_organization_id_uk")
+  @@index([organizationId, itemId], map: "sales_order_line_item_ix")
+  @@index([organizationId, uomId], map: "sales_order_line_uom_ix")
+  @@index([organizationId, quotationLineId], map: "sales_order_line_quotation_line_ix")
+  @@index([organizationId, agreementLineId], map: "sales_order_line_agreement_line_ix")
+  @@map("sales_order_line")
   @@schema("sales")
 }

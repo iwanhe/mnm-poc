@@ -105,6 +105,8 @@ describe('matriks role x endpoint', () => {
   ];
   const MARGIN_READERS: RoleCode[] = ['SALES', 'FINANCE', 'DIRECTOR', 'AUDITOR'];
   const INQUIRY_READERS: RoleCode[] = [...MARGIN_READERS, 'PPIC', 'PRODUCTION_MANAGER'];
+  const PRICE_READERS: RoleCode[] = [...MARGIN_READERS, 'MASTER_DATA'];
+  const SO_READERS: RoleCode[] = [...INQUIRY_READERS, 'WAREHOUSE'];
   const COUNT_READERS: RoleCode[] = ['FINANCE', 'PPIC', 'WAREHOUSE', 'DIRECTOR', 'AUDITOR'];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
@@ -309,6 +311,20 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/quotations/{id}/accept': ['SALES'],
     'post /api/v1/quotations/{id}/decline': ['SALES'],
     'post /api/v1/quotations/{id}/cancel': ['SALES'],
+    'get /api/v1/price-agreements': PRICE_READERS,
+    'post /api/v1/price-agreements': ['SALES', 'MASTER_DATA'],
+    'get /api/v1/price-agreements/current': PRICE_READERS,
+    'get /api/v1/price-agreements/{id}': PRICE_READERS,
+    'put /api/v1/price-agreements/{id}': ['SALES', 'MASTER_DATA'],
+    'post /api/v1/price-agreements/{id}/submit': ['SALES', 'MASTER_DATA'],
+    'post /api/v1/price-agreements/{id}/withdraw': ['SALES', 'MASTER_DATA'],
+    'post /api/v1/price-agreements/{id}/close': ['SALES', 'MASTER_DATA'],
+    'get /api/v1/sales-orders': SO_READERS,
+    'post /api/v1/sales-orders': ['SALES'],
+    'get /api/v1/sales-orders/{id}': SO_READERS,
+    'put /api/v1/sales-orders/{id}': ['SALES'],
+    'post /api/v1/sales-orders/{id}/confirm': ['SALES'],
+    'post /api/v1/sales-orders/{id}/cancel': ['SALES'],
     'get /api/v1/reports': READERS,
     'get /api/v1/reports/{key}': READERS,
     'get /api/v1/reports/{key}/export': [

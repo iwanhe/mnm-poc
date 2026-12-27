@@ -25,6 +25,7 @@ import { reference } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
 import { InquiriesService } from './inquiries.service.js';
+import { orderedQty } from './price-agreements.service.js';
 import type {
   CreateSalesQuotationDto,
   ListSalesQuotationsQuery,
@@ -70,6 +71,7 @@ const full = {
   creator: { select: { displayName: true } },
   lines: {
     select: {
+      id: true,
       inquiryLineId: true,
       unitPrice: true,
       manualCost: true,
@@ -146,6 +148,10 @@ export class QuotationsService implements OnModuleInit {
     if (!row) throw documentNotFound();
     const amount = amountOf(row);
     const cost = totalOf(row.lines.map(costOf));
+    const ordered = await orderedQty(tx, 'quotation', id);
+    const open = row.lines.some((line) =>
+      line.inquiryLine.qty.greaterThan(ordered.get(line.id) ?? 0),
+    );
     return {
       ...toRow(row),
       inquiry: { id: row.inquiry.id, docNo: row.inquiry.inquiryNo },
@@ -162,6 +168,7 @@ export class QuotationsService implements OnModuleInit {
         const { qty, uom, item, description } = line.inquiryLine;
         const lineTotal = lineAmount(qty, line.unitPrice);
         return {
+          id: line.id,
           inquiryLineId: line.inquiryLineId,
           item,
           description,
@@ -169,13 +176,14 @@ export class QuotationsService implements OnModuleInit {
           uom: uom.code,
           unitPrice: line.unitPrice.toFixed(),
           amount: lineTotal.toFixed(),
+          orderedQty: (ordered.get(line.id) ?? new Decimal(0)).toFixed(),
           estimate: line.estimate && { id: line.estimate.id, docNo: line.estimate.estimateNo },
           costNote: line.costNote,
           cost: costOf(line).toFixed(),
           marginPct: marginPct(lineTotal, costOf(line)),
         };
       }),
-      commands: commandsFor(ctx, row),
+      commands: commandsFor(ctx, row, open),
       decidableStepId: await this.approvals.decidableStepOf(tx, ctx, id),
       approvals: await this.approvals.history(tx, 'QT', id),
     };
@@ -376,7 +384,7 @@ const marginPct = (amount: Amount, cost: Amount): string =>
     ? '0'
     : amount.minus(cost).times(100).dividedBy(amount).toDecimalPlaces(2).toFixed();
 
-function commandsFor(ctx: ActorContext, row: Full): QuotationCommand[] {
+function commandsFor(ctx: ActorContext, row: Full, open: boolean): QuotationCommand[] {
   const sells =
     permissionsOf(ctx.roles).includes('quotation.create') &&
     ctx.buIds.includes(row.inquiry.businessUnitId);
@@ -386,6 +394,7 @@ function commandsFor(ctx: ActorContext, row: Full): QuotationCommand[] {
     ...(row.status === 'SUBMITTED' ? (['withdraw'] as const) : []),
     ...(row.status === 'SENT' ? (['accept', 'decline'] as const) : []),
     ...(CANCELLABLE.includes(row.status) ? (['cancel'] as const) : []),
+    ...(row.status === 'ACCEPTED' && open ? (['order'] as const) : []),
   ];
 }
 

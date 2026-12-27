@@ -1,0 +1,124 @@
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Typography from '@mui/material/Typography';
+import type { Metadata } from 'next';
+import { AccessDenied } from '@/components/access-denied';
+import { DataTable } from '@/components/data-table';
+import { DocumentActions } from '@/components/document-actions';
+import { DocumentChip } from '@/components/document-chip';
+import { FactList } from '@/components/fact-list';
+import { PageHeader } from '@/components/page-header';
+import { can, requireUser } from '@/features/auth/current-user';
+import { SalesOrderActions } from '@/features/sales/sales-order-actions';
+import { PRICE_SOURCES, SALES_ORDER_STATUSES, SALES_TYPES } from '@/features/sales/types';
+import { formatDate, formatDateTime, formatDecimal, formatRupiah } from '@/lib/format';
+import { loadDocument } from '@/lib/load-document';
+import { serverApi } from '@/lib/server-api';
+
+export const metadata: Metadata = { title: 'Sales Order' };
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser();
+  if (!can(user, 'sales-order.read')) return <AccessDenied />;
+
+  const { id } = await params;
+  const api = await serverApi();
+  const order = await loadDocument(
+    api.GET('/api/v1/sales-orders/{id}', { params: { path: { id } } }),
+  );
+  const priced = can(user, 'sales-price.read');
+  const { source, sourceDocument } = order;
+  const sourcePath = source === 'QUOTATION' ? '/penjualan/quotation' : '/penjualan/harga';
+
+  return (
+    <>
+      <PageHeader
+        title={order.orderNo}
+        action={
+          <DocumentActions>
+            {order.commands.includes('update') && (
+              <Button variant="outlined" href={`/penjualan/so/${id}/ubah`}>
+                Ubah
+              </Button>
+            )}
+            <SalesOrderActions order={order} />
+          </DocumentActions>
+        }
+      />
+      <FactList
+        facts={[
+          [
+            'Status',
+            <DocumentChip key="status" status={order.status} labels={SALES_ORDER_STATUSES} />,
+          ],
+          ['Customer', order.customer.name],
+          ['PO customer', order.customerPo],
+          ['Tipe penjualan', SALES_TYPES[order.salesType]],
+          [
+            'Asal harga',
+            sourceDocument && priced ? (
+              <Link key="source" href={`${sourcePath}/${sourceDocument.id}`}>
+                {PRICE_SOURCES[source]} {sourceDocument.docNo}
+              </Link>
+            ) : (
+              PRICE_SOURCES[source]
+            ),
+          ],
+          ['Termin pembayaran', order.paymentTerm.name],
+          ['Dibuat', `${order.createdBy}, ${formatDateTime(order.createdAt)}`],
+          ['Catatan', order.notes ?? '-'],
+          ...(order.amount ? [['Nilai, tanpa PPN', formatRupiah(order.amount)] as const] : []),
+        ]}
+      />
+      <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+        Yang dipesan
+      </Typography>
+      <DataTable
+        rows={order.lines}
+        rowKey={(line) => line.id}
+        emptyText=""
+        columns={[
+          {
+            header: 'Barang atau jasa',
+            render: (line) => (
+              <>
+                {line.description}
+                {line.item && (
+                  <Typography variant="body2" color="textSecondary">
+                    {line.item.code}
+                  </Typography>
+                )}
+              </>
+            ),
+          },
+          {
+            header: 'Qty',
+            align: 'right',
+            render: (line) => `${formatDecimal(line.qty)} ${line.uom}`,
+          },
+          { header: 'Tanggal kirim', render: (line) => formatDate(line.dueDate) },
+          {
+            header: 'Toleransi',
+            render: (line) =>
+              `+${formatDecimal(line.overPct)}% / -${formatDecimal(line.underPct)}%`,
+          },
+          ...(priced
+            ? [
+                {
+                  header: 'Harga',
+                  align: 'right' as const,
+                  render: (line: (typeof order.lines)[number]) =>
+                    formatRupiah(line.unitPrice ?? '0'),
+                },
+                {
+                  header: 'Nilai',
+                  align: 'right' as const,
+                  render: (line: (typeof order.lines)[number]) => formatRupiah(line.amount ?? '0'),
+                },
+              ]
+            : []),
+        ]}
+      />
+    </>
+  );
+}
