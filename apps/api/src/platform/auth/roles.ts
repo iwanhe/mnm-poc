@@ -73,6 +73,7 @@ const PERMISSION_ROLES = {
   'bank.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'bank.manage': ['FINANCE'],
   'manual-journal.manage': ['FINANCE'],
+  'month-end.run': ['FINANCE'],
   // Role mana yang memutuskan dokumen tertentu ditentukan langkah approval-nya.
   'approval.decide': BUSINESS_ROLES,
   'stock.read': ROLE_CODES,

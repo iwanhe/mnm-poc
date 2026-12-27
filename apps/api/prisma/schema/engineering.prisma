@@ -33,6 +33,7 @@ model Project {
   progressClaims   ProgressClaim[]
   projectEstimates ProjectEstimate[]
   customerInvoices CustomerInvoice[]
+  projectRevenues  ProjectRevenue[]
 
   @@unique([organizationId, projectNo], map: "project_project_no_uk")
   @@unique([organizationId, id], map: "project_organization_id_uk")
@@ -71,6 +72,7 @@ model Wbs {
   workOrders           WorkOrder[]
   progressClaimLines   ProgressClaimLine[]
   projectEstimateLines ProjectEstimateLine[]
+  costAllocations      CostAllocation[]
 
   @@unique([organizationId, projectId, code], map: "wbs_code_uk")
   @@unique([organizationId, id], map: "wbs_organization_id_uk")

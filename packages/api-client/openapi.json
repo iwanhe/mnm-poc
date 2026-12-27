@@ -9262,7 +9262,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateNameDto"
+                "$ref": "#/components/schemas/UpdateAccountDto"
               }
             }
           }
@@ -20812,6 +20812,119 @@
         ]
       }
     },
+    "/api/v1/fiscal-periods/{id}/month-end": {
+      "get": {
+        "operationId": "getMonthEnd",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthEndDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Biaya yang belum terserap dan pendapatan proyek satu bulan, per BU",
+        "tags": [
+          "finance"
+        ]
+      },
+      "post": {
+        "operationId": "runMonthEnd",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunMonthEndDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Bukukan selisihnya untuk satu BU. Bisa diulang setelah ada transaksi susulan",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/goods-receipts": {
       "get": {
         "operationId": "listGoodsReceipts",
@@ -27184,6 +27297,7 @@
           "bank.read",
           "bank.manage",
           "manual-journal.manage",
+          "month-end.run",
           "approval.decide",
           "stock.read",
           "stock-value.read",
@@ -32611,6 +32725,14 @@
           "EXPENSE"
         ]
       },
+      "CostPool": {
+        "type": "string",
+        "enum": [
+          "MACHINE",
+          "LABOUR",
+          "OVERHEAD"
+        ]
+      },
       "AccountDto": {
         "type": "object",
         "properties": {
@@ -32636,6 +32758,14 @@
                 "$ref": "#/components/schemas/AccountType"
               }
             ]
+          },
+          "costPool": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CostPool"
+              }
+            ]
           }
         },
         "required": [
@@ -32644,7 +32774,8 @@
           "name",
           "active",
           "version",
-          "type"
+          "type",
+          "costPool"
         ]
       },
       "AccountPageDto": {
@@ -32682,12 +32813,47 @@
                 "$ref": "#/components/schemas/AccountType"
               }
             ]
+          },
+          "costPool": {
+            "nullable": true,
+            "description": "Hanya akun beban. Isinya dibagi ke Job dan proyek tiap akhir bulan",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CostPool"
+              }
+            ]
           }
         },
         "required": [
           "code",
           "name",
           "type"
+        ]
+      },
+      "UpdateAccountDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "costPool": {
+            "nullable": true,
+            "description": "Hanya akun beban. Isinya dibagi ke Job dan proyek tiap akhir bulan",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CostPool"
+              }
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "name"
         ]
       },
       "BankAccountDto": {
@@ -33426,7 +33592,9 @@
           "RETENTION",
           "CONTRACT_BALANCE",
           "CUSTOMER_ADVANCE",
-          "SALES_RETURN"
+          "SALES_RETURN",
+          "PROJECT_LOSS",
+          "LOSS_PROVISION"
         ]
       },
       "PostingRuleDto": {
@@ -40860,6 +41028,208 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "MonthEndCostDto": {
+        "type": "object",
+        "properties": {
+          "costType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CostPool"
+              }
+            ]
+          },
+          "actual": {
+            "type": "string",
+            "description": "Biaya yang tercatat di akun kelompok ini"
+          },
+          "absorbed": {
+            "type": "string",
+            "description": "Yang sudah dibebankan lewat tarif per jam"
+          },
+          "allocated": {
+            "type": "string",
+            "description": "Yang sudah dibagi oleh proses akhir bulan"
+          },
+          "remaining": {
+            "type": "string",
+            "description": "Yang masih harus dibagi. Negatif bila tarifnya terlalu tinggi"
+          },
+          "problem": {
+            "type": "string",
+            "nullable": true,
+            "description": "Yang harus dibereskan lebih dulu"
+          }
+        },
+        "required": [
+          "costType",
+          "actual",
+          "absorbed",
+          "allocated",
+          "remaining",
+          "problem"
+        ]
+      },
+      "MonthEndProjectDto": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "name": {
+            "type": "string"
+          },
+          "contractPrice": {
+            "type": "string",
+            "description": "Nilai kontrak setelah nota kredit, sebelum PPN"
+          },
+          "actual": {
+            "type": "string",
+            "description": "Sampai akhir bulan ini"
+          },
+          "eac": {
+            "type": "string"
+          },
+          "estimatedAt": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Bulan EAC diisi"
+          },
+          "completion": {
+            "type": "string",
+            "description": "Persen, dua desimal"
+          },
+          "revenue": {
+            "type": "string",
+            "description": "Pendapatan yang seharusnya diakui sampai akhir bulan ini"
+          },
+          "revenueChange": {
+            "type": "string",
+            "description": "Pendapatan yang belum dibukukan"
+          },
+          "provision": {
+            "type": "string",
+            "description": "Cadangan rugi yang seharusnya ada di akhir bulan ini"
+          },
+          "provisionChange": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "name",
+          "contractPrice",
+          "actual",
+          "eac",
+          "estimatedAt",
+          "completion",
+          "revenue",
+          "revenueChange",
+          "provision",
+          "provisionChange"
+        ]
+      },
+      "MonthEndRunDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "journals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentLinkDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "createdBy",
+          "createdAt",
+          "journals"
+        ]
+      },
+      "MonthEndUnitDto": {
+        "type": "object",
+        "properties": {
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthEndCostDto"
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthEndProjectDto"
+            }
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthEndRunDto"
+            }
+          },
+          "canRun": {
+            "type": "boolean",
+            "description": "Ada yang perlu dibukukan, dan user ini boleh melakukannya"
+          }
+        },
+        "required": [
+          "businessUnit",
+          "costs",
+          "projects",
+          "runs",
+          "canRun"
+        ]
+      },
+      "MonthEndDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthEndUnitDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "month",
+          "units"
+        ]
+      },
+      "RunMonthEndDto": {
+        "type": "object",
+        "properties": {
+          "businessUnitId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "businessUnitId"
         ]
       },
       "ReceiptRowDto": {

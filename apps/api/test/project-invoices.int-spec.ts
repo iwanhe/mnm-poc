@@ -119,6 +119,37 @@ describe('faktur proyek', () => {
     expect(ledger).toBe(gl);
   });
 
+  it('nota kredit mengurangi nilai kontrak yang diakui sebagai pendapatan', async () => {
+    const id = await i.invoice('PROGRESS', [await claimed([['Potong', '50']])], DATE);
+    const finen = await f.user('finen', ['FINANCE'], ['ENG']);
+    const note = await make(
+      'credit-notes',
+      {
+        returnId: null,
+        invoiceId: id,
+        amount: '500000',
+        creditDate: '2026-12-11',
+        reason: 'Potongan',
+        taxNoteNo: null,
+      },
+      users.fina,
+    );
+    const price = async (month: string) => {
+      const period = await f.number(
+        `select id::text as n from finance.fiscal_period where month = $1`,
+        [month],
+      );
+      const { units } = await get(`fiscal-periods/${period}/month-end`, users.fina);
+      return units.flatMap((unit: { projects: { contractPrice: string }[] }) =>
+        unit.projects.map(({ contractPrice }) => contractPrice),
+      );
+    };
+    expect(await price('2026-12-01')).toEqual(['10000000.00']);
+    await ok(f.approve(note, finen));
+    expect(await price('2026-12-01')).toEqual(['9500000.00']);
+    expect(await price('2026-11-01')).toEqual(['10000000.00']);
+  });
+
   it('koreksi turun digabung dengan klaim lain, tidak ditagih sendiri', async () => {
     const first = await claimed([['Potong', '50']]);
     const fix = await claimed([['Potong', '40']], 'Ukur ulang');

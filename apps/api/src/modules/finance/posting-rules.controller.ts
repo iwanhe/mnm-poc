@@ -12,7 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { Actor } from '../../platform/auth/auth.decorators.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
-import { DbService } from '../../platform/db/db.service.js';
+import { DbService, type Tx } from '../../platform/db/db.service.js';
 import {
   CreateMaster,
   ListMaster,
@@ -29,7 +29,7 @@ import {
   type PostingPurpose,
   UpdatePostingRuleDto,
 } from './finance.dto.js';
-import { PostingRules } from './posting-rules.service.js';
+import { ALLOCATION_PURPOSES, PostingRules } from './posting-rules.service.js';
 
 const MANAGE = 'finance-setup.manage';
 const reference = { select: { id: true, code: true, name: true } } as const;
@@ -100,7 +100,7 @@ export class PostingRulesController {
     }
     const data = { purpose, reasonCodeId, itemCategoryId, businessUnitId, accountId };
     return this.db.run(ctx, async (tx) => {
-      await this.records.requireActive(tx, 'account', accountId);
+      await this.requireAccount(tx, purpose, accountId);
       if (reasonCodeId) await this.records.requireActive(tx, 'reason_code', reasonCodeId);
       if (itemCategoryId) await this.records.requireActive(tx, 'item_category', itemCategoryId);
       if (businessUnitId) await this.records.requireActive(tx, 'business_unit', businessUnitId);
@@ -129,7 +129,8 @@ export class PostingRulesController {
   ): Promise<void> {
     return this.db.run(ctx, async (tx) => {
       await this.records.lock(tx, 'posting_rule', id, version);
-      await this.records.requireActive(tx, 'account', accountId);
+      const { purpose } = await tx.postingRule.findUniqueOrThrow({ where: { id } });
+      await this.requireAccount(tx, purpose, accountId);
       await this.rules.guardInventory(tx, () =>
         this.records.update(tx, ctx, 'posting_rule', id, { accountId }, (data) =>
           tx.postingRule.update({ where: { id }, data }),
@@ -147,12 +148,24 @@ export class PostingRulesController {
     return this.db.run(ctx, async (tx) => {
       await this.records.lock(tx, 'posting_rule', id, version);
       if (active) {
-        const { accountId } = await tx.postingRule.findUniqueOrThrow({ where: { id } });
-        await this.records.requireActive(tx, 'account', accountId);
+        const { purpose, accountId } = await tx.postingRule.findUniqueOrThrow({ where: { id } });
+        await this.requireAccount(tx, purpose, accountId);
       }
       await this.rules.guardInventory(tx, () =>
         this.records.setActive(tx, ctx, 'posting_rule', id, active),
       );
     });
+  }
+
+  private async requireAccount(tx: Tx, purpose: string, accountId: string): Promise<void> {
+    await this.records.requireActive(tx, 'account', accountId);
+    if (!ALLOCATION_PURPOSES.some((name) => name === purpose)) return;
+    if (await tx.account.count({ where: { id: accountId, costPool: { not: null } } })) {
+      throw new BadRequestException({
+        code: 'COST_POOL_CIRCULAR',
+        message:
+          'Isi akun ini dibagi ke Job dan proyek, jadi tidak bisa menerima hasil pembagiannya',
+      });
+    }
   }
 }

@@ -188,6 +188,7 @@ model Job {
   costEstimates   JobCostEstimate[]
   serviceReceipts ServiceReceipt[]
   closings        JobClosing[]
+  costAllocations CostAllocation[]
 
   @@unique([organizationId, jobNo], map: "job_job_no_uk")
   @@unique([organizationId, id], map: "job_organization_id_uk")

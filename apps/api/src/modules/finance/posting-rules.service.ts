@@ -27,6 +27,8 @@ export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
   CONTRACT_BALANCE: 'tagihan kontrak proyek',
   CUSTOMER_ADVANCE: 'uang muka customer',
   SALES_RETURN: 'retur dan potongan penjualan',
+  PROJECT_LOSS: 'rugi proyek yang dicadangkan',
+  LOSS_PROVISION: 'cadangan rugi proyek',
 };
 
 /**
@@ -48,6 +50,16 @@ export const CONTROLLED_PURPOSES: readonly PostingPurpose[] = [
   'RETENTION',
   'CONTRACT_BALANCE',
   'CUSTOMER_ADVANCE',
+  'LOSS_PROVISION',
+];
+
+/** Akun yang diisi hasil pembagian biaya, jadi tidak bisa sekaligus menjadi sumbernya. */
+export const ALLOCATION_PURPOSES: readonly PostingPurpose[] = [
+  'MACHINE_ABSORBED',
+  'LABOUR_ABSORBED',
+  'OVERHEAD_ABSORBED',
+  'PROJECT_COST',
+  'COGS',
 ];
 
 export interface PostingKey {

@@ -4,7 +4,7 @@ import { MasterFormButton, nameField } from '@/features/master-data/master-form-
 import { optionsOf } from '@/features/master-data/types';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
-import { type Account, ACCOUNT_TYPES, type AccountType } from './types';
+import { type Account, ACCOUNT_TYPES, type AccountType, COST_POOLS, type CostPool } from './types';
 
 export function AccountForm({ record }: { record?: Account }) {
   return (
@@ -35,13 +35,29 @@ export function AccountForm({ record }: { record?: Account }) {
               required: true,
               helperText: 'Tidak bisa diubah setelah disimpan',
             },
+        ...(record && record.type !== 'EXPENSE'
+          ? []
+          : [
+              {
+                type: 'select' as const,
+                name: 'costPool',
+                label: 'Dibagi ke Job dan proyek sebagai',
+                value: record?.costPool ?? '',
+                options: [{ value: '', label: 'Tidak dibagi' }, ...optionsOf(COST_POOLS)],
+                helperText: 'Hanya akun beban, misalnya gaji produksi atau penyusutan mesin',
+              },
+            ]),
       ]}
-      save={({ text }) =>
+      save={({ text, optional }) =>
         record
           ? outcomeOf(
               browserApi.PUT('/api/v1/accounts/{id}', {
                 params: { path: { id: record.id } },
-                body: { name: text('name'), version: record.version },
+                body: {
+                  name: text('name'),
+                  costPool: optional('costPool') as CostPool | null,
+                  version: record.version,
+                },
               }),
             )
           : outcomeOf(
@@ -50,6 +66,7 @@ export function AccountForm({ record }: { record?: Account }) {
                   code: text('code'),
                   name: text('name'),
                   type: text('type') as AccountType,
+                  costPool: optional('costPool') as CostPool | null,
                 },
               }),
             )
