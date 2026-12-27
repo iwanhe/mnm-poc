@@ -42,13 +42,15 @@ export function ConfirmDeliveryForm({ delivery }: { delivery: Delivery }) {
         {
           type: 'text',
           name: 'qtyAccepted',
-          label: `Diterima (${line?.uom ?? ''})`,
+          label: `${delivery.weighed ? 'Berat timbang' : 'Diterima'} (${line?.uom ?? ''})`,
           value: line ? formatDecimal(line.qty) : '',
           maxLength: 20,
           required: true,
           inputMode: 'decimal',
           ...(line && {
-            helperText: `Dikirim ${formatDecimal(line.qty)}. Selisihnya kembali ke penahanan.`,
+            helperText: delivery.weighed
+              ? `Menurut catatan ${formatDecimal(line.qty)}. Selisihnya menjadi penyesuaian stok. Isi 0 bila batal diambil.`
+              : `Dikirim ${formatDecimal(line.qty)}. Selisihnya kembali ke penahanan.`,
           }),
         },
       ]}

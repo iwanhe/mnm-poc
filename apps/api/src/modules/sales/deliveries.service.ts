@@ -32,6 +32,7 @@ import type {
   DeliveryStatus,
   ListDeliveriesQuery,
 } from './deliveries.dto.js';
+import { type SalesType, salesTypeOf } from './sales-types.js';
 
 type Amount = InstanceType<typeof Decimal>;
 
@@ -49,6 +50,7 @@ const summary = {
       id: true,
       orderNo: true,
       customerPo: true,
+      salesType: true,
       businessUnitId: true,
       businessUnit: reference,
       customer: reference,
@@ -90,7 +92,10 @@ const full = {
       customerReturnLines: { select: { qty: true } },
       orderLine: {
         select: {
+          id: true,
           description: true,
+          qty: true,
+          overPct: true,
           unitPrice: true,
           uom: { select: { code: true } },
           item: { select: { code: true, itemCategoryId: true } },
@@ -156,6 +161,7 @@ export class DeliveriesService {
     return {
       ...toRow(row),
       customerPo: row.order.customerPo,
+      weighed: isScrap(row.order),
       businessUnit: row.order.businessUnit,
       warehouse: row.warehouse,
       vehicle: row.vehicle,
@@ -212,7 +218,7 @@ export class DeliveriesService {
         where: {
           itemId: line.itemId!,
           ownerCustomerId: null,
-          location: deliverableFrom(order.businessUnitId),
+          location: deliverableFrom(order),
           OR: [{ lotId: null }, { lot: { qualityStatus: 'PASS' } }],
         },
         select: { id: true, qtyOnHand: true, qtyReserved: true, ...place },
@@ -296,7 +302,11 @@ export class DeliveriesService {
     // Mutu lot dan tempatnya diperiksa sekarang, bukan saat truk sudah menunggu (REQ-18.15).
     const goods = stocked(row, 'balance');
     if (goods.length > 0) {
-      await this.stock.check(tx, ctx, await this.shipMoves(tx, row));
+      await this.stock.check(
+        tx,
+        ctx,
+        isScrap(row.order) ? goods.map(scrapMove) : await this.shipMoves(tx, row),
+      );
       await this.reservations.reserve(tx, ctx, sourceOf(row), reserveLines(goods));
     }
     await this.documents.record(tx, ctx, 'delivery', 'created', id, { deliveryNo });
@@ -326,7 +336,8 @@ export class DeliveriesService {
     if (shipDate > (await today(tx))) {
       throw invalid('DATE_IN_FUTURE', 'Tanggal berangkat tidak boleh lebih dari hari ini');
     }
-    const goods = stocked(row, 'balance');
+    // Aval tidak bernilai, jadi tidak lewat lokasi perjalanan yang isinya bernilai.
+    const goods = isScrap(row.order) ? [] : stocked(row, 'balance');
     if (goods.length > 0) {
       const moves = await this.shipMoves(tx, row);
       await this.stock.post(tx, ctx, {
@@ -391,14 +402,17 @@ export class DeliveriesService {
     if (accepted.size !== row.lines.length || row.lines.some((line) => !accepted.has(line.id))) {
       throw invalid('LINES_INVALID', 'Isi qty yang diterima untuk setiap baris');
     }
+    const scrap = isScrap(row.order);
+    if (scrap) await assertWithinOrder(tx, row, found.orderId, accepted);
     for (const line of row.lines) {
-      if (accepted.get(line.id)!.greaterThan(line.qty)) {
+      if (!scrap && accepted.get(line.id)!.greaterThan(line.qty)) {
         throw invalid(
           'ACCEPTED_EXCEEDS',
           `Yang diterima melebihi kiriman ${line.orderLine.description}`,
         );
       }
     }
+    if (scrap) await this.handOverScrap(tx, ctx, row, receivedDate, accepted);
     const goods = stocked(row, 'transitBalance');
     if (goods.length > 0) {
       await this.stock.post(tx, ctx, {
@@ -458,7 +472,11 @@ export class DeliveriesService {
   /** Satu surat jalan berangkat dari satu gudang di BU Sales Order. */
   private async warehouseOf(
     tx: Tx,
-    order: { businessUnitId: string; lines: { id: string; itemId: string | null }[] },
+    order: {
+      businessUnitId: string;
+      salesType: string;
+      lines: { id: string; itemId: string | null }[];
+    },
     lines: DeliveryLineInput[],
   ): Promise<string | null> {
     const goods = lines.filter(({ balanceId }) => balanceId);
@@ -467,7 +485,7 @@ export class DeliveriesService {
       where: {
         id: { in: ids },
         ownerCustomerId: null,
-        location: deliverableFrom(order.businessUnitId),
+        location: deliverableFrom(order),
       },
       select: { id: true, itemId: true, location: { select: { warehouseId: true } } },
     });
@@ -492,6 +510,37 @@ export class DeliveriesService {
       const qty = line.qty.toFixed();
       return { txnType: 'TRANSFER_OUT', itemId, locationId, binId, lotId, qty, to };
     });
+  }
+
+  /**
+   * Aval diserahkan sebesar berat timbangnya. Bedanya dengan catatan stok menjadi penyesuaian
+   * (REQ-23.6). Yang batal diambil tetap di tempatnya.
+   */
+  private async handOverScrap(
+    tx: Tx,
+    ctx: ActorContext,
+    row: Full,
+    txnDate: string,
+    accepted: Map<string, Amount>,
+  ): Promise<void> {
+    await this.reservations.release(tx, sourceOf(row));
+    const moves = stocked(row, 'balance').flatMap((line): StockMove[] => {
+      const weight = accepted.get(line.id)!;
+      if (weight.isZero()) return [];
+      const gap = weight.minus(line.qty);
+      const move = { ...scrapMove(line), qty: weight.toFixed() };
+      if (gap.isZero()) return [move];
+      return [
+        {
+          ...move,
+          txnType: gap.isNegative() ? 'COUNT_ADJ_OUT' : 'COUNT_ADJ_IN',
+          qty: gap.abs().toFixed(),
+          reference: `Selisih timbang ${row.deliveryNo}`,
+        },
+        move,
+      ];
+    });
+    if (moves.length > 0) await this.stock.post(tx, ctx, { txnDate, source: sourceOf(row), moves });
   }
 
   private async receiptMoves(
@@ -587,11 +636,44 @@ export class DeliveriesService {
   }
 }
 
-const deliverableFrom = (businessUnitId: string): Prisma.LocationWhereInput => ({
+/** Aval hanya dari lokasi aval, dan barang lain tidak pernah dari sana. */
+const deliverableFrom = (order: {
+  businessUnitId: string;
+  salesType: string;
+}): Prisma.LocationWhereInput => ({
   active: true,
-  type: { notIn: [...NOT_FOR_USE, 'WIP_STAGING'] },
-  warehouse: { businessUnitId },
+  type: isScrap(order) ? 'AVAL' : { notIn: [...NOT_FOR_USE, 'WIP_STAGING'] },
+  warehouse: { businessUnitId: order.businessUnitId },
 });
+
+const isScrap = ({ salesType }: { salesType: string }): boolean =>
+  salesTypeOf(salesType as SalesType).kind === 'scrap';
+
+const scrapMove = ({ balance, qty }: Line): StockMove => {
+  const { itemId, locationId, binId, lotId } = balance!;
+  return { txnType: 'DELIVERY', itemId, locationId, binId, lotId, qty: qty.toFixed() };
+};
+
+/** Berat timbang boleh lebih dari rencananya, sebatas toleransi kirim SO. */
+async function assertWithinOrder(
+  tx: Tx,
+  row: Full,
+  orderId: string,
+  weights: Map<string, Amount>,
+): Promise<void> {
+  const sent = await sentQty(tx, orderId);
+  for (const { id, qty, orderLine } of row.lines) {
+    sent.set(orderLine.id, sent.get(orderLine.id)!.minus(qty).plus(weights.get(id)!));
+  }
+  for (const { orderLine } of row.lines) {
+    if (sent.get(orderLine.id)!.greaterThan(limitOf(orderLine))) {
+      throw new ConflictException({
+        code: 'DELIVERY_EXCEEDS',
+        message: `Berat ${orderLine.description} melebihi sisa Sales Order dan toleransinya`,
+      });
+    }
+  }
+}
 
 /** Qty yang boleh dikirim, termasuk toleransi kirim lebih (K-06). */
 const limitOf = ({ qty, overPct }: { qty: Amount; overPct: Amount }): Amount =>

@@ -42836,6 +42836,10 @@
           "version": {
             "type": "number"
           },
+          "weighed": {
+            "type": "boolean",
+            "description": "Aval: yang diterima diisi berat timbangnya"
+          },
           "customerPo": {
             "type": "string"
           },
@@ -42906,6 +42910,7 @@
           "shipDate",
           "receivedDate",
           "version",
+          "weighed",
           "customerPo",
           "businessUnit",
           "warehouse",

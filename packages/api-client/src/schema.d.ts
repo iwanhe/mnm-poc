@@ -9571,6 +9571,8 @@ export interface components {
             /** Format: date */
             receivedDate: string | null;
             version: number;
+            /** @description Aval: yang diterima diisi berat timbangnya */
+            weighed: boolean;
             customerPo: string;
             businessUnit: components["schemas"]["ReferenceDto"];
             warehouse: components["schemas"]["ReferenceDto"] | null;
