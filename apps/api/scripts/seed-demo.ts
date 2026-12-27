@@ -33,6 +33,7 @@ const LOCATIONS = [
   ['ENG-JALAN', 'Dalam perjalanan dari Engineering', 'WH-ENG', 'IN_TRANSIT', null, false],
   ['LEM-JALAN', 'Dalam perjalanan dari Lem', 'WH-LEM', 'IN_TRANSIT', null, false],
   ['PRT-SP2', 'Sparepart bekas Printing', 'WH-PRINT', 'SPAREPART_2ND', null, false],
+  ['PRT-VENDOR', 'Barang Printing di vendor', 'WH-PRINT', 'SUBCON', null, false],
   ['PRT-PINJAM', 'Dipinjam departemen Printing', 'WH-PRINT', 'DEPT_LOAN', null, false],
   ['ENG-PINJAM', 'Dipinjam departemen Engineering', 'WH-ENG', 'DEPT_LOAN', null, false],
   ['LEM-PINJAM', 'Dipinjam departemen Lem', 'WH-LEM', 'DEPT_LOAN', null, false],
@@ -72,6 +73,7 @@ const ITEM_CATEGORIES = [
   ['RM', 'TPG', 'Bahan lem', 'PASS'],
   ['FG', 'LEM', 'Lem', 'QUARANTINE'],
   ['SU', 'SPR', 'Sparepart', 'PASS'],
+  ['JS', 'LAM', 'Jasa finishing', 'PASS'],
 ];
 const MATERIAL_GROUPS = [
   ['HVS', 'PAPER'],
@@ -120,6 +122,7 @@ const ITEMS = [
   ['WP', 'LBC', 'Lembar cetak kemasan contoh', 'LBR'],
   ['RM', 'TPG', 'Tepung tapioka', 'KG'],
   ['FG', 'LEM', 'Lem kertas contoh', 'KG'],
+  ['JS', 'LAM', 'Jasa laminasi', 'PCS'],
 ];
 // Akun dan aturan posting sementara, sampai versi resmi dari Finance tersedia.
 const ACCOUNTS = [

@@ -22,7 +22,7 @@ import {
 import { ReservationService } from '../inventory/reservation.service.js';
 import { reference, stockItem, toStockItem } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
-import { jobSource } from './job-stock.js';
+import { jobSource, outsideStorage } from './job-stock.js';
 import type {
   CreateJobDto,
   JobCommand,
@@ -309,7 +309,7 @@ export class JobsService implements OnModuleInit {
     const held = await this.reservations.held(tx, jobSource(id));
     const { jobNo, locationId } = await tx.job.findUniqueOrThrow({ where: { id } });
     const staged = await tx.stockBalance.count({
-      where: { id: { in: [...held.keys()] }, locationId },
+      where: { id: { in: [...held.keys()] }, ...outsideStorage(locationId) },
     });
     if (staged > 0) {
       throw wrongStatus(`Kembalikan dulu material Job ${jobNo} dari staging ke gudang`);

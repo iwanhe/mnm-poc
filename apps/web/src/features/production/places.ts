@@ -4,6 +4,7 @@ import type { LocationType } from './types';
 export const NOT_RECEIVING: LocationType[] = [
   'IN_TRANSIT',
   'DEPT_LOAN',
+  'SUBCON',
   'HOLD',
   'RETUR',
   'SPAREPART_2ND',

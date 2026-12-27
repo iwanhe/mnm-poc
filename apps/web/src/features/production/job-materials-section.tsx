@@ -35,6 +35,10 @@ export async function JobMaterialsSection({ job }: { job: Job }) {
     commands.includes('stage') && held.some(({ staged }) => staged)
       ? await loadOptions.places(api, { warehouseId: materials.warehouseId }, NOT_STORAGE)
       : [];
+  const vendors =
+    commands.includes('stage') && held.some(({ staged }) => !staged)
+      ? await loadOptions.vendorLocations(api, materials.warehouseId)
+      : [];
   const buys = needs.some(
     ({ madeBy, qtyShort, qtyRequested }) => !madeBy && Number(qtyShort) > Number(qtyRequested),
   );
@@ -45,11 +49,12 @@ export async function JobMaterialsSection({ job }: { job: Job }) {
       <Typography {...heading}>Material</Typography>
       <Stack direction="row" spacing={1} useFlexGap sx={{ my: 1, flexWrap: 'wrap' }}>
         <MaterialActions {...target} jobNo={job.jobNo} materials={materials} />
-        {commands.includes('request') && buys && (
-          <Button variant="outlined" href={`/pembelian/pr/baru?job=${job.id}`}>
-            Minta pembelian
-          </Button>
-        )}
+        {commands.includes('request') &&
+          (buys || job.operations.some((line) => !line.workCenter)) && (
+            <Button variant="outlined" href={`/pembelian/pr/baru?job=${job.id}`}>
+              Minta pembelian
+            </Button>
+          )}
         {commands.includes('add') && <AddMaterialButton jobId={job.id} />}
       </Stack>
       <DataTable
@@ -77,7 +82,7 @@ export async function JobMaterialsSection({ job }: { job: Job }) {
             render: (line) => `${formatDecimal(line.qtyRequired)} ${line.item.uom}`,
           },
           { header: 'Dipesan', align: 'right', render: (line) => qty(line.qtyReserved) },
-          { header: 'Di staging', align: 'right', render: (line) => qty(line.qtyStaged) },
+          { header: 'Keluar gudang', align: 'right', render: (line) => qty(line.qtyStaged) },
           { header: 'Dipakai', align: 'right', render: (line) => qty(line.qtyIssued) },
           { header: 'Kurang', align: 'right', render: (line) => qty(line.qtyShort) },
           ...(requisitions.length > 0
@@ -138,7 +143,13 @@ export async function JobMaterialsSection({ job }: { job: Job }) {
             actions={
               commands.some((command) => ['reserve', 'stage', 'issue'].includes(command))
                 ? (row) => (
-                    <HeldActions {...target} row={row} commands={commands} storage={storage} />
+                    <HeldActions
+                      {...target}
+                      row={row}
+                      commands={commands}
+                      storage={storage}
+                      vendors={vendors}
+                    />
                   )
                 : undefined
             }

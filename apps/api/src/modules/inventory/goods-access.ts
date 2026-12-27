@@ -57,13 +57,17 @@ export function assertSameUnit(before: string, after: string): void {
   }
 }
 
-export async function requireStockItems(tx: Tx, lines: { itemId: string }[]): Promise<void> {
+export async function requireStockItems(
+  tx: Tx,
+  lines: { itemId: string }[],
+  allowServices = false,
+): Promise<void> {
   const itemIds = lines.map((line) => line.itemId);
   if (new Set(itemIds).size !== itemIds.length) {
     throw invalid('ITEM_DUPLICATE', 'Item yang sama cukup ditulis di satu baris');
   }
   const found = await tx.item.count({
-    where: { id: { in: itemIds }, active: true, stockable: true },
+    where: { id: { in: itemIds }, active: true, ...(!allowServices && { stockable: true }) },
   });
   if (found !== itemIds.length) {
     throw invalid('ITEM_NOT_STOCKABLE', 'Ada item yang bukan item stok atau tidak aktif');

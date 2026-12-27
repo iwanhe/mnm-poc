@@ -43,7 +43,14 @@ const summary = {
   version: true,
   vendor: reference,
   warehouse: { select: { ...reference.select, businessUnitId: true } },
-  lines: { select: { qty: true, unitPrice: true, qtyReceived: true } },
+  lines: {
+    select: {
+      qty: true,
+      unitPrice: true,
+      qtyReceived: true,
+      requisitionLine: { select: { item: { select: { stockable: true } } } },
+    },
+  },
 } as const satisfies Prisma.PurchaseOrderSelect;
 
 const full = {
@@ -61,9 +68,24 @@ const full = {
       qty: true,
       unitPrice: true,
       qtyReceived: true,
-      _count: { select: { receiptLines: true } },
+      _count: { select: { receiptLines: true, serviceReceipts: true } },
       requisitionLine: {
-        select: { item: stockItem, requisition: { select: { id: true, prNo: true } } },
+        select: {
+          item: { select: { ...stockItem.select, stockable: true } },
+          requisition: { select: { id: true, prNo: true, jobId: true } },
+        },
+      },
+      serviceReceipts: {
+        select: {
+          id: true,
+          receiptNo: true,
+          status: true,
+          receiptDate: true,
+          reference: true,
+          qty: true,
+          job: { select: { id: true, jobNo: true } },
+        },
+        orderBy: { receiptNo: 'asc' },
       },
     },
     orderBy: { lineNo: 'asc' },
@@ -162,16 +184,32 @@ export class PurchaseOrdersService implements OnModuleInit {
       notes: row.notes,
       createdBy: row.creator.displayName,
       createdAt: row.createdAt,
-      lines: row.lines.map(({ requisitionLine: { item, requisition }, ...line }) => ({
-        id: line.id,
-        requisitionLineId: line.requisitionLineId,
-        requisition: { id: requisition.id, docNo: requisition.prNo },
-        item: toStockItem(item),
-        qty: line.qty.toFixed(),
-        qtyReceived: line.qtyReceived.toFixed(),
-        unitPrice: priced ? line.unitPrice.toFixed() : null,
-        amount: priced ? lineAmount(line.qty, line.unitPrice).toFixed() : null,
-      })),
+      lines: row.lines.map(({ requisitionLine: { item: found, requisition }, ...line }) => {
+        const { stockable, ...item } = found;
+        return {
+          id: line.id,
+          requisitionLineId: line.requisitionLineId,
+          requisition: { id: requisition.id, docNo: requisition.prNo },
+          item: toStockItem(item),
+          service: !stockable,
+          qty: line.qty.toFixed(),
+          qtyReceived: line.qtyReceived.toFixed(),
+          unitPrice: priced ? line.unitPrice.toFixed() : null,
+          amount: priced ? lineAmount(line.qty, line.unitPrice).toFixed() : null,
+        };
+      }),
+      serviceReceipts: row.lines.flatMap(({ serviceReceipts, requisitionLine }) =>
+        serviceReceipts.map(({ job, receiptNo, ...receipt }) => ({
+          id: receipt.id,
+          docNo: receiptNo,
+          cancelled: receipt.status === 'CANCELLED',
+          receiptDate: receipt.receiptDate.toISOString().slice(0, 10),
+          reference: receipt.reference,
+          itemName: requisitionLine.item.name,
+          qty: receipt.qty.toFixed(),
+          job: { id: job.id, docNo: job.jobNo },
+        })),
+      ),
       receipts: row.receipts.map(({ grNo, receiptDate, ...receipt }) => ({
         ...receipt,
         docNo: grNo,
@@ -441,7 +479,7 @@ const seesPrices = (ctx: ActorContext) => permissionsOf(ctx.roles).includes('pur
 /** Stok dan jurnal penerimaan memakai harga PO, jadi baris yang sudah diterima tidak bisa lepas. */
 function assertReceivedKept(order: OrderFull, lines: CreateOrderDto['lines']): void {
   for (const line of order.lines) {
-    if (line._count.receiptLines === 0) continue;
+    if (line._count.receiptLines + line._count.serviceReceipts === 0) continue;
     const next = lines.find((row) => row.requisitionLineId === line.requisitionLineId);
     if (!next || line.qtyReceived.greaterThan(next.qty) || !line.unitPrice.equals(next.unitPrice)) {
       throw new ConflictException({
@@ -535,15 +573,25 @@ function commandsFor(ctx: ActorContext, row: Row): OrderCommand[] {
   const { status, warehouse } = row;
   if (!ctx.buIds.includes(warehouse.businessUnitId)) return [];
   const permissions = permissionsOf(ctx.roles);
-  const receives = permissions.includes('goods-receipt.create') && status === 'APPROVED';
-  if (!permissions.includes('purchase-order.create')) return receives ? ['receive'] : [];
+  const open = status === 'APPROVED';
+  const has = (stockable: boolean) =>
+    row.lines.some(({ requisitionLine: { item } }) => item.stockable === stockable);
+  const receives = [
+    ...(open && permissions.includes('goods-receipt.create') && has(true)
+      ? (['receive'] as const)
+      : []),
+    ...(permissions.includes('service-receipt.create') && has(false)
+      ? (['receive-service'] as const)
+      : []),
+  ];
+  if (!permissions.includes('purchase-order.create')) return receives;
   return [
     ...(EDITABLE.includes(status) ? (['update', 'submit'] as const) : []),
     ...(status === 'SUBMITTED' ? (['withdraw'] as const) : []),
     ...(status === 'APPROVED' ? (['amend'] as const) : []),
     ...(CANCELLABLE.includes(status) && !received(row) ? (['cancel'] as const) : []),
     ...(status === 'APPROVED' && received(row) ? (['close'] as const) : []),
-    ...(receives ? (['receive'] as const) : []),
+    ...receives,
   ];
 }
 

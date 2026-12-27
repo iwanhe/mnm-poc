@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { FinanceModule } from '../finance/finance.module.js';
 import { InventoryModule } from '../inventory/inventory.module.js';
 import { MasterDataModule } from '../master-data/master-data.module.js';
 import { GoodsReceiptsController } from './goods-receipts.controller.js';
@@ -10,14 +11,17 @@ import { PurchaseRequisitionsService } from './purchase-requisitions.service.js'
 import { RequisitionLines } from './requisition-lines.service.js';
 import { RfqsController } from './rfqs.controller.js';
 import { RfqsService } from './rfqs.service.js';
+import { ServiceReceiptsController } from './service-receipts.controller.js';
+import { ServiceReceiptsService } from './service-receipts.service.js';
 
 @Module({
-  imports: [InventoryModule, MasterDataModule],
+  imports: [FinanceModule, InventoryModule, MasterDataModule],
   controllers: [
     GoodsReceiptsController,
     PurchaseOrdersController,
     PurchaseRequisitionsController,
     RfqsController,
+    ServiceReceiptsController,
   ],
   providers: [
     GoodsReceiptsService,
@@ -25,6 +29,7 @@ import { RfqsService } from './rfqs.service.js';
     PurchaseRequisitionsService,
     RequisitionLines,
     RfqsService,
+    ServiceReceiptsService,
   ],
 })
 export class ProcurementModule {}

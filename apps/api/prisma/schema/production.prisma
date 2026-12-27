@@ -161,24 +161,25 @@ model Job {
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  businessUnit   BusinessUnit          @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_business_unit_fk")
-  location       Location              @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_location_fk")
-  item           Item                  @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_item_fk")
-  recipeVersion  RecipeVersion         @relation(fields: [organizationId, recipeVersionId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_recipe_version_fk")
-  salesOrderLine SalesOrderLine?       @relation(fields: [organizationId, salesOrderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_sales_order_line_fk")
-  quotationLine  QuotationLine?        @relation(fields: [organizationId, quotationLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_quotation_line_fk")
-  parent         Job?                  @relation("jobParentJob", fields: [organizationId, parentJobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_parent_job_fk")
-  creator        AppUser               @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_created_by_fk")
-  children       Job[]                 @relation("jobParentJob")
-  journalLines   JournalLine[]
-  stockLedgers   StockLedger[]
-  requisitions   PurchaseRequisition[]
-  materials      JobMaterial[]         @relation("jobMaterialJob")
-  madeFor        JobMaterial[]         @relation("jobMaterialMadeByJob")
-  operations     JobOperation[]
-  additions      MaterialAddition[]
-  reports        ProductionReport[]
-  costEstimates  JobCostEstimate[]
+  businessUnit    BusinessUnit          @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_business_unit_fk")
+  location        Location              @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_location_fk")
+  item            Item                  @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_item_fk")
+  recipeVersion   RecipeVersion         @relation(fields: [organizationId, recipeVersionId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_recipe_version_fk")
+  salesOrderLine  SalesOrderLine?       @relation(fields: [organizationId, salesOrderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_sales_order_line_fk")
+  quotationLine   QuotationLine?        @relation(fields: [organizationId, quotationLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_quotation_line_fk")
+  parent          Job?                  @relation("jobParentJob", fields: [organizationId, parentJobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_parent_job_fk")
+  creator         AppUser               @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_created_by_fk")
+  children        Job[]                 @relation("jobParentJob")
+  journalLines    JournalLine[]
+  stockLedgers    StockLedger[]
+  requisitions    PurchaseRequisition[]
+  materials       JobMaterial[]         @relation("jobMaterialJob")
+  madeFor         JobMaterial[]         @relation("jobMaterialMadeByJob")
+  operations      JobOperation[]
+  additions       MaterialAddition[]
+  reports         ProductionReport[]
+  costEstimates   JobCostEstimate[]
+  serviceReceipts ServiceReceipt[]
 
   @@unique([organizationId, jobNo], map: "job_job_no_uk")
   @@unique([organizationId, id], map: "job_organization_id_uk")

@@ -94,6 +94,16 @@ export const loadOptions = {
     );
   },
 
+  /** Lokasi untuk barang yang sedang dikerjakan vendor. */
+  vendorLocations: async (api: Api, warehouseId: string) =>
+    (
+      await loadAll((page) =>
+        api.GET('/api/v1/locations', {
+          params: { query: { active: true, page, pageSize: 100, warehouseId, type: 'SUBCON' } },
+        }),
+      )
+    ).map(optionOf),
+
   /** Lokasi staging yang punya kode IO, karena nomor Job memuatnya. */
   productionLocations: async (api: Api, businessUnitId?: string) => {
     const [locations, warehouses] = await Promise.all([

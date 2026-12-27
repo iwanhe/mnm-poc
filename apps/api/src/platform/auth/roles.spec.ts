@@ -58,6 +58,7 @@ describe('matriks hak akses', () => {
     ['PO', 'purchase-order.create', ['PROCUREMENT']],
     ['harga beli', 'purchase-price.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'PROCUREMENT']],
     ['GR', 'goods-receipt.create', ['WAREHOUSE']],
+    ['jasa vendor', 'service-receipt.create', ['PRODUCTION_MANAGER']],
     ['tarif mesin', 'work-rate.read', ['AUDITOR', 'DIRECTOR', 'FINANCE']],
     ['ubah tarif', 'work-rate.manage', ['FINANCE']],
     ['K-03 recipe', 'recipe.create', ['PPIC', 'PRODUCTION_MANAGER']],

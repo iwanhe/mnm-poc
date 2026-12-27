@@ -12070,6 +12070,152 @@
         ]
       }
     },
+    "/api/v1/service-receipts": {
+      "post": {
+        "operationId": "createServiceReceipt",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateServiceReceiptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Terima jasa vendor untuk Job, sebagian atau penuh; langsung menjadi biaya Job",
+        "tags": [
+          "service-receipts"
+        ]
+      }
+    },
+    "/api/v1/service-receipts/{id}/cancel": {
+      "post": {
+        "operationId": "cancelServiceReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelServiceReceiptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan penerimaan jasa, dan sisa PO terbuka lagi",
+        "tags": [
+          "service-receipts"
+        ]
+      }
+    },
     "/api/v1/jobs/{id}/materials": {
       "get": {
         "operationId": "getJobMaterials",
@@ -12297,7 +12443,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/HeldLinesDto"
+                "$ref": "#/components/schemas/StageDto"
               }
             }
           }
@@ -17839,6 +17985,7 @@
           "purchase-price.read",
           "goods-receipt.read",
           "goods-receipt.create",
+          "service-receipt.create",
           "report.read",
           "report-export.read",
           "purchase-order.create",
@@ -18773,6 +18920,7 @@
           "TRIAL_RND",
           "IN_TRANSIT",
           "DEPT_LOAN",
+          "SUBCON",
           "GENERAL"
         ]
       },
@@ -23904,6 +24052,10 @@
           "item": {
             "$ref": "#/components/schemas/StockItemDto"
           },
+          "service": {
+            "type": "boolean",
+            "description": "Jasa untuk Job, bukan barang stok"
+          },
           "qty": {
             "type": "string"
           },
@@ -23925,10 +24077,52 @@
           "requisitionLineId",
           "requisition",
           "item",
+          "service",
           "qty",
           "qtyReceived",
           "unitPrice",
           "amount"
+        ]
+      },
+      "OrderServiceReceiptDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "cancelled": {
+            "type": "boolean"
+          },
+          "receiptDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "itemName": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "job": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "cancelled",
+          "receiptDate",
+          "reference",
+          "itemName",
+          "qty",
+          "job"
         ]
       },
       "OrderReceiptDto": {
@@ -24090,6 +24284,12 @@
               "$ref": "#/components/schemas/OrderLineDto"
             }
           },
+          "serviceReceipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderServiceReceiptDto"
+            }
+          },
           "receipts": {
             "type": "array",
             "items": {
@@ -24114,7 +24314,8 @@
                 "amend",
                 "cancel",
                 "close",
-                "receive"
+                "receive",
+                "receive-service"
               ]
             }
           },
@@ -24147,6 +24348,7 @@
           "createdBy",
           "createdAt",
           "lines",
+          "serviceReceipts",
           "receipts",
           "revisions",
           "commands",
@@ -25006,6 +25208,61 @@
           "reason"
         ]
       },
+      "CreateServiceReceiptDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "number",
+            "description": "Versi PO"
+          },
+          "orderLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          }
+        },
+        "required": [
+          "orderId",
+          "version",
+          "orderLineId",
+          "receiptDate",
+          "reference",
+          "qty"
+        ]
+      },
+      "CancelServiceReceiptDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi PO"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ]
+      },
       "MaterialNeedDto": {
         "type": "object",
         "properties": {
@@ -25294,6 +25551,32 @@
         "required": [
           "version",
           "lines"
+        ]
+      },
+      "StageDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldLineInput"
+            }
+          },
+          "toLocationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Lokasi vendor. Kosong berarti staging Job"
+          }
+        },
+        "required": [
+          "version",
+          "lines",
+          "toLocationId"
         ]
       },
       "UnstageDto": {
@@ -25608,6 +25891,47 @@
           "createdBy"
         ]
       },
+      "JobServiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptNo": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "itemName": {
+            "type": "string"
+          },
+          "receiptDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "cancelled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "receiptNo",
+          "order",
+          "vendor",
+          "itemName",
+          "receiptDate",
+          "qty",
+          "cancelled"
+        ]
+      },
       "JobProductionDto": {
         "type": "object",
         "properties": {
@@ -25658,6 +25982,13 @@
               "$ref": "#/components/schemas/JobOutputDto"
             }
           },
+          "services": {
+            "description": "Jasa vendor",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobServiceDto"
+            }
+          },
           "commands": {
             "type": "array",
             "items": {
@@ -25683,6 +26014,7 @@
           "operations",
           "reports",
           "outputs",
+          "services",
           "commands"
         ]
       },

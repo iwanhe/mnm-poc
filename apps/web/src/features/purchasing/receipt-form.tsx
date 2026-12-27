@@ -16,8 +16,9 @@ const openQty = ({ qty, qtyReceived }: Line) => subtractDecimal(qty, qtyReceived
 
 /** Satu barang yang datang dalam beberapa lot ditulis di beberapa baris. */
 export function ReceiptForm({ order, places }: { order: Order; places: Option[] }) {
-  const open = order.lines.filter((line) => Number(openQty(line)) > 0);
-  const items = order.lines.map((line) => ({
+  const goods = order.lines.filter((line) => !line.service);
+  const open = goods.filter((line) => Number(openQty(line)) > 0);
+  const items = goods.map((line) => ({
     value: line.id,
     label: `${line.item.code} ${line.item.name}, sisa ${formatDecimal(openQty(line))} ${line.item.uom}`,
   }));

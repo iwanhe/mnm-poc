@@ -2337,6 +2337,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/service-receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terima jasa vendor untuk Job, sebagian atau penuh; langsung menjadi biaya Job */
+        post: operations["createServiceReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-receipts/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan penerimaan jasa, dan sisa PO terbuka lagi */
+        post: operations["cancelServiceReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{id}/materials": {
         parameters: {
             query?: never;
@@ -3470,7 +3504,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -3718,7 +3752,7 @@ export interface components {
             version: number;
         };
         /** @enum {string} */
-        LocationType: "RM" | "FG" | "FG_INSPECTION" | "WIP_STAGING" | "WASTE" | "AVAL" | "RETUR" | "HOLD" | "SPAREPART" | "SPAREPART_2ND" | "BBM" | "TRIAL_RND" | "IN_TRANSIT" | "DEPT_LOAN" | "GENERAL";
+        LocationType: "RM" | "FG" | "FG_INSPECTION" | "WIP_STAGING" | "WASTE" | "AVAL" | "RETUR" | "HOLD" | "SPAREPART" | "SPAREPART_2ND" | "BBM" | "TRIAL_RND" | "IN_TRANSIT" | "DEPT_LOAN" | "SUBCON" | "GENERAL";
         LocationDto: {
             /** Format: uuid */
             id: string;
@@ -5068,11 +5102,25 @@ export interface components {
             requisitionLineId: string;
             requisition: components["schemas"]["DocumentLinkDto"];
             item: components["schemas"]["StockItemDto"];
+            /** @description Jasa untuk Job, bukan barang stok */
+            service: boolean;
             qty: string;
             /** @description Yang sudah diterima, setelah dikurangi retur */
             qtyReceived: string;
             unitPrice: string | null;
             amount: string | null;
+        };
+        OrderServiceReceiptDto: {
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+            cancelled: boolean;
+            /** Format: date */
+            receiptDate: string;
+            reference: string;
+            itemName: string;
+            qty: string;
+            job: components["schemas"]["DocumentLinkDto"];
         };
         OrderReceiptDto: {
             /** Format: uuid */
@@ -5122,10 +5170,11 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             lines: components["schemas"]["OrderLineDto"][];
+            serviceReceipts: components["schemas"]["OrderServiceReceiptDto"][];
             receipts: components["schemas"]["OrderReceiptDto"][];
             /** @description Yang terbaru lebih dulu */
             revisions: components["schemas"]["OrderRevisionDto"][];
-            commands: ("update" | "submit" | "withdraw" | "amend" | "cancel" | "close" | "receive")[];
+            commands: ("update" | "submit" | "withdraw" | "amend" | "cancel" | "close" | "receive" | "receive-service")[];
             /** Format: uuid */
             decidableStepId: string | null;
             approvals: components["schemas"]["ApprovalHistoryDto"][];
@@ -5370,6 +5419,24 @@ export interface components {
             quotationId: string;
             reason: string | null;
         };
+        CreateServiceReceiptDto: {
+            /** Format: uuid */
+            orderId: string;
+            /** @description Versi PO */
+            version: number;
+            /** Format: uuid */
+            orderLineId: string;
+            /** Format: date */
+            receiptDate: string;
+            reference: string;
+            /** @example 12.5 */
+            qty: string;
+        };
+        CancelServiceReceiptDto: {
+            /** @description Versi PO */
+            version: number;
+            reason: string;
+        };
         MaterialNeedDto: {
             item: components["schemas"]["StockItemDto"];
             qtyRequired: string;
@@ -5447,6 +5514,16 @@ export interface components {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
             lines: components["schemas"]["HeldLineInput"][];
+        };
+        StageDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            lines: components["schemas"]["HeldLineInput"][];
+            /**
+             * Format: uuid
+             * @description Lokasi vendor. Kosong berarti staging Job
+             */
+            toLocationId: string | null;
         };
         UnstageDto: {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
@@ -5532,6 +5609,18 @@ export interface components {
             cancelled: boolean;
             createdBy: string;
         };
+        JobServiceDto: {
+            /** Format: uuid */
+            id: string;
+            receiptNo: string;
+            order: components["schemas"]["DocumentLinkDto"];
+            vendor: string;
+            itemName: string;
+            /** Format: date */
+            receiptDate: string;
+            qty: string;
+            cancelled: boolean;
+        };
         JobProductionDto: {
             /** @description Versi Job, untuk command berikutnya */
             version: number;
@@ -5549,6 +5638,8 @@ export interface components {
             operations: components["schemas"]["OperationProgressDto"][];
             reports: components["schemas"]["ProductionReportDto"][];
             outputs: components["schemas"]["JobOutputDto"][];
+            /** @description Jasa vendor */
+            services: components["schemas"]["JobServiceDto"][];
             commands: ("report" | "receive" | "complete" | "resume")[];
         };
         SideOutputInput: {
@@ -14655,6 +14746,110 @@ export interface operations {
             };
         };
     };
+    createServiceReceipt: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServiceReceiptDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelServiceReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelServiceReceiptDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     getJobMaterials: {
         parameters: {
             query?: never;
@@ -14821,7 +15016,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["HeldLinesDto"];
+                "application/json": components["schemas"]["StageDto"];
             };
         };
         responses: {

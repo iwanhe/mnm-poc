@@ -244,7 +244,8 @@ export class PurchaseRequisitionsService implements OnModuleInit {
   ) {
     const department = await this.departments.requireMember(tx, ctx, input.departmentId);
     const warehouse = await requireWarehouse(tx, ctx, department, input.warehouseId);
-    await requireStockItems(tx, lines);
+    // Jasa hanya untuk Job, karena biayanya butuh tujuan selain stok.
+    await requireStockItems(tx, lines, Boolean(input.jobId));
     totalOf(lines.map((line) => lineAmount(line.qty, line.estPrice)));
     if (input.jobId) await requireJob(tx, input.jobId, warehouse.businessUnitId);
     return {

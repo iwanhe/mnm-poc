@@ -149,6 +149,9 @@ export class GoodsReceiptsService {
     const incoming = lines.map((line) => {
       const orderLine = order.lines.find((row) => row.id === line.orderLineId);
       if (!orderLine) throw invalid('LINE_UNKNOWN', 'Ada baris yang bukan bagian dari PO ini');
+      if (!orderLine.requisitionLine.item.stockable) {
+        throw invalid('SERVICE_LINE', 'Jasa vendor diterima Manajer Produksi, bukan gudang');
+      }
       return { line, orderLine };
     });
     await assertWithinTolerance(tx, order, lines);
@@ -236,10 +239,10 @@ export class GoodsReceiptsService {
 }
 
 /** Kelebihan yang masih diterima diatur per kategori item; bawaannya nol. */
-async function assertWithinTolerance(
+export async function assertWithinTolerance(
   tx: Tx,
   order: OrderFull,
-  lines: CreateReceiptDto['lines'],
+  lines: { orderLineId: string; qty: string }[],
 ): Promise<void> {
   const items = await tx.item.findMany({
     where: { id: { in: order.lines.map((line) => line.requisitionLine.item.id) } },

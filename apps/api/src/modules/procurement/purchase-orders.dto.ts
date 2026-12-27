@@ -137,6 +137,9 @@ export class OrderLineDto {
   @ApiProperty({ type: StockItemDto })
   item!: StockItemDto;
 
+  @ApiProperty({ description: 'Jasa untuk Job, bukan barang stok' })
+  service!: boolean;
+
   @ApiProperty()
   qty!: string;
 
@@ -175,6 +178,26 @@ export class OrderReceiptDto extends DocumentLinkDto {
   deliveryNote!: string;
 }
 
+export class OrderServiceReceiptDto extends DocumentLinkDto {
+  @ApiProperty()
+  cancelled!: boolean;
+
+  @ApiProperty({ format: 'date' })
+  receiptDate!: string;
+
+  @ApiProperty()
+  reference!: string;
+
+  @ApiProperty()
+  itemName!: string;
+
+  @ApiProperty()
+  qty!: string;
+
+  @ApiProperty({ type: DocumentLinkDto })
+  job!: DocumentLinkDto;
+}
+
 export class OrderRevisionDto {
   @ApiProperty()
   revision!: number;
@@ -200,6 +223,7 @@ export const ORDER_COMMANDS = [
   'cancel',
   'close',
   'receive',
+  'receive-service',
 ] as const;
 export type OrderCommand = (typeof ORDER_COMMANDS)[number];
 
@@ -224,6 +248,9 @@ export class OrderDetailDto extends OrderRowDto {
 
   @ApiProperty({ type: [OrderLineDto] })
   lines!: OrderLineDto[];
+
+  @ApiProperty({ type: [OrderServiceReceiptDto] })
+  serviceReceipts!: OrderServiceReceiptDto[];
 
   @ApiProperty({ type: [OrderReceiptDto] })
   receipts!: OrderReceiptDto[];

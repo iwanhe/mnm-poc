@@ -178,6 +178,17 @@ export class HeldLinesDto extends VersionDto {
   lines!: HeldLineInput[];
 }
 
+export class StageDto extends HeldLinesDto {
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description: 'Lokasi vendor. Kosong berarti staging Job',
+  })
+  @OptionalId()
+  toLocationId!: string | null;
+}
+
 export class UnstageDto extends HeldLinesDto {
   @IdField()
   toLocationId!: string;

@@ -102,7 +102,8 @@ export function RequisitionForm({ requisition, forJob, departments, warehouses }
           type: 'item',
           name: 'itemId',
           label: 'Item',
-          stockable: true,
+          // Jasa vendor hanya bisa dibeli untuk Job.
+          stockable: !(requisition?.job ?? forJob),
           wide: true,
           ...(line && { value: line.item }),
         },
