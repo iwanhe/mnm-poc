@@ -31,6 +31,7 @@ const TABLES = {
   price_agreement: 'sales.price_agreement',
   sales_order: 'sales.sales_order',
   job: 'production.job',
+  material_addition: 'production.material_addition',
 } as const;
 
 export type DocumentTable = keyof typeof TABLES;

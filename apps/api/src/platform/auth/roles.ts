@@ -90,8 +90,10 @@ const PERMISSION_ROLES = {
   'stock-count.snapshot': ['PPIC'],
   'stock-count.enter': ['WAREHOUSE'],
   'lot-quality.update': ['QC'],
+  // PPIC meminta kekurangan material Job.
   // Milik sendiri dan departemennya; melihat semuanya butuh `purchase-requisition-all.read`.
   'purchase-requisition.read': [
+    'PPIC',
     'DEPT_USER',
     'DEPT_SUPERVISOR',
     'PROCUREMENT',
@@ -100,9 +102,9 @@ const PERMISSION_ROLES = {
     'AUDITOR',
   ],
   'purchase-requisition-all.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
-  'purchase-requisition.create': ['DEPT_USER', 'DEPT_SUPERVISOR'],
+  'purchase-requisition.create': ['DEPT_USER', 'DEPT_SUPERVISOR', 'PPIC'],
   // Menutup sisa yang tidak jadi dibeli.
-  'purchase-requisition.close': ['DEPT_USER', 'DEPT_SUPERVISOR', 'PROCUREMENT'],
+  'purchase-requisition.close': ['DEPT_USER', 'DEPT_SUPERVISOR', 'PPIC', 'PROCUREMENT'],
   'rfq.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'purchase-order.read': ['PROCUREMENT', 'WAREHOUSE', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   // Gudang menerima barang tanpa melihat harganya.
@@ -162,6 +164,10 @@ const PERMISSION_ROLES = {
   ],
   // Sales boleh mengajukan Job, tetapi yang menyetujui tetap Manajer Produksi.
   'job.create': ['SALES', 'PPIC'],
+  'job-material.reserve': ['PPIC', 'WAREHOUSE'],
+  'job-material.stage': ['WAREHOUSE'],
+  'job-material.issue': ['PRODUCTION_OPERATOR'],
+  'material-addition.create': ['PPIC', 'PRODUCTION_OPERATOR'],
   'recipe.create': ['PPIC', 'PRODUCTION_MANAGER'],
   // Menghentikan recipe yang berlaku sama beratnya dengan menyetujuinya.
   'recipe.retire': ['PRODUCTION_MANAGER'],

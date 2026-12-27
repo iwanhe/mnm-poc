@@ -1,4 +1,5 @@
 import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import type { Metadata } from 'next';
 import { AccessDenied } from '@/components/access-denied';
@@ -67,6 +68,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             ['Departemen', requisition.department.name],
             ['Gudang penerima', requisition.warehouse.name],
             ['Keperluan', requisition.purpose],
+            ...(requisition.job
+              ? [
+                  [
+                    'Job',
+                    can(user, 'job.read') ? (
+                      <Link key="job" href={`/produksi/job/${requisition.job.id}`}>
+                        {requisition.job.docNo}
+                      </Link>
+                    ) : (
+                      requisition.job.docNo
+                    ),
+                  ] as const,
+                ]
+              : []),
             ['Tanggal kebutuhan', formatDate(requisition.needDate)],
             ['Pengaju', `${requisition.requestedBy}, ${formatDateTime(requisition.createdAt)}`],
             ['Perkiraan nilai', formatRupiah(requisition.amount)],

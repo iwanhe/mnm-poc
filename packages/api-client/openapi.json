@@ -12070,6 +12070,601 @@
         ]
       }
     },
+    "/api/v1/jobs/{id}/materials": {
+      "get": {
+        "operationId": "getJobMaterials",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobMaterialsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Kebutuhan, stok yang dipesan, pemakaian, dan tambahan material",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/materials/reserve": {
+      "post": {
+        "operationId": "reserveJobMaterials",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pesan stok bebas untuk semua kekurangan",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/materials/release": {
+      "post": {
+        "operationId": "releaseJobMaterials",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeldLinesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lepas stok gudang yang sudah dipesan",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/materials/stage": {
+      "post": {
+        "operationId": "stageJobMaterials",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeldLinesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pindahkan yang dipesan ke staging produksi",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/materials/unstage": {
+      "post": {
+        "operationId": "unstageJobMaterials",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnstageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Kembalikan dari staging ke gudang",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/materials/issue": {
+      "post": {
+        "operationId": "issueJobMaterials",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeldLinesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Catat pemakaian dari staging",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/materials/return": {
+      "post": {
+        "operationId": "returnJobMaterials",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnIssueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Kembalikan yang tidak terpakai ke staging",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/additions": {
+      "post": {
+        "operationId": "createMaterialAddition",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdditionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan tambahan material di luar recipe",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
     "/api/v1/jobs": {
       "get": {
         "operationId": "listJobs",
@@ -12569,6 +13164,131 @@
           }
         },
         "summary": "Batalkan Job yang belum berjalan, beserta turunannya",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/material-additions/{id}": {
+      "get": {
+        "operationId": "getMaterialAddition",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialAdditionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Permintaan tambahan material",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/material-additions/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawMaterialAddition",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik permintaan yang belum diputuskan",
         "tags": [
           "jobs"
         ]
@@ -16617,6 +17337,10 @@
           "recipe.read",
           "job.read",
           "job.create",
+          "job-material.reserve",
+          "job-material.stage",
+          "job-material.issue",
+          "material-addition.create",
           "recipe.create",
           "recipe.retire"
         ]
@@ -19746,6 +20470,10 @@
               }
             ]
           },
+          "jobNo": {
+            "type": "string",
+            "nullable": true
+          },
           "debit": {
             "type": "string"
           },
@@ -19757,6 +20485,7 @@
           "account",
           "businessUnit",
           "department",
+          "jobNo",
           "debit",
           "credit"
         ]
@@ -19846,7 +20575,7 @@
         "enum": [
           "INVENTORY",
           "RECEIPT",
-          "PROD_RECEIPT",
+          "WIP",
           "ISSUE",
           "MISC_IN",
           "MISC_OUT",
@@ -23195,6 +23924,15 @@
           "version": {
             "type": "number"
           },
+          "job": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
           "lines": {
             "type": "array",
             "items": {
@@ -23241,6 +23979,7 @@
           "requestedBy",
           "createdAt",
           "version",
+          "job",
           "lines",
           "openCommitment",
           "commands",
@@ -23281,6 +24020,12 @@
       "CreateRequisitionDto": {
         "type": "object",
         "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Untuk material Job"
+          },
           "departmentId": {
             "type": "string",
             "format": "uuid"
@@ -23305,6 +24050,7 @@
           }
         },
         "required": [
+          "jobId",
           "departmentId",
           "warehouseId",
           "needDate",
@@ -23315,6 +24061,12 @@
       "UpdateRequisitionDto": {
         "type": "object",
         "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Untuk material Job"
+          },
           "departmentId": {
             "type": "string",
             "format": "uuid"
@@ -23342,6 +24094,7 @@
           }
         },
         "required": [
+          "jobId",
           "departmentId",
           "warehouseId",
           "needDate",
@@ -23723,6 +24476,372 @@
         "required": [
           "version",
           "quotationId",
+          "reason"
+        ]
+      },
+      "MaterialNeedDto": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qtyRequired": {
+            "type": "string"
+          },
+          "qtyReserved": {
+            "type": "string",
+            "description": "Dipesan dan masih di gudang"
+          },
+          "qtyStaged": {
+            "type": "string",
+            "description": "Sudah di lokasi staging Job"
+          },
+          "qtyIssued": {
+            "type": "string"
+          },
+          "qtyShort": {
+            "type": "string",
+            "description": "Belum dipesan dan belum dipakai"
+          },
+          "qtyRequested": {
+            "type": "string",
+            "description": "Ada di Purchase Requisition untuk Job ini"
+          },
+          "madeBy": {
+            "nullable": true,
+            "description": "Job turunan pembuatnya",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "item",
+          "qtyRequired",
+          "qtyReserved",
+          "qtyStaged",
+          "qtyIssued",
+          "qtyShort",
+          "qtyRequested",
+          "madeBy"
+        ]
+      },
+      "HeldStockDto": {
+        "type": "object",
+        "properties": {
+          "balanceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "location": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "binCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "lotNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "owner": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pemilik, bila milik customer"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "staged": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "balanceId",
+          "item",
+          "location",
+          "binCode",
+          "lotNo",
+          "owner",
+          "qty",
+          "staged"
+        ]
+      },
+      "JobIssueDto": {
+        "type": "object",
+        "properties": {
+          "ledgerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "txnNo": {
+            "type": "string"
+          },
+          "txnDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "lotNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "qty": {
+            "type": "string"
+          },
+          "qtyLeft": {
+            "type": "string",
+            "description": "Yang belum dikembalikan"
+          },
+          "createdBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ledgerId",
+          "txnNo",
+          "txnDate",
+          "item",
+          "lotNo",
+          "qty",
+          "qtyLeft",
+          "createdBy"
+        ]
+      },
+      "AdditionStatus": {
+        "type": "string",
+        "enum": [
+          "SUBMITTED",
+          "APPROVED",
+          "REJECTED",
+          "WITHDRAWN"
+        ]
+      },
+      "MaterialAdditionRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "additionNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdditionStatus"
+              }
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "additionNo",
+          "status",
+          "item",
+          "qty",
+          "reason",
+          "requestedBy"
+        ]
+      },
+      "JobMaterialsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi Job, untuk command berikutnya"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Gudang tempat stoknya dipesan"
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaterialNeedDto"
+            }
+          },
+          "held": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldStockDto"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobIssueDto"
+            }
+          },
+          "additions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaterialAdditionRowDto"
+            }
+          },
+          "requisitions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentLinkDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "reserve",
+                "stage",
+                "issue",
+                "add",
+                "request"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "warehouseId",
+          "needs",
+          "held",
+          "issues",
+          "additions",
+          "requisitions",
+          "commands"
+        ]
+      },
+      "HeldLineInput": {
+        "type": "object",
+        "properties": {
+          "balanceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          }
+        },
+        "required": [
+          "balanceId",
+          "qty"
+        ]
+      },
+      "HeldLinesDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldLineInput"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "lines"
+        ]
+      },
+      "UnstageDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldLineInput"
+            }
+          },
+          "toLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toBinId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "version",
+          "lines",
+          "toLocationId",
+          "toBinId"
+        ]
+      },
+      "ReturnIssueDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "ledgerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          }
+        },
+        "required": [
+          "version",
+          "ledgerId",
+          "qty"
+        ]
+      },
+      "CreateAdditionDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "itemId",
+          "qty",
           "reason"
         ]
       },
@@ -24199,6 +25318,77 @@
         "required": [
           "version",
           "reason"
+        ]
+      },
+      "MaterialAdditionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "additionNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdditionStatus"
+              }
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "job": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "withdrawable": {
+            "type": "boolean",
+            "description": "Pengaju bisa menarik yang masih menunggu"
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "additionNo",
+          "status",
+          "item",
+          "qty",
+          "reason",
+          "requestedBy",
+          "job",
+          "businessUnit",
+          "createdAt",
+          "withdrawable",
+          "decidableStepId",
+          "approvals"
         ]
       },
       "RecipeStatus": {

@@ -85,6 +85,7 @@ export class JournalsController {
               account: reference,
               businessUnit: reference,
               department: reference,
+              job: { select: { jobNo: true } },
               debit: true,
               credit: true,
             },
@@ -99,8 +100,9 @@ export class JournalsController {
         createdBy: journal.creator.displayName,
         reverses: journal.reversedJournal,
         reversedBy: journal.reversal,
-        lines: journal.lines.map((line) => ({
+        lines: journal.lines.map(({ job, ...line }) => ({
           ...line,
+          jobNo: job?.jobNo ?? null,
           debit: line.debit.toFixed(2),
           credit: line.credit.toFixed(2),
         })),

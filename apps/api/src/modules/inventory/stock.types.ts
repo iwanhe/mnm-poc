@@ -61,6 +61,8 @@ export interface StockMove extends StockPlace {
   unitCost?: string | null | undefined;
   reasonCodeId?: string | null | undefined;
   departmentId?: string | null | undefined;
+  /** Hanya untuk `ISSUE` dan `PROD_RECEIPT`: akun lawannya barang dalam proses Job ini. */
+  jobId?: string | null | undefined;
   reference?: string | null | undefined;
 }
 

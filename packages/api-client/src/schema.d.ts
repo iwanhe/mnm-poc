@@ -2337,6 +2337,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{id}/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kebutuhan, stok yang dipesan, pemakaian, dan tambahan material */
+        get: operations["getJobMaterials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/materials/reserve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pesan stok bebas untuk semua kekurangan */
+        post: operations["reserveJobMaterials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/materials/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lepas stok gudang yang sudah dipesan */
+        post: operations["releaseJobMaterials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/materials/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pindahkan yang dipesan ke staging produksi */
+        post: operations["stageJobMaterials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/materials/unstage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kembalikan dari staging ke gudang */
+        post: operations["unstageJobMaterials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/materials/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Catat pemakaian dari staging */
+        post: operations["issueJobMaterials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/materials/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kembalikan yang tidak terpakai ke staging */
+        post: operations["returnJobMaterials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/additions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajukan tambahan material di luar recipe */
+        post: operations["createMaterialAddition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -2418,6 +2554,40 @@ export interface paths {
         put?: never;
         /** Batalkan Job yang belum berjalan, beserta turunannya */
         post: operations["cancelJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/material-additions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Permintaan tambahan material */
+        get: operations["getMaterialAddition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/material-additions/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik permintaan yang belum diputuskan */
+        post: operations["withdrawMaterialAddition"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3181,7 +3351,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -4012,6 +4182,7 @@ export interface components {
             account: components["schemas"]["ReferenceDto"];
             businessUnit: components["schemas"]["ReferenceDto"];
             department: components["schemas"]["ReferenceDto"] | null;
+            jobNo: string | null;
             debit: string;
             credit: string;
         };
@@ -4037,7 +4208,7 @@ export interface components {
             lines: components["schemas"]["JournalLineDto"][];
         };
         /** @enum {string} */
-        PostingPurpose: "INVENTORY" | "RECEIPT" | "PROD_RECEIPT" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE";
+        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE";
         PostingRuleDto: {
             /** Format: uuid */
             id: string;
@@ -4926,6 +5097,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             version: number;
+            job: components["schemas"]["DocumentLinkDto"] | null;
             lines: components["schemas"]["RequisitionLineDto"][];
             /** @description Nilai yang masih dicadangkan: diajukan dan belum masuk PO */
             openCommitment: string;
@@ -4944,6 +5116,11 @@ export interface components {
             notes: string | null;
         };
         CreateRequisitionDto: {
+            /**
+             * Format: uuid
+             * @description Untuk material Job
+             */
+            jobId: string | null;
             /** Format: uuid */
             departmentId: string;
             /** Format: uuid */
@@ -4954,6 +5131,11 @@ export interface components {
             lines: components["schemas"]["RequisitionLineInput"][];
         };
         UpdateRequisitionDto: {
+            /**
+             * Format: uuid
+             * @description Untuk material Job
+             */
+            jobId: string | null;
             /** Format: uuid */
             departmentId: string;
             /** Format: uuid */
@@ -5068,6 +5250,108 @@ export interface components {
             /** Format: uuid */
             quotationId: string;
             reason: string | null;
+        };
+        MaterialNeedDto: {
+            item: components["schemas"]["StockItemDto"];
+            qtyRequired: string;
+            /** @description Dipesan dan masih di gudang */
+            qtyReserved: string;
+            /** @description Sudah di lokasi staging Job */
+            qtyStaged: string;
+            qtyIssued: string;
+            /** @description Belum dipesan dan belum dipakai */
+            qtyShort: string;
+            /** @description Ada di Purchase Requisition untuk Job ini */
+            qtyRequested: string;
+            /** @description Job turunan pembuatnya */
+            madeBy: components["schemas"]["DocumentLinkDto"] | null;
+        };
+        HeldStockDto: {
+            /** Format: uuid */
+            balanceId: string;
+            item: components["schemas"]["StockItemDto"];
+            location: components["schemas"]["ReferenceDto"];
+            binCode: string | null;
+            lotNo: string | null;
+            /** @description Pemilik, bila milik customer */
+            owner: string | null;
+            qty: string;
+            staged: boolean;
+        };
+        JobIssueDto: {
+            /** Format: uuid */
+            ledgerId: string;
+            txnNo: string;
+            /** Format: date */
+            txnDate: string;
+            item: components["schemas"]["StockItemDto"];
+            lotNo: string | null;
+            qty: string;
+            /** @description Yang belum dikembalikan */
+            qtyLeft: string;
+            createdBy: string;
+        };
+        /** @enum {string} */
+        AdditionStatus: "SUBMITTED" | "APPROVED" | "REJECTED" | "WITHDRAWN";
+        MaterialAdditionRowDto: {
+            /** Format: uuid */
+            id: string;
+            additionNo: string;
+            status: components["schemas"]["AdditionStatus"];
+            item: components["schemas"]["StockItemDto"];
+            qty: string;
+            reason: string;
+            requestedBy: string;
+        };
+        JobMaterialsDto: {
+            /** @description Versi Job, untuk command berikutnya */
+            version: number;
+            /**
+             * Format: uuid
+             * @description Gudang tempat stoknya dipesan
+             */
+            warehouseId: string;
+            needs: components["schemas"]["MaterialNeedDto"][];
+            held: components["schemas"]["HeldStockDto"][];
+            issues: components["schemas"]["JobIssueDto"][];
+            additions: components["schemas"]["MaterialAdditionRowDto"][];
+            requisitions: components["schemas"]["DocumentLinkDto"][];
+            commands: ("reserve" | "stage" | "issue" | "add" | "request")[];
+        };
+        HeldLineInput: {
+            /** Format: uuid */
+            balanceId: string;
+            /** @example 12.5 */
+            qty: string;
+        };
+        HeldLinesDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            lines: components["schemas"]["HeldLineInput"][];
+        };
+        UnstageDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            lines: components["schemas"]["HeldLineInput"][];
+            /** Format: uuid */
+            toLocationId: string;
+            /** Format: uuid */
+            toBinId: string | null;
+        };
+        ReturnIssueDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** Format: uuid */
+            ledgerId: string;
+            /** @example 12.5 */
+            qty: string;
+        };
+        CreateAdditionDto: {
+            /** Format: uuid */
+            itemId: string;
+            /** @example 12.5 */
+            qty: string;
+            reason: string;
         };
         /** @enum {string} */
         JobStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "APPROVED" | "IN_PROGRESS" | "COMPLETED" | "CLOSED" | "CANCELLED";
@@ -5185,6 +5469,25 @@ export interface components {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
             reason: string;
+        };
+        MaterialAdditionDto: {
+            /** Format: uuid */
+            id: string;
+            additionNo: string;
+            status: components["schemas"]["AdditionStatus"];
+            item: components["schemas"]["StockItemDto"];
+            qty: string;
+            reason: string;
+            requestedBy: string;
+            job: components["schemas"]["DocumentLinkDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Pengaju bisa menarik yang masih menunggu */
+            withdrawable: boolean;
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
         };
         /** @enum {string} */
         RecipeStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "APPROVED" | "OBSOLETE";
@@ -14098,6 +14401,440 @@ export interface operations {
             };
         };
     };
+    getJobMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobMaterialsDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    reserveJobMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    releaseJobMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeldLinesDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    stageJobMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeldLinesDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    unstageJobMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnstageDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    issueJobMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeldLinesDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    returnJobMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnIssueDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createMaterialAddition: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAdditionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     listJobs: {
         parameters: {
             query?: {
@@ -14408,6 +15145,102 @@ export interface operations {
                 "application/json": components["schemas"]["CancelJobDto"];
             };
         };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getMaterialAddition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialAdditionDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawMaterialAddition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             204: {
                 headers: {

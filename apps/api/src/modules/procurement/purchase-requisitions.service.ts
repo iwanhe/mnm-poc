@@ -1,4 +1,4 @@
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { ApprovalService } from '../../platform/approval/approval.service.js';
 import { assertCanActIn } from '../../platform/auth/bu-access.js';
@@ -50,6 +50,7 @@ const summary = {
 
 const full = {
   ...summary,
+  job: { select: { id: true, jobNo: true } },
   lines: {
     select: {
       id: true,
@@ -127,6 +128,7 @@ export class PurchaseRequisitionsService implements OnModuleInit {
         from procurement.commitment where source_type = 'PR' and source_id = ${id}::uuid`;
     return {
       ...toRow(row),
+      job: row.job && { id: row.job.id, docNo: row.job.jobNo },
       lines: row.lines.map((line) => ({
         ...line,
         item: toStockItem(line.item),
@@ -244,9 +246,11 @@ export class PurchaseRequisitionsService implements OnModuleInit {
     const warehouse = await requireWarehouse(tx, ctx, department, input.warehouseId);
     await requireStockItems(tx, lines);
     totalOf(lines.map((line) => lineAmount(line.qty, line.estPrice)));
+    if (input.jobId) await requireJob(tx, input.jobId, warehouse.businessUnitId);
     return {
       businessUnitId: warehouse.businessUnitId,
       data: {
+        jobId: input.jobId ?? null,
         departmentId: input.departmentId,
         warehouseId: input.warehouseId,
         purpose: input.purpose,
@@ -269,6 +273,19 @@ export class PurchaseRequisitionsService implements OnModuleInit {
         requisitionId,
         lineNo: index + 1,
       })),
+    });
+  }
+}
+
+/** Tujuan Job harus Job yang berjalan di BU gudang tujuannya. */
+async function requireJob(tx: Tx, id: string, businessUnitId: string): Promise<void> {
+  const job = await tx.job.findFirst({
+    where: { id, businessUnitId, status: { in: ['APPROVED', 'IN_PROGRESS'] } },
+  });
+  if (!job) {
+    throw new BadRequestException({
+      code: 'JOB_INVALID',
+      message: 'Job tujuan harus sudah disetujui, belum selesai, dan di BU gudang tujuan',
     });
   }
 }

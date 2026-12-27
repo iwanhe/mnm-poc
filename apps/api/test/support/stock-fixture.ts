@@ -298,7 +298,7 @@ const LOCATIONS = [
 const ACCOUNTS: [string, string, PostingPurpose[]][] = [
   ['PERSEDIAAN', 'ASSET', ['INVENTORY']],
   ['GRIR', 'LIABILITY', ['RECEIPT']],
-  ['WIP', 'ASSET', ['PROD_RECEIPT']],
+  ['WIP', 'ASSET', ['WIP']],
   ['BEBAN', 'EXPENSE', ['ISSUE', 'MISC_OUT']],
   ['AWAL', 'EQUITY', ['MISC_IN']],
   ['SELISIH', 'EXPENSE', ['COUNT_ADJ_IN', 'COUNT_ADJ_OUT', 'COST_VARIANCE']],

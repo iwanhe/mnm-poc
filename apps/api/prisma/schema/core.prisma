@@ -110,6 +110,7 @@ model AppUser {
   priceAgreements        PriceAgreement[]
   salesOrders            SalesOrder[]
   jobs                   Job[]
+  materialAdditions      MaterialAddition[]
 
   @@unique([organizationId, username], map: "app_user_username_uk")
   @@unique([organizationId, id], map: "app_user_organization_id_uk")

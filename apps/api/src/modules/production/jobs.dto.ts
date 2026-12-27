@@ -12,7 +12,7 @@ import {
 } from '../../platform/http/fields.js';
 import { PositiveQuantity, StockItemDto } from '../inventory/stock.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
-import { DocumentLinkDto } from '../procurement/purchase-orders.dto.js';
+import { DocumentLinkDto } from '../../platform/documents/document-link.dto.js';
 
 export const JOB_TYPES = ['REGULAR', 'PROOF', 'SERVICE', 'INTERNAL', 'TRIAL', 'REWORK'] as const;
 export type JobType = (typeof JOB_TYPES)[number];

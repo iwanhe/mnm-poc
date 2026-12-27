@@ -90,7 +90,12 @@ export function assertMoveAllowed(move: StockMove, facts: MoveFacts): void {
   if (lot) assertLotStatus(move, lot, to);
 
   assertReason(move, location, reason);
-  if (owner && (move.txnType === 'ISSUE' || move.txnType === 'CONV_OUT')) {
+  if (move.jobId && move.txnType !== 'ISSUE' && move.txnType !== 'PROD_RECEIPT') {
+    throw new Error('Job hanya untuk pemakaian material dan hasil produksi');
+  }
+  // Modul Job memastikan pemiliknya sama dengan customer yang memesan jasanya.
+  const forJob = move.txnType === 'ISSUE' && Boolean(move.jobId);
+  if (owner && !forJob && (move.txnType === 'ISSUE' || move.txnType === 'CONV_OUT')) {
     throw conflict(
       'CUSTOMER_STOCK',
       'Stok milik customer tidak boleh dipakai untuk keperluan lain',

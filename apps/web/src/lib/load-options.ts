@@ -3,6 +3,7 @@ import type { components } from '@mbms/api-client';
 import { optionOf } from '@/features/master-data/types';
 import type { serverApi } from './server-api';
 
+type LocationType = components['schemas']['LocationType'];
 type Api = Awaited<ReturnType<typeof serverApi>>;
 
 /** Kode alasan beserta aturannya, untuk form barang masuk dan keluar. */
@@ -72,7 +73,8 @@ export const loadOptions = {
    */
   places: async (
     api: Api,
-    filter: { warehouseId?: string; type?: components['schemas']['LocationType'] } = {},
+    filter: { warehouseId?: string; type?: LocationType } = {},
+    exclude: LocationType[] = [],
   ) => {
     const [locations, bins] = await Promise.all([
       loadAll((page) =>
@@ -82,7 +84,8 @@ export const loadOptions = {
       ),
       loadAll((page) => api.GET('/api/v1/bins', firstHundred(page))),
     ]);
-    return locations.flatMap(({ id, code, name, binControl }) =>
+    const chosen = locations.filter(({ type }) => !exclude.includes(type));
+    return chosen.flatMap(({ id, code, name, binControl }) =>
       binControl
         ? bins
             .filter(({ location }) => location.id === id)

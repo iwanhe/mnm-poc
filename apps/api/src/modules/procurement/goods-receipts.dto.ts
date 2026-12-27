@@ -17,7 +17,7 @@ import {
   StockLotDto,
 } from '../inventory/stock.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
-import { DocumentLinkDto } from './purchase-orders.dto.js';
+import { DocumentLinkDto } from '../../platform/documents/document-link.dto.js';
 
 export class ReceiptRowDto {
   @ApiProperty({ format: 'uuid' })

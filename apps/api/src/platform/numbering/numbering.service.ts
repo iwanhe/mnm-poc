@@ -22,6 +22,7 @@ export const DOC_TYPES = {
   ES: 'Estimasi biaya',
   QT: 'Quotation',
   JO: 'Job Order',
+  XM: 'Tambahan material Job',
   PRJ: 'Proyek',
   JV: 'Jurnal',
 } as const;
