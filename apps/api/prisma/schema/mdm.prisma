@@ -435,6 +435,7 @@ model Customer {
   salesOrders      SalesOrder[]
   projects         Project[]
   customerInvoices CustomerInvoice[]
+  customerReceipts CustomerReceipt[]
 
   @@unique([organizationId, code], map: "customer_code_uk")
   @@unique([organizationId, id], map: "customer_organization_id_uk")

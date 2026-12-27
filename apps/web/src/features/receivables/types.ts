@@ -4,6 +4,8 @@ type Schemas = components['schemas'];
 
 export type BillableDocument = Schemas['BillableDocumentDto'];
 export type CustomerInvoice = Schemas['CustomerInvoiceDetailDto'];
+export type ReceivableInvoice = Schemas['ReceivableInvoiceDto'];
+export type CustomerReceipt = Schemas['CustomerReceiptDetailDto'];
 export type BillingKind = Schemas['BillingKind'];
 
 export const BILLING_KINDS: Record<BillingKind, string> = {
@@ -23,3 +25,8 @@ export const invoiceGroupOf = ({ kind, customer, businessUnit, contract }: Billa
 
 export const isDue = ({ billableFrom }: BillableDocument, today: string): boolean =>
   billableFrom !== null && billableFrom <= today;
+
+export const RECEIPT_STATUSES: Record<Schemas['CustomerInvoiceStatus'], string> = {
+  POSTED: 'Diterima',
+  CANCELLED: 'Dibatalkan',
+};

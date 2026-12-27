@@ -115,6 +115,33 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           { header: 'Nilai', align: 'right', render: (line) => formatRupiah(line.amount) },
         ]}
       />
+      {invoice.receipts.length > 0 && (
+        <>
+          <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+            Penerimaan
+          </Typography>
+          <DataTable
+            rows={invoice.receipts}
+            rowKey={(line) => line.id}
+            emptyText=""
+            columns={[
+              {
+                header: 'Nomor',
+                render: (line) => (
+                  <Link href={`/piutang/penerimaan/${line.receipt.id}`}>{line.receipt.docNo}</Link>
+                ),
+              },
+              { header: 'Tanggal', render: (line) => formatDate(line.date) },
+              {
+                header: 'PPh dipotong',
+                align: 'right',
+                render: (line) => formatRupiah(line.withheldAmount),
+              },
+              { header: 'Diterima', align: 'right', render: (line) => formatRupiah(line.amount) },
+            ]}
+          />
+        </>
+      )}
     </>
   );
 }

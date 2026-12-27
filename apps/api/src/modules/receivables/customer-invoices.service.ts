@@ -1,3 +1,4 @@
+import { randomUUIDv7 } from 'node:crypto';
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-access.js';
@@ -86,6 +87,11 @@ const full = {
   createdAt: true,
   creator: { select: { displayName: true } },
   version: true,
+  receiptAllocations: {
+    where: { status: 'POSTED' },
+    include: { customerReceipt: { select: { receiptNo: true } } },
+    orderBy: { id: 'asc' },
+  },
   lines: {
     include: {
       delivery: {
@@ -209,6 +215,16 @@ export class CustomerInvoices {
       },
       retentionAmount: row.retentionAmount.toFixed(2),
       outstanding: (await outstandingOf(tx, id))?.toFixed(2) ?? null,
+      receipts: row.receiptAllocations.map((allocation) => ({
+        id: allocation.id,
+        receipt: {
+          id: allocation.customerReceiptId,
+          docNo: allocation.customerReceipt.receiptNo,
+        },
+        date: isoDate(allocation.allocationDate),
+        amount: allocation.amount.toFixed(2),
+        withheldAmount: allocation.withheldAmount.toFixed(2),
+      })),
       notes: row.notes,
       journal: { id: row.journal.id, docNo: row.journal.journalNo },
       lines: row.lines.flatMap(toLines),
@@ -273,7 +289,7 @@ export class CustomerInvoices {
     const retentionAmount = totalOf(sources.map((source) => source.retentionAmount));
     const totalAmount = netAmount.plus(vatAmount);
 
-    const id = crypto.randomUUID();
+    const id = randomUUIDv7();
     const salesTypes = new Set(sources.map(({ salesType }) => salesType));
     const invoiceNo = await this.documents.nextSalesNumber(
       tx,
@@ -389,6 +405,9 @@ export class CustomerInvoices {
           `Batalkan dulu faktur retensinya, ${retention.customerInvoice.invoiceNo}`,
         );
       }
+    }
+    if (row.receiptAllocations.length > 0) {
+      throw wrongStatus('Faktur ini sudah dibayar. Batalkan dulu alokasi pembayarannya.');
     }
     await this.journals.reverse(tx, ctx, row.journalId, {
       journalDate: await today(tx),

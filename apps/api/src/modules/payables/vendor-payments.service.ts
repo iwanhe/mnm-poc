@@ -1,3 +1,4 @@
+import { randomUUIDv7 } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -427,7 +428,7 @@ export class VendorPayments implements OnModuleInit {
     }
     await assertOutstanding(tx, [{ id: invoiceId, no: invoice.invoiceNo, amount }]);
     const { businessUnitId } = invoice;
-    const id = crypto.randomUUID();
+    const id = randomUUIDv7();
     const journal = await this.journals.post(tx, ctx, {
       journalDate: applicationDate,
       businessUnitId,

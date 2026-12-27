@@ -3746,6 +3746,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/receivable-invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Faktur customer yang belum lunas */
+        get: operations["listReceivableInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer-receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Penerimaan kas dari customer di BU user */
+        get: operations["listCustomerReceipts"];
+        put?: never;
+        /** Catat uang masuk, dengan atau tanpa alokasi ke faktur */
+        post: operations["createCustomerReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer-receipts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Penerimaan dan faktur yang dilunasinya */
+        get: operations["getCustomerReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer-receipts/{id}/allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Alokasikan sisanya ke faktur, atau catat bukti potong PPh yang menyusul */
+        post: operations["allocateCustomerReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer-receipts/{id}/allocations/{allocationId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan satu alokasi; uangnya kembali menjadi uang muka */
+        post: operations["cancelReceiptAllocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer-receipts/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan penerimaan dan semua alokasinya */
+        post: operations["cancelCustomerReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/goods-receipts": {
         parameters: {
             query?: never;
@@ -6503,7 +6606,7 @@ export interface components {
             lines: components["schemas"]["JournalLineDto"][];
         };
         /** @enum {string} */
-        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "PROJECT_COST" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE" | "PAYABLE" | "VENDOR_ADVANCE" | "RECEIVABLE" | "RETENTION" | "CONTRACT_BALANCE";
+        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "PROJECT_COST" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE" | "PAYABLE" | "VENDOR_ADVANCE" | "RECEIVABLE" | "RETENTION" | "CONTRACT_BALANCE" | "CUSTOMER_ADVANCE";
         PostingRuleDto: {
             /** Format: uuid */
             id: string;
@@ -8162,6 +8265,16 @@ export interface components {
             items: components["schemas"]["CustomerInvoiceRowDto"][];
             total: number;
         };
+        InvoiceReceiptDto: {
+            /** Format: uuid */
+            id: string;
+            receipt: components["schemas"]["DocumentLinkDto"];
+            /** Format: date */
+            date: string;
+            amount: string;
+            /** @description PPh yang dipotong customer */
+            withheldAmount: string;
+        };
         CustomerInvoiceLineDto: {
             /** @description Surat jalan, klaim, atau faktur asalnya */
             source: components["schemas"]["DocumentLinkDto"];
@@ -8198,6 +8311,7 @@ export interface components {
             retentionAmount: string;
             /** @description Null bila dibatalkan */
             outstanding: string | null;
+            receipts: components["schemas"]["InvoiceReceiptDto"][];
             notes: string | null;
             journal: components["schemas"]["DocumentLinkDto"];
             lines: components["schemas"]["CustomerInvoiceLineDto"][];
@@ -8229,6 +8343,116 @@ export interface components {
             notes: string | null;
         };
         CancelCustomerInvoiceDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            reason: string;
+        };
+        ReceivableInvoiceDto: {
+            /** Format: uuid */
+            id: string;
+            invoiceNo: string;
+            customer: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            /** Format: date */
+            dueDate: string;
+            outstanding: string;
+        };
+        CustomerReceiptRowDto: {
+            /** Format: uuid */
+            id: string;
+            receiptNo: string;
+            status: components["schemas"]["CustomerInvoiceStatus"];
+            customer: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            bankAccount: components["schemas"]["ReferenceDto"];
+            /** Format: date */
+            receiptDate: string;
+            reference: string;
+            amount: string;
+            /** @description Belum dialokasikan, jadi masih uang muka customer */
+            remaining: string;
+        };
+        CustomerReceiptPageDto: {
+            items: components["schemas"]["CustomerReceiptRowDto"][];
+            total: number;
+        };
+        ReceiptAllocationDto: {
+            /** Format: uuid */
+            id: string;
+            invoice: components["schemas"]["DocumentLinkDto"];
+            /** Format: date */
+            allocationDate: string;
+            amount: string;
+            withheldAmount: string;
+            withheldNo: string | null;
+            journal: components["schemas"]["DocumentLinkDto"];
+        };
+        /** @enum {string} */
+        CustomerReceiptCommand: "allocate" | "cancel";
+        CustomerReceiptDetailDto: {
+            /** Format: uuid */
+            id: string;
+            receiptNo: string;
+            status: components["schemas"]["CustomerInvoiceStatus"];
+            customer: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            bankAccount: components["schemas"]["ReferenceDto"];
+            /** Format: date */
+            receiptDate: string;
+            reference: string;
+            amount: string;
+            /** @description Belum dialokasikan, jadi masih uang muka customer */
+            remaining: string;
+            notes: string | null;
+            journal: components["schemas"]["DocumentLinkDto"];
+            allocations: components["schemas"]["ReceiptAllocationDto"][];
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            commands: components["schemas"]["CustomerReceiptCommand"][];
+        };
+        AllocationInput: {
+            /** Format: uuid */
+            invoiceId: string;
+            /**
+             * @description Uang yang melunasi faktur ini
+             * @example 0
+             */
+            amount: string;
+            /** Format: uuid */
+            withheldRateId: string | null;
+            /**
+             * @description PPh yang dipotong customer
+             * @example 0
+             */
+            withheldAmount: string;
+            withheldNo: string | null;
+        };
+        CustomerCreateReceiptDto: {
+            /** Format: uuid */
+            customerId: string;
+            /** Format: uuid */
+            businessUnitId: string;
+            /** Format: uuid */
+            bankAccountId: string;
+            /** Format: date */
+            receiptDate: string;
+            reference: string;
+            /** @example 1500000 */
+            amount: string;
+            notes: string | null;
+            /** @description Sisanya menjadi uang muka customer */
+            allocations: components["schemas"]["AllocationInput"][];
+        };
+        CustomerAllocateReceiptDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** Format: date */
+            allocationDate: string;
+            allocations: components["schemas"]["AllocationInput"][];
+        };
+        CustomerReceiptReasonDto: {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
             reason: string;
@@ -22521,6 +22745,346 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CancelCustomerInvoiceDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listReceivableInvoices: {
+        parameters: {
+            query?: {
+                /** @description Hanya customer ini */
+                customerId?: string;
+                /** @description Hanya BU ini */
+                businessUnitId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivableInvoiceDto"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listCustomerReceipts: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["CustomerInvoiceStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerReceiptPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createCustomerReceipt: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerCreateReceiptDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getCustomerReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerReceiptDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    allocateCustomerReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerAllocateReceiptDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelReceiptAllocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                allocationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerReceiptReasonDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelCustomerReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerReceiptReasonDto"];
             };
         };
         responses: {

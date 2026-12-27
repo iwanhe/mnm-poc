@@ -25,6 +25,7 @@ export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
   RECEIVABLE: 'piutang usaha',
   RETENTION: 'piutang retensi',
   CONTRACT_BALANCE: 'tagihan kontrak proyek',
+  CUSTOMER_ADVANCE: 'uang muka customer',
 };
 
 export interface PostingKey {

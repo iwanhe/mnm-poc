@@ -41,6 +41,7 @@ export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
   RECEIVABLE: 'Piutang usaha',
   RETENTION: 'Piutang retensi',
   CONTRACT_BALANCE: 'Tagihan kontrak proyek',
+  CUSTOMER_ADVANCE: 'Uang muka customer',
 };
 
 /** Nama sumber jurnal. Tambahkan saat modul sumbernya dibuat. */
@@ -56,6 +57,8 @@ export const JOURNAL_SOURCES: Record<string, string> = {
   VENDOR_PAYMENT: 'Pembayaran vendor',
   ADVANCE_APPLICATION: 'Potongan uang muka vendor',
   CUSTOMER_INVOICE: 'Faktur customer',
+  CUSTOMER_RECEIPT: 'Penerimaan dari customer',
+  RECEIPT_ALLOCATION: 'Pelunasan faktur customer',
   JOURNAL_REVERSAL: 'Jurnal balik',
 };
 

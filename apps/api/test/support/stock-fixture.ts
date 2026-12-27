@@ -313,6 +313,7 @@ const ACCOUNTS: [string, string, PostingPurpose[]][] = [
   ['PIUTANG', 'ASSET', ['RECEIVABLE']],
   ['RETENSI', 'ASSET', ['RETENTION']],
   ['KONTRAK', 'ASSET', ['CONTRACT_BALANCE']],
+  ['UMCUSTOMER', 'LIABILITY', ['CUSTOMER_ADVANCE']],
   ['WIP', 'ASSET', ['WIP']],
   ['SERAP', 'EXPENSE', ['MACHINE_ABSORBED', 'LABOUR_ABSORBED', 'OVERHEAD_ABSORBED']],
   ['HPP', 'EXPENSE', ['COGS']],
