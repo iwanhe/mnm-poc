@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–24 mengikuti [FRS Fase
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), dan bagian pertama langkah 17 (recipe dan tarif mesin).
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), dan bagian pertama langkah 17 (recipe, tarif mesin, inquiry, estimasi, dan quotation).
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -408,7 +408,7 @@ Dikerjakan dua PR: 13a untuk poin 0, 1, 2, dan 5; 13b untuk opname dan aval.
 Dikerjakan dalam empat bagian:
 
 - **17a, recipe dan tarif (selesai):** recipe berversi dengan approval Manajer Produksi, master mesin, dan tarif per jam dari Finance. Role Printing Manager berganti menjadi Manajer Produksi (`PRODUCTION_MANAGER`) dan dipakai juga oleh Lem.
-- **17b:** inquiry, estimasi biaya, dan quotation.
+- **17b (selesai):** inquiry, estimasi biaya dari recipe yang dibekukan, dan quotation dengan approval Direktur.
 - **17c:** price list, agreement, dan Sales Order.
 - **17d:** Job Order.
 

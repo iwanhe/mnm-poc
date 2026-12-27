@@ -4,7 +4,11 @@ import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../db/actor-context.js';
 import type { Tx } from '../db/db.service.js';
 import { constantSql, sql } from '../db/sql.js';
-import { type DocType, NumberingService } from '../numbering/numbering.service.js';
+import {
+  type DocType,
+  NumberingService,
+  type SalesDocument,
+} from '../numbering/numbering.service.js';
 
 /** Tabel yang dikunci dengan kolom `version`. */
 const TABLES = {
@@ -21,6 +25,9 @@ const TABLES = {
   purchase_order: 'procurement.purchase_order',
   goods_receipt: 'procurement.goods_receipt',
   recipe_version: 'production.recipe_version',
+  inquiry: 'sales.inquiry',
+  estimate: 'sales.estimate',
+  quotation: 'sales.quotation',
 } as const;
 
 export type DocumentTable = keyof typeof TABLES;
@@ -44,6 +51,16 @@ export class DocumentsService {
       ? await tx.businessUnit.findUniqueOrThrow({ where: { id: businessUnitId } })
       : await tx.organization.findUniqueOrThrow({ where: { id: ctx.organizationId } });
     return this.numbering.next(tx, ctx, docType, owner.code, await today(tx));
+  }
+
+  /** Nomor dokumen penjualan hari ini. Quotation dan agreement memakai tipe `000`. */
+  async nextSalesNumber(
+    tx: Tx,
+    ctx: ActorContext,
+    document: SalesDocument,
+    salesType = '000',
+  ): Promise<string> {
+    return this.numbering.nextSales(tx, ctx, document, salesType, await today(tx));
   }
 
   /**

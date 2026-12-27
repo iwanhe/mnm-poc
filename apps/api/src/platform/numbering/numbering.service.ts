@@ -17,6 +17,8 @@ export const DOC_TYPES = {
   PO: 'Purchase Order',
   GR: 'Goods Receipt',
   RC: 'Recipe',
+  INQ: 'Inquiry',
+  ES: 'Estimasi biaya',
   QT: 'Quotation',
   JO: 'Job Order',
   PRJ: 'Proyek',
@@ -24,6 +26,19 @@ export const DOC_TYPES = {
 } as const;
 
 export type DocType = keyof typeof DOC_TYPES;
+
+/** Digit keempat nomor dokumen penjualan. */
+const SALES_DOCUMENTS = {
+  ORDER: 1,
+  DELIVERY: 2,
+  QUOTATION: 3,
+  AGREEMENT: 4,
+  INVOICE: 5,
+} as const;
+export type SalesDocument = keyof typeof SALES_DOCUMENTS;
+
+/** Kode MNM di nomor dokumen penjualan. */
+const COMPANY_DIGIT = 3;
 
 @Injectable()
 export class NumberingService {
@@ -46,13 +61,41 @@ export class NumberingService {
     const period = /^(\d{4})-\d{2}-\d{2}$/.exec(date)?.[1];
     if (!period) throw new Error(`Tanggal dokumen harus YYYY-MM-DD, bukan "${date}"`);
 
+    const lastNo = await this.increment(tx, ctx, buCode, docType, period);
+    // Setelah 9999, nomor bertambah menjadi 5 digit dan tetap unik.
+    return `${docType}-${buCode}-${period}-${String(lastNo).padStart(4, '0')}`;
+  }
+
+  /**
+   * Nomor dokumen penjualan 12 digit menurut pola FPM OTS (K-04): tahun, kode PT, jenis dokumen,
+   * tipe penjualan, lalu nomor urut per tahun. Misalnya `263110100001`.
+   */
+  async nextSales(
+    tx: Tx,
+    ctx: TenantContext,
+    document: SalesDocument,
+    salesType: string,
+    date: string,
+  ): Promise<string> {
+    const prefix = `${COMPANY_DIGIT}${SALES_DOCUMENTS[document]}${salesType}`;
+    const lastNo = await this.increment(tx, ctx, 'SALES', prefix, date.slice(0, 4));
+    if (lastNo > 99_999) throw new Error(`Nomor ${document} ${salesType} tahun ini sudah habis`);
+    return `${date.slice(2, 4)}${prefix}${String(lastNo).padStart(5, '0')}`;
+  }
+
+  private async increment(
+    tx: Tx,
+    { organizationId }: TenantContext,
+    scope: string,
+    docType: string,
+    period: string,
+  ): Promise<number> {
     const [row] = await tx.$queryRaw<{ lastNo: number }[]>`
       insert into core.doc_sequence as s (organization_id, bu_code, doc_type, period, last_no)
-      values (${ctx.organizationId}::uuid, ${buCode}, ${docType}, ${period}, 1)
+      values (${organizationId}::uuid, ${scope}, ${docType}, ${period}, 1)
       on conflict (organization_id, bu_code, doc_type, period)
       do update set last_no = s.last_no + 1
       returning last_no as "lastNo"`;
-    // Setelah 9999, nomor bertambah menjadi 5 digit dan tetap unik.
-    return `${docType}-${buCode}-${period}-${String(row!.lastNo).padStart(4, '0')}`;
+    return row!.lastNo;
   }
 }

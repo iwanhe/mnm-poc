@@ -113,6 +113,14 @@ const PERMISSION_ROLES = {
   'report.read': ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN'),
   'report-export.read': ['PROCUREMENT', 'WAREHOUSE', 'PPIC', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'purchase-order.create': ['PROCUREMENT'],
+  // PPIC dan Produksi menyiapkan recipe dari inquiry.
+  'inquiry.read': ['SALES', 'PPIC', 'PRODUCTION_MANAGER', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'inquiry.create': ['SALES'],
+  // Biaya dan margin hanya untuk role ini (REQ-17.10).
+  'estimate.read': ['SALES', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'estimate.create': ['SALES', 'FINANCE'],
+  'quotation.read': ['SALES', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'quotation.create': ['SALES'],
   // Tarif per jam adalah biaya, jadi tidak terlihat oleh Produksi (REQ-17.10).
   'work-rate.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'work-rate.manage': ['FINANCE'],

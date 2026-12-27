@@ -12,7 +12,7 @@ import {
 } from '../../platform/documents/documents.service.js';
 import { reference, stockItem, toStockItem } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
-import { lineAmount, totalOf } from './amounts.js';
+import { lineAmount, totalOf } from '../../platform/money/amounts.js';
 import { PurchaseOrdersService } from './purchase-orders.service.js';
 import { RequisitionLines } from './requisition-lines.service.js';
 import type {

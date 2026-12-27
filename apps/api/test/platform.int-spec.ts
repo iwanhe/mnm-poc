@@ -21,7 +21,10 @@ import type { ActorContext } from '../src/platform/db/actor-context.js';
 import { DbService, type Tx } from '../src/platform/db/db.service.js';
 import { IdempotencyKey } from '../src/platform/idempotency/idempotency-key.decorator.js';
 import { IdempotencyService } from '../src/platform/idempotency/idempotency.service.js';
-import { NumberingService } from '../src/platform/numbering/numbering.service.js';
+import {
+  NumberingService,
+  type SalesDocument,
+} from '../src/platform/numbering/numbering.service.js';
 import { startTestApp, WEB_ORIGIN } from './support/test-app.ts';
 import { createTestDatabase } from './support/test-database.ts';
 
@@ -175,6 +178,16 @@ describe('penomoran dokumen', () => {
       }),
     ).rejects.toThrow('batal');
     expect(await next('PR', 'LEM', '2026-12-26')).toBe('PR-LEM-2026-0001');
+  });
+
+  it('nomor penjualan 12 digit, berurutan per jenis, tipe, dan tahun', async () => {
+    const next = (document: SalesDocument, type: string, date: string) =>
+      db.run(budi, (tx) => numbering.nextSales(tx, budi, document, type, date));
+    expect(await next('ORDER', '101', '2031-02-01')).toBe('313110100001');
+    expect(await next('ORDER', '101', '2031-12-31')).toBe('313110100002');
+    expect(await next('ORDER', '102', '2031-02-01')).toBe('313110200001');
+    expect(await next('DELIVERY', '101', '2031-02-01')).toBe('313210100001');
+    expect(await next('ORDER', '101', '2032-01-01')).toBe('323110100001');
   });
 
   it('tetap unik setelah 9999', async () => {

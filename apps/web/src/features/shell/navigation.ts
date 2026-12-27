@@ -66,6 +66,13 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Penjualan',
+    items: [
+      { href: '/penjualan/inquiry', label: 'Inquiry', permission: 'inquiry.read' },
+      { href: '/penjualan/quotation', label: 'Quotation', permission: 'quotation.read' },
+    ],
+  },
+  {
     label: 'Produksi',
     items: [{ href: '/produksi/recipe', label: 'Recipe', permission: 'recipe.read' }],
   },

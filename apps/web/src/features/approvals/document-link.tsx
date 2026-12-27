@@ -11,6 +11,7 @@ const PATHS: Record<string, string> = {
   PR: '/pembelian/pr',
   PO: '/pembelian/po',
   RC: '/produksi/recipe',
+  QT: '/penjualan/quotation',
 };
 
 export function DocumentLink(props: { docType: string; docId: string; docNo: string }) {

@@ -21,7 +21,7 @@ import {
 import { assertReadable } from '../inventory/goods-access.js';
 import { reference, stockItem, toStockItem } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
-import { lineAmount, needsDirector, totalOf } from './amounts.js';
+import { lineAmount, needsDirector, totalOf } from '../../platform/money/amounts.js';
 import type {
   CreateOrderDto,
   ListOrdersQuery,

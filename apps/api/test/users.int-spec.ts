@@ -103,6 +103,8 @@ describe('matriks role x endpoint', () => {
     'DIRECTOR',
     'AUDITOR',
   ];
+  const MARGIN_READERS: RoleCode[] = ['SALES', 'FINANCE', 'DIRECTOR', 'AUDITOR'];
+  const INQUIRY_READERS: RoleCode[] = [...MARGIN_READERS, 'PPIC', 'PRODUCTION_MANAGER'];
   const COUNT_READERS: RoleCode[] = ['FINANCE', 'PPIC', 'WAREHOUSE', 'DIRECTOR', 'AUDITOR'];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
@@ -290,6 +292,23 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/recipe-versions/{id}/withdraw': ['PPIC', 'PRODUCTION_MANAGER'],
     'post /api/v1/recipe-versions/{id}/revise': ['PPIC', 'PRODUCTION_MANAGER'],
     'post /api/v1/recipe-versions/{id}/retire': ['PRODUCTION_MANAGER'],
+    'get /api/v1/inquiries': INQUIRY_READERS,
+    'post /api/v1/inquiries': ['SALES'],
+    'get /api/v1/inquiries/{id}': INQUIRY_READERS,
+    'put /api/v1/inquiries/{id}': ['SALES'],
+    'post /api/v1/inquiries/{id}/close': ['SALES'],
+    'post /api/v1/estimates': ['SALES', 'FINANCE'],
+    'get /api/v1/estimates/materials': ['SALES', 'FINANCE'],
+    'get /api/v1/estimates/{id}': MARGIN_READERS,
+    'get /api/v1/quotations': MARGIN_READERS,
+    'post /api/v1/quotations': ['SALES'],
+    'get /api/v1/quotations/{id}': MARGIN_READERS,
+    'put /api/v1/quotations/{id}': ['SALES'],
+    'post /api/v1/quotations/{id}/submit': ['SALES'],
+    'post /api/v1/quotations/{id}/withdraw': ['SALES'],
+    'post /api/v1/quotations/{id}/accept': ['SALES'],
+    'post /api/v1/quotations/{id}/decline': ['SALES'],
+    'post /api/v1/quotations/{id}/cancel': ['SALES'],
     'get /api/v1/reports': READERS,
     'get /api/v1/reports/{key}': READERS,
     'get /api/v1/reports/{key}/export': [
