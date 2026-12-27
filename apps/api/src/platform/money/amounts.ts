@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { Decimal } from '../../platform/db/sql.js';
+import { Decimal } from '../db/sql.js';
 
 /** Di atas nilai ini, PR dan PO juga butuh persetujuan Direktur. */
 const DIRECTOR_APPROVAL_ABOVE = 50_000_000;

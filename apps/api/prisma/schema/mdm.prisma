@@ -124,6 +124,7 @@ model Uom {
   conversionsTo   UomConversion[] @relation("to")
   items           Item[]
   itemRequests    ItemRequest[]
+  inquiryLines    InquiryLine[]
 
   @@unique([organizationId, code], map: "uom_code_uk")
   @@unique([organizationId, id], map: "uom_organization_id_uk")
@@ -263,6 +264,7 @@ model PaymentTerm {
   customers        Customer[]
   customerRequests CustomerRequest[]
   purchaseOrders   PurchaseOrder[]
+  quotations       Quotation[]
 
   @@unique([organizationId, code], map: "payment_term_code_uk")
   @@unique([organizationId, id], map: "payment_term_organization_id_uk")
@@ -327,6 +329,10 @@ model Item {
   purchaseRequisitionLines PurchaseRequisitionLine[]
   recipe                   Recipe?
   recipeComponents         RecipeComponent[]
+  inquiryLines             InquiryLine[]
+  estimates                Estimate[]
+  estimateLinesMade        EstimateLine[]            @relation("estimateLineMadeItem")
+  estimateLineItems        EstimateLine[]            @relation("estimateLineItem")
 
   @@unique([organizationId, code], map: "item_code_uk")
   @@unique([organizationId, id], map: "item_organization_id_uk")
@@ -403,6 +409,7 @@ model Customer {
   requests      CustomerRequest[]
   stockBalances StockBalance[]
   stockLedgers  StockLedger[]
+  inquirys      Inquiry[]
 
   @@unique([organizationId, code], map: "customer_code_uk")
   @@unique([organizationId, id], map: "customer_organization_id_uk")

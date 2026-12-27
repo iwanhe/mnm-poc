@@ -61,6 +61,9 @@ describe('matriks hak akses', () => {
     ['tarif mesin', 'work-rate.read', ['AUDITOR', 'DIRECTOR', 'FINANCE']],
     ['ubah tarif', 'work-rate.manage', ['FINANCE']],
     ['K-03 recipe', 'recipe.create', ['PPIC', 'PRODUCTION_MANAGER']],
+    ['REQ-17.10 biaya', 'estimate.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'SALES']],
+    ['REQ-17.10 margin', 'quotation.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'SALES']],
+    ['quotation', 'quotation.create', ['SALES']],
     ['laporan', 'report.read', everyoneExcept('SYSTEM_ADMIN')],
     [
       'ekspor laporan',

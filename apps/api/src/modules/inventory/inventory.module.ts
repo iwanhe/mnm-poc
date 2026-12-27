@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { FinanceModule } from '../finance/finance.module.js';
+import { ItemCosts } from './item-costs.service.js';
 import { ReservationService } from './reservation.service.js';
 import { TransfersController } from './transfers.controller.js';
 import { TransfersService } from './transfers.service.js';
@@ -27,6 +28,7 @@ import { StockPostingService } from './stock-posting.service.js';
     TransfersController,
   ],
   providers: [
+    ItemCosts,
     StockCountsService,
     IssueRequestsService,
     ToolLoansService,
@@ -34,6 +36,6 @@ import { StockPostingService } from './stock-posting.service.js';
     StockPostingService,
     TransfersService,
   ],
-  exports: [ReservationService, StockPostingService],
+  exports: [ItemCosts, ReservationService, StockPostingService],
 })
 export class InventoryModule {}

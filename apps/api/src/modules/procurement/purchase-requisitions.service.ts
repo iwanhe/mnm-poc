@@ -22,7 +22,7 @@ import {
 import { reference, stockItem, toStockItem } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { DepartmentAccess } from '../master-data/department-access.service.js';
-import { lineAmount, needsDirector, totalOf } from './amounts.js';
+import { lineAmount, needsDirector, totalOf } from '../../platform/money/amounts.js';
 import type {
   CreateRequisitionDto,
   ListRequisitionsQuery,

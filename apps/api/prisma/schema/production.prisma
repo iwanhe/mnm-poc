@@ -13,6 +13,7 @@ model WorkCenter {
   businessUnit     BusinessUnit      @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_center_business_unit_fk")
   rates            WorkRate[]
   recipeOperations RecipeOperation[]
+  estimateLines    EstimateLine[]
 
   @@unique([organizationId, code], map: "work_center_code_uk")
   @@unique([organizationId, id], map: "work_center_organization_id_uk")
@@ -83,6 +84,7 @@ model RecipeVersion {
   creator    AppUser           @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "recipe_version_created_by_fk")
   components RecipeComponent[]
   operations RecipeOperation[]
+  estimates  Estimate[]
 
   @@unique([organizationId, recipeId, versionNo], map: "recipe_version_version_no_uk")
   @@unique([organizationId, id], map: "recipe_version_organization_id_uk")

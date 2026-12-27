@@ -47,6 +47,8 @@ model BusinessUnit {
   stockReconciliations StockReconciliation[]
   workCenters          WorkCenter[]
   recipes              Recipe[]
+  inquirys             Inquiry[]
+  estimates            Estimate[]
 
   @@unique([organizationId, code], map: "business_unit_code_uk")
   // Target composite foreign key, supaya referensi tidak bisa menyeberang organisasi.
@@ -99,6 +101,9 @@ model AppUser {
   goodsReceipts          GoodsReceipt[]
   workRates              WorkRate[]
   recipeVersions         RecipeVersion[]
+  inquiries              Inquiry[]
+  estimates              Estimate[]
+  quotations             Quotation[]
 
   @@unique([organizationId, username], map: "app_user_username_uk")
   @@unique([organizationId, id], map: "app_user_organization_id_uk")
