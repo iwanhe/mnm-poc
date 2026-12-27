@@ -162,6 +162,18 @@ const PERMISSION_ROLES = {
   // PPIC, Produksi, dan Gudang mengerjakan SO tanpa melihat harganya.
   'sales-price.read': ['SALES', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'sales-order.create': ['SALES'],
+  'delivery.read': [
+    'SALES',
+    'WAREHOUSE',
+    'PPIC',
+    'PRODUCTION_MANAGER',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ],
+  // Gudang mengirim, dan Sales mencatat tanda terima customer yang menjadi dasar pendapatan.
+  'delivery.create': ['WAREHOUSE'],
+  'delivery.confirm': ['SALES'],
   // Tarif per jam adalah biaya, jadi tidak terlihat oleh Produksi (REQ-17.10).
   'work-rate.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'work-rate.manage': ['FINANCE'],

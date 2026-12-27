@@ -23,6 +23,9 @@ export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
   MACHINE_ABSORBED: 'Biaya mesin yang diserap',
   LABOUR_ABSORBED: 'Biaya tenaga kerja yang diserap',
   OVERHEAD_ABSORBED: 'Overhead yang diserap',
+  COGS: 'Harga pokok penjualan',
+  REVENUE: 'Pendapatan',
+  UNBILLED: 'Piutang belum ditagih',
   ISSUE: 'Pemakaian barang',
   MISC_IN: 'Barang masuk lain-lain',
   MISC_OUT: 'Barang keluar lain-lain',
@@ -35,6 +38,7 @@ export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
 export const JOURNAL_SOURCES: Record<string, string> = {
   STOCK_POSTING: 'Transaksi stok',
   PRODUCTION_REPORT: 'Laporan produksi',
+  DELIVERY: 'Surat jalan',
   SERVICE_RECEIPT: 'Jasa vendor',
   JOURNAL_REVERSAL: 'Jurnal balik',
 };

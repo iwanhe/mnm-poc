@@ -68,6 +68,7 @@ const CONTRA: Partial<Record<StockTxnType, PostingPurpose>> = {
   RETURN: 'ISSUE',
   MISC_IN: 'MISC_IN',
   MISC_OUT: 'MISC_OUT',
+  DELIVERY: 'COGS',
   COUNT_ADJ_IN: 'COUNT_ADJ_IN',
   COUNT_ADJ_OUT: 'COUNT_ADJ_OUT',
 };
@@ -79,6 +80,7 @@ const LABELS: Record<StockTxnType, string> = {
   RETURN: 'Pengembalian barang',
   MISC_IN: 'Barang masuk',
   MISC_OUT: 'Barang keluar',
+  DELIVERY: 'Barang diterima customer',
   TRANSFER_OUT: 'Transfer',
   TRANSFER_IN: 'Transfer',
   CONV_OUT: 'Konversi',
@@ -199,6 +201,8 @@ export class StockPostingService {
       contraAccountId: null,
     };
     if (!to || !move.to) return [leg];
+    const heldLotId =
+      lot && move.to.heldLotNo ? await splitHeldLot(tx, ctx, move, move.to.heldLotNo) : null;
     return [
       leg,
       {
@@ -208,6 +212,7 @@ export class StockPostingService {
         warehouseId: to.warehouseId,
         locationId: move.to.locationId,
         binId: move.to.binId ?? null,
+        lotId: heldLotId ?? leg.lotId,
         qty,
         pair: leg,
       },
@@ -637,6 +642,30 @@ async function lotOf(tx: Tx, itemId: string, lotId: string): Promise<Lot> {
 }
 
 /** REQ-4.18. Lot baru mendapat status bawaan kategori item. */
+/** Lot baru berstatus ditahan, yang tetap menunjuk lot asal pertamanya. */
+async function splitHeldLot(
+  tx: Tx,
+  ctx: ActorContext,
+  { itemId, lotId }: StockMove,
+  lotNo: string,
+): Promise<string> {
+  const { sourceLotId } = await tx.itemLot.findUniqueOrThrow({ where: { id: lotId! } });
+  const { id } = await tx.itemLot.upsert({
+    where: {
+      organizationId_itemId_lotNo: { organizationId: ctx.organizationId, itemId, lotNo },
+    },
+    create: {
+      organizationId: ctx.organizationId,
+      itemId,
+      lotNo,
+      qualityStatus: 'HOLD',
+      sourceLotId: sourceLotId ?? lotId!,
+    },
+    update: {},
+  });
+  return id;
+}
+
 async function findOrCreateLot(
   tx: Tx,
   ctx: ActorContext,

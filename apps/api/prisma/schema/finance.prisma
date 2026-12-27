@@ -62,6 +62,7 @@ model Journal {
   lines             JournalLine[]
   productionReports ProductionReport[]
   serviceReceipts   ServiceReceipt[]
+  deliverys         Delivery[]
 
   @@unique([organizationId, journalNo], map: "journal_journal_no_uk")
   @@unique([organizationId, sourceType, sourceId], map: "journal_source_uk")

@@ -99,6 +99,19 @@ export class SalesOrdersController {
     return this.db.run(ctx, (tx) => this.orders.confirm(tx, ctx, id, version));
   }
 
+  @CommandEndpoint(':id/close', {
+    operationId: 'closeSalesOrder',
+    summary: 'Tutup sisa yang masih di dalam toleransi kirim kurang',
+    permission: CREATE,
+  })
+  close(
+    @Actor() ctx: ActorContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() { version }: VersionDto,
+  ): Promise<void> {
+    return this.db.run(ctx, (tx) => this.orders.close(tx, ctx, id, version));
+  }
+
   @CommandEndpoint(':id/cancel', {
     operationId: 'cancelSalesOrder',
     summary: 'Batalkan beserta alasannya',

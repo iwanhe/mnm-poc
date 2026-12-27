@@ -22,6 +22,16 @@ export function SalesOrderActions({ order }: { order: SalesOrder }) {
           }),
         ),
     },
+    close: {
+      label: 'Tutup sisa',
+      explanation:
+        'Sisanya tidak dikirim lagi. Hanya bisa bila masih di dalam toleransi kirim kurang.',
+      secondary: true,
+      send: () =>
+        outcomeOf(
+          browserApi.POST('/api/v1/sales-orders/{id}/close', { params, body: { version } }),
+        ),
+    },
     confirm: {
       label: 'Konfirmasi',
       explanation: 'Isinya tidak bisa diubah lagi, dan barangnya bisa mulai diproduksi.',
@@ -34,7 +44,7 @@ export function SalesOrderActions({ order }: { order: SalesOrder }) {
   return (
     <CommandButtons
       docNo={order.orderNo}
-      commands={(['cancel', 'confirm'] as const)
+      commands={(['cancel', 'close', 'confirm'] as const)
         .filter((name) => order.commands.includes(name))
         .map((name) => commands[name])}
     />

@@ -281,8 +281,12 @@ export class InspectionsService {
   }
 }
 
-const isProduced = async (tx: Tx, lotId: string): Promise<boolean> =>
-  (await tx.stockLedger.count({ where: { lotId, txnType: 'PROD_RECEIPT' } })) > 0;
+/** Termasuk bagian lot yang ditolak customer dan menjadi lot sendiri. */
+async function isProduced(tx: Tx, lotId: string): Promise<boolean> {
+  const { sourceLotId } = await tx.itemLot.findUniqueOrThrow({ where: { id: lotId } });
+  const where = { lotId: sourceLotId ?? lotId, txnType: 'PROD_RECEIPT' };
+  return (await tx.stockLedger.count({ where })) > 0;
+}
 
 /** Yang punya batas dinilai dari angkanya, bukan dari penilaian penguji. */
 function judge(spec: SpecDto | null, results: InspectionResultInput[]) {

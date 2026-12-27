@@ -4,11 +4,14 @@ model ItemLot {
   itemId         String   @map("item_id") @db.Uuid
   lotNo          String   @map("lot_no")
   qualityStatus  String   @map("quality_status")
+  sourceLotId    String?  @map("source_lot_id") @db.Uuid
   version        Int      @default(1)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   item             Item              @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_lot_item_fk")
+  sourceLot        ItemLot?          @relation("lotSource", fields: [organizationId, sourceLotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "item_lot_source_lot_fk")
+  splitLots        ItemLot[]         @relation("lotSource")
   lotStatusChanges LotStatusChange[]
   reworkJobs       Job[]
   stockBalances    StockBalance[]
@@ -18,6 +21,7 @@ model ItemLot {
 
   @@unique([organizationId, itemId, lotNo], map: "item_lot_lot_no_uk")
   @@unique([organizationId, id], map: "item_lot_organization_id_uk")
+  @@index([organizationId, sourceLotId], map: "item_lot_source_lot_ix")
   @@map("item_lot")
   @@schema("inventory")
 }
@@ -55,16 +59,18 @@ model StockBalance {
   qtyOnHand       Decimal @map("qty_on_hand") @db.Decimal(18, 6)
   qtyReserved     Decimal @default(0) @map("qty_reserved") @db.Decimal(18, 6)
 
-  location           Location            @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_location_fk")
-  bin                Bin?                @relation(fields: [organizationId, binId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_bin_fk")
-  item               Item                @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_item_fk")
-  lot                ItemLot?            @relation(fields: [organizationId, lotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_lot_fk")
-  ownerCustomer      Customer?           @relation(fields: [organizationId, ownerCustomerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_owner_customer_fk")
-  stockTransferLines StockTransferLine[]
-  stockReservations  StockReservation[]
-  toolLoanLines      ToolLoanLine[]
-  stockCountLines    StockCountLine[]
-  avalConversions    AvalConversion[]
+  location                    Location            @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_location_fk")
+  bin                         Bin?                @relation(fields: [organizationId, binId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_bin_fk")
+  item                        Item                @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_item_fk")
+  lot                         ItemLot?            @relation(fields: [organizationId, lotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_lot_fk")
+  ownerCustomer               Customer?           @relation(fields: [organizationId, ownerCustomerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_balance_owner_customer_fk")
+  stockTransferLines          StockTransferLine[]
+  stockReservations           StockReservation[]
+  toolLoanLines               ToolLoanLine[]
+  stockCountLines             StockCountLine[]
+  avalConversions             AvalConversion[]
+  deliveryLineBalances        DeliveryLine[]      @relation("deliveryLineBalance")
+  deliveryLineTransitBalances DeliveryLine[]      @relation("deliveryLineTransitBalance")
 
   @@unique([organizationId, itemId, locationId, binId, lotId, ownerCustomerId], map: "stock_balance_key_uk")
   @@unique([organizationId, id], map: "stock_balance_organization_id_uk")

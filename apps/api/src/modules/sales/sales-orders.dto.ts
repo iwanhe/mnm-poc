@@ -22,6 +22,7 @@ import {
 import { PositiveQuantity } from '../inventory/stock.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
 import { DocumentLinkDto } from '../../platform/documents/document-link.dto.js';
+import { DELIVERY_STATUSES, type DeliveryStatus } from './deliveries.dto.js';
 import { SALES_TYPES, type SalesType } from './sales-types.js';
 
 export const SALES_ORDER_STATUSES = ['DRAFT', 'CONFIRMED', 'CLOSED', 'CANCELLED'] as const;
@@ -113,11 +114,26 @@ export class SalesOrderLineDto {
   @ApiProperty({ type: String, nullable: true })
   amount!: string | null;
 
+  @ApiProperty({ description: 'Sudah diterima customer' })
+  qtyDelivered!: string;
+
   @ApiProperty({ type: [SalesOrderJobDto] })
   jobs!: SalesOrderJobDto[];
 }
 
-export const SALES_ORDER_COMMANDS = ['update', 'confirm', 'cancel', 'job'] as const;
+export class SalesOrderDeliveryDto extends DocumentLinkDto {
+  @ApiProperty({ enum: DELIVERY_STATUSES, enumName: 'DeliveryStatus' })
+  status!: DeliveryStatus;
+}
+
+export const SALES_ORDER_COMMANDS = [
+  'update',
+  'confirm',
+  'cancel',
+  'job',
+  'deliver',
+  'close',
+] as const;
 export type SalesOrderCommand = (typeof SALES_ORDER_COMMANDS)[number];
 
 export class SalesOrderDetailDto extends SalesOrderRowDto {
@@ -144,6 +160,9 @@ export class SalesOrderDetailDto extends SalesOrderRowDto {
 
   @ApiProperty({ type: [SalesOrderLineDto] })
   lines!: SalesOrderLineDto[];
+
+  @ApiProperty({ type: [SalesOrderDeliveryDto] })
+  deliveries!: SalesOrderDeliveryDto[];
 
   @ApiProperty({ enum: SALES_ORDER_COMMANDS, isArray: true })
   commands!: SalesOrderCommand[];

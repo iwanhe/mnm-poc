@@ -259,6 +259,7 @@ model SalesOrder {
   agreement    PriceAgreement?  @relation(fields: [organizationId, agreementId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_agreement_fk")
   creator      AppUser          @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_created_by_fk")
   lines        SalesOrderLine[]
+  deliveries   Delivery[]
 
   @@unique([organizationId, orderNo], map: "sales_order_order_no_uk")
   @@unique([organizationId, id], map: "sales_order_organization_id_uk")
@@ -295,6 +296,7 @@ model SalesOrderLine {
   quotationLine QuotationLine?      @relation(fields: [organizationId, quotationLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_line_quotation_line_fk")
   agreementLine PriceAgreementLine? @relation(fields: [organizationId, agreementLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "sales_order_line_agreement_line_fk")
   jobs          Job[]
+  deliveryLines DeliveryLine[]
 
   @@unique([organizationId, orderId, lineNo], map: "sales_order_line_line_no_uk")
   @@unique([organizationId, id], map: "sales_order_line_organization_id_uk")
@@ -303,5 +305,71 @@ model SalesOrderLine {
   @@index([organizationId, quotationLineId], map: "sales_order_line_quotation_line_ix")
   @@index([organizationId, agreementLineId], map: "sales_order_line_agreement_line_ix")
   @@map("sales_order_line")
+  @@schema("sales")
+}
+
+/// Surat jalan. Pendapatan diakui saat customer menandatanganinya (K-16).
+model Delivery {
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  deliveryNo     String    @map("delivery_no")
+  status         String    @default("DRAFT")
+  orderId        String    @map("order_id") @db.Uuid
+  warehouseId    String?   @map("warehouse_id") @db.Uuid
+  vehicle        String?
+  notes          String?
+  shipDate       DateTime? @map("ship_date") @db.Date
+  receivedDate   DateTime? @map("received_date") @db.Date
+  receiverName   String?   @map("receiver_name")
+  receiptNotes   String?   @map("receipt_notes")
+  journalId      String?   @map("journal_id") @db.Uuid
+  createdBy      String    @map("created_by") @db.Uuid
+  confirmedBy    String?   @map("confirmed_by") @db.Uuid
+  version        Int       @default(1)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order     SalesOrder     @relation(fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_order_fk")
+  warehouse Warehouse?     @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_warehouse_fk")
+  journal   Journal?       @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_journal_fk")
+  creator   AppUser        @relation("deliveryCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_created_by_fk")
+  confirmer AppUser?       @relation("deliveryConfirmedBy", fields: [organizationId, confirmedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_confirmed_by_fk")
+  lines     DeliveryLine[]
+
+  @@unique([organizationId, deliveryNo], map: "delivery_delivery_no_uk")
+  @@unique([organizationId, id], map: "delivery_organization_id_uk")
+  @@index([organizationId, orderId], map: "delivery_order_ix")
+  @@index([organizationId, warehouseId], map: "delivery_warehouse_ix")
+  @@index([organizationId, journalId], map: "delivery_journal_ix")
+  @@index([organizationId, createdBy], map: "delivery_created_by_ix")
+  @@index([organizationId, confirmedBy], map: "delivery_confirmed_by_ix")
+  @@index([organizationId, status], map: "delivery_status_ix")
+  @@map("delivery")
+  @@schema("sales")
+}
+
+model DeliveryLine {
+  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  deliveryId       String   @map("delivery_id") @db.Uuid
+  orderLineId      String   @map("order_line_id") @db.Uuid
+  lineNo           Int      @map("line_no")
+  balanceId        String?  @map("balance_id") @db.Uuid
+  transitBalanceId String?  @map("transit_balance_id") @db.Uuid
+  qty              Decimal  @db.Decimal(18, 6)
+  qtyAccepted      Decimal? @map("qty_accepted") @db.Decimal(18, 6)
+  amount           Decimal? @db.Decimal(18, 2)
+
+  delivery       Delivery       @relation(fields: [organizationId, deliveryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_delivery_fk")
+  orderLine      SalesOrderLine @relation(fields: [organizationId, orderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_order_line_fk")
+  balance        StockBalance?  @relation("deliveryLineBalance", fields: [organizationId, balanceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_balance_fk")
+  transitBalance StockBalance?  @relation("deliveryLineTransitBalance", fields: [organizationId, transitBalanceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "delivery_line_transit_balance_fk")
+
+  @@unique([organizationId, deliveryId, lineNo], map: "delivery_line_line_no_uk")
+  @@unique([organizationId, id], map: "delivery_line_organization_id_uk")
+  @@index([organizationId, orderLineId], map: "delivery_line_order_line_ix")
+  @@index([organizationId, balanceId], map: "delivery_line_balance_ix")
+  @@index([organizationId, transitBalanceId], map: "delivery_line_transit_balance_ix")
+  @@map("delivery_line")
   @@schema("sales")
 }

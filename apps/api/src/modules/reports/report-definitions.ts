@@ -57,6 +57,7 @@ const TXN_TYPE: Record<StockTxnType, string> = {
   RETURN: 'Pengembalian barang',
   MISC_IN: 'Barang masuk lain-lain',
   MISC_OUT: 'Barang keluar lain-lain',
+  DELIVERY: 'Diterima customer',
   TRANSFER_OUT: 'Transfer keluar',
   TRANSFER_IN: 'Transfer masuk',
   CONV_OUT: 'Konversi keluar',

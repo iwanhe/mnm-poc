@@ -12,7 +12,12 @@ import { PageHeader } from '@/components/page-header';
 import { can, requireUser } from '@/features/auth/current-user';
 import { JOB_STATUSES, type JobStatus } from '@/features/production/types';
 import { SalesOrderActions } from '@/features/sales/sales-order-actions';
-import { PRICE_SOURCES, SALES_ORDER_STATUSES, SALES_TYPES } from '@/features/sales/types';
+import {
+  DELIVERY_STATUSES,
+  PRICE_SOURCES,
+  SALES_ORDER_STATUSES,
+  SALES_TYPES,
+} from '@/features/sales/types';
 import { formatDate, formatDateTime, formatDecimal, formatRupiah } from '@/lib/format';
 import { loadDocument } from '@/lib/load-document';
 import { serverApi } from '@/lib/server-api';
@@ -44,6 +49,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               </Button>
             )}
             <SalesOrderActions order={order} />
+            {order.commands.includes('deliver') && (
+              <Button variant="contained" href={`/penjualan/pengiriman/baru?so=${id}`}>
+                Buat surat jalan
+              </Button>
+            )}
           </DocumentActions>
         }
       />
@@ -98,6 +108,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             align: 'right',
             render: (line) => `${formatDecimal(line.qty)} ${line.uom}`,
           },
+          {
+            header: 'Diterima customer',
+            align: 'right',
+            render: (line) => formatDecimal(line.qtyDelivered),
+          },
           { header: 'Tanggal kirim', render: (line) => formatDate(line.dueDate) },
           {
             header: 'Job',
@@ -151,6 +166,32 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             : undefined
         }
       />
+      {order.deliveries.length > 0 && (
+        <>
+          <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+            Surat jalan
+          </Typography>
+          <DataTable
+            rows={order.deliveries}
+            rowKey={(delivery) => delivery.id}
+            emptyText=""
+            columns={[
+              {
+                header: 'Nomor',
+                render: (delivery) => (
+                  <Link href={`/penjualan/pengiriman/${delivery.id}`}>{delivery.docNo}</Link>
+                ),
+              },
+              {
+                header: 'Status',
+                render: (delivery) => (
+                  <DocumentChip status={delivery.status} labels={DELIVERY_STATUSES} />
+                ),
+              },
+            ]}
+          />
+        </>
+      )}
     </>
   );
 }

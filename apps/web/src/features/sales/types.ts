@@ -78,3 +78,13 @@ export const COST_TYPES: Record<Schemas['CostType'], string> = {
   SUBCON: 'Vendor',
   OVERHEAD: 'Overhead',
 };
+
+export type Delivery = Schemas['DeliveryDetailDto'];
+export type Deliverable = Schemas['DeliverableDto'];
+
+export const DELIVERY_STATUSES: Record<Schemas['DeliveryStatus'], string> = {
+  DRAFT: 'Draft',
+  SHIPPED: 'Dalam perjalanan',
+  CONFIRMED: 'Diterima customer',
+  CANCELLED: 'Dibatalkan',
+};

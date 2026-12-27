@@ -14,6 +14,8 @@ import { lineAmount, totalOf } from '../../platform/money/amounts.js';
 import { reference } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
+import type { DeliveryStatus } from './deliveries.dto.js';
+import { acceptedQty, hasOpen } from './deliveries.service.js';
 import { unitOf } from './inquiries.service.js';
 import { orderedQty, PriceAgreementsService } from './price-agreements.service.js';
 import type {
@@ -54,6 +56,7 @@ const full = {
   creator: { select: { displayName: true } },
   quotation: { select: { id: true, quotationNo: true } },
   agreement: { select: { id: true, docNo: true } },
+  deliveries: { select: { id: true, deliveryNo: true, status: true }, orderBy: { id: 'asc' } },
   lines: {
     select: {
       id: true,
@@ -140,8 +143,9 @@ export class SalesOrdersService {
     });
     if (!row) throw documentNotFound();
     const priced = seesPrices(ctx);
-    const plans =
-      permissionsOf(ctx.roles).includes('job.create') && ctx.buIds.includes(row.businessUnitId);
+    const permissions = permissionsOf(ctx.roles);
+    const running = row.status === 'CONFIRMED' && ctx.buIds.includes(row.businessUnitId);
+    const accepted = await acceptedQty(tx, id);
     return {
       ...toRow(ctx, row),
       businessUnit: row.businessUnit,
@@ -165,15 +169,28 @@ export class SalesOrdersService {
         underPct: line.underPct.toFixed(),
         unitPrice: priced ? line.unitPrice.toFixed() : null,
         amount: priced ? lineAmount(line.qty, line.unitPrice).toFixed() : null,
+        qtyDelivered: (accepted.get(line.id) ?? new Decimal(0)).toFixed(),
         jobs: line.jobs.map(({ jobNo, qty, ...job }) => ({
           ...job,
           docNo: jobNo,
           qty: qty.toFixed(),
         })),
       })),
+      deliveries: row.deliveries.map(({ deliveryNo, status, ...delivery }) => ({
+        ...delivery,
+        docNo: deliveryNo,
+        status: status as DeliveryStatus,
+      })),
       commands: [
         ...commandsFor(ctx, row),
-        ...(plans && row.status === 'CONFIRMED' ? (['job'] as const) : []),
+        ...(running &&
+        permissions.includes('sales-order.create') &&
+        !row.deliveries.some(({ status }) => OPEN_DELIVERY.includes(status)) &&
+        !shortLine(row, accepted)
+          ? (['close'] as const)
+          : []),
+        ...(running && permissions.includes('job.create') ? (['job'] as const) : []),
+        ...(running && permissions.includes('delivery.create') ? (['deliver'] as const) : []),
       ],
     };
   }
@@ -270,11 +287,39 @@ export class SalesOrdersService {
       select: { jobNo: true },
     });
     if (job) throw wrongStatus(`Batalkan dulu Job ${job.jobNo} dari Sales Order ini`);
+    const delivery = await tx.delivery.findFirst({
+      where: { orderId: id, status: { not: 'CANCELLED' } },
+      select: { deliveryNo: true },
+    });
+    if (delivery) {
+      throw wrongStatus(`Sales Order ini sudah punya surat jalan ${delivery.deliveryNo}`);
+    }
     await tx.salesOrder.update({
       where: { id },
       data: { status: 'CANCELLED', version: { increment: 1 } },
     });
     await this.documents.record(tx, ctx, 'sales_order', 'cancelled', id, { reason });
+  }
+
+  /** Menutup sisa yang masih di dalam toleransi kirim kurang (K-06). */
+  async close(tx: Tx, ctx: ActorContext, id: string, version: number): Promise<void> {
+    const row = await this.lock(tx, ctx, id, version);
+    if (row.status !== 'CONFIRMED')
+      throw wrongStatus('Hanya Sales Order berjalan yang bisa ditutup');
+    if (await hasOpen(tx, id)) throw wrongStatus('Masih ada surat jalan yang belum selesai');
+    const accepted = await acceptedQty(tx, id);
+    const short = shortLine(row, accepted);
+    if (short) {
+      throw new ConflictException({
+        code: 'DELIVERY_SHORT',
+        message: `Kiriman ${short.description} masih kurang dari toleransinya`,
+      });
+    }
+    await tx.salesOrder.update({
+      where: { id },
+      data: { status: 'CLOSED', version: { increment: 1 } },
+    });
+    await this.documents.record(tx, ctx, 'sales_order', 'closed', id);
   }
 
   private async lock(tx: Tx, ctx: ActorContext, id: string, version: number): Promise<Full> {
@@ -482,6 +527,17 @@ function toLine(source: PriceSource, price: PricedLine, line: SalesOrderLineInpu
 
 const seesPrices = (ctx: ActorContext) => permissionsOf(ctx.roles).includes('sales-price.read');
 
+const OPEN_DELIVERY = ['DRAFT', 'SHIPPED'];
+
+/** Baris yang kirimannya masih di bawah toleransi kurang. */
+const shortLine = (row: Full, accepted: Map<string, Amount>) =>
+  row.lines.find(({ id, qty, underPct }) =>
+    qty
+      .times(new Decimal(100).minus(underPct))
+      .dividedBy(100)
+      .greaterThan(accepted.get(id) ?? 0),
+  );
+
 function commandsFor(ctx: ActorContext, row: Full): SalesOrderCommand[] {
   const sells =
     permissionsOf(ctx.roles).includes('sales-order.create') &&
@@ -489,7 +545,10 @@ function commandsFor(ctx: ActorContext, row: Full): SalesOrderCommand[] {
   if (!sells) return [];
   return [
     ...(row.status === 'DRAFT' ? (['update', 'confirm'] as const) : []),
-    ...(CANCELLABLE.includes(row.status) ? (['cancel'] as const) : []),
+    ...(CANCELLABLE.includes(row.status) &&
+    row.deliveries.every(({ status }) => status === 'CANCELLED')
+      ? (['cancel'] as const)
+      : []),
   ];
 }
 
