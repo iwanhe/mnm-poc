@@ -12,18 +12,45 @@ import type { Outcome } from '@/lib/api-problem';
 import { attempt, type FormValues, readForm } from '@/lib/form-values';
 import { Field, type FormField } from './form-field';
 
-interface Props<L> {
-  fields: FormField[];
+/** Kelompok baris. Nama isiannya di API menjadi `name.0.field`. */
+export interface LineSection<L> {
+  name: string;
+  /** Judul kelompok, dan sebutan satu barisnya, misalnya "Material". */
+  title?: string;
+  noun?: string;
   /** Isian satu baris. Tanpa argumen berarti baris baru. */
   lineFields: (line?: L) => FormField[];
   /** Baris yang sudah tersimpan, saat mengubah dokumen. */
-  lines?: L[];
+  lines?: L[] | undefined;
   /** Baris berasal dari dokumen lain, jadi tidak bisa ditambah. `removable`: masih bisa dihapus. */
-  fixedLines?: boolean | 'removable';
-  save: (values: FormValues, lines: FormValues[]) => Promise<Outcome<unknown>>;
+  fixedLines?: boolean | 'removable' | undefined;
+  /** Boleh kosong, dan mulai tanpa baris. */
+  optional?: boolean;
+}
+
+/** Menyatukan kelompok dengan jenis baris berbeda di satu form. */
+export const lineSection = <L,>(section: LineSection<L>) =>
+  section as unknown as LineSection<unknown>;
+
+interface Props<L> extends Pick<LineSection<L>, 'lines' | 'fixedLines'> {
+  fields: FormField[];
+  /** Untuk dokumen dengan satu kelompok baris bernama `lines`. */
+  lineFields?: LineSection<L>['lineFields'];
+  /** Untuk dokumen dengan beberapa kelompok baris. */
+  sections?: LineSection<unknown>[];
+  save: (
+    values: FormValues,
+    lines: FormValues[],
+    sections: Record<string, FormValues[]>,
+  ) => Promise<Outcome<unknown>>;
   /** Alamat setelah tersimpan, dari jawaban API. */
   nextPath: (data: unknown) => string;
   cancelPath: string;
+}
+
+interface Row {
+  key: number;
+  line: unknown;
 }
 
 const grid = {
@@ -35,9 +62,17 @@ const grid = {
 /** Form satu halaman untuk dokumen yang punya baris. */
 export function DocumentForm<L>(props: Props<L>) {
   const { fields, lineFields, lines, fixedLines, save, nextPath, cancelPath } = props;
+  const sections = props.sections ?? [
+    lineSection({ name: 'lines', lineFields: lineFields ?? (() => []), lines, fixedLines }),
+  ];
   const router = useRouter();
-  const [rows, setRows] = useState(() =>
-    (lines ?? [undefined]).map((line, key) => ({ key, line })),
+  const [rows, setRows] = useState<Record<string, Row[]>>(() =>
+    Object.fromEntries(
+      sections.map(({ name, lines, optional }) => [
+        name,
+        (lines ?? (optional ? [] : [undefined])).map((line, key) => ({ key, line })),
+      ]),
+    ),
   );
   const [problem, setProblem] = useState<{ message: string; fields: Record<string, string> }>();
   const [pending, setPending] = useState(false);
@@ -48,12 +83,15 @@ export function DocumentForm<L>(props: Props<L>) {
     const form = new FormData(event.currentTarget);
     setProblem(undefined);
     setPending(true);
-    const outcome = await attempt(() =>
-      save(
-        readForm(form, idempotencyKey),
-        rows.map((_, index) => readForm(form, idempotencyKey, `lines.${index}.`)),
-      ),
-    );
+    const outcome = await attempt(() => {
+      const values = Object.fromEntries(
+        sections.map(({ name }) => [
+          name,
+          rows[name]!.map((_, index) => readForm(form, idempotencyKey, `${name}.${index}.`)),
+        ]),
+      );
+      return save(readForm(form, idempotencyKey), values.lines ?? [], values);
+    });
     if (outcome.ok) {
       router.push(nextPath(outcome.data));
       router.refresh();
@@ -79,46 +117,77 @@ export function DocumentForm<L>(props: Props<L>) {
     </Box>
   );
 
+  const addButton = ({ name, noun = 'baris', fixedLines: fixed }: LineSection<unknown>) =>
+    !fixed && (
+      <Button
+        sx={{ mr: 'auto' }}
+        onClick={() =>
+          setRows({
+            ...rows,
+            [name]: [
+              ...rows[name]!,
+              { key: Math.max(-1, ...rows[name]!.map((row) => row.key)) + 1, line: undefined },
+            ],
+          })
+        }
+      >
+        Tambah {noun.toLowerCase()}
+      </Button>
+    );
+
+  const renderLines = (section: LineSection<unknown>) => {
+    const { name, noun = 'Baris', optional = false, fixedLines: fixed } = section;
+    return rows[name]!.map(({ key, line }, index) => (
+      <Paper key={key} variant="outlined" sx={{ p: 2 }}>
+        <Stack
+          direction="row"
+          sx={{ mb: 1.5, justifyContent: 'space-between', alignItems: 'center' }}
+        >
+          <Typography component={section.title ? 'h3' : 'h2'} variant="subtitle2">
+            {noun} {index + 1}
+          </Typography>
+          {fixed !== true && (optional || rows[name]!.length > 1) && (
+            <Button
+              size="small"
+              aria-label={`Hapus ${noun.toLowerCase()} ${index + 1}`}
+              onClick={() =>
+                setRows({ ...rows, [name]: rows[name]!.filter((row) => row.key !== key) })
+              }
+            >
+              Hapus
+            </Button>
+          )}
+        </Stack>
+        <Box sx={grid}>
+          {section.lineFields(line).map((field) => render(field, `${name}.${index}.`))}
+        </Box>
+      </Paper>
+    ));
+  };
+
+  const [only, second] = sections;
   return (
     <Stack component="form" method="post" onSubmit={onSubmit} spacing={2}>
       {problem && <Alert severity="error">{problem.message}</Alert>}
       <Box sx={grid}>{fields.map((field) => render(field))}</Box>
-      {rows.map(({ key, line }, index) => (
-        <Paper key={key} variant="outlined" sx={{ p: 2 }}>
-          <Stack
-            direction="row"
-            sx={{ mb: 1.5, justifyContent: 'space-between', alignItems: 'center' }}
-          >
-            <Typography component="h2" variant="subtitle2">
-              Baris {index + 1}
-            </Typography>
-            {fixedLines !== true && rows.length > 1 && (
-              <Button
-                size="small"
-                aria-label={`Hapus baris ${index + 1}`}
-                onClick={() => setRows(rows.filter((row) => row.key !== key))}
-              >
-                Hapus
-              </Button>
-            )}
-          </Stack>
-          <Box sx={grid}>{lineFields(line).map((field) => render(field, `lines.${index}.`))}</Box>
-        </Paper>
-      ))}
+      {second
+        ? sections.map((section) => (
+            <Stack
+              key={section.name}
+              component="section"
+              spacing={2}
+              sx={{ alignItems: 'stretch' }}
+            >
+              <Typography component="h2" variant="h6">
+                {section.title}
+              </Typography>
+              {renderLines(section)}
+              <div>{addButton(section)}</div>
+            </Stack>
+          ))
+        : only && renderLines(only)}
       <Stack direction="row" spacing={1} useFlexGap sx={{ justifyContent: 'flex-end' }}>
-        {!fixedLines && (
-          <Button
-            sx={{ mr: 'auto' }}
-            onClick={() =>
-              setRows([
-                ...rows,
-                { key: Math.max(...rows.map((row) => row.key)) + 1, line: undefined },
-              ])
-            }
-          >
-            Tambah baris
-          </Button>
-        )}
+        {!second && only && addButton(only)}
         <Button href={cancelPath}>Batal</Button>
         <Button type="submit" variant="contained" loading={pending}>
           Simpan

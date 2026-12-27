@@ -67,7 +67,19 @@ const ITEM_CATEGORIES = [
   ['PM', 'KRT', 'Karton', 'PASS'],
   ['FG', 'KMS', 'Kemasan cetak', 'QUARANTINE'],
   ['BP', 'AVL', 'Aval', 'PASS'],
+  ['WP', 'LBC', 'Lembar cetak', 'PASS'],
+  ['RM', 'TPG', 'Bahan lem', 'PASS'],
+  ['FG', 'LEM', 'Lem', 'QUARANTINE'],
   ['SU', 'SPR', 'Sparepart', 'PASS'],
+];
+const MATERIAL_GROUPS = [
+  ['HVS', 'PAPER'],
+  ['TNT', 'INK'],
+];
+const WORK_CENTERS = [
+  ['CETAK-1', 'Mesin cetak offset', 'PRT'],
+  ['POTONG-1', 'Mesin potong', 'PRT'],
+  ['CAMPUR-1', 'Tangki pencampur lem', 'LEM'],
 ];
 const REASON_CODES = [
   ['BEG', 'Saldo awal', 'IN', false, false],
@@ -103,6 +115,10 @@ const ITEMS = [
   ['RM', 'TNT', 'Tinta cetak hitam', 'KG'],
   ['SU', 'SPR', 'Bearing 6204', 'PCS'],
   ['BP', 'AVL', 'Aval kertas', 'KG'],
+  ['FG', 'KMS', 'Kemasan karton contoh', 'PCS'],
+  ['WP', 'LBC', 'Lembar cetak kemasan contoh', 'LBR'],
+  ['RM', 'TPG', 'Tepung tapioka', 'KG'],
+  ['FG', 'LEM', 'Lem kertas contoh', 'KG'],
 ];
 // Akun dan aturan posting sementara, sampai versi resmi dari Finance tersedia.
 const ACCOUNTS = [
@@ -119,6 +135,8 @@ const ACCOUNTS = [
 const POSTING_RULES = [
   ['INVENTORY', null, null, '1-1310'],
   ['INVENTORY', null, 'KMS', '1-1320'],
+  ['INVENTORY', null, 'LEM', '1-1320'],
+  ['INVENTORY', null, 'LBC', '1-1320'],
   ['INVENTORY', null, 'SPR', '1-1330'],
   ['RECEIPT', null, null, '2-1190'],
   ['PROD_RECEIPT', null, null, '1-1390'],
@@ -197,6 +215,16 @@ try {
     `insert into mdm.item_category (organization_id, item_type_id, code, name, default_lot_status)
      select organization_id, id, $2, $3, $4 from mdm.item_type where code = $1
      on conflict (organization_id, item_type_id, code) do nothing`,
+  );
+  await insert(
+    MATERIAL_GROUPS,
+    `update mdm.item_category set material_group = $2 where code = $1 and material_group = 'OTHER'`,
+  );
+  await insert(
+    WORK_CENTERS,
+    `insert into production.work_center (organization_id, code, name, business_unit_id)
+     select organization_id, $1, $2, id from core.business_unit where code = $3
+     on conflict (organization_id, code) do nothing`,
   );
   await insert(
     REASON_CODES,

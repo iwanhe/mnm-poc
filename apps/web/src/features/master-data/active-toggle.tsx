@@ -25,6 +25,7 @@ const SEND = {
   'reason-codes': (r: Request) => browserApi.PUT('/api/v1/reason-codes/{id}/active', r),
   vendors: (r: Request) => browserApi.PUT('/api/v1/vendors/{id}/active', r),
   currencies: (r: Request) => browserApi.PUT('/api/v1/currencies/{id}/active', r),
+  'work-centers': (r: Request) => browserApi.PUT('/api/v1/work-centers/{id}/active', r),
   'payment-terms': (r: Request) => browserApi.PUT('/api/v1/payment-terms/{id}/active', r),
 };
 

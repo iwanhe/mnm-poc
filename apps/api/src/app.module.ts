@@ -5,6 +5,7 @@ import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { ItemsModule } from './modules/items/items.module.js';
 import { MasterDataModule } from './modules/master-data/master-data.module.js';
 import { ProcurementModule } from './modules/procurement/procurement.module.js';
+import { ProductionModule } from './modules/production/production.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { ApprovalModule } from './platform/approval/approval.module.js';
@@ -34,6 +35,7 @@ import { NumberingModule } from './platform/numbering/numbering.module.js';
     FinanceModule,
     InventoryModule,
     ProcurementModule,
+    ProductionModule,
     ReportsModule,
     UsersModule,
   ],

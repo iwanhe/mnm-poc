@@ -14,6 +14,8 @@ export type Uom = Schemas['MasterDto'];
 export type UomConversion = Schemas['UomConversionDto'];
 export type ItemType = Schemas['ItemTypeDto'];
 export type ItemCategory = Schemas['ItemCategoryDto'];
+export type MaterialGroup = Schemas['MaterialGroup'];
+export type WorkCenter = Schemas['WorkCenterDto'];
 export type LotStatus = Schemas['LotStatus'];
 export type ReasonCode = Schemas['ReasonCodeDto'];
 export type ReasonDirection = Schemas['ReasonDirection'];
@@ -48,6 +50,13 @@ export const LOCATION_TYPES: Record<LocationType, string> = {
 export const LOT_STATUSES: Record<LotStatus, string> = {
   PASS: 'Langsung boleh dipakai',
   QUARANTINE: 'Karantina, menunggu QC',
+};
+
+export const MATERIAL_GROUPS: Record<MaterialGroup, string> = {
+  PAPER: 'Kertas',
+  INK: 'Tinta',
+  PLATE: 'Plat',
+  OTHER: 'Material lain',
 };
 
 export const REASON_DIRECTIONS: Record<ReasonDirection, string> = {

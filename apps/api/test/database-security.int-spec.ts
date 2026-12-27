@@ -12,6 +12,7 @@ const SCHEMAS = [
   'audit',
   'integration',
   'procurement',
+  'production',
   'reporting',
 ];
 const PERMISSION_DENIED = '42501';

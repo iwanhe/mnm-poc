@@ -66,6 +66,10 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Produksi',
+    items: [{ href: '/produksi/recipe', label: 'Recipe', permission: 'recipe.read' }],
+  },
+  {
     label: 'Laporan',
     items: [{ href: '/laporan', label: 'Semua laporan', permission: 'report.read' }],
   },
@@ -94,6 +98,7 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
       { href: '/keuangan/periode', label: 'Periode akuntansi', permission: 'finance.read' },
       { href: '/keuangan/akun', label: 'Akun', permission: 'finance.read' },
       { href: '/keuangan/aturan-posting', label: 'Aturan posting', permission: 'finance.read' },
+      { href: '/keuangan/tarif-mesin', label: 'Tarif mesin', permission: 'work-rate.read' },
     ],
   },
   {
@@ -103,6 +108,7 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
       { href: '/master/departemen', label: 'Departemen', permission: 'master-data.read' },
       { href: '/master/gudang', label: 'Gudang', permission: 'master-data.read' },
       { href: '/master/lokasi', label: 'Lokasi', permission: 'master-data.read' },
+      { href: '/master/mesin', label: 'Mesin', permission: 'master-data.read' },
       { href: '/master/bin', label: 'Bin', permission: 'master-data.read' },
     ],
   },

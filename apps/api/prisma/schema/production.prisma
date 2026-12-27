@@ -1,0 +1,136 @@
+/// Mesin atau kelompok kerja.
+model WorkCenter {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  businessUnitId String   @map("business_unit_id") @db.Uuid
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  businessUnit     BusinessUnit      @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_center_business_unit_fk")
+  rates            WorkRate[]
+  recipeOperations RecipeOperation[]
+
+  @@unique([organizationId, code], map: "work_center_code_uk")
+  @@unique([organizationId, id], map: "work_center_organization_id_uk")
+  @@index([organizationId, businessUnitId], map: "work_center_business_unit_ix")
+  @@map("work_center")
+  @@schema("production")
+}
+
+/// Tarif per jam yang berlaku mulai satu tanggal. Untuk tanggal yang sama, yang terakhir dicatat berlaku.
+model WorkRate {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  workCenterId   String   @map("work_center_id") @db.Uuid
+  validFrom      DateTime @map("valid_from") @db.Date
+  machineRate    Decimal  @map("machine_rate") @db.Decimal(18, 2)
+  labourRate     Decimal  @map("labour_rate") @db.Decimal(18, 2)
+  overheadRate   Decimal  @map("overhead_rate") @db.Decimal(18, 2)
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  workCenter WorkCenter @relation(fields: [organizationId, workCenterId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_rate_work_center_fk")
+  creator    AppUser    @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_rate_created_by_fk")
+
+  @@unique([organizationId, id], map: "work_rate_organization_id_uk")
+  @@index([organizationId, createdBy], map: "work_rate_created_by_ix")
+  @@index([organizationId, workCenterId, validFrom], map: "work_rate_valid_from_ix")
+  @@map("work_rate")
+  @@schema("production")
+}
+
+/// Satu item punya satu recipe, dengan banyak versi.
+model Recipe {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  recipeNo       String   @map("recipe_no")
+  itemId         String   @map("item_id") @db.Uuid
+  businessUnitId String   @map("business_unit_id") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  item         Item            @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "recipe_item_fk")
+  businessUnit BusinessUnit    @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "recipe_business_unit_fk")
+  versions     RecipeVersion[]
+
+  @@unique([organizationId, recipeNo], map: "recipe_recipe_no_uk")
+  @@unique([organizationId, itemId], map: "recipe_item_uk")
+  @@unique([organizationId, id], map: "recipe_organization_id_uk")
+  @@index([organizationId, businessUnitId], map: "recipe_business_unit_ix")
+  @@map("recipe")
+  @@schema("production")
+}
+
+model RecipeVersion {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  recipeId       String   @map("recipe_id") @db.Uuid
+  versionNo      Int      @map("version_no")
+  status         String   @default("DRAFT")
+  outputQty      Decimal  @map("output_qty") @db.Decimal(18, 6)
+  notes          String?
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  recipe     Recipe            @relation(fields: [organizationId, recipeId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "recipe_version_recipe_fk")
+  creator    AppUser           @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "recipe_version_created_by_fk")
+  components RecipeComponent[]
+  operations RecipeOperation[]
+
+  @@unique([organizationId, recipeId, versionNo], map: "recipe_version_version_no_uk")
+  @@unique([organizationId, id], map: "recipe_version_organization_id_uk")
+  @@index([organizationId, createdBy], map: "recipe_version_created_by_ix")
+  @@map("recipe_version")
+  @@schema("production")
+}
+
+model RecipeComponent {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  versionId      String  @map("version_id") @db.Uuid
+  lineNo         Int     @map("line_no")
+  kind           String
+  itemId         String  @map("item_id") @db.Uuid
+  qty            Decimal @db.Decimal(18, 6)
+  scrapPct       Decimal @map("scrap_pct") @db.Decimal(5, 2)
+  setupQty       Decimal @map("setup_qty") @db.Decimal(18, 6)
+
+  recipeVersion RecipeVersion @relation(fields: [organizationId, versionId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "recipe_component_version_fk")
+  item          Item          @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "recipe_component_item_fk")
+
+  @@unique([organizationId, versionId, lineNo], map: "recipe_component_line_no_uk")
+  @@unique([organizationId, versionId, kind, itemId], map: "recipe_component_item_uk")
+  @@unique([organizationId, id], map: "recipe_component_organization_id_uk")
+  @@index([organizationId, itemId], map: "recipe_component_item_ix")
+  @@map("recipe_component")
+  @@schema("production")
+}
+
+model RecipeOperation {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  versionId      String   @map("version_id") @db.Uuid
+  seqNo          Int      @map("seq_no")
+  name           String
+  workCenterId   String?  @map("work_center_id") @db.Uuid
+  setupHours     Decimal  @map("setup_hours") @db.Decimal(18, 6)
+  outputPerHour  Decimal? @map("output_per_hour") @db.Decimal(18, 6)
+  workers        Int
+  subconPrice    Decimal? @map("subcon_price") @db.Decimal(18, 6)
+
+  recipeVersion RecipeVersion @relation(fields: [organizationId, versionId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "recipe_operation_version_fk")
+  workCenter    WorkCenter?   @relation(fields: [organizationId, workCenterId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "recipe_operation_work_center_fk")
+
+  @@unique([organizationId, versionId, seqNo], map: "recipe_operation_seq_no_uk")
+  @@unique([organizationId, id], map: "recipe_operation_organization_id_uk")
+  @@index([organizationId, workCenterId], map: "recipe_operation_work_center_ix")
+  @@map("recipe_operation")
+  @@schema("production")
+}

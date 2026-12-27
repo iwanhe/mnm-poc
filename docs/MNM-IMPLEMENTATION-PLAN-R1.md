@@ -14,11 +14,11 @@ Urutan kerja mengikuti roadmap R1:
 6. **Fase 5, Finance:** langkah 22–24.
 7. **Fase 6, kesiapan produksi:** langkah 25.
 
-Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–25 menetapkan lingkup dan kontrol, dan masih butuh FRS per modul sebelum mulai.
+Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–24 mengikuti [FRS Fase 3 sampai 5](MNM-FRS-FASE-3-5.md) dan 24 keputusannya, yang disetujui 27 Desember 2026.
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), dan langkah 16 (laporan Fase 2). Langkah berikutnya adalah 17, awal Fase 3.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), dan bagian pertama langkah 17 (recipe dan tarif mesin).
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -190,7 +190,7 @@ run<T>(ctx: ActorContext, fn: (tx: Prisma.TransactionClient) => Promise<T>): Pro
 2. Login memakai username dan password sendiri (diputuskan 26 Desember 2026), dengan sesi server-side: password di-hash Argon2id, token sesi acak yang disimpan dalam bentuk hash, cookie `HttpOnly; Secure; SameSite=Lax`.
 3. Layani web dan API dari satu origin lewat reverse proxy, sehingga token tidak pernah menyentuh JavaScript. Tolak request pengubah data yang header `Origin`-nya tidak dikenal.
 4. Pasang guard global yang menolak secara default. Endpoint terbuka hanya bila diberi `@Public()` atau `@RequirePermission('inventory.stock.post')`.
-5. Buat 11 role R1 (System Admin, Sales, Printing Manager, Production Operator, Project Manager, Engineering Manager, Procurement, Warehouse, Finance, Director, Auditor) ditambah role FRS yang belum tercakup: Master Data, PPIC, QC, Dept Supervisor, Dept User. Direktur dan Auditor membaca semua BU; Auditor hanya membaca, dan Direktur memberi approval hanya di BU yang ditugaskan. Admin Sistem dan Auditor tidak bisa digabung dengan role lain.
+5. Buat 11 role R1 (System Admin, Sales, Printing Manager (sejak langkah 17 Manajer Produksi), Production Operator, Project Manager, Engineering Manager, Procurement, Warehouse, Finance, Director, Auditor) ditambah role FRS yang belum tercakup: Master Data, PPIC, QC, Dept Supervisor, Dept User. Direktur dan Auditor membaca semua BU; Auditor hanya membaca, dan Direktur memberi approval hanya di BU yang ditugaskan. Admin Sistem dan Auditor tidak bisa digabung dengan role lain.
 6. Buat admin pertama lewat `pnpm create-admin`, yang menolak jalan bila sudah ada user.
 7. Kunci akun 15 menit setelah 5 kali gagal, batasi 50 kali gagal per IP per 15 menit, dan catat login ke audit. Sesi berakhir setelah 8 jam atau 30 menit tanpa aktivitas.
 
@@ -404,6 +404,13 @@ Dikerjakan dua PR: 13a untuk poin 0, 1, 2, dan 5; 13b untuk opname dan aval.
 1. Inquiry, estimasi biaya (substrat, warna, imposition, mesin, make-ready, waste, finishing, tenaga kerja, overhead, margin), lalu quotation dengan approval.
 2. Sales Order menghasilkan Job Order. Estimasi yang disetujui disimpan sebagai baseline berversi.
 3. Produksi dan material issue ditolak sebelum Job Order disetujui.
+
+Dikerjakan dalam empat bagian:
+
+- **17a, recipe dan tarif (selesai):** recipe berversi dengan approval Manajer Produksi, master mesin, dan tarif per jam dari Finance. Role Printing Manager berganti menjadi Manajer Produksi (`PRODUCTION_MANAGER`) dan dipakai juga oleh Lem.
+- **17b:** inquiry, estimasi biaya, dan quotation.
+- **17c:** price list, agreement, dan Sales Order.
+- **17d:** Job Order.
 
 ### Langkah 18. Perencanaan, produksi, dan QC
 

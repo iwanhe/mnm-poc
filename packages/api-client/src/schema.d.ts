@@ -2337,6 +2337,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recipe di BU user, satu per item */
+        get: operations["listRecipes"];
+        put?: never;
+        /** Buat recipe beserta versi pertamanya. Hasilnya id versi itu */
+        post: operations["createRecipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipe-versions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Isi satu versi beserta riwayat approval */
+        get: operations["getRecipeVersion"];
+        /** Ubah draft atau yang ditolak; seluruh isinya diganti */
+        put: operations["updateRecipeVersion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipe-versions/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajukan ke Manajer Produksi */
+        post: operations["submitRecipeVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipe-versions/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik kembali menjadi draft */
+        post: operations["withdrawRecipeVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipe-versions/{id}/revise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Buat versi baru dengan isi yang sama */
+        post: operations["reviseRecipeVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipe-versions/{id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hentikan versi yang berlaku */
+        post: operations["retireRecipeVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-centers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar, disaring menurut BU user */
+        get: operations["listWorkCenters"];
+        put?: never;
+        /** Buat */
+        post: operations["createWorkCenter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-centers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah. Kode dan induknya tidak bisa diubah */
+        put: operations["updateWorkCenter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-centers/{id}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Aktifkan atau nonaktifkan */
+        put: operations["setWorkCenterActive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Riwayat tarif per jam setiap mesin */
+        get: operations["listWorkRates"];
+        put?: never;
+        /** Tetapkan tarif mulai satu tanggal. Tarif lama tetap tersimpan */
+        post: operations["createWorkRate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports": {
         parameters: {
             query?: never;
@@ -2515,13 +2689,13 @@ export interface components {
             correlationId: string;
         };
         /** @enum {string} */
-        RoleCode: "SYSTEM_ADMIN" | "AUDITOR" | "DIRECTOR" | "MASTER_DATA" | "SALES" | "PROCUREMENT" | "WAREHOUSE" | "PPIC" | "PRINTING_MANAGER" | "PRODUCTION_OPERATOR" | "QC" | "PROJECT_MANAGER" | "ENGINEERING_MANAGER" | "FINANCE" | "DEPT_SUPERVISOR" | "DEPT_USER";
+        RoleCode: "SYSTEM_ADMIN" | "AUDITOR" | "DIRECTOR" | "MASTER_DATA" | "SALES" | "PROCUREMENT" | "WAREHOUSE" | "PPIC" | "PRODUCTION_MANAGER" | "PRODUCTION_OPERATOR" | "QC" | "PROJECT_MANAGER" | "ENGINEERING_MANAGER" | "FINANCE" | "DEPT_SUPERVISOR" | "DEPT_USER";
         RoleDto: {
             code: components["schemas"]["RoleCode"];
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -2698,6 +2872,8 @@ export interface components {
         };
         /** @enum {string} */
         LotStatus: "QUARANTINE" | "PASS";
+        /** @enum {string} */
+        MaterialGroup: "PAPER" | "INK" | "PLATE" | "OTHER";
         ItemCategoryDto: {
             /** Format: uuid */
             id: string;
@@ -2710,6 +2886,7 @@ export interface components {
             costClass: string;
             /** @description Kelebihan kiriman vendor yang masih diterima, dalam persen */
             overReceiptPct: string;
+            materialGroup: components["schemas"]["MaterialGroup"];
         };
         ItemCategoryPageDto: {
             items: components["schemas"]["ItemCategoryDto"][];
@@ -2721,6 +2898,7 @@ export interface components {
             costClass: string;
             /** @example 2.5 */
             overReceiptPct: string;
+            materialGroup: components["schemas"]["MaterialGroup"];
             code: string;
             /** Format: uuid */
             itemTypeId: string;
@@ -2731,6 +2909,7 @@ export interface components {
             costClass: string;
             /** @example 2.5 */
             overReceiptPct: string;
+            materialGroup: components["schemas"]["MaterialGroup"];
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
         };
@@ -4403,6 +4582,192 @@ export interface components {
             /** Format: uuid */
             quotationId: string;
             reason: string | null;
+        };
+        /** @enum {string} */
+        RecipeStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "APPROVED" | "OBSOLETE";
+        RecipeVersionLinkDto: {
+            /** Format: uuid */
+            id: string;
+            versionNo: number;
+            status: components["schemas"]["RecipeStatus"];
+        };
+        RecipeRowDto: {
+            /** Format: uuid */
+            id: string;
+            recipeNo: string;
+            /** @description Item yang dibuat */
+            item: components["schemas"]["StockItemDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            /** @description Versi yang berlaku */
+            approved: components["schemas"]["RecipeVersionLinkDto"] | null;
+            /** @description Versi terbaru */
+            latest: components["schemas"]["RecipeVersionLinkDto"];
+        };
+        RecipePageDto: {
+            items: components["schemas"]["RecipeRowDto"][];
+            total: number;
+        };
+        RecipeMaterialInput: {
+            /** Format: uuid */
+            itemId: string;
+            /** @example 12.5 */
+            qty: string;
+            /** @example 2.5 */
+            scrapPct: string;
+            /** @example 12.5 */
+            setupQty: string;
+        };
+        RecipeByProductInput: {
+            /** Format: uuid */
+            itemId: string;
+            /** @example 12.5 */
+            qty: string;
+        };
+        RecipeOperationInput: {
+            name: string;
+            /** Format: uuid */
+            workCenterId: string | null;
+            /** @example 12.5 */
+            setupHours: string;
+            outputPerHour: string | null;
+            workers: number;
+            subconPrice: string | null;
+        };
+        CreateRecipeDto: {
+            /** @example 12.5 */
+            outputQty: string;
+            notes: string | null;
+            materials: components["schemas"]["RecipeMaterialInput"][];
+            byProducts: components["schemas"]["RecipeByProductInput"][];
+            operations: components["schemas"]["RecipeOperationInput"][];
+            /** Format: uuid */
+            itemId: string;
+            /** Format: uuid */
+            businessUnitId: string;
+        };
+        RecipeMaterialDto: {
+            item: components["schemas"]["StockItemDto"];
+            qty: string;
+            scrapPct: string;
+            setupQty: string;
+        };
+        RecipeByProductDto: {
+            item: components["schemas"]["StockItemDto"];
+            qty: string;
+        };
+        RecipeOperationDto: {
+            name: string;
+            /** @description Null: dikerjakan vendor */
+            workCenter: components["schemas"]["ReferenceDto"] | null;
+            setupHours: string;
+            outputPerHour: string | null;
+            workers: number;
+            subconPrice: string | null;
+        };
+        RecipeVersionDto: {
+            /** Format: uuid */
+            id: string;
+            versionNo: number;
+            status: components["schemas"]["RecipeStatus"];
+            /** Format: uuid */
+            recipeId: string;
+            recipeNo: string;
+            item: components["schemas"]["StockItemDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            /** @description Jumlah hasil untuk qty material di bawah */
+            outputQty: string;
+            notes: string | null;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            materials: components["schemas"]["RecipeMaterialDto"][];
+            byProducts: components["schemas"]["RecipeByProductDto"][];
+            operations: components["schemas"]["RecipeOperationDto"][];
+            /** @description Semua versi, yang terbaru dulu */
+            versions: components["schemas"]["RecipeVersionLinkDto"][];
+            commands: ("update" | "submit" | "withdraw" | "revise" | "retire")[];
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
+        };
+        UpdateRecipeVersionDto: {
+            /** @example 12.5 */
+            outputQty: string;
+            notes: string | null;
+            materials: components["schemas"]["RecipeMaterialInput"][];
+            byProducts: components["schemas"]["RecipeByProductInput"][];
+            operations: components["schemas"]["RecipeOperationInput"][];
+            version: number;
+        };
+        RetireRecipeDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            reason: string;
+        };
+        WorkCenterDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            active: boolean;
+            version: number;
+            businessUnit: components["schemas"]["ReferenceDto"];
+        };
+        WorkCenterPageDto: {
+            items: components["schemas"]["WorkCenterDto"][];
+            total: number;
+        };
+        CreateWorkCenterDto: {
+            code: string;
+            name: string;
+            /** Format: uuid */
+            businessUnitId: string;
+        };
+        UpdateWorkCenterDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            name: string;
+        };
+        WorkRateDto: {
+            /** Format: uuid */
+            id: string;
+            workCenter: components["schemas"]["ReferenceDto"];
+            /** Format: date */
+            validFrom: string;
+            machineRate: string;
+            labourRate: string;
+            overheadRate: string;
+            /** @description Tarif yang dipakai untuk transaksi hari ini */
+            current: boolean;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        WorkRatePageDto: {
+            items: components["schemas"]["WorkRateDto"][];
+            total: number;
+        };
+        CreateWorkRateDto: {
+            /** Format: uuid */
+            workCenterId: string;
+            /** Format: date */
+            validFrom: string;
+            /**
+             * @description Rupiah per jam mesin
+             * @example 150000
+             */
+            machineRate: string;
+            /**
+             * @description Rupiah per jam orang
+             * @example 150000
+             */
+            labourRate: string;
+            /**
+             * @description Overhead, Rupiah per jam mesin
+             * @example 150000
+             */
+            overheadRate: string;
         };
         ReportSummaryDto: {
             key: string;
@@ -12600,6 +12965,686 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listRecipes: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["RecipeStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipePageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createRecipe: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRecipeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getRecipeVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeVersionDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateRecipeVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRecipeVersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    submitRecipeVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawRecipeVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    reviseRecipeVersion: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    retireRecipeVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetireRecipeDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listWorkCenters: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                /** @description Hanya yang aktif, atau hanya yang nonaktif */
+                active?: boolean;
+                /** @description `-` berarti menurun */
+                sort?: "code" | "-code" | "name" | "-name";
+                businessUnitId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkCenterPageDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createWorkCenter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWorkCenterDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateWorkCenter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWorkCenterDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    setWorkCenterActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetActiveDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listWorkRates: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkRatePageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createWorkRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWorkRateDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

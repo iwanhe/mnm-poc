@@ -26,7 +26,7 @@ const DEFINITIONS = {
   PROCUREMENT: { name: 'Procurement', buAccess: 'assigned' },
   WAREHOUSE: { name: 'Gudang', buAccess: 'assigned' },
   PPIC: { name: 'PPIC', buAccess: 'assigned' },
-  PRINTING_MANAGER: { name: 'Manajer Printing', buAccess: 'assigned' },
+  PRODUCTION_MANAGER: { name: 'Manajer Produksi', buAccess: 'assigned' },
   PRODUCTION_OPERATOR: { name: 'Operator Produksi', buAccess: 'assigned' },
   QC: { name: 'Quality Control', buAccess: 'assigned' },
   PROJECT_MANAGER: { name: 'Manajer Proyek', buAccess: 'assigned' },
@@ -113,6 +113,22 @@ const PERMISSION_ROLES = {
   'report.read': ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN'),
   'report-export.read': ['PROCUREMENT', 'WAREHOUSE', 'PPIC', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'purchase-order.create': ['PROCUREMENT'],
+  // Tarif per jam adalah biaya, jadi tidak terlihat oleh Produksi (REQ-17.10).
+  'work-rate.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
+  'work-rate.manage': ['FINANCE'],
+  'recipe.read': [
+    'PPIC',
+    'PRODUCTION_MANAGER',
+    'PRODUCTION_OPERATOR',
+    'QC',
+    'SALES',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ],
+  'recipe.create': ['PPIC', 'PRODUCTION_MANAGER'],
+  // Menghentikan recipe yang berlaku sama beratnya dengan menyetujuinya.
+  'recipe.retire': ['PRODUCTION_MANAGER'],
 } as const satisfies Record<string, readonly RoleCode[]>;
 
 export type Permission = keyof typeof PERMISSION_ROLES;
