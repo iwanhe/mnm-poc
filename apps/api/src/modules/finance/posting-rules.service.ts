@@ -22,6 +22,9 @@ export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
   COST_VARIANCE: 'selisih harga persediaan',
   PAYABLE: 'utang usaha',
   VENDOR_ADVANCE: 'uang muka vendor',
+  RECEIVABLE: 'piutang usaha',
+  RETENTION: 'piutang retensi',
+  CONTRACT_BALANCE: 'tagihan kontrak proyek',
 };
 
 export interface PostingKey {

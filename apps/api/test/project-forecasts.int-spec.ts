@@ -197,6 +197,21 @@ describe('penutupan proyek', () => {
     await ok(f.approve(id, team.enma));
     await ok(attach('bast'));
     await ok(step('accept', { bastNo: 'B-1', bastDate: '2026-12-21' }));
+    expect(await blockers()).toContain('Belum ditagih ke customer: PC-');
+    await make(
+      'customer-invoices',
+      {
+        kind: 'PROGRESS',
+        sourceIds: [id],
+        invoiceDate: '2026-12-21',
+        paymentTermId: f.other.term,
+        taxInvoiceNo: null,
+        vatRateId: null,
+        vatAmount: null,
+        notes: null,
+      },
+      finance,
+    );
   };
   const blockers = async () => (await forecast(finance)).blockers.join(' ');
 

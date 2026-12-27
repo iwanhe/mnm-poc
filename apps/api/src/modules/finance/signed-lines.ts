@@ -1,5 +1,5 @@
 import { Decimal } from '../../platform/db/sql.js';
-import type { JournalLineInput } from '../finance/journal.service.js';
+import type { JournalLineInput } from './journal.service.js';
 
 type Amount = InstanceType<typeof Decimal>;
 type Dimensions = Omit<JournalLineInput, 'accountId' | 'debit' | 'credit'>;

@@ -18555,6 +18555,409 @@
         ]
       }
     },
+    "/api/v1/billable-documents": {
+      "get": {
+        "operationId": "listBillableDocuments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BillableDocumentDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Surat jalan, klaim progres, dan retensi yang belum difaktur",
+        "tags": [
+          "receivables"
+        ]
+      }
+    },
+    "/api/v1/customer-invoices": {
+      "get": {
+        "operationId": "listCustomerInvoices",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CustomerInvoiceStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerInvoicePageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Faktur customer di BU user",
+        "tags": [
+          "receivables"
+        ]
+      },
+      "post": {
+        "operationId": "createCustomerInvoice",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerInvoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Terbitkan faktur dan catat piutangnya",
+        "tags": [
+          "receivables"
+        ]
+      }
+    },
+    "/api/v1/customer-invoices/{id}": {
+      "get": {
+        "operationId": "getCustomerInvoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerInvoiceDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Isi faktur dan sisa piutangnya",
+        "tags": [
+          "receivables"
+        ]
+      },
+      "put": {
+        "operationId": "updateCustomerInvoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomerInvoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Isi nomor faktur pajak dan catatan",
+        "tags": [
+          "receivables"
+        ]
+      }
+    },
+    "/api/v1/customer-invoices/{id}/cancel": {
+      "post": {
+        "operationId": "cancelCustomerInvoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelCustomerInvoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan dan balik jurnalnya; sumbernya bisa difaktur lagi",
+        "tags": [
+          "receivables"
+        ]
+      }
+    },
     "/api/v1/goods-receipts": {
       "get": {
         "operationId": "listGoodsReceipts",
@@ -24718,6 +25121,8 @@
           "finance-setup.manage",
           "payable.read",
           "payable.manage",
+          "receivable.read",
+          "receivable.manage",
           "approval.decide",
           "stock.read",
           "stock-value.read",
@@ -30630,7 +31035,10 @@
           "COUNT_ADJ_OUT",
           "COST_VARIANCE",
           "PAYABLE",
-          "VENDOR_ADVANCE"
+          "VENDOR_ADVANCE",
+          "RECEIVABLE",
+          "RETENTION",
+          "CONTRACT_BALANCE"
         ]
       },
       "PostingRuleDto": {
@@ -36661,6 +37069,460 @@
           "paymentId",
           "amount",
           "applicationDate"
+        ]
+      },
+      "BillingKind": {
+        "type": "string",
+        "enum": [
+          "DELIVERY",
+          "PROGRESS",
+          "RETENTION"
+        ],
+        "description": "Surat jalan, klaim progres, atau retensi"
+      },
+      "BillableDocumentDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Surat jalan, klaim progres, atau retensi",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BillingKind"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "docDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "billableFrom": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Null: belum bisa"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "contract": {
+            "description": "Sales Order atau proyeknya",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "description": "Nomor PO atau kontrak dari customer"
+          },
+          "paymentTermId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "description": "Yang ditagih, tanpa PPN dan retensi"
+          },
+          "retentionAmount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "docNo",
+          "docDate",
+          "billableFrom",
+          "customer",
+          "businessUnit",
+          "contract",
+          "reference",
+          "paymentTermId",
+          "amount",
+          "retentionAmount"
+        ]
+      },
+      "CustomerInvoiceStatus": {
+        "type": "string",
+        "enum": [
+          "POSTED",
+          "CANCELLED"
+        ]
+      },
+      "CustomerInvoiceRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceNo": {
+            "type": "string"
+          },
+          "kind": {
+            "description": "Surat jalan, klaim progres, atau retensi",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BillingKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerInvoiceStatus"
+              }
+            ]
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "taxInvoiceNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "totalAmount": {
+            "type": "string",
+            "description": "Yang harus dibayar customer"
+          }
+        },
+        "required": [
+          "id",
+          "invoiceNo",
+          "kind",
+          "status",
+          "customer",
+          "businessUnit",
+          "taxInvoiceNo",
+          "invoiceDate",
+          "dueDate",
+          "totalAmount"
+        ]
+      },
+      "CustomerInvoicePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerInvoiceRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CustomerInvoiceLineDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "description": "Surat jalan, klaim, atau faktur asalnya",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "string",
+            "nullable": true
+          },
+          "uom": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitPrice": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string"
+          },
+          "retentionAmount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "description",
+          "qty",
+          "uom",
+          "unitPrice",
+          "amount",
+          "retentionAmount"
+        ]
+      },
+      "CustomerInvoiceCommand": {
+        "type": "string",
+        "enum": [
+          "update",
+          "cancel"
+        ]
+      },
+      "CustomerInvoiceDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceNo": {
+            "type": "string"
+          },
+          "kind": {
+            "description": "Surat jalan, klaim progres, atau retensi",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BillingKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerInvoiceStatus"
+              }
+            ]
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "taxInvoiceNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "totalAmount": {
+            "type": "string",
+            "description": "Yang harus dibayar customer"
+          },
+          "project": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "paymentTerm": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "netAmount": {
+            "type": "string"
+          },
+          "vat": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceTaxDto"
+              }
+            ]
+          },
+          "retentionAmount": {
+            "type": "string",
+            "description": "Ditahan customer sampai masa pemeliharaannya selesai"
+          },
+          "outstanding": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null bila dibatalkan"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "journal": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerInvoiceLineDto"
+            }
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerInvoiceCommand"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "invoiceNo",
+          "kind",
+          "status",
+          "customer",
+          "businessUnit",
+          "taxInvoiceNo",
+          "invoiceDate",
+          "dueDate",
+          "totalAmount",
+          "project",
+          "paymentTerm",
+          "netAmount",
+          "vat",
+          "retentionAmount",
+          "outstanding",
+          "notes",
+          "journal",
+          "lines",
+          "createdBy",
+          "createdAt",
+          "version",
+          "commands"
+        ]
+      },
+      "CreateCustomerInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Surat jalan, klaim progres, atau retensi",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BillingKind"
+              }
+            ]
+          },
+          "sourceIds": {
+            "description": "Satu customer, BU, dan proyek",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "paymentTermId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "taxInvoiceNo": {
+            "type": "string",
+            "maxLength": 50,
+            "nullable": true
+          },
+          "vatRateId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "vatAmount": {
+            "type": "string",
+            "pattern": "^\\d{1,14}(\\.\\d{1,2})?$",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "sourceIds",
+          "invoiceDate",
+          "paymentTermId",
+          "taxInvoiceNo",
+          "vatRateId",
+          "vatAmount",
+          "notes"
+        ]
+      },
+      "UpdateCustomerInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "taxInvoiceNo": {
+            "type": "string",
+            "maxLength": 50,
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "version",
+          "taxInvoiceNo",
+          "notes"
+        ]
+      },
+      "CancelCustomerInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "version",
+          "reason"
         ]
       },
       "ReceiptRowDto": {

@@ -43,7 +43,7 @@ const PriceField = () => (target: object, key: string) => {
 };
 
 /** Nilai pajak di faktur. Kosong berarti dihitung dari tarifnya. */
-const TaxAmountField = () => (target: object, key: string) => {
+export const TaxAmountField = () => (target: object, key: string) => {
   ApiProperty({ type: String, pattern: AMOUNT, nullable: true })(target, key);
   Transform(emptyToNull)(target, key);
   IsOptional()(target, key);

@@ -6,10 +6,10 @@ import { BudgetControl } from '../engineering/budget-control.service.js';
 import type { PostingPurpose } from '../finance/finance.dto.js';
 import { JournalService } from '../finance/journal.service.js';
 import { PostingRules } from '../finance/posting-rules.service.js';
+import { SignedLines } from '../finance/signed-lines.js';
 import { StockPostingService } from '../inventory/stock-posting.service.js';
 import { UNVALUED_LOCATIONS } from '../inventory/stock.types.js';
 import { type ReceiptBilling, receiptBilling } from '../procurement/receipt-billing.js';
-import { SignedLines } from './signed-lines.js';
 
 type Amount = InstanceType<typeof Decimal>;
 

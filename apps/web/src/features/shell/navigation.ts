@@ -123,6 +123,13 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Piutang usaha',
+    items: [
+      { href: '/piutang/faktur', label: 'Faktur customer', permission: 'receivable.read' },
+      { href: '/piutang/belum-difaktur', label: 'Belum ditagih', permission: 'receivable.read' },
+    ],
+  },
+  {
     label: 'Utang usaha',
     items: [
       { href: '/utang/faktur', label: 'Faktur vendor', permission: 'payable.read' },

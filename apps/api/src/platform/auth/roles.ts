@@ -67,6 +67,8 @@ const PERMISSION_ROLES = {
   // Procurement membaca faktur untuk menjawab pertanyaan vendor.
   'payable.read': ['FINANCE', 'PROCUREMENT', 'DIRECTOR', 'AUDITOR'],
   'payable.manage': ['FINANCE'],
+  'receivable.read': ['FINANCE', 'SALES', 'DIRECTOR', 'AUDITOR'],
+  'receivable.manage': ['FINANCE'],
   // Role mana yang memutuskan dokumen tertentu ditentukan langkah approval-nya.
   'approval.decide': BUSINESS_ROLES,
   'stock.read': ROLE_CODES,

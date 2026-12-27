@@ -23,4 +23,7 @@ export function totalOf(amounts: Amount[]): Amount {
   return total;
 }
 
+export const rupiah = (amount: Amount): string =>
+  `Rp${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(amount.toNumber())}`;
+
 export const needsDirector = (total: Amount): boolean => total.greaterThan(DIRECTOR_APPROVAL_ABOVE);

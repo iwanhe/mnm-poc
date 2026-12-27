@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable } from '@nestjs/comm
 import type { Tx } from '../../platform/db/db.service.js';
 import { Decimal } from '../../platform/db/sql.js';
 import { wrongStatus } from '../../platform/documents/documents.service.js';
+import { rupiah } from '../../platform/money/amounts.js';
 import type { ProjectCostType } from './project-budgets.dto.js';
 
 type Amount = InstanceType<typeof Decimal>;
@@ -95,6 +96,3 @@ const LABELS: Record<ProjectCostType, string> = {
 };
 
 const keyOf = ({ wbsId, costType }: CostControlRow) => `${wbsId}/${costType}`;
-
-const rupiah = (amount: Amount) =>
-  new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(amount.toNumber());

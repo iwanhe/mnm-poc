@@ -130,6 +130,7 @@ describe('matriks role x endpoint', () => {
     'AUDITOR',
   ];
   const PAYABLE_READERS: RoleCode[] = ['FINANCE', 'PROCUREMENT', 'DIRECTOR', 'AUDITOR'];
+  const RECEIVABLE_READERS: RoleCode[] = ['FINANCE', 'SALES', 'DIRECTOR', 'AUDITOR'];
   const WORK_ORDER_READERS: RoleCode[] = [
     ...PROJECT_COST_READERS,
     'PRODUCTION_OPERATOR',
@@ -372,6 +373,12 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/vendor-payments/{id}/cancel': ['FINANCE'],
     'post /api/v1/vendor-invoices/{id}/advances': ['FINANCE'],
     'post /api/v1/vendor-invoices/{id}/advances/{applicationId}/cancel': ['FINANCE'],
+    'get /api/v1/billable-documents': RECEIVABLE_READERS,
+    'get /api/v1/customer-invoices': RECEIVABLE_READERS,
+    'get /api/v1/customer-invoices/{id}': RECEIVABLE_READERS,
+    'post /api/v1/customer-invoices': ['FINANCE'],
+    'put /api/v1/customer-invoices/{id}': ['FINANCE'],
+    'post /api/v1/customer-invoices/{id}/cancel': ['FINANCE'],
     'get /api/v1/unbilled-receipts': PAYABLE_READERS,
     'get /api/v1/vendor-invoices': PAYABLE_READERS,
     'get /api/v1/vendor-invoices/{id}': PAYABLE_READERS,
