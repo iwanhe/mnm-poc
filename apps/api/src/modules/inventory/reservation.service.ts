@@ -1,7 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import type { Tx } from '../../platform/db/db.service.js';
+import { Decimal } from '../../platform/db/sql.js';
 import { insufficient } from './stock-posting.service.js';
+
+type Decimal = InstanceType<typeof Decimal>;
 
 interface Source {
   type: string;
@@ -53,6 +56,67 @@ export class ReservationService {
   /** Dipanggil setelah posting dengan `reserved: true`, yang sudah mengurangi saldonya. */
   async consume(tx: Tx, source: Source): Promise<void> {
     await this.close(tx, source, 'CONSUMED');
+  }
+
+  /** Pesanan yang masih berlaku, digabung per saldo. */
+  async held(tx: Tx, { type, id }: Source): Promise<Map<string, Decimal>> {
+    const rows = await tx.stockReservation.groupBy({
+      by: ['balanceId'],
+      where: { sourceType: type, sourceId: id, status: 'ACTIVE' },
+      _sum: { qty: true },
+    });
+    return new Map(rows.map((row) => [row.balanceId, row._sum.qty!]));
+  }
+
+  /**
+   * Mengurangi sebagian pesanan. Untuk `CONSUMED`, panggil setelah posting dengan `reserved: true`;
+   * untuk `RELEASED`, stoknya kembali tersedia. Dokumennya harus sudah terkunci.
+   */
+  async take(
+    tx: Tx,
+    { type, id }: Source,
+    lines: { balanceId: string; qty: Decimal }[],
+    status: 'CONSUMED' | 'RELEASED',
+  ): Promise<void> {
+    for (const { balanceId, qty } of inLockOrder(lines)) {
+      let left = qty;
+      const rows = await tx.stockReservation.findMany({
+        where: { sourceType: type, sourceId: id, balanceId, status: 'ACTIVE' },
+        orderBy: { id: 'asc' },
+      });
+      for (const row of rows) {
+        if (left.lessThanOrEqualTo(0)) break;
+        const used = Decimal.min(left, row.qty);
+        left = left.minus(used);
+        if (used.equals(row.qty)) {
+          await tx.stockReservation.update({
+            where: { id: row.id },
+            data: { status, version: { increment: 1 } },
+          });
+          continue;
+        }
+        await tx.stockReservation.update({
+          where: { id: row.id },
+          data: { qty: row.qty.minus(used), version: { increment: 1 } },
+        });
+        const { organizationId } = row;
+        await tx.stockReservation.create({
+          data: { organizationId, balanceId, sourceType: type, sourceId: id, qty: used, status },
+        });
+      }
+      if (left.greaterThan(0)) {
+        throw new ConflictException({
+          code: 'RESERVATION_EXCEEDS',
+          message: 'Qty melebihi yang dipesan untuk dokumen ini',
+        });
+      }
+      if (status === 'RELEASED') {
+        await tx.stockBalance.update({
+          where: { id: balanceId },
+          data: { qtyReserved: { decrement: qty } },
+        });
+      }
+    }
   }
 
   private close(tx: Tx, { type, id }: Source, status: 'CONSUMED' | 'RELEASED') {

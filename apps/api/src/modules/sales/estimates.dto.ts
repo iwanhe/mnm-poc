@@ -5,7 +5,7 @@ import { IdField, OptionalText } from '../../platform/http/fields.js';
 import { PositiveQuantity, StockItemDto } from '../inventory/stock.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
 import { MATERIAL_GROUPS } from '../master-data/reference.dto.js';
-import { DocumentLinkDto } from '../procurement/purchase-orders.dto.js';
+import { DocumentLinkDto } from '../../platform/documents/document-link.dto.js';
 
 export const COST_TYPES = [...MATERIAL_GROUPS, 'LABOUR', 'MACHINE', 'SUBCON', 'OVERHEAD'] as const;
 export type CostType = (typeof COST_TYPES)[number];

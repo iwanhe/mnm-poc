@@ -12,7 +12,8 @@ import { PageHeader } from '@/components/page-header';
 import { ApprovalPanel } from '@/features/approvals/approval-panel';
 import { can, requireUser } from '@/features/auth/current-user';
 import { JobActions } from '@/features/production/job-actions';
-import { JOB_STATUSES, JOB_TYPES } from '@/features/production/types';
+import { JobMaterialsSection } from '@/features/production/job-materials-section';
+import { JOB_STATUSES, JOB_TYPES, type JobStatus } from '@/features/production/types';
 import { ItemCell } from '@/features/stock/stock-key-columns';
 import { formatDate, formatDateTime, formatDecimal } from '@/lib/format';
 import { loadDocument } from '@/lib/load-document';
@@ -21,6 +22,9 @@ import { serverApi } from '@/lib/server-api';
 export const metadata: Metadata = { title: 'Job Order' };
 
 const PATH = '/produksi/job';
+
+/** Sejak disetujui, material Job bisa dipesan dan dipakai. */
+const STARTED: JobStatus[] = ['APPROVED', 'IN_PROGRESS', 'COMPLETED', 'CLOSED'];
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -92,29 +96,35 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             ['Catatan', job.notes ?? '-'],
           ]}
         />
-        <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
-          Kebutuhan material
-        </Typography>
-        <DataTable
-          rows={job.materials}
-          rowKey={(line) => line.item.id}
-          emptyText=""
-          columns={[
-            { header: 'Item', render: (line) => <ItemCell item={line.item} /> },
-            {
-              header: 'Kebutuhan',
-              align: 'right',
-              render: (line) => `${formatDecimal(line.qtyRequired)} ${line.item.uom}`,
-            },
-            {
-              header: 'Sumber',
-              render: (line) => {
-                if (line.madeBy) return <>Job {link(PATH, line.madeBy, true)}</>;
-                return line.made ? 'Dibuat sendiri, Job-nya menyusul saat disetujui' : 'Stok';
-              },
-            },
-          ]}
-        />
+        {STARTED.includes(job.status) ? (
+          <JobMaterialsSection job={job} />
+        ) : (
+          <>
+            <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+              Kebutuhan material
+            </Typography>
+            <DataTable
+              rows={job.materials}
+              rowKey={(line) => line.item.id}
+              emptyText=""
+              columns={[
+                { header: 'Item', render: (line) => <ItemCell item={line.item} /> },
+                {
+                  header: 'Kebutuhan',
+                  align: 'right',
+                  render: (line) => `${formatDecimal(line.qtyRequired)} ${line.item.uom}`,
+                },
+                {
+                  header: 'Sumber',
+                  render: (line) => {
+                    if (line.madeBy) return <>Job {link(PATH, line.madeBy, true)}</>;
+                    return line.made ? 'Dibuat sendiri, Job-nya menyusul saat disetujui' : 'Stok';
+                  },
+                },
+              ]}
+            />
+          </>
+        )}
         <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
           Proses
         </Typography>

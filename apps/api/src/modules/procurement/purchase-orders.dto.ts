@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import { DocumentLinkDto } from '../../platform/documents/document-link.dto.js';
 import {
   ArrayMaxSize,
   ArrayNotEmpty,
@@ -81,14 +82,6 @@ export const ORDER_STATUSES = [
   'CANCELLED',
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
-
-export class DocumentLinkDto {
-  @ApiProperty({ format: 'uuid' })
-  id!: string;
-
-  @ApiProperty()
-  docNo!: string;
-}
 
 export class OrderRowDto {
   @ApiProperty({ format: 'uuid' })

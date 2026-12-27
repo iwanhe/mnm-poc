@@ -10,17 +10,30 @@ import type { FormValues } from '@/lib/form-values';
 import { onlyOption } from '@/lib/options';
 import type { Requisition } from './types';
 
+type Line = Requisition['lines'][number];
+type LineDefaults = Pick<Line, 'item' | 'qty'> & Partial<Pick<Line, 'estPrice' | 'notes'>>;
+
 interface Props {
   requisition?: Requisition;
+  /** Kekurangan material Job, untuk mengisi PR baru. */
+  forJob?: {
+    id: string;
+    jobNo: string;
+    warehouseId: string;
+    needDate: string;
+    lines: LineDefaults[];
+  };
   departments: Option[];
   warehouses: Option[];
 }
 
-export function RequisitionForm({ requisition, departments, warehouses }: Props) {
+export function RequisitionForm({ requisition, forJob, departments, warehouses }: Props) {
   const path = '/pembelian/pr';
+  const lines: LineDefaults[] | undefined = requisition?.lines ?? forJob?.lines;
 
   function save({ text, idempotencyKey }: FormValues, lines: FormValues[]) {
     const body = {
+      jobId: requisition?.job?.id ?? forJob?.id ?? null,
       departmentId: text('departmentId'),
       warehouseId: text('warehouseId'),
       needDate: text('needDate'),
@@ -62,7 +75,7 @@ export function RequisitionForm({ requisition, departments, warehouses }: Props)
           type: 'select',
           name: 'warehouseId',
           label: 'Gudang penerima',
-          value: requisition?.warehouse.id ?? onlyOption(warehouses),
+          value: requisition?.warehouse.id ?? forJob?.warehouseId ?? onlyOption(warehouses),
           options: warehouses,
           required: true,
         },
@@ -70,20 +83,20 @@ export function RequisitionForm({ requisition, departments, warehouses }: Props)
           type: 'date',
           name: 'needDate',
           label: 'Tanggal kebutuhan',
-          value: requisition?.needDate ?? '',
+          value: requisition?.needDate ?? forJob?.needDate ?? '',
           required: true,
         },
         {
           type: 'text',
           name: 'purpose',
           label: 'Keperluan',
-          value: requisition?.purpose ?? '',
+          value: requisition?.purpose ?? (forJob ? `Material Job ${forJob.jobNo}` : ''),
           maxLength: 500,
           required: true,
           wide: true,
         },
       ]}
-      {...(requisition && { lines: requisition.lines })}
+      {...(lines?.length && { lines })}
       lineFields={(line) => [
         {
           type: 'item',
@@ -107,7 +120,7 @@ export function RequisitionForm({ requisition, departments, warehouses }: Props)
           type: 'text',
           name: 'estPrice',
           label: 'Perkiraan harga satuan',
-          value: line ? formatDecimal(line.estPrice) : '',
+          value: line?.estPrice ? formatDecimal(line.estPrice) : '',
           maxLength: 20,
           required: true,
           inputMode: 'decimal',

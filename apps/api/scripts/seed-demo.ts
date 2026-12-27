@@ -140,7 +140,7 @@ const POSTING_RULES = [
   ['INVENTORY', null, 'LBC', '1-1320'],
   ['INVENTORY', null, 'SPR', '1-1330'],
   ['RECEIPT', null, null, '2-1190'],
-  ['PROD_RECEIPT', null, null, '1-1390'],
+  ['WIP', null, null, '1-1390'],
   ['ISSUE', null, null, '5-1000'],
   ['ISSUE', null, 'SPR', '5-2000'],
   ['MISC_IN', null, null, '6-9000'],

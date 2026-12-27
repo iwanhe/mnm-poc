@@ -19,7 +19,7 @@ export const ACCOUNT_TYPES: Record<AccountType, string> = {
 export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
   INVENTORY: 'Akun persediaan',
   RECEIPT: 'Penerimaan pembelian',
-  PROD_RECEIPT: 'Hasil produksi',
+  WIP: 'Barang dalam proses',
   ISSUE: 'Pemakaian barang',
   MISC_IN: 'Barang masuk lain-lain',
   MISC_OUT: 'Barang keluar lain-lain',

@@ -97,7 +97,7 @@ export class ReopenPeriodDto {
 export const POSTING_PURPOSES = [
   'INVENTORY',
   'RECEIPT',
-  'PROD_RECEIPT',
+  'WIP',
   'ISSUE',
   'MISC_IN',
   'MISC_OUT',
@@ -216,6 +216,9 @@ export class JournalLineDto {
 
   @ApiProperty({ type: ReferenceDto, nullable: true })
   department!: ReferenceDto | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  jobNo!: string | null;
 
   @ApiProperty()
   debit!: string;

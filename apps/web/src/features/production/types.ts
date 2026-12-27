@@ -8,6 +8,17 @@ export type RecipeStatus = Schemas['RecipeStatus'];
 export type Job = Schemas['JobDetailDto'];
 export type JobStatus = Schemas['JobStatus'];
 
+export type LocationType = Schemas['LocationType'];
+export type JobMaterials = Schemas['JobMaterialsDto'];
+export type MaterialAddition = Schemas['MaterialAdditionDto'];
+
+export const ADDITION_STATUSES: Record<Schemas['AdditionStatus'], string> = {
+  SUBMITTED: 'Menunggu approval',
+  APPROVED: 'Disetujui',
+  REJECTED: 'Ditolak',
+  WITHDRAWN: 'Ditarik',
+};
+
 export const JOB_TYPES: Record<Schemas['JobType'], string> = {
   REGULAR: 'Reguler',
   PROOF: 'Proof',

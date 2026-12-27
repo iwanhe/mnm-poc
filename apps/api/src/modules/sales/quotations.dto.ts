@@ -23,7 +23,7 @@ import {
 } from '../../platform/http/fields.js';
 import { PositiveQuantity } from '../inventory/stock.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
-import { DocumentLinkDto } from '../procurement/purchase-orders.dto.js';
+import { DocumentLinkDto } from '../../platform/documents/document-link.dto.js';
 import { SALES_TYPES, type SalesType } from './sales-types.js';
 
 export const QUOTATION_STATUSES = [

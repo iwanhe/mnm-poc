@@ -10,9 +10,11 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { ApprovalHistoryDto } from '../../platform/approval/approvals.dto.js';
+import { DocumentLinkDto } from '../../platform/documents/document-link.dto.js';
 import {
   DateField,
   IdField,
+  OptionalId,
   OptionalText,
   PageQuery,
   TextField,
@@ -100,6 +102,9 @@ export const REQUISITION_COMMANDS = ['update', 'submit', 'withdraw', 'close'] as
 export type RequisitionCommand = (typeof REQUISITION_COMMANDS)[number];
 
 export class RequisitionDetailDto extends RequisitionRowDto {
+  @ApiProperty({ type: DocumentLinkDto, nullable: true })
+  job!: DocumentLinkDto | null;
+
   @ApiProperty({ type: [RequisitionLineDto] })
   lines!: RequisitionLineDto[];
 
@@ -138,6 +143,10 @@ export class RequisitionLineInput {
 }
 
 export class CreateRequisitionDto {
+  @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Untuk material Job' })
+  @OptionalId()
+  jobId!: string | null;
+
   @IdField()
   departmentId!: string;
 

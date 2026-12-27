@@ -8,6 +8,7 @@ export interface JournalLineInput {
   accountId: string;
   businessUnitId: string;
   departmentId?: string | null | undefined;
+  jobId?: string | null | undefined;
   /** Rupiah, maksimal 2 desimal. Isi salah satu; sisi lainnya '0'. */
   debit: string;
   credit: string;
@@ -65,10 +66,11 @@ export class JournalService {
         ...input,
         businessUnitId: original.businessUnitId,
         source: { type: 'JOURNAL_REVERSAL', id: original.id },
-        lines: original.lines.map(({ accountId, businessUnitId, departmentId, debit, credit }) => ({
-          accountId,
-          businessUnitId,
-          departmentId,
+        lines: original.lines.map(({ debit, credit, ...line }) => ({
+          accountId: line.accountId,
+          businessUnitId: line.businessUnitId,
+          departmentId: line.departmentId,
+          jobId: line.jobId,
           debit: credit.toFixed(),
           credit: debit.toFixed(),
         })),
@@ -111,6 +113,7 @@ export class JournalService {
       data: lines.map((line, index) => ({
         ...line,
         departmentId: line.departmentId ?? null,
+        jobId: line.jobId ?? null,
         organizationId,
         journalId: id,
         lineNo: index + 1,

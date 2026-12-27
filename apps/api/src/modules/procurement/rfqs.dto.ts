@@ -18,7 +18,7 @@ import {
 } from '../../platform/http/fields.js';
 import { PositiveQuantity, StockItemDto } from '../inventory/stock.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
-import { DocumentLinkDto } from './purchase-orders.dto.js';
+import { DocumentLinkDto } from '../../platform/documents/document-link.dto.js';
 
 export const RFQ_STATUSES = ['OPEN', 'AWARDED', 'CANCELLED'] as const;
 export type RfqStatus = (typeof RFQ_STATUSES)[number];

@@ -44,6 +44,8 @@ interface Leg {
   reversal?: { ledgerId: string; value: Decimal; contraAccountId: string | null };
   reasonCodeId: string | null;
   departmentId: string | null;
+  /** Job yang menanggung biayanya, atau yang menghasilkan barangnya. */
+  jobId: string | null;
   reference: string | null;
   /** Perubahan nilai persediaan, diisi saat dihitung. */
   value: Decimal;
@@ -61,7 +63,7 @@ export interface StockReversal {
 /** Akun lawan setiap jenis transaksi. Transfer dan konversi tidak punya akun lawan. */
 const CONTRA: Partial<Record<StockTxnType, PostingPurpose>> = {
   RECEIPT: 'RECEIPT',
-  PROD_RECEIPT: 'PROD_RECEIPT',
+  PROD_RECEIPT: 'WIP',
   ISSUE: 'ISSUE',
   RETURN: 'ISSUE',
   MISC_IN: 'MISC_IN',
@@ -191,6 +193,7 @@ export class StockPostingService {
       unitCost: inbound && move.unitCost ? new Decimal(move.unitCost) : null,
       reasonCodeId: move.reasonCodeId ?? null,
       departmentId: move.departmentId ?? null,
+      jobId: move.jobId ?? null,
       reference: move.reference ?? null,
       value: ZERO,
       contraAccountId: null,
@@ -265,6 +268,7 @@ export class StockPostingService {
       },
       reasonCodeId: original.reasonCodeId,
       departmentId: original.departmentId,
+      jobId: original.jobId,
       reference,
       value: ZERO,
       contraAccountId: original.contraAccountId,
@@ -313,6 +317,7 @@ export class StockPostingService {
         valued: leg.valued,
         reasonCodeId: leg.reasonCodeId,
         departmentId: leg.departmentId,
+        jobId: leg.jobId,
         contraAccountId: leg.contraAccountId,
         reference: leg.reference,
         sourceType: source?.type ?? null,
@@ -375,40 +380,48 @@ export class StockPostingService {
       const { itemCategoryId, businessUnitId, reasonCodeId } = leg;
       const accountFor = (purpose: PostingPurpose) =>
         this.rules.accountFor(tx, { purpose, itemCategoryId, businessUnitId, reasonCodeId });
-      lines.add(await accountFor('INVENTORY'), businessUnitId, null, leg.value);
+      lines.add(await accountFor('INVENTORY'), { businessUnitId }, leg.value);
 
-      const purpose = CONTRA[leg.txnType];
+      // Material dan hasil Job selalu lewat barang dalam proses.
+      const purpose = leg.jobId ? (leg.reversal ? undefined : 'WIP') : CONTRA[leg.txnType];
       if (purpose) leg.contraAccountId = await accountFor(purpose);
       if (leg.contraAccountId) {
-        lines.add(leg.contraAccountId, businessUnitId, leg.departmentId, contra.negated());
+        const { departmentId, jobId } = leg;
+        lines.add(leg.contraAccountId, { businessUnitId, departmentId, jobId }, contra.negated());
       }
       const variance = contra.minus(leg.value);
       if (!variance.isZero()) {
-        lines.add(await accountFor('COST_VARIANCE'), businessUnitId, null, variance);
+        lines.add(await accountFor('COST_VARIANCE'), { businessUnitId }, variance);
       }
     }
     return lines.toInput();
   }
 }
 
-/** Menggabungkan baris dengan akun, BU, departemen, dan sisi yang sama. */
+interface Dimensions {
+  businessUnitId: string;
+  departmentId?: string | null;
+  jobId?: string | null;
+}
+
+/** Menggabungkan baris dengan akun, dimensi, dan sisi yang sama. */
 class JournalLines {
   private readonly lines = new Map<string, JournalLineInput>();
 
   /** Positif berarti debit, negatif berarti kredit. */
   add(
     accountId: string,
-    businessUnitId: string,
-    departmentId: string | null,
+    { businessUnitId, departmentId = null, jobId = null }: Dimensions,
     amount: Decimal,
   ): void {
     if (amount.isZero()) return;
     const side = amount.isNegative() ? 'credit' : 'debit';
-    const key = [accountId, businessUnitId, departmentId, side].join();
+    const key = [accountId, businessUnitId, departmentId, jobId, side].join();
     const line = this.lines.get(key) ?? {
       accountId,
       businessUnitId,
       departmentId,
+      jobId,
       debit: '0',
       credit: '0',
     };

@@ -6,7 +6,7 @@ import type { PostingPurpose } from './finance.dto.js';
 export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
   INVENTORY: 'persediaan',
   RECEIPT: 'penerimaan pembelian',
-  PROD_RECEIPT: 'hasil produksi',
+  WIP: 'barang dalam proses',
   ISSUE: 'pemakaian barang',
   MISC_IN: 'barang masuk lain-lain',
   MISC_OUT: 'barang keluar lain-lain',

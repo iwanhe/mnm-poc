@@ -51,6 +51,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             { header: 'Akun', render: (line) => `${line.account.code} ${line.account.name}` },
             { header: 'BU', render: (line) => line.businessUnit.code },
             { header: 'Departemen', render: (line) => line.department?.name ?? '-' },
+            { header: 'Job', render: (line) => line.jobNo ?? '-' },
             { header: 'Debit', align: 'right', render: (line) => amount(line.debit) },
             { header: 'Kredit', align: 'right', render: (line) => amount(line.credit) },
           ]}

@@ -5,6 +5,7 @@ model PurchaseRequisition {
   status         String   @default("DRAFT")
   departmentId   String   @map("department_id") @db.Uuid
   warehouseId    String   @map("warehouse_id") @db.Uuid
+  jobId          String?  @map("job_id") @db.Uuid
   purpose        String
   needDate       DateTime @map("need_date") @db.Date
   requestedBy    String   @map("requested_by") @db.Uuid
@@ -14,6 +15,7 @@ model PurchaseRequisition {
 
   department Department                @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_department_fk")
   warehouse  Warehouse                 @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_warehouse_fk")
+  job        Job?                      @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_job_fk")
   requester  AppUser                   @relation(fields: [organizationId, requestedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_requisition_requested_by_fk")
   lines      PurchaseRequisitionLine[]
 
@@ -21,6 +23,7 @@ model PurchaseRequisition {
   @@unique([organizationId, id], map: "purchase_requisition_organization_id_uk")
   @@index([organizationId, departmentId], map: "purchase_requisition_department_ix")
   @@index([organizationId, warehouseId], map: "purchase_requisition_warehouse_ix")
+  @@index([organizationId, jobId], map: "purchase_requisition_job_ix")
   @@index([organizationId, requestedBy], map: "purchase_requisition_requested_by_ix")
   @@index([organizationId, status], map: "purchase_requisition_status_ix")
   @@map("purchase_requisition")

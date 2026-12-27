@@ -19,8 +19,10 @@ import {
   EDITABLE,
   wrongStatus,
 } from '../../platform/documents/documents.service.js';
+import { ReservationService } from '../inventory/reservation.service.js';
 import { reference, stockItem, toStockItem } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
+import { jobSource } from './job-stock.js';
 import type {
   CreateJobDto,
   JobCommand,
@@ -117,6 +119,7 @@ export class JobsService implements OnModuleInit {
     @Inject(ApprovalService) private readonly approvals: ApprovalService,
     @Inject(DocumentsService) private readonly documents: DocumentsService,
     @Inject(RecipeExplosion) private readonly recipes: RecipeExplosion,
+    @Inject(ReservationService) private readonly reservations: ReservationService,
   ) {}
 
   onModuleInit(): void {
@@ -291,11 +294,27 @@ export class JobsService implements OnModuleInit {
     if (family.some(({ status }) => status !== 'APPROVED')) {
       throw wrongStatus('Ada Job turunan yang sudah berjalan');
     }
+    for (const jobId of [id, ...family.map((child) => child.id)]) {
+      await this.releaseMaterials(tx, jobId);
+    }
     await tx.job.updateMany({
       where: { id: { in: [id, ...family.map((child) => child.id)] } },
       data: { status: 'CANCELLED', version: { increment: 1 } },
     });
     await this.documents.record(tx, ctx, 'job', 'cancelled', id, { reason });
+  }
+
+  /** Stok gudang dilepas. Yang sudah di staging harus dikembalikan dulu, supaya tidak tertinggal. */
+  private async releaseMaterials(tx: Tx, id: string): Promise<void> {
+    const held = await this.reservations.held(tx, jobSource(id));
+    const { jobNo, locationId } = await tx.job.findUniqueOrThrow({ where: { id } });
+    const staged = await tx.stockBalance.count({
+      where: { id: { in: [...held.keys()] }, locationId },
+    });
+    if (staged > 0) {
+      throw wrongStatus(`Kembalikan dulu material Job ${jobNo} dari staging ke gudang`);
+    }
+    await this.reservations.release(tx, jobSource(id));
   }
 
   private async lock(tx: Tx, ctx: ActorContext, id: string, version: number): Promise<Full> {
