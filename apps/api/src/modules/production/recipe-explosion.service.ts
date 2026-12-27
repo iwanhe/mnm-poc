@@ -34,19 +34,38 @@ export interface Batch {
   operations: BatchOperation[];
 }
 
+export interface ExplosionTarget {
+  itemId: string;
+  businessUnitId: string;
+  qty: Amount;
+}
+
 const ROUND_UP = Decimal.ROUND_UP;
 
 /** Kebutuhan material dan jam dari recipe yang berlaku, dipakai estimasi dan Job Order. */
 @Injectable()
 export class RecipeExplosion {
+  /** Seperti `explodeIfMade`, tetapi menolak item yang belum punya recipe berlaku. */
+  async explode(tx: Tx, target: ExplosionTarget): Promise<[Batch, ...Batch[]]> {
+    const batches = await this.explodeIfMade(tx, target);
+    if (!batches) {
+      throw new ConflictException({
+        code: 'RECIPE_MISSING',
+        message: 'Item ini belum punya recipe yang disetujui. Minta PPIC menyiapkannya.',
+      });
+    }
+    return batches;
+  }
+
   /**
-   * Material yang punya recipe berlaku di BU yang sama ikut diuraikan (REQ-17.15). Recipe yang
-   * saling memakai sudah ditolak saat approval, jadi penelusurannya pasti selesai.
+   * Null bila item ini tidak dibuat di BU itu. Material yang punya recipe berlaku di BU yang sama
+   * ikut diuraikan (REQ-17.15). Recipe yang saling memakai sudah ditolak saat approval, jadi
+   * penelusurannya pasti selesai.
    */
-  async explode(
+  async explodeIfMade(
     tx: Tx,
-    { itemId, businessUnitId, qty }: { itemId: string; businessUnitId: string; qty: Amount },
-  ): Promise<[Batch, ...Batch[]]> {
+    { itemId, businessUnitId, qty }: ExplosionTarget,
+  ): Promise<[Batch, ...Batch[]] | null> {
     const batches: Batch[] = [];
     const add = async (item: string, amount: Amount): Promise<number | null> => {
       const version = await tx.recipeVersion.findFirst({
@@ -104,12 +123,7 @@ export class RecipeExplosion {
       }
       return index;
     };
-    if ((await add(itemId, qty)) === null) {
-      throw new ConflictException({
-        code: 'RECIPE_MISSING',
-        message: 'Item ini belum punya recipe yang disetujui. Minta PPIC menyiapkannya.',
-      });
-    }
+    if ((await add(itemId, qty)) === null) return null;
     return batches as [Batch, ...Batch[]];
   }
 }

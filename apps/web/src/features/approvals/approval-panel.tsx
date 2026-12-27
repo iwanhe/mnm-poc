@@ -21,10 +21,14 @@ interface Props {
   approvals: History[];
   /** Langkah yang bisa diputuskan user ini, dari API. */
   decidableStepId: string | null;
+  /** Penjelasan bila dokumen ini tidak pernah diajukan sendiri. */
+  emptyText?: string;
 }
 
 /** Riwayat approval satu dokumen, beserta tombol keputusan bila giliran user ini. */
-export function ApprovalPanel({ docNo, title, approvals, decidableStepId }: Props) {
+export function ApprovalPanel(props: Props) {
+  const { docNo, title, approvals, decidableStepId } = props;
+  const { emptyText = 'Belum pernah diajukan.' } = props;
   return (
     <Paper variant="outlined" component="section" aria-label="Approval" sx={{ p: 2 }}>
       <Typography component="h2" variant="h6" gutterBottom>
@@ -36,9 +40,7 @@ export function ApprovalPanel({ docNo, title, approvals, decidableStepId }: Prop
           <DecisionButtons stepId={decidableStepId} docNo={docNo} title={title} />
         </Box>
       )}
-      {approvals.length === 0 && (
-        <Typography color="textSecondary">Belum pernah diajukan.</Typography>
-      )}
+      {approvals.length === 0 && <Typography color="textSecondary">{emptyText}</Typography>}
       {approvals.map(({ id, status, submittedAt, submittedBy, steps }) => (
         <Box key={id} sx={{ mb: 2 }}>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>

@@ -213,7 +213,7 @@ describe('Sales Order', () => {
     await ok(command(`sales-orders/${id}`, 'confirm'));
     expect(await get(`sales-orders/${id}`)).toMatchObject({
       status: 'CONFIRMED',
-      commands: ['cancel'],
+      commands: ['cancel', 'job'],
     });
     expect((await save(id, more)).body.code).toBe('WRONG_STATUS');
     expect((await command(`sales-orders/${id}`, 'confirm')).body.code).toBe('WRONG_STATUS');

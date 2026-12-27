@@ -71,6 +71,14 @@ export class SalesOrderPageDto {
   total!: number;
 }
 
+export class SalesOrderJobDto extends DocumentLinkDto {
+  @ApiProperty()
+  status!: string;
+
+  @ApiProperty()
+  qty!: string;
+}
+
 export class SalesOrderLineDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -104,9 +112,12 @@ export class SalesOrderLineDto {
 
   @ApiProperty({ type: String, nullable: true })
   amount!: string | null;
+
+  @ApiProperty({ type: [SalesOrderJobDto] })
+  jobs!: SalesOrderJobDto[];
 }
 
-export const SALES_ORDER_COMMANDS = ['update', 'confirm', 'cancel'] as const;
+export const SALES_ORDER_COMMANDS = ['update', 'confirm', 'cancel', 'job'] as const;
 export type SalesOrderCommand = (typeof SALES_ORDER_COMMANDS)[number];
 
 export class SalesOrderDetailDto extends SalesOrderRowDto {

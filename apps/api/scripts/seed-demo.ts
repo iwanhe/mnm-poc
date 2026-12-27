@@ -19,7 +19,8 @@ const WAREHOUSES = [
 ];
 const LOCATIONS = [
   ['PRT-RM', 'Bahan baku Printing', 'WH-PRINT', 'RM', '321', true],
-  ['PRT-WIP', 'Staging produksi Printing', 'WH-PRINT', 'WIP_STAGING', null, false],
+  ['PRT-WIP', 'Staging produksi Printing', 'WH-PRINT', 'WIP_STAGING', '331', false],
+  ['LEM-WIP', 'Staging produksi Lem', 'WH-LEM', 'WIP_STAGING', '341', false],
   ['PRT-FG', 'Barang jadi Printing', 'WH-PRINT', 'FG', null, false],
   ['PRT-WASTE', 'Waste Printing', 'WH-PRINT', 'WASTE', null, false],
   ['PRT-AVAL', 'Aval Printing', 'WH-PRINT', 'AVAL', null, false],

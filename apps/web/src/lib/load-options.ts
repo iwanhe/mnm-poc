@@ -91,6 +91,25 @@ export const loadOptions = {
     );
   },
 
+  /** Lokasi staging yang punya kode IO, karena nomor Job memuatnya. */
+  productionLocations: async (api: Api, businessUnitId?: string) => {
+    const [locations, warehouses] = await Promise.all([
+      loadAll((page) =>
+        api.GET('/api/v1/locations', {
+          params: { query: { active: true, page, pageSize: 100, type: 'WIP_STAGING' } },
+        }),
+      ),
+      loadAll((page) =>
+        api.GET('/api/v1/warehouses', {
+          params: { query: { page, pageSize: 100, ...(businessUnitId && { businessUnitId }) } },
+        }),
+      ),
+    ]);
+    return locations
+      .filter(({ ioCode, warehouse }) => ioCode && warehouses.some(({ id }) => id === warehouse.id))
+      .map(optionOf);
+  },
+
   warehouses: async (api: Api) =>
     (await loadAll((page) => api.GET('/api/v1/warehouses', firstHundred(page)))).map(optionOf),
 

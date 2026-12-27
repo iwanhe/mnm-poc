@@ -180,7 +180,7 @@ describe('penomoran dokumen', () => {
     expect(await next('PR', 'LEM', '2026-12-26')).toBe('PR-LEM-2026-0001');
   });
 
-  it('nomor penjualan 12 digit, berurutan per jenis, tipe, dan tahun', async () => {
+  it('nomor penjualan 12 digit dan Job 10 digit, berurutan per jenis, tipe, dan tahun', async () => {
     const next = (document: SalesDocument, type: string, date: string) =>
       db.run(budi, (tx) => numbering.nextSales(tx, budi, document, type, date));
     expect(await next('ORDER', '101', '2031-02-01')).toBe('313110100001');
@@ -188,6 +188,13 @@ describe('penomoran dokumen', () => {
     expect(await next('ORDER', '102', '2031-02-01')).toBe('313110200001');
     expect(await next('DELIVERY', '101', '2031-02-01')).toBe('313210100001');
     expect(await next('ORDER', '101', '2032-01-01')).toBe('323110100001');
+
+    const job = (io: string, date: string) =>
+      db.run(budi, (tx) => numbering.nextJob(tx, budi, io, date));
+    expect(await job('331', '2031-02-01')).toBe('3123310001');
+    expect(await job('331', '2031-02-01')).toBe('3123310002');
+    expect(await job('341', '2031-02-01')).toBe('3123410001');
+    expect(await job('331', '2032-02-01')).toBe('3223310001');
   });
 
   it('tetap unik setelah 9999', async () => {

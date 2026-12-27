@@ -138,6 +138,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               render: (line) => `${formatDecimal(line.marginPct)}%`,
             },
           ]}
+          actions={
+            can(user, 'job.create') && ['SENT', 'ACCEPTED'].includes(quotation.status)
+              ? (line) =>
+                  line.estimate && (
+                    <Button
+                      size="small"
+                      aria-label={`Buat proof ${line.description}`}
+                      href={`/produksi/job/baru?quotation=${id}&baris=${line.id}`}
+                    >
+                      Buat proof
+                    </Button>
+                  )
+              : undefined
+          }
         />
       </DocumentLayout>
     </>

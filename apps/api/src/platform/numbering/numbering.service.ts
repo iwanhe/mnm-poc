@@ -84,6 +84,16 @@ export class NumberingService {
     return `${date.slice(2, 4)}${prefix}${String(lastNo).padStart(5, '0')}`;
   }
 
+  /**
+   * Nomor Job 10 digit menurut pola FPM STP (K-04): tahun, `2`, kode IO lokasi produksi, lalu nomor
+   * urut per lokasi per tahun. Misalnya `2623310001`.
+   */
+  async nextJob(tx: Tx, ctx: TenantContext, ioCode: string, date: string): Promise<string> {
+    const lastNo = await this.increment(tx, ctx, 'JOB', ioCode, date.slice(0, 4));
+    if (lastNo > 9_999) throw new Error(`Nomor Job lokasi ${ioCode} tahun ini sudah habis`);
+    return `${date.slice(2, 4)}2${ioCode}${String(lastNo).padStart(4, '0')}`;
+  }
+
   private async increment(
     tx: Tx,
     { organizationId }: TenantContext,

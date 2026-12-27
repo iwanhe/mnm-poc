@@ -107,6 +107,7 @@ describe('matriks role x endpoint', () => {
   const INQUIRY_READERS: RoleCode[] = [...MARGIN_READERS, 'PPIC', 'PRODUCTION_MANAGER'];
   const PRICE_READERS: RoleCode[] = [...MARGIN_READERS, 'MASTER_DATA'];
   const SO_READERS: RoleCode[] = [...INQUIRY_READERS, 'WAREHOUSE'];
+  const JOB_READERS: RoleCode[] = [...RECIPE_READERS, 'WAREHOUSE', 'PROCUREMENT'];
   const COUNT_READERS: RoleCode[] = ['FINANCE', 'PPIC', 'WAREHOUSE', 'DIRECTOR', 'AUDITOR'];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
@@ -325,6 +326,13 @@ describe('matriks role x endpoint', () => {
     'put /api/v1/sales-orders/{id}': ['SALES'],
     'post /api/v1/sales-orders/{id}/confirm': ['SALES'],
     'post /api/v1/sales-orders/{id}/cancel': ['SALES'],
+    'get /api/v1/jobs': JOB_READERS,
+    'post /api/v1/jobs': ['SALES', 'PPIC'],
+    'get /api/v1/jobs/{id}': JOB_READERS,
+    'put /api/v1/jobs/{id}': ['SALES', 'PPIC'],
+    'post /api/v1/jobs/{id}/submit': ['SALES', 'PPIC'],
+    'post /api/v1/jobs/{id}/withdraw': ['SALES', 'PPIC'],
+    'post /api/v1/jobs/{id}/cancel': ['SALES', 'PPIC'],
     'get /api/v1/reports': READERS,
     'get /api/v1/reports/{key}': READERS,
     'get /api/v1/reports/{key}/export': [
