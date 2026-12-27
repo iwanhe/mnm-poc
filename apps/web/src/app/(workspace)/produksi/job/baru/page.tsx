@@ -36,6 +36,25 @@ async function originOf(api: Api, raw: RawParams): Promise<JobOrigin | undefined
       }
     );
   }
+  const lotId = first(raw.lot);
+  if (lotId) {
+    const [lot, balances] = await Promise.all([
+      loadDocument(api.GET('/api/v1/lots/{id}', { params: { path: { id: lotId } } })),
+      loadDocument(api.GET('/api/v1/stock-balances', { params: { query: { lotId } } })),
+    ]);
+    const [stock] = balances.items;
+    return (
+      stock && {
+        source: 'REWORK',
+        lineId: lotId,
+        businessUnitId: stock.businessUnit.id,
+        description: `Rework ${lot.item.code} ${lot.item.name}, lot ${lot.lotNo}`,
+        qty: lot.qtyOnHand,
+        dueDate: '',
+        backPath: `/stok/lot/${lotId}`,
+      }
+    );
+  }
   const quotationId = first(raw.quotation);
   if (!quotationId) return undefined;
   const quotation = await loadDocument(

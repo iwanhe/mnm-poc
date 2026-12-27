@@ -57,7 +57,7 @@ export class StockController {
     @Actor() ctx: ActorContext,
     @Query() query: ListStockBalancesQuery,
   ): Promise<StockBalancePageDto> {
-    const { search, businessUnitId, warehouseId, locationId, itemId, customerOwned } = query;
+    const { search, businessUnitId, warehouseId, locationId, itemId, lotId, customerOwned } = query;
     const { locationType, page, pageSize } = query;
     const contains = { contains: search ?? '', mode: 'insensitive' } as const;
     const filter: Prisma.StockBalanceWhereInput = {
@@ -69,6 +69,7 @@ export class StockController {
       },
       ...(locationId && { locationId }),
       ...(itemId && { itemId }),
+      ...(lotId && { lotId }),
       ...(customerOwned !== undefined && {
         ownerCustomerId: customerOwned ? { not: null } : null,
       }),

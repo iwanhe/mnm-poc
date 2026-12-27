@@ -424,7 +424,7 @@ Dikerjakan dalam empat bagian:
 - **18b, laporan produksi (selesai):** hasil baik, reject, waste, jam mesin, dan jam orang per proses dan shift. Jam kerja masuk barang dalam proses dengan tarif di tanggal laporan; mesin yang belum bertarif berbiaya nol. Gudang menerima hasil baik proses terakhir sebagai lot, dengan biaya estimasi yang dibekukan saat penerimaan pertama. Waste masuk lokasi waste atau aval tanpa nilai.
 - **18b, jasa vendor (selesai):** PR dan PO jasa untuk Job. Manajer Produksi menyatakan jasanya selesai, dan nilainya langsung menjadi biaya Job, lawannya penerimaan yang belum ditagih. Material yang dikirim ke vendor tetap tercatat sebagai stok di lokasi bertipe subkon.
 - **18c, QC (selesai):** spesifikasi uji berversi per item, dan hasil uji per lot. Lot karantina yang memenuhi semua batas langsung lolos; selain itu ditahan sampai role baru Supervisor QC (`QC_SUPERVISOR`) memutuskan. Penguji sebuah lot tidak bisa memutuskan lot itu. Role `QC` tidak lagi bisa mengubah status lot secara langsung. Sampel penerimaan mengurangi stok dan dibebankan ke departemen QC.
-- **18c, rework:** Job rework yang menunjuk Job asal.
+- **18c, rework (selesai):** lot hasil produksi yang diputuskan dikerjakan ulang menjadi bahan Job rework yang menunjuk Job asalnya. Hasilnya lot baru yang diuji lagi, dan biaya tambahannya terpisah dari Job asal.
 - **18d:** pengiriman sampai surat jalan ditandatangani customer.
 
 ### Langkah 19. Job costing

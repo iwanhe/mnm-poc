@@ -142,6 +142,9 @@ export class ListStockBalancesQuery extends PageQuery {
   @IdFilter('Hanya item ini')
   itemId?: string;
 
+  @IdFilter('Hanya lot ini')
+  lotId?: string;
+
   @BooleanFilter('Milik customer, atau milik perusahaan')
   customerOwned?: boolean;
 }

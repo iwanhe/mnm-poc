@@ -155,6 +155,8 @@ model Job {
   salesOrderLineId String?  @map("sales_order_line_id") @db.Uuid
   quotationLineId  String?  @map("quotation_line_id") @db.Uuid
   parentJobId      String?  @map("parent_job_id") @db.Uuid
+  originJobId      String?  @map("origin_job_id") @db.Uuid
+  reworkLotId      String?  @map("rework_lot_id") @db.Uuid
   notes            String?
   createdBy        String   @map("created_by") @db.Uuid
   version          Int      @default(1)
@@ -168,6 +170,9 @@ model Job {
   salesOrderLine  SalesOrderLine?       @relation(fields: [organizationId, salesOrderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_sales_order_line_fk")
   quotationLine   QuotationLine?        @relation(fields: [organizationId, quotationLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_quotation_line_fk")
   parent          Job?                  @relation("jobParentJob", fields: [organizationId, parentJobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_parent_job_fk")
+  origin          Job?                  @relation("jobOriginJob", fields: [organizationId, originJobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_origin_job_fk")
+  reworks         Job[]                 @relation("jobOriginJob")
+  reworkLot       ItemLot?              @relation(fields: [organizationId, reworkLotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_rework_lot_fk")
   creator         AppUser               @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_created_by_fk")
   children        Job[]                 @relation("jobParentJob")
   journalLines    JournalLine[]
@@ -190,6 +195,8 @@ model Job {
   @@index([organizationId, salesOrderLineId], map: "job_sales_order_line_ix")
   @@index([organizationId, quotationLineId], map: "job_quotation_line_ix")
   @@index([organizationId, parentJobId], map: "job_parent_job_ix")
+  @@index([organizationId, originJobId], map: "job_origin_job_ix")
+  @@index([organizationId, reworkLotId], map: "job_rework_lot_ix")
   @@index([organizationId, createdBy], map: "job_created_by_ix")
   @@index([organizationId, status], map: "job_status_ix")
   @@map("job")

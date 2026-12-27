@@ -5853,6 +5853,12 @@ export interface components {
             recipe: components["schemas"]["DocumentLinkDto"];
             salesOrder: components["schemas"]["DocumentLinkDto"] | null;
             quotation: components["schemas"]["DocumentLinkDto"] | null;
+            /** @description Untuk rework */
+            origin: components["schemas"]["DocumentLinkDto"] | null;
+            /** @description Lot yang dikerjakan ulang */
+            reworkLot: components["schemas"]["DocumentLinkDto"] | null;
+            /** @description Job rework atas hasil Job ini */
+            reworks: components["schemas"]["DocumentLinkDto"][];
             notes: string | null;
             createdBy: string;
             /** Format: date-time */
@@ -5866,7 +5872,7 @@ export interface components {
             approvals: components["schemas"]["ApprovalHistoryDto"][];
         };
         /** @enum {string} */
-        JobSource: "SALES_ORDER" | "PROOF" | "INTERNAL" | "TRIAL";
+        JobSource: "SALES_ORDER" | "PROOF" | "INTERNAL" | "TRIAL" | "REWORK";
         CreateJobDto: {
             /** @example 12.5 */
             qty: string;
@@ -5878,7 +5884,7 @@ export interface components {
             source: components["schemas"]["JobSource"];
             /**
              * Format: uuid
-             * @description Baris Sales Order, atau baris quotation untuk proof
+             * @description Baris Sales Order, baris quotation untuk proof, atau lot untuk rework
              */
             sourceLineId: string | null;
             /**
@@ -13003,6 +13009,8 @@ export interface operations {
                 locationType?: components["schemas"]["LocationType"];
                 /** @description Hanya item ini */
                 itemId?: string;
+                /** @description Hanya lot ini */
+                lotId?: string;
                 /** @description Milik customer, atau milik perusahaan */
                 customerOwned?: boolean;
             };

@@ -73,6 +73,11 @@ const full = {
   salesOrderLineId: true,
   quotationLineId: true,
   recipeVersionId: true,
+  originJobId: true,
+  reworkLotId: true,
+  origin: { select: { id: true, jobNo: true } },
+  reworkLot: { select: { id: true, lotNo: true } },
+  reworks: { select: { id: true, jobNo: true }, orderBy: { id: 'asc' } },
   recipeVersion: {
     select: { versionNo: true, status: true, recipe: { select: { recipeNo: true } } },
   },
@@ -110,6 +115,13 @@ interface Target {
   businessUnitId: string;
   salesOrderLineId?: string;
   quotationLineId?: string;
+  rework?: Rework;
+}
+
+/** Lot hasil Job asal yang dikerjakan ulang. */
+interface Rework {
+  originJobId: string;
+  reworkLotId: string;
 }
 
 /** Job Order. Disetujui Manajer Produksi sebelum material dan produksinya dicatat (K-03). */
@@ -126,9 +138,11 @@ export class JobsService implements OnModuleInit {
     this.approvals.register('JO', {
       onApproved: async (tx, ctx, { docId }) => {
         const job = await tx.job.findUniqueOrThrow({ where: { id: docId }, select: full });
-        assertRecipeCurrent(job);
+        const rework = reworkOf(job);
+        if (!rework) assertRecipeCurrent(job);
         await setStatus(tx, docId, 'SUBMITTED', 'APPROVED');
-        await this.createChildren(tx, ctx, job);
+        // Bahan rework adalah lotnya sendiri, jadi tidak ada yang perlu dibuat dulu.
+        if (!rework) await this.createChildren(tx, ctx, job);
       },
       onRejected: (tx, _, { docId }) => setStatus(tx, docId, 'SUBMITTED', 'REJECTED'),
       onWithdrawn: (tx, _, { docId }) => setStatus(tx, docId, 'SUBMITTED', 'DRAFT'),
@@ -167,7 +181,8 @@ export class JobsService implements OnModuleInit {
       select: full,
     });
     if (!row) throw documentNotFound();
-    const planned = PLANNED.includes(row.status) && (await this.madeItems(tx, row));
+    const planned =
+      PLANNED.includes(row.status) && !row.reworkLotId && (await this.madeItems(tx, row));
     const order = row.salesOrderLine?.order;
     const quotation = row.quotationLine?.quotation;
     return {
@@ -180,6 +195,9 @@ export class JobsService implements OnModuleInit {
       },
       salesOrder: order ? { id: order.id, docNo: order.orderNo } : null,
       quotation: quotation ? { id: quotation.id, docNo: quotation.quotationNo } : null,
+      origin: row.origin && { id: row.origin.id, docNo: row.origin.jobNo },
+      reworkLot: row.reworkLot && { id: row.reworkLot.id, docNo: row.reworkLot.lotNo },
+      reworks: row.reworks.map(({ id: reworkId, jobNo }) => ({ id: reworkId, docNo: jobNo })),
       notes: row.notes,
       createdBy: row.creator.displayName,
       createdAt: row.createdAt,
@@ -215,7 +233,7 @@ export class JobsService implements OnModuleInit {
   ): Promise<CreatedDocumentDto> {
     const target = await this.targetOf(tx, ctx, { source, sourceLineId, itemId, ...input });
     const location = await requireStaging(tx, target.businessUnitId, input.locationId);
-    const [batch] = await this.recipes.explode(tx, { ...target, qty: new Decimal(input.qty) });
+    const batch = await this.planOf(tx, target, new Decimal(input.qty));
     const { id, jobNo } = await this.insert(tx, ctx, target, location, batch, {
       dueDate: new Date(input.dueDate),
       notes: input.notes ?? null,
@@ -362,6 +380,10 @@ export class JobsService implements OnModuleInit {
         quotationLineId: sourceLineId,
       };
     }
+    if (source === 'REWORK') {
+      if (!sourceLineId) throw invalid('SOURCE_REQUIRED', 'Pilih lot yang dikerjakan ulang');
+      return this.reworkTarget(tx, ctx, sourceLineId);
+    }
     if (!itemId) throw invalid('ITEM_REQUIRED', 'Pilih item yang dibuat');
     const location = await tx.location.findUnique({
       where: { id: input.locationId },
@@ -405,8 +427,84 @@ export class JobsService implements OnModuleInit {
     return line;
   }
 
+  private async reworkTarget(tx: Tx, ctx: ActorContext, lotId: string): Promise<Target> {
+    // Dua Job untuk lot yang sama dibuat bergantian.
+    await this.documents.lock(tx, 'item_lot', lotId);
+    const made = await tx.stockLedger.findFirst({
+      where: { lotId, txnType: 'PROD_RECEIPT', sourceType: 'JO', jobId: { not: null } },
+      select: { jobId: true, itemId: true, businessUnitId: true },
+      orderBy: { id: 'asc' },
+    });
+    if (!made?.jobId) {
+      throw invalid('LOT_NOT_PRODUCED', 'Rework hanya untuk lot hasil produksi sendiri');
+    }
+    assertCanActIn(ctx, made.businessUnitId);
+    const open = await tx.job.findFirst({
+      where: { reworkLotId: lotId, status: { notIn: ['COMPLETED', 'CLOSED', 'CANCELLED'] } },
+      select: { jobNo: true },
+    });
+    if (open) throw wrongStatus(`Lot ini sedang dikerjakan ulang di Job ${open.jobNo}`);
+    return {
+      type: 'REWORK',
+      itemId: made.itemId,
+      businessUnitId: made.businessUnitId,
+      rework: { originJobId: made.jobId, reworkLotId: lotId },
+    };
+  }
+
+  /**
+   * Kebutuhan dari recipe. Untuk rework, bahannya lot itu sendiri, prosesnya sama dengan Job
+   * asal, dan jamnya nol karena baru diketahui saat dikerjakan.
+   */
+  private async planOf(
+    tx: Tx,
+    target: Pick<Target, 'itemId' | 'businessUnitId' | 'rework'>,
+    qty: Amount,
+  ): Promise<Plan> {
+    const { rework, itemId, businessUnitId } = target;
+    if (!rework) return (await this.recipes.explode(tx, { itemId, businessUnitId, qty }))[0];
+    const lot = await tx.itemLot.findUniqueOrThrow({
+      where: { id: rework.reworkLotId },
+      select: {
+        qualityStatus: true,
+        stockBalances: {
+          where: { location: { warehouse: { businessUnitId } }, ownerCustomerId: null },
+          select: { qtyOnHand: true },
+        },
+      },
+    });
+    if (lot.qualityStatus !== 'REWORK') {
+      throw wrongStatus('Supervisor QC belum memutuskan lot ini dikerjakan ulang');
+    }
+    const left = lot.stockBalances.reduce((sum, row) => sum.plus(row.qtyOnHand), new Decimal(0));
+    if (qty.greaterThan(left)) {
+      throw new ConflictException({
+        code: 'JOB_EXCEEDS',
+        message: `Qty melebihi isi lot, ${left.toFixed()}`,
+      });
+    }
+    const { recipeVersionId, operations } = await tx.job.findUniqueOrThrow({
+      where: { id: rework.originJobId },
+      include: { operations: { orderBy: { seqNo: 'asc' } } },
+    });
+    const none = new Decimal(0);
+    return {
+      recipeVersionId,
+      qty,
+      materials: [{ itemId, qty }],
+      operations: operations.map(({ name, workCenterId }) => ({
+        name,
+        workCenterId,
+        machineHours: none,
+        labourHours: none,
+        subconPrice: null,
+      })),
+    };
+  }
+
   private async replan(tx: Tx, ctx: ActorContext, job: Full, qty: Amount): Promise<void> {
-    const [batch] = await this.recipes.explode(tx, { ...job, qty });
+    const rework = reworkOf(job);
+    const batch = await this.planOf(tx, { ...job, ...(rework && { rework }) }, qty);
     await tx.jobMaterial.deleteMany({ where: { jobId: job.id } });
     await tx.jobOperation.deleteMany({ where: { jobId: job.id } });
     await this.writePlan(tx, ctx, job.id, batch);
@@ -465,7 +563,7 @@ export class JobsService implements OnModuleInit {
     ctx: ActorContext,
     target: Target,
     location: { id: string; ioCode: string },
-    batch: Batch,
+    batch: Plan,
     data: { dueDate: Date; notes: string | null; status: JobStatus; parentJobId?: string },
   ): Promise<{ id: string; jobNo: string }> {
     const jobNo = await this.documents.nextJobNumber(tx, ctx, location.ioCode);
@@ -482,6 +580,8 @@ export class JobsService implements OnModuleInit {
         qty: batch.qty,
         salesOrderLineId: target.salesOrderLineId ?? null,
         quotationLineId: target.quotationLineId ?? null,
+        originJobId: target.rework?.originJobId ?? null,
+        reworkLotId: target.rework?.reworkLotId ?? null,
         createdBy: ctx.userId,
       },
       select: { id: true },
@@ -494,7 +594,7 @@ export class JobsService implements OnModuleInit {
     tx: Tx,
     { organizationId }: ActorContext,
     jobId: string,
-    batch: Batch,
+    batch: Plan,
   ): Promise<void> {
     await tx.jobMaterial.createMany({
       data: batch.materials.map(({ itemId, qty }, index) => ({
@@ -532,6 +632,14 @@ export class JobsService implements OnModuleInit {
     return new Set(recipes.map(({ itemId }) => itemId));
   }
 }
+
+/** Bagian recipe yang disimpan di Job. */
+type Plan = Pick<Batch, 'recipeVersionId' | 'qty' | 'operations'> & {
+  materials: { itemId: string; qty: Amount }[];
+};
+
+const reworkOf = ({ originJobId, reworkLotId }: Full): Rework | undefined =>
+  originJobId && reworkLotId ? { originJobId, reworkLotId } : undefined;
 
 const PLANNED: readonly string[] = ['DRAFT', 'SUBMITTED', 'REJECTED'];
 const CANCELLABLE: readonly string[] = [...EDITABLE, 'APPROVED'];
