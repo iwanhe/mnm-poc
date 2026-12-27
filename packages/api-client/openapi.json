@@ -26861,6 +26861,280 @@
         ]
       }
     },
+    "/api/v1/financial-statements/{key}": {
+      "get": {
+        "operationId": "getFinancialStatement",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/StatementKey"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Default awal tahun. Tidak dipakai neraca",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Default hari ini",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "businessUnitId",
+            "required": false,
+            "in": "query",
+            "description": "Business Unit",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Neraca saldo, laba rugi, neraca, atau arus kas di BU yang boleh dibaca user",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/financial-statements/{key}/export": {
+      "get": {
+        "operationId": "exportFinancialStatement",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/StatementKey"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Default awal tahun. Tidak dipakai neraca",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Default hari ini",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "businessUnitId",
+            "required": false,
+            "in": "query",
+            "description": "Business Unit",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Unduh laporan keuangan sebagai CSV",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/general-ledger": {
+      "get": {
+        "operationId": "getGeneralLedger",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Dari tanggal",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Sampai tanggal",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "businessUnitId",
+            "required": false,
+            "in": "query",
+            "description": "Business Unit",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mutasi satu akun, sampai ke jurnalnya",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/users": {
       "get": {
         "operationId": "listUsers",
@@ -32818,6 +33092,14 @@
           "OVERHEAD"
         ]
       },
+      "CashFlowGroup": {
+        "type": "string",
+        "enum": [
+          "OPERATING",
+          "INVESTING",
+          "FINANCING"
+        ]
+      },
       "AccountDto": {
         "type": "object",
         "properties": {
@@ -32851,6 +33133,14 @@
                 "$ref": "#/components/schemas/CostPool"
               }
             ]
+          },
+          "cashFlow": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashFlowGroup"
+              }
+            ]
           }
         },
         "required": [
@@ -32860,7 +33150,8 @@
           "active",
           "version",
           "type",
-          "costPool"
+          "costPool",
+          "cashFlow"
         ]
       },
       "AccountPageDto": {
@@ -32907,6 +33198,15 @@
                 "$ref": "#/components/schemas/CostPool"
               }
             ]
+          },
+          "cashFlow": {
+            "nullable": true,
+            "description": "Hanya akun neraca. Kosong berarti ekuitas pendanaan, selain itu operasi",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashFlowGroup"
+              }
+            ]
           }
         },
         "required": [
@@ -32925,6 +33225,15 @@
           "name": {
             "type": "string",
             "maxLength": 100
+          },
+          "cashFlow": {
+            "nullable": true,
+            "description": "Hanya akun neraca. Kosong berarti ekuitas pendanaan, selain itu operasi",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashFlowGroup"
+              }
+            ]
           },
           "costPool": {
             "nullable": true,
@@ -33183,6 +33492,53 @@
           "total"
         ]
       },
+      "SourcePage": {
+        "type": "string",
+        "enum": [
+          "GOODS_RECEIPT",
+          "PURCHASE_ORDER",
+          "ISSUE_REQUEST",
+          "TRANSFER",
+          "STOCK_COUNT",
+          "TOOL_LOAN",
+          "JOB",
+          "PROJECT",
+          "WORK_ORDER",
+          "DELIVERY",
+          "CUSTOMER_RETURN",
+          "VENDOR_INVOICE",
+          "VENDOR_PAYMENT",
+          "CUSTOMER_INVOICE",
+          "CUSTOMER_RECEIPT",
+          "CREDIT_NOTE",
+          "MANUAL_JOURNAL",
+          "FISCAL_PERIOD"
+        ]
+      },
+      "JournalSourceDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourcePage"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "id",
+          "docNo"
+        ]
+      },
       "JournalLinkDto": {
         "type": "object",
         "properties": {
@@ -33267,6 +33623,16 @@
             "type": "string",
             "format": "uuid"
           },
+          "source": {
+            "nullable": true,
+            "description": "Dokumen asalnya, bila punya halaman sendiri",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JournalSourceDto"
+              }
+            ]
+          },
           "createdBy": {
             "type": "string"
           },
@@ -33310,6 +33676,7 @@
           "total",
           "sourceType",
           "sourceId",
+          "source",
           "createdBy",
           "createdAt",
           "reverses",
@@ -46480,6 +46847,191 @@
         "required": [
           "version",
           "reason"
+        ]
+      },
+      "StatementKey": {
+        "type": "string",
+        "enum": [
+          "neraca-saldo",
+          "laba-rugi",
+          "neraca",
+          "arus-kas"
+        ]
+      },
+      "StatementRowKind": {
+        "type": "string",
+        "enum": [
+          "SECTION",
+          "LINE",
+          "TOTAL"
+        ]
+      },
+      "StatementRowDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatementRowKind"
+              }
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Untuk buku besarnya"
+          },
+          "amounts": {
+            "description": "Sebanyak kolomnya. Kosong untuk judul kelompok",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "accountId",
+          "amounts"
+        ]
+      },
+      "StatementDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatementKey"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "asOf": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "businessUnits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementRowDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "from",
+          "to",
+          "asOf",
+          "businessUnits",
+          "columns",
+          "rows"
+        ]
+      },
+      "LedgerEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "journalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "journalNo": {
+            "type": "string"
+          },
+          "journalDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "type": "string"
+          },
+          "businessUnit": {
+            "type": "string"
+          },
+          "debit": {
+            "type": "string"
+          },
+          "credit": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string",
+            "description": "Saldo debit setelah baris ini"
+          }
+        },
+        "required": [
+          "id",
+          "journalId",
+          "journalNo",
+          "journalDate",
+          "description",
+          "businessUnit",
+          "debit",
+          "credit",
+          "balance"
+        ]
+      },
+      "LedgerDto": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "opening": {
+            "type": "string",
+            "description": "Saldo debit sebelum tanggal awal"
+          },
+          "closing": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "account",
+          "opening",
+          "closing",
+          "items",
+          "total"
         ]
       },
       "UserDto": {

@@ -3,6 +3,7 @@ import type { Server } from 'node:http';
 import { Client } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
 import { reconcile } from '../../src/modules/closing/subledgers.js';
+import { sourceOf } from '../../src/modules/finance/journal-sources.js';
 import type { PostingPurpose } from '../../src/modules/finance/finance.dto.js';
 import { StockPostingService } from '../../src/modules/inventory/stock-posting.service.js';
 import type { StockMove } from '../../src/modules/inventory/stock.types.js';
@@ -185,6 +186,26 @@ export function stockFixture() {
     users.fina = await user('fina', ['FINANCE'], ['PRT', 'LEM', 'ENG']);
   });
 
+  /** Setiap jurnal bisa ditelusuri ke dokumennya, kecuali yang memang tidak punya (REQ-24.5). */
+  const expectSources = async () => {
+    const { rows } = await admin.query(
+      `select j.source_type as "sourceType", j.source_id as "sourceId"
+         from finance.journal j
+        where j.source_type not in ('UJI', 'JOURNAL_REVERSAL', 'YEAR_CLOSING')
+          and not exists (select from inventory.stock_ledger t
+                           where t.posting_id = j.source_id
+                             and (t.source_type is null or t.source_type in ('QC', 'UJI')))`,
+    );
+    const lost = await app.get(DbService).run(users.fina, async (tx) => {
+      const missing: string[] = [];
+      for (const row of rows) {
+        if (!(await sourceOf(tx, row))) missing.push(row.sourceType);
+      }
+      return missing;
+    });
+    expect(lost).toEqual([]);
+  };
+
   let tampered = false;
   /** Untuk tes yang mengubah buku atau dokumennya langsung di database. */
   const allowMismatch = () => {
@@ -196,6 +217,7 @@ export function stockFixture() {
   /** Setiap buku pembantu harus cocok dengan buku besar, apa pun yang dilakukan tesnya. */
   afterEach(async () => {
     if (tampered) return;
+    await expectSources();
     const books = await app.get(DbService).run(users.fina, reconcile);
     expect(
       books

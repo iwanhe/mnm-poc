@@ -2,6 +2,7 @@ import { Controller, Inject, Param, ParseUUIDPipe, Query } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { Actor } from '../../platform/auth/auth.decorators.js';
+import { sourceOf } from './journal-sources.js';
 import { readableBusinessUnits } from '../../platform/auth/bu-access.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService } from '../../platform/db/db.service.js';
@@ -96,6 +97,7 @@ export class JournalsController {
       if (!journal) throw documentNotFound();
       return {
         ...toRow(journal),
+        source: await sourceOf(tx, journal),
         createdAt: journal.createdAt,
         createdBy: journal.creator.displayName,
         reverses: journal.reversedJournal,

@@ -6,6 +6,8 @@ model Account {
   type           String
   /// Kelompok biaya yang dibagi ke Job dan proyek tiap akhir bulan (K-15).
   costPool       String?  @map("cost_pool")
+  /// Kelompok di laporan arus kas. Kosong berarti menurut jenis akunnya.
+  cashFlow       String?  @map("cash_flow")
   active         Boolean  @default(true)
   version        Int      @default(1)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)

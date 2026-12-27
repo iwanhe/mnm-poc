@@ -14,6 +14,7 @@ import {
   TextField,
   VersionDto,
 } from '../../platform/http/fields.js';
+import { SOURCE_PAGES, type SourcePage } from './journal-sources.js';
 import { MasterDto, ReferenceDto, UpdateNameDto } from '../master-data/organization.dto.js';
 
 // Akun
@@ -36,12 +37,30 @@ const CostPoolField = () => (target: object, key: string) => {
   IsIn(COST_POOLS)(target, key);
 };
 
+/** Kelompok akun neraca di laporan arus kas. */
+export const CASH_FLOW_GROUPS = ['OPERATING', 'INVESTING', 'FINANCING'] as const;
+export type CashFlowGroup = (typeof CASH_FLOW_GROUPS)[number];
+
+const CashFlowField = () => (target: object, key: string) => {
+  ApiPropertyOptional({
+    enum: CASH_FLOW_GROUPS,
+    enumName: 'CashFlowGroup',
+    nullable: true,
+    description: 'Hanya akun neraca. Kosong berarti ekuitas pendanaan, selain itu operasi',
+  })(target, key);
+  IsOptional()(target, key);
+  IsIn(CASH_FLOW_GROUPS)(target, key);
+};
+
 export class AccountDto extends MasterDto {
   @ApiProperty({ enum: ACCOUNT_TYPES, enumName: 'AccountType' })
   type!: AccountType;
 
   @ApiProperty({ enum: COST_POOLS, enumName: 'CostPool', nullable: true })
   costPool!: CostPool | null;
+
+  @ApiProperty({ enum: CASH_FLOW_GROUPS, enumName: 'CashFlowGroup', nullable: true })
+  cashFlow!: CashFlowGroup | null;
 }
 
 export class AccountPageDto {
@@ -72,9 +91,15 @@ export class CreateAccountDto {
 
   @CostPoolField()
   costPool?: CostPool | null;
+
+  @CashFlowField()
+  cashFlow?: CashFlowGroup | null;
 }
 
 export class UpdateAccountDto extends UpdateNameDto {
+  @CashFlowField()
+  cashFlow?: CashFlowGroup | null;
+
   @CostPoolField()
   costPool?: CostPool | null;
 }
@@ -396,7 +421,25 @@ export class JournalLinkDto {
   journalNo!: string;
 }
 
+export class JournalSourceDto {
+  @ApiProperty({ enum: SOURCE_PAGES, enumName: 'SourcePage' })
+  page!: SourcePage;
+
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty()
+  docNo!: string;
+}
+
 export class JournalDetailDto extends JournalRowDto {
+  @ApiProperty({
+    type: JournalSourceDto,
+    nullable: true,
+    description: 'Dokumen asalnya, bila punya halaman sendiri',
+  })
+  source!: JournalSourceDto | null;
+
   @ApiProperty()
   createdBy!: string;
 

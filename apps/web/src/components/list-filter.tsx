@@ -15,11 +15,14 @@ export interface FilterSelect {
   label: string;
   value: string;
   options: Option[];
+  /** Tulisan saat kosong; bawaannya "Semua". */
+  emptyLabel?: string;
 }
 
 interface Props {
-  searchLabel: string;
-  search: string;
+  /** Tanpa ini, tidak ada kotak pencarian. */
+  searchLabel?: string;
+  search?: string;
   selects?: FilterSelect[];
   dates?: Omit<FilterSelect, 'options'>[];
   /** Urutan yang dipertahankan saat menyaring. */
@@ -27,7 +30,7 @@ interface Props {
 }
 
 /** Mengirim filter sebagai parameter URL, jadi hasilnya bisa dibagikan dan di-refresh. */
-export function ListFilter({ searchLabel, search, selects = [], dates = [], sort }: Props) {
+export function ListFilter({ searchLabel, search = '', selects = [], dates = [], sort }: Props) {
   return (
     <Stack
       // Isian mengikuti URL, termasuk setelah tombol kembali di browser.
@@ -38,14 +41,16 @@ export function ListFilter({ searchLabel, search, selects = [], dates = [], sort
       spacing={1}
       sx={{ mb: 2 }}
     >
-      <TextField
-        name="cari"
-        label={searchLabel}
-        size="small"
-        defaultValue={search}
-        sx={{ flexGrow: 1, maxWidth: { md: 360 } }}
-        slotProps={{ htmlInput: { maxLength: 100 } }}
-      />
+      {searchLabel && (
+        <TextField
+          name="cari"
+          label={searchLabel}
+          size="small"
+          defaultValue={search}
+          sx={{ flexGrow: 1, maxWidth: { md: 360 } }}
+          slotProps={{ htmlInput: { maxLength: 100 } }}
+        />
+      )}
       {dates.map(({ name, label, value }) => (
         <TextField
           key={name}
@@ -57,7 +62,7 @@ export function ListFilter({ searchLabel, search, selects = [], dates = [], sort
           slotProps={{ inputLabel: { shrink: true } }}
         />
       ))}
-      {selects.map(({ name, label, value, options }) => (
+      {selects.map(({ name, label, value, options, emptyLabel = 'Semua' }) => (
         <TextField
           key={name}
           select
@@ -68,7 +73,7 @@ export function ListFilter({ searchLabel, search, selects = [], dates = [], sort
           sx={{ minWidth: 160 }}
           slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
         >
-          <MenuItem value="">Semua</MenuItem>
+          <MenuItem value="">{emptyLabel}</MenuItem>
           {options.map((option) => (
             <MenuItem key={option.value} value={option.value}>
               {option.label}

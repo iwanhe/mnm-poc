@@ -7,7 +7,7 @@ import { DataTable } from '@/components/data-table';
 import { FactList } from '@/components/fact-list';
 import { PageHeader } from '@/components/page-header';
 import { can, requireUser } from '@/features/auth/current-user';
-import { JOURNAL_SOURCES } from '@/features/finance/types';
+import { JOURNAL_SOURCES, SOURCE_PATHS } from '@/features/finance/types';
 import { formatDate, formatDateTime, formatRupiah } from '@/lib/format';
 import { serverApi } from '@/lib/server-api';
 
@@ -35,7 +35,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         facts={[
           ['Tanggal', formatDate(journal.journalDate)],
           ['Keterangan', journal.description],
-          ['Sumber', JOURNAL_SOURCES[journal.sourceType] ?? journal.sourceType],
+          [
+            'Sumber',
+            <>
+              {JOURNAL_SOURCES[journal.sourceType] ?? journal.sourceType}
+              {journal.source && (
+                <>
+                  {' '}
+                  <Link href={`${SOURCE_PATHS[journal.source.page]}/${journal.source.id}`}>
+                    {journal.source.docNo}
+                  </Link>
+                </>
+              )}
+            </>,
+          ],
           ['Business Unit', journal.businessUnit.name],
           ['Dicatat', `${journal.createdBy}, ${formatDateTime(journal.createdAt)}`],
           ...(journal.reverses ? [['Membalik', link(journal.reverses)] as const] : []),

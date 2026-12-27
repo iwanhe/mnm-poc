@@ -26,6 +26,7 @@ import {
 import { SetActiveDto } from '../master-data/organization.dto.js';
 import {
   type AccountType,
+  type CashFlowGroup,
   type CostPool,
   AccountPageDto,
   CreateAccountDto,
@@ -58,6 +59,7 @@ export class AccountsController {
           name: true,
           type: true,
           costPool: true,
+          cashFlow: true,
           active: true,
           version: true,
         },
@@ -68,6 +70,7 @@ export class AccountsController {
           ...row,
           type: row.type as AccountType,
           costPool: row.costPool as CostPool | null,
+          cashFlow: row.cashFlow as CashFlowGroup | null,
         })),
         total: await tx.account.count({ where }),
       };
@@ -78,6 +81,7 @@ export class AccountsController {
   create(@Actor() ctx: ActorContext, @Body() body: CreateAccountDto): Promise<void> {
     return this.db.run(ctx, (tx) => {
       assertPoolType(body.type, body.costPool);
+      assertCashFlowType(body.type, body.cashFlow);
       return this.records.create(tx, ctx, 'account', { ...body }, (data) =>
         tx.account.createManyAndReturn({ data, select: { id: true }, skipDuplicates: true }),
       );
@@ -88,13 +92,19 @@ export class AccountsController {
   update(
     @Actor() ctx: ActorContext,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() { version, name, costPool }: UpdateAccountDto,
+    @Body() { version, name, costPool, cashFlow }: UpdateAccountDto,
   ): Promise<void> {
     return this.db.run(ctx, async (tx) => {
       await this.records.lock(tx, 'account', id, version);
       if (costPool) await assertPool(tx, id, costPool);
+      const { type } = await tx.account.findUniqueOrThrow({ where: { id } });
+      assertCashFlowType(type, cashFlow);
       // Tidak dikirim berarti tidak berubah.
-      const changes = { name, ...(costPool !== undefined && { costPool }) };
+      const changes = {
+        name,
+        ...(costPool !== undefined && { costPool }),
+        ...(cashFlow !== undefined && { cashFlow }),
+      };
       await this.records.update(tx, ctx, 'account', id, changes, (data) =>
         tx.account.update({ where: { id }, data }),
       );
@@ -116,6 +126,15 @@ export class AccountsController {
         throw stillInUse('Akun ini masih dipakai tarif pajak yang aktif');
       }
       await this.records.setActive(tx, ctx, 'account', id, active);
+    });
+  }
+}
+
+function assertCashFlowType(type: string, cashFlow: CashFlowGroup | null | undefined): void {
+  if (cashFlow && (type === 'REVENUE' || type === 'EXPENSE')) {
+    throw new BadRequestException({
+      code: 'CASH_FLOW_TYPE',
+      message: 'Pendapatan dan beban masuk arus kas lewat laba bersih, jadi tidak dikelompokkan',
     });
   }
 }

@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–24 mengikuti [FRS Fase
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), langkah 18 (produksi, QC, dan pengiriman), langkah 19 (job costing), langkah 20 (proyek dan anggaran), langkah 21 (progres, retensi, dan EAC), langkah 22 (utang usaha dan pembayaran vendor), dan langkah 23 (piutang, retur, rekonsiliasi bank, dan aval). Langkah berikutnya adalah 24.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), langkah 18 (produksi, QC, dan pengiriman), langkah 19 (job costing), langkah 20 (proyek dan anggaran), langkah 21 (progres, retensi, dan EAC), langkah 22 (utang usaha dan pembayaran vendor), langkah 23 (piutang, retur, rekonsiliasi bank, dan aval), dan langkah 24 (tutup buku dan laporan keuangan). Langkah berikutnya adalah 25.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -516,7 +516,7 @@ Dikerjakan dalam empat PR:
   - Checklist menghitung saldo setiap buku pembantu dari dokumennya, lalu membandingkannya dengan buku besar. Juga diperiksa: proses akhir bulan, dokumen yang menunggu approval, dan mutasi bank yang belum diimpor atau dicocokkan. Periode tidak bisa ditutup selama ada yang belum beres.
   - Pemeriksaan yang sama berjalan setelah setiap tes integrasi yang memakai data stok.
   - Menutup Desember sekaligus memindahkan laba rugi ke saldo laba per BU. Buka kembali diputuskan Direktur (K-23), dan jurnal penutupnya dibalik.
-- **24d:** neraca saldo, laba rugi per BU, neraca, dan arus kas, sampai ke jurnal dan dokumen sumbernya.
+- **24d (selesai):** neraca saldo, laba rugi per BU, neraca, dan arus kas metode tidak langsung (K-24), masing-masing bisa diunduh sebagai CSV. Setiap angka akun membuka buku besarnya, lalu jurnal, lalu dokumen asalnya. Kelompok arus kas diatur di master akun. Umur utang dan piutang sudah ada sejak langkah 22 dan 23.
 
 **Fase 5 selesai bila** setiap subledger cocok dengan GL dan setiap angka bisa ditelusuri ke dokumen sumber.
 

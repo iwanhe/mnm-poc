@@ -14,6 +14,7 @@ import { ProductionModule } from './modules/production/production.module.js';
 import { QualityModule } from './modules/quality/quality.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { SalesModule } from './modules/sales/sales.module.js';
+import { StatementsModule } from './modules/statements/statements.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { ApprovalModule } from './platform/approval/approval.module.js';
 import { AuditModule } from './platform/audit/audit.module.js';
@@ -53,6 +54,7 @@ import { NumberingModule } from './platform/numbering/numbering.module.js';
     QualityModule,
     ReportsModule,
     SalesModule,
+    StatementsModule,
     UsersModule,
   ],
 })

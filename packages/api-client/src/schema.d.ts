@@ -5249,6 +5249,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/financial-statements/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Neraca saldo, laba rugi, neraca, atau arus kas di BU yang boleh dibaca user */
+        get: operations["getFinancialStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/financial-statements/{key}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unduh laporan keuangan sebagai CSV */
+        get: operations["exportFinancialStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/general-ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mutasi satu akun, sampai ke jurnalnya */
+        get: operations["getGeneralLedger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -6832,6 +6883,8 @@ export interface components {
         AccountType: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE";
         /** @enum {string} */
         CostPool: "MACHINE" | "LABOUR" | "OVERHEAD";
+        /** @enum {string} */
+        CashFlowGroup: "OPERATING" | "INVESTING" | "FINANCING";
         AccountDto: {
             /** Format: uuid */
             id: string;
@@ -6841,6 +6894,7 @@ export interface components {
             version: number;
             type: components["schemas"]["AccountType"];
             costPool: components["schemas"]["CostPool"] | null;
+            cashFlow: components["schemas"]["CashFlowGroup"] | null;
         };
         AccountPageDto: {
             items: components["schemas"]["AccountDto"][];
@@ -6852,11 +6906,15 @@ export interface components {
             type: components["schemas"]["AccountType"];
             /** @description Hanya akun beban. Isinya dibagi ke Job dan proyek tiap akhir bulan */
             costPool?: components["schemas"]["CostPool"] | null;
+            /** @description Hanya akun neraca. Kosong berarti ekuitas pendanaan, selain itu operasi */
+            cashFlow?: components["schemas"]["CashFlowGroup"] | null;
         };
         UpdateAccountDto: {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
             name: string;
+            /** @description Hanya akun neraca. Kosong berarti ekuitas pendanaan, selain itu operasi */
+            cashFlow?: components["schemas"]["CashFlowGroup"] | null;
             /** @description Hanya akun beban. Isinya dibagi ke Job dan proyek tiap akhir bulan */
             costPool?: components["schemas"]["CostPool"] | null;
         };
@@ -6926,6 +6984,14 @@ export interface components {
             items: components["schemas"]["JournalRowDto"][];
             total: number;
         };
+        /** @enum {string} */
+        SourcePage: "GOODS_RECEIPT" | "PURCHASE_ORDER" | "ISSUE_REQUEST" | "TRANSFER" | "STOCK_COUNT" | "TOOL_LOAN" | "JOB" | "PROJECT" | "WORK_ORDER" | "DELIVERY" | "CUSTOMER_RETURN" | "VENDOR_INVOICE" | "VENDOR_PAYMENT" | "CUSTOMER_INVOICE" | "CUSTOMER_RECEIPT" | "CREDIT_NOTE" | "MANUAL_JOURNAL" | "FISCAL_PERIOD";
+        JournalSourceDto: {
+            page: components["schemas"]["SourcePage"];
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+        };
         JournalLinkDto: {
             /** Format: uuid */
             id: string;
@@ -6951,6 +7017,8 @@ export interface components {
             sourceType: string;
             /** Format: uuid */
             sourceId: string;
+            /** @description Dokumen asalnya, bila punya halaman sendiri */
+            source: components["schemas"]["JournalSourceDto"] | null;
             createdBy: string;
             /** Format: date-time */
             createdAt: string;
@@ -10498,6 +10566,57 @@ export interface components {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
             reason: string;
+        };
+        /** @enum {string} */
+        StatementKey: "neraca-saldo" | "laba-rugi" | "neraca" | "arus-kas";
+        /** @enum {string} */
+        StatementRowKind: "SECTION" | "LINE" | "TOTAL";
+        StatementRowDto: {
+            kind: components["schemas"]["StatementRowKind"];
+            label: string;
+            /**
+             * Format: uuid
+             * @description Untuk buku besarnya
+             */
+            accountId: string | null;
+            /** @description Sebanyak kolomnya. Kosong untuk judul kelompok */
+            amounts: string[];
+        };
+        StatementDto: {
+            key: components["schemas"]["StatementKey"];
+            title: string;
+            /** Format: date */
+            from: string | null;
+            /** Format: date */
+            to: string;
+            /** Format: date-time */
+            asOf: string;
+            businessUnits: string[];
+            columns: string[];
+            rows: components["schemas"]["StatementRowDto"][];
+        };
+        LedgerEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            journalId: string;
+            journalNo: string;
+            /** Format: date */
+            journalDate: string;
+            description: string;
+            businessUnit: string;
+            debit: string;
+            credit: string;
+            /** @description Saldo debit setelah baris ini */
+            balance: string;
+        };
+        LedgerDto: {
+            account: components["schemas"]["ReferenceDto"];
+            /** @description Saldo debit sebelum tanggal awal */
+            opening: string;
+            closing: string;
+            items: components["schemas"]["LedgerEntryDto"][];
+            total: number;
         };
         UserDto: {
             /** Format: uuid */
@@ -28942,6 +29061,140 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getFinancialStatement: {
+        parameters: {
+            query?: {
+                /** @description Default awal tahun. Tidak dipakai neraca */
+                from?: string;
+                /** @description Default hari ini */
+                to?: string;
+                /** @description Business Unit */
+                businessUnitId?: string;
+            };
+            header?: never;
+            path: {
+                key: components["schemas"]["StatementKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    exportFinancialStatement: {
+        parameters: {
+            query?: {
+                /** @description Default awal tahun. Tidak dipakai neraca */
+                from?: string;
+                /** @description Default hari ini */
+                to?: string;
+                /** @description Business Unit */
+                businessUnitId?: string;
+            };
+            header?: never;
+            path: {
+                key: components["schemas"]["StatementKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getGeneralLedger: {
+        parameters: {
+            query: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                accountId: string;
+                /** @description Dari tanggal */
+                from?: string;
+                /** @description Sampai tanggal */
+                to?: string;
+                /** @description Business Unit */
+                businessUnitId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
