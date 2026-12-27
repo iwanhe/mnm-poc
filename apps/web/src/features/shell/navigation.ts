@@ -155,6 +155,11 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     items: [
       { href: '/keuangan/jurnal', label: 'Jurnal', permission: 'finance.read' },
       { href: '/keuangan/jurnal-manual', label: 'Jurnal manual', permission: 'finance.read' },
+      { href: '/keuangan/buku-besar', label: 'Buku besar', permission: 'finance.read' },
+      { href: '/keuangan/laporan/neraca-saldo', label: 'Neraca saldo', permission: 'finance.read' },
+      { href: '/keuangan/laporan/laba-rugi', label: 'Laba rugi', permission: 'finance.read' },
+      { href: '/keuangan/laporan/neraca', label: 'Neraca', permission: 'finance.read' },
+      { href: '/keuangan/laporan/arus-kas', label: 'Arus kas', permission: 'finance.read' },
       { href: '/keuangan/periode', label: 'Periode akuntansi', permission: 'finance.read' },
       { href: '/keuangan/akun', label: 'Akun', permission: 'finance.read' },
       { href: '/keuangan/aturan-posting', label: 'Aturan posting', permission: 'finance.read' },

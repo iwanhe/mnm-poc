@@ -11,7 +11,14 @@ const dateTime = new Intl.DateTimeFormat('id-ID', {
  * non-ASCII terbaca benar. Keterangan laporan ditulis di atas tabelnya.
  */
 export function toCsv(
-  { title, asOf, businessUnits, columns, rows, totals }: ReportDto,
+  {
+    title,
+    asOf,
+    businessUnits,
+    columns,
+    rows,
+    totals,
+  }: Pick<ReportDto, 'title' | 'asOf' | 'businessUnits' | 'columns' | 'rows' | 'totals'>,
   { search, from, to }: Pick<ReportQuery, 'search' | 'from' | 'to'>,
 ): string {
   const lines: string[][] = [

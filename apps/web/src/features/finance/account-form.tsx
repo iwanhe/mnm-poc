@@ -4,7 +4,15 @@ import { MasterFormButton, nameField } from '@/features/master-data/master-form-
 import { optionsOf } from '@/features/master-data/types';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
-import { type Account, ACCOUNT_TYPES, type AccountType, COST_POOLS, type CostPool } from './types';
+import {
+  type Account,
+  ACCOUNT_TYPES,
+  type AccountType,
+  CASH_FLOW_GROUPS,
+  type CashFlowGroup,
+  COST_POOLS,
+  type CostPool,
+} from './types';
 
 export function AccountForm({ record }: { record?: Account }) {
   return (
@@ -47,6 +55,18 @@ export function AccountForm({ record }: { record?: Account }) {
                 helperText: 'Hanya akun beban, misalnya gaji produksi atau penyusutan mesin',
               },
             ]),
+        ...(record && (record.type === 'EXPENSE' || record.type === 'REVENUE')
+          ? []
+          : [
+              {
+                type: 'select' as const,
+                name: 'cashFlow',
+                label: 'Kelompok arus kas',
+                value: record?.cashFlow ?? '',
+                options: [{ value: '', label: 'Menurut jenisnya' }, ...optionsOf(CASH_FLOW_GROUPS)],
+                helperText: 'Hanya akun neraca. Ekuitas masuk pendanaan, selain itu operasi',
+              },
+            ]),
       ]}
       save={({ text, optional }) =>
         record
@@ -56,6 +76,7 @@ export function AccountForm({ record }: { record?: Account }) {
                 body: {
                   name: text('name'),
                   costPool: optional('costPool') as CostPool | null,
+                  cashFlow: optional('cashFlow') as CashFlowGroup | null,
                   version: record.version,
                 },
               }),
@@ -67,6 +88,7 @@ export function AccountForm({ record }: { record?: Account }) {
                   name: text('name'),
                   type: text('type') as AccountType,
                   costPool: optional('costPool') as CostPool | null,
+                  cashFlow: optional('cashFlow') as CashFlowGroup | null,
                 },
               }),
             )

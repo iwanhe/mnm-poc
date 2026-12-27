@@ -14,12 +14,48 @@ export type PostingPurpose = Schemas['PostingPurpose'];
 
 export type PeriodClosing = Schemas['PeriodClosingDto'];
 export type MonthEndUnit = Schemas['MonthEndUnitDto'];
+export type CashFlowGroup = Schemas['CashFlowGroup'];
 export type CostPool = Schemas['CostPool'];
 
 export const COST_POOLS: Record<CostPool, string> = {
   MACHINE: 'Biaya mesin',
   LABOUR: 'Biaya tenaga kerja',
   OVERHEAD: 'Overhead',
+};
+
+export const CASH_FLOW_GROUPS: Record<CashFlowGroup, string> = {
+  OPERATING: 'Operasi',
+  INVESTING: 'Investasi',
+  FINANCING: 'Pendanaan',
+};
+
+export const STATEMENTS: Record<Schemas['StatementKey'], string> = {
+  'neraca-saldo': 'Neraca saldo',
+  'laba-rugi': 'Laba rugi',
+  neraca: 'Neraca',
+  'arus-kas': 'Arus kas',
+};
+
+/** Alamat dokumen asal jurnal. */
+export const SOURCE_PATHS: Record<Schemas['SourcePage'], string> = {
+  GOODS_RECEIPT: '/pembelian/penerimaan',
+  PURCHASE_ORDER: '/pembelian/po',
+  ISSUE_REQUEST: '/permintaan-barang',
+  TRANSFER: '/stok/transfer',
+  STOCK_COUNT: '/stok/opname',
+  TOOL_LOAN: '/pinjam-tools',
+  JOB: '/produksi/job',
+  PROJECT: '/proyek',
+  WORK_ORDER: '/proyek/work-order',
+  DELIVERY: '/penjualan/pengiriman',
+  CUSTOMER_RETURN: '/penjualan/retur',
+  VENDOR_INVOICE: '/utang/faktur',
+  VENDOR_PAYMENT: '/utang/pembayaran',
+  CUSTOMER_INVOICE: '/piutang/faktur',
+  CUSTOMER_RECEIPT: '/piutang/penerimaan',
+  CREDIT_NOTE: '/piutang/nota-kredit',
+  MANUAL_JOURNAL: '/keuangan/jurnal-manual',
+  FISCAL_PERIOD: '/keuangan/periode',
 };
 
 export const ACCOUNT_TYPES: Record<AccountType, string> = {
