@@ -5,6 +5,7 @@ import { FinanceModule } from './modules/finance/finance.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { ItemsModule } from './modules/items/items.module.js';
 import { MasterDataModule } from './modules/master-data/master-data.module.js';
+import { PayablesModule } from './modules/payables/payables.module.js';
 import { ProcurementModule } from './modules/procurement/procurement.module.js';
 import { ProductionModule } from './modules/production/production.module.js';
 import { QualityModule } from './modules/quality/quality.module.js';
@@ -40,6 +41,7 @@ import { NumberingModule } from './platform/numbering/numbering.module.js';
     EngineeringModule,
     FinanceModule,
     InventoryModule,
+    PayablesModule,
     ProcurementModule,
     ProductionModule,
     QualityModule,

@@ -10089,6 +10089,303 @@
         ]
       }
     },
+    "/api/v1/tax-rates": {
+      "get": {
+        "operationId": "listTaxRates",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "Hanya yang aktif, atau hanya yang nonaktif",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "`-` berarti menurun",
+            "schema": {
+              "default": "code",
+              "type": "string",
+              "enum": [
+                "code",
+                "-code",
+                "name",
+                "-name"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TaxKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxRatePageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Daftar, disaring menurut BU user",
+        "tags": [
+          "finance"
+        ]
+      },
+      "post": {
+        "operationId": "createTaxRate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaxRateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/tax-rates/{id}": {
+      "put": {
+        "operationId": "updateTaxRate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNameDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah. Kode dan induknya tidak bisa diubah",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/tax-rates/{id}/active": {
+      "put": {
+        "operationId": "setTaxRateActive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetActiveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aktifkan atau nonaktifkan",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/aval-conversions": {
       "get": {
         "operationId": "listAvalConversions",
@@ -16549,6 +16846,568 @@
         ]
       }
     },
+    "/api/v1/unbilled-receipts": {
+      "get": {
+        "operationId": "listUnbilledReceipts",
+        "parameters": [
+          {
+            "name": "vendorId",
+            "required": false,
+            "in": "query",
+            "description": "Hanya vendor ini",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "businessUnitId",
+            "required": false,
+            "in": "query",
+            "description": "Hanya BU ini",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnbilledReceiptDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Barang dan jasa yang sudah diterima dan belum difaktur vendor",
+        "tags": [
+          "payables"
+        ]
+      }
+    },
+    "/api/v1/vendor-invoices": {
+      "get": {
+        "operationId": "listVendorInvoices",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/InvoiceStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Faktur vendor di BU user",
+        "tags": [
+          "payables"
+        ]
+      },
+      "post": {
+        "operationId": "createVendorInvoice",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveInvoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Catat faktur atas penerimaan, atau biaya umum tanpa PO",
+        "tags": [
+          "payables"
+        ]
+      }
+    },
+    "/api/v1/vendor-invoices/{id}": {
+      "get": {
+        "operationId": "getVendorInvoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Isi faktur, dibandingkan dengan PO dan penerimaannya",
+        "tags": [
+          "payables"
+        ]
+      },
+      "put": {
+        "operationId": "updateVendorInvoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInvoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah draft atau yang ditolak",
+        "tags": [
+          "payables"
+        ]
+      }
+    },
+    "/api/v1/vendor-invoices/{id}/submit": {
+      "post": {
+        "operationId": "submitVendorInvoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cocokkan lalu bukukan; yang berbeda harga dan tanpa PO diajukan dulu",
+        "tags": [
+          "payables"
+        ]
+      }
+    },
+    "/api/v1/vendor-invoices/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawVendorInvoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik kembali menjadi draft",
+        "tags": [
+          "payables"
+        ]
+      }
+    },
+    "/api/v1/vendor-invoices/{id}/cancel": {
+      "post": {
+        "operationId": "cancelVendorInvoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan; yang sudah dibukukan dibalik jurnalnya",
+        "tags": [
+          "payables"
+        ]
+      }
+    },
     "/api/v1/goods-receipts": {
       "get": {
         "operationId": "listGoodsReceipts",
@@ -22710,6 +23569,8 @@
           "customer-request.create",
           "finance.read",
           "finance-setup.manage",
+          "payable.read",
+          "payable.manage",
           "approval.decide",
           "stock.read",
           "stock-value.read",
@@ -28498,7 +29359,8 @@
           "MISC_OUT",
           "COUNT_ADJ_IN",
           "COUNT_ADJ_OUT",
-          "COST_VARIANCE"
+          "COST_VARIANCE",
+          "PAYABLE"
         ]
       },
       "PostingRuleDto": {
@@ -28636,6 +29498,114 @@
         },
         "required": [
           "version",
+          "accountId"
+        ]
+      },
+      "TaxKind": {
+        "type": "string",
+        "enum": [
+          "VAT_INPUT",
+          "VAT_OUTPUT",
+          "WITHHOLDING",
+          "WITHHELD"
+        ]
+      },
+      "TaxRateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxKind"
+              }
+            ]
+          },
+          "rate": {
+            "type": "string",
+            "description": "Persen dari dasar pengenaan pajak"
+          },
+          "account": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "active",
+          "version",
+          "kind",
+          "rate",
+          "account"
+        ]
+      },
+      "TaxRatePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxRateDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateTaxRateDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_-]{1,20}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxKind"
+              }
+            ]
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$",
+            "example": "2.5"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "rate",
           "accountId"
         ]
       },
@@ -33141,6 +34111,670 @@
           "machineRate",
           "labourRate",
           "overheadRate"
+        ]
+      },
+      "UnbilledReceiptDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vendor": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "order": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "receiptNo": {
+            "type": "string"
+          },
+          "receiptDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reference": {
+            "type": "string",
+            "description": "Nomor surat jalan atau berita acara vendor"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qty": {
+            "type": "string",
+            "description": "Yang belum difaktur"
+          },
+          "unitPrice": {
+            "type": "string",
+            "description": "Harga PO"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "vendor",
+          "businessUnit",
+          "order",
+          "receiptNo",
+          "receiptDate",
+          "reference",
+          "item",
+          "qty",
+          "unitPrice",
+          "amount"
+        ]
+      },
+      "InvoiceStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SUBMITTED",
+          "REJECTED",
+          "POSTED",
+          "CANCELLED"
+        ]
+      },
+      "InvoiceKind": {
+        "type": "string",
+        "enum": [
+          "ORDER",
+          "GENERAL"
+        ]
+      },
+      "InvoiceRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceNo": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceStatus"
+              }
+            ]
+          },
+          "vendor": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "vendorInvoiceNo": {
+            "type": "string"
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "totalAmount": {
+            "type": "string",
+            "description": "Yang harus dibayar"
+          }
+        },
+        "required": [
+          "id",
+          "invoiceNo",
+          "kind",
+          "status",
+          "vendor",
+          "businessUnit",
+          "vendorInvoiceNo",
+          "invoiceDate",
+          "dueDate",
+          "totalAmount"
+        ]
+      },
+      "InvoicePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "InvoiceTaxDto": {
+        "type": "object",
+        "properties": {
+          "rate": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "pct": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rate",
+          "pct",
+          "amount"
+        ]
+      },
+      "InvoiceLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Baris penerimaannya"
+          },
+          "order": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "receiptNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "account": {
+            "nullable": true,
+            "description": "Akun biaya, untuk biaya umum",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "department": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string",
+            "nullable": true
+          },
+          "qty": {
+            "type": "string"
+          },
+          "openQty": {
+            "type": "string",
+            "nullable": true,
+            "description": "Yang diterima dan belum difaktur"
+          },
+          "unitPrice": {
+            "type": "string"
+          },
+          "orderPrice": {
+            "type": "string",
+            "nullable": true,
+            "description": "Harga PO"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "variance": {
+            "type": "string",
+            "description": "Nilai faktur dikurangi nilai penerimaannya"
+          }
+        },
+        "required": [
+          "id",
+          "receiptId",
+          "order",
+          "receiptNo",
+          "account",
+          "department",
+          "description",
+          "uom",
+          "qty",
+          "openQty",
+          "unitPrice",
+          "orderPrice",
+          "amount",
+          "variance"
+        ]
+      },
+      "InvoiceCommand": {
+        "type": "string",
+        "enum": [
+          "update",
+          "submit",
+          "withdraw",
+          "cancel"
+        ]
+      },
+      "InvoiceDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceNo": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceStatus"
+              }
+            ]
+          },
+          "vendor": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "vendorInvoiceNo": {
+            "type": "string"
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "totalAmount": {
+            "type": "string",
+            "description": "Yang harus dibayar"
+          },
+          "postingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "paymentTerm": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "netAmount": {
+            "type": "string"
+          },
+          "vat": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceTaxDto"
+              }
+            ]
+          },
+          "withholding": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceTaxDto"
+              }
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineDto"
+            }
+          },
+          "journal": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceCommand"
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "invoiceNo",
+          "kind",
+          "status",
+          "vendor",
+          "businessUnit",
+          "vendorInvoiceNo",
+          "invoiceDate",
+          "dueDate",
+          "totalAmount",
+          "postingDate",
+          "paymentTerm",
+          "netAmount",
+          "vat",
+          "withholding",
+          "notes",
+          "lines",
+          "journal",
+          "createdBy",
+          "createdAt",
+          "version",
+          "commands",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "OrderInvoiceLineInput": {
+        "type": "object",
+        "properties": {
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "1500"
+          }
+        },
+        "required": [
+          "receiptId",
+          "qty",
+          "unitPrice"
+        ]
+      },
+      "GeneralInvoiceLineInput": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "1500"
+          }
+        },
+        "required": [
+          "accountId",
+          "departmentId",
+          "description",
+          "qty",
+          "unitPrice"
+        ]
+      },
+      "SaveInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "vendorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "businessUnitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vendorInvoiceNo": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "postingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "paymentTermId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vatRateId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "vatAmount": {
+            "type": "string",
+            "pattern": "^\\d{1,14}(\\.\\d{1,2})?$",
+            "nullable": true
+          },
+          "withholdingRateId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "withholdingAmount": {
+            "type": "string",
+            "pattern": "^\\d{1,14}(\\.\\d{1,2})?$",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "receipts": {
+            "description": "Untuk faktur atas penerimaan PO",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderInvoiceLineInput"
+            }
+          },
+          "expenses": {
+            "description": "Untuk biaya umum tanpa PO",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeneralInvoiceLineInput"
+            }
+          }
+        },
+        "required": [
+          "vendorId",
+          "businessUnitId",
+          "vendorInvoiceNo",
+          "invoiceDate",
+          "postingDate",
+          "paymentTermId",
+          "vatRateId",
+          "vatAmount",
+          "withholdingRateId",
+          "withholdingAmount",
+          "notes",
+          "receipts",
+          "expenses"
+        ]
+      },
+      "UpdateInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "vendorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "businessUnitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vendorInvoiceNo": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "postingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "paymentTermId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vatRateId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "vatAmount": {
+            "type": "string",
+            "pattern": "^\\d{1,14}(\\.\\d{1,2})?$",
+            "nullable": true
+          },
+          "withholdingRateId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "withholdingAmount": {
+            "type": "string",
+            "pattern": "^\\d{1,14}(\\.\\d{1,2})?$",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "receipts": {
+            "description": "Untuk faktur atas penerimaan PO",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderInvoiceLineInput"
+            }
+          },
+          "expenses": {
+            "description": "Untuk biaya umum tanpa PO",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeneralInvoiceLineInput"
+            }
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "vendorId",
+          "businessUnitId",
+          "vendorInvoiceNo",
+          "invoiceDate",
+          "postingDate",
+          "paymentTermId",
+          "vatRateId",
+          "vatAmount",
+          "withholdingRateId",
+          "withholdingAmount",
+          "notes",
+          "receipts",
+          "expenses",
+          "version"
+        ]
+      },
+      "InvoiceReasonDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "version",
+          "reason"
         ]
       },
       "ReceiptRowDto": {

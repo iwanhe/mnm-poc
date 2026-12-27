@@ -32,6 +32,7 @@ export const DOC_TYPES = {
   WO: 'Work Order proyek',
   LK: 'Laporan kerja proyek',
   PC: 'Klaim progres proyek',
+  VI: 'Faktur vendor',
   JV: 'Jurnal',
 } as const;
 

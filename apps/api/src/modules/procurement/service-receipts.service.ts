@@ -19,6 +19,7 @@ import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { assertWithinTolerance } from './goods-receipts.service.js';
 import { PurchaseOrdersService } from './purchase-orders.service.js';
 import type { CreateServiceReceiptDto } from './service-receipts.dto.js';
+import { assertNotBilled } from './receipt-billing.js';
 
 /** Sampai Job ditutup, tagihan jasa vendor masih bisa menyusul. */
 const CHARGEABLE: readonly string[] = ['APPROVED', 'IN_PROGRESS', 'COMPLETED'];
@@ -123,6 +124,7 @@ export class ServiceReceiptsService {
     const order = await this.orders.lockForReceipt(tx, ctx, found.orderLine.orderId, version);
     const receipt = await tx.serviceReceipt.findUniqueOrThrow({ where: { id } });
     if (receipt.status !== 'POSTED') throw wrongStatus('Penerimaan jasa ini sudah dibatalkan');
+    await assertNotBilled(tx, id, receipt.qty);
     await this.targetOf(tx, ctx, receipt);
     await this.journals.reverse(tx, ctx, receipt.journalId, {
       journalDate: await today(tx),

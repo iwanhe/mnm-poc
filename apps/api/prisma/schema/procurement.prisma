@@ -256,9 +256,10 @@ model GoodsReceiptLine {
   orderLineId    String @map("order_line_id") @db.Uuid
   ledgerId       String @map("ledger_id") @db.Uuid
 
-  receipt   GoodsReceipt      @relation(fields: [organizationId, receiptId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "goods_receipt_line_receipt_fk")
-  orderLine PurchaseOrderLine @relation(fields: [organizationId, orderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "goods_receipt_line_order_line_fk")
-  ledger    StockLedger       @relation(fields: [organizationId, ledgerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "goods_receipt_line_ledger_fk")
+  receipt            GoodsReceipt        @relation(fields: [organizationId, receiptId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "goods_receipt_line_receipt_fk")
+  orderLine          PurchaseOrderLine   @relation(fields: [organizationId, orderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "goods_receipt_line_order_line_fk")
+  ledger             StockLedger         @relation(fields: [organizationId, ledgerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "goods_receipt_line_ledger_fk")
+  vendorInvoiceLines VendorInvoiceLine[]
 
   @@unique([organizationId, ledgerId], map: "goods_receipt_line_ledger_uk")
   @@unique([organizationId, id], map: "goods_receipt_line_organization_id_uk")
@@ -287,11 +288,12 @@ model ServiceReceipt {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  orderLine PurchaseOrderLine @relation(fields: [organizationId, orderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_order_line_fk")
-  job       Job?              @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_job_fk")
-  wbs       Wbs?              @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_wbs_fk")
-  journal   Journal           @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_journal_fk")
-  creator   AppUser           @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_created_by_fk")
+  orderLine          PurchaseOrderLine   @relation(fields: [organizationId, orderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_order_line_fk")
+  job                Job?                @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_job_fk")
+  wbs                Wbs?                @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_wbs_fk")
+  journal            Journal             @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_journal_fk")
+  creator            AppUser             @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_created_by_fk")
+  vendorInvoiceLines VendorInvoiceLine[]
 
   @@unique([organizationId, receiptNo], map: "service_receipt_receipt_no_uk")
   @@unique([organizationId, id], map: "service_receipt_organization_id_uk")

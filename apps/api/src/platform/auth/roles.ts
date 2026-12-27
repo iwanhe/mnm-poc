@@ -64,6 +64,9 @@ const PERMISSION_ROLES = {
   // Akun, periode, dan aturan posting berlaku untuk semua BU.
   'finance.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'finance-setup.manage': ['FINANCE'],
+  // Procurement membaca faktur untuk menjawab pertanyaan vendor.
+  'payable.read': ['FINANCE', 'PROCUREMENT', 'DIRECTOR', 'AUDITOR'],
+  'payable.manage': ['FINANCE'],
   // Role mana yang memutuskan dokumen tertentu ditentukan langkah approval-nya.
   'approval.decide': BUSINESS_ROLES,
   'stock.read': ROLE_CODES,

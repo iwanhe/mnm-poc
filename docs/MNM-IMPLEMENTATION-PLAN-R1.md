@@ -480,6 +480,13 @@ Lampiran disimpan di folder `UPLOAD_DIR` server, di luar database. Folder itu wa
 1. Faktur vendor dengan 3-way match PO, GR, dan faktur. Selisih masuk ke antrean pengecualian, tidak pernah dilewati diam-diam.
 2. Faktur yang cocok menghapus saldo GR/IR. Pembayaran memerlukan approval dan pembuat yang berbeda dari penyetuju.
 
+Dikerjakan dalam dua PR:
+
+- **22a (selesai):** master tarif pajak, serta faktur vendor atas penerimaan PO dan atas biaya umum. Faktur yang cocok langsung menjadi utang. Selisih harga, lebih mahal atau lebih murah, menunggu Finance lain, ditambah Direktur bila di atas Rp50 juta. Qty yang melebihi penerimaan tertahan sampai barangnya datang atau fakturnya diperbaiki. Selisih yang disetujui dibagi ke nilai persediaan untuk bagian yang masih di stok, ke biaya Job atau proyek untuk jasa, dan sisanya ke beban.
+- **22b:** uang muka vendor, pembayaran, dan umur utang.
+
+Selisih di bawah satu rupiah per baris dianggap pembulatan. Nilai pajak di faktur boleh berbeda paling banyak Rp100 dari hitungan tarifnya. PPh dipotong dari nilai jasa saja.
+
 ### Langkah 23. Accounts Receivable dan Cash
 
 1. Faktur dari pengiriman dan progres proyek, penerimaan kas, serta alokasi ke faktur.

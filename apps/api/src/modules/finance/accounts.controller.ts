@@ -84,6 +84,9 @@ export class AccountsController {
       if (!active && (await tx.postingRule.count({ where: { accountId: id, active: true } }))) {
         throw stillInUse('Akun ini masih dipakai aturan posting yang aktif');
       }
+      if (!active && (await tx.taxRate.count({ where: { accountId: id, active: true } }))) {
+        throw stillInUse('Akun ini masih dipakai tarif pajak yang aktif');
+      }
       await this.records.setActive(tx, ctx, 'account', id, active);
     });
   }

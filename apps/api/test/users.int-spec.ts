@@ -129,6 +129,7 @@ describe('matriks role x endpoint', () => {
     'DIRECTOR',
     'AUDITOR',
   ];
+  const PAYABLE_READERS: RoleCode[] = ['FINANCE', 'PROCUREMENT', 'DIRECTOR', 'AUDITOR'];
   const WORK_ORDER_READERS: RoleCode[] = [
     ...PROJECT_COST_READERS,
     'PRODUCTION_OPERATOR',
@@ -351,6 +352,18 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/progress-claims/{id}/evidence': ['PROJECT_MANAGER'],
     'post /api/v1/progress-claims/{id}/evidence/{evidenceId}/remove': ['PROJECT_MANAGER'],
     'get /api/v1/progress-claims/{id}/evidence/{evidenceId}': PROJECT_COST_READERS,
+    'get /api/v1/tax-rates': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
+    'post /api/v1/tax-rates': ['FINANCE'],
+    'put /api/v1/tax-rates/{id}': ['FINANCE'],
+    'put /api/v1/tax-rates/{id}/active': ['FINANCE'],
+    'get /api/v1/unbilled-receipts': PAYABLE_READERS,
+    'get /api/v1/vendor-invoices': PAYABLE_READERS,
+    'get /api/v1/vendor-invoices/{id}': PAYABLE_READERS,
+    'post /api/v1/vendor-invoices': ['FINANCE'],
+    'put /api/v1/vendor-invoices/{id}': ['FINANCE'],
+    'post /api/v1/vendor-invoices/{id}/submit': ['FINANCE'],
+    'post /api/v1/vendor-invoices/{id}/withdraw': ['FINANCE'],
+    'post /api/v1/vendor-invoices/{id}/cancel': ['FINANCE'],
     'get /api/v1/projects': PROJECT_READERS,
     'get /api/v1/projects/sources': ['PROJECT_MANAGER'],
     'get /api/v1/projects/{id}': PROJECT_READERS,

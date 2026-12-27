@@ -4,6 +4,7 @@ import { optionOf } from '@/features/master-data/types';
 import type { serverApi } from './server-api';
 
 type LocationType = components['schemas']['LocationType'];
+type TaxKind = components['schemas']['TaxKind'];
 type Api = Awaited<ReturnType<typeof serverApi>>;
 
 /** Kode alasan beserta aturannya, untuk form barang masuk dan keluar. */
@@ -132,6 +133,24 @@ export const loadOptions = {
     if (!data) throw new Error('Gagal memuat departemen');
     return data.map(optionOf);
   },
+
+  taxRates: async (api: Api, kind: TaxKind) =>
+    (
+      await loadAll((page) =>
+        api.GET('/api/v1/tax-rates', {
+          params: { query: { active: true, page, pageSize: 100, kind } },
+        }),
+      )
+    ).map(optionOf),
+
+  expenseAccounts: async (api: Api) =>
+    (
+      await loadAll((page) =>
+        api.GET('/api/v1/accounts', {
+          params: { query: { active: true, page, pageSize: 100, type: 'EXPENSE' } },
+        }),
+      )
+    ).map(optionOf),
 
   /** BU yang boleh dibaca user. */
   businessUnits: async (api: Api) => {

@@ -137,6 +137,10 @@ const ACCOUNTS = [
   ['5-0100', 'Harga pokok penjualan (dummy)', 'EXPENSE'],
   ['5-0200', 'Biaya proyek (dummy)', 'EXPENSE'],
   ['2-1190', 'Penerimaan belum ditagih (dummy)', 'LIABILITY'],
+  ['2-1100', 'Utang usaha (dummy)', 'LIABILITY'],
+  ['2-1310', 'Utang PPh dipotong (dummy)', 'LIABILITY'],
+  ['1-1410', 'PPN masukan (dummy)', 'ASSET'],
+  ['6-1000', 'Beban umum dan administrasi (dummy)', 'EXPENSE'],
   ['3-9000', 'Saldo awal persediaan (dummy)', 'EQUITY'],
   ['5-1000', 'Pemakaian bahan (dummy)', 'EXPENSE'],
   ['5-2000', 'Pemakaian sparepart (dummy)', 'EXPENSE'],
@@ -168,6 +172,7 @@ const POSTING_RULES = [
   ['COUNT_ADJ_IN', null, null, '6-9000'],
   ['COUNT_ADJ_OUT', null, null, '6-9000'],
   ['COST_VARIANCE', null, null, '6-9000'],
+  ['PAYABLE', null, null, '2-1100'],
 ];
 
 if (process.env.NODE_ENV === 'production') {

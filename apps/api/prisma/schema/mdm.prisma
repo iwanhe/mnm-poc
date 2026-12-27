@@ -16,6 +16,7 @@ model Department {
   issueRequests        IssueRequest[]
   toolLoans            ToolLoan[]
   purchaseRequisitions PurchaseRequisition[]
+  vendorInvoiceLines   VendorInvoiceLine[]
 
   @@unique([organizationId, code], map: "department_code_uk")
   @@unique([organizationId, id], map: "department_organization_id_uk")
@@ -272,6 +273,7 @@ model PaymentTerm {
   priceAgreements  PriceAgreement[]
   salesOrders      SalesOrder[]
   projects         Project[]
+  vendorInvoices   VendorInvoice[]
 
   @@unique([organizationId, code], map: "payment_term_code_uk")
   @@unique([organizationId, id], map: "payment_term_organization_id_uk")
@@ -298,6 +300,7 @@ model Vendor {
   paymentTerm      PaymentTerm?      @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_term_fk")
   vendorQuotations VendorQuotation[]
   purchaseOrders   PurchaseOrder[]
+  vendorInvoices   VendorInvoice[]
 
   @@unique([organizationId, code], map: "vendor_code_uk")
   @@unique([organizationId, id], map: "vendor_organization_id_uk")

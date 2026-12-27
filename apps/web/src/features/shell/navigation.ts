@@ -123,12 +123,24 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Utang usaha',
+    items: [
+      { href: '/utang/faktur', label: 'Faktur vendor', permission: 'payable.read' },
+      {
+        href: '/utang/belum-difaktur',
+        label: 'Penerimaan belum difaktur',
+        permission: 'payable.read',
+      },
+    ],
+  },
+  {
     label: 'Keuangan',
     items: [
       { href: '/keuangan/jurnal', label: 'Jurnal', permission: 'finance.read' },
       { href: '/keuangan/periode', label: 'Periode akuntansi', permission: 'finance.read' },
       { href: '/keuangan/akun', label: 'Akun', permission: 'finance.read' },
       { href: '/keuangan/aturan-posting', label: 'Aturan posting', permission: 'finance.read' },
+      { href: '/keuangan/pajak', label: 'Tarif pajak', permission: 'finance.read' },
       { href: '/keuangan/tarif-mesin', label: 'Tarif mesin', permission: 'work-rate.read' },
       { href: '/keuangan/biaya-standar', label: 'Biaya standar', permission: 'job-cost.read' },
     ],

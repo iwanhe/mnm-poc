@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 import {
+  CodeField,
   CodePattern,
   DateFilter,
   IdField,
@@ -8,6 +9,7 @@ import {
   MasterQuery,
   OptionalId,
   PageQuery,
+  PercentField,
   TextField,
   VersionDto,
 } from '../../platform/http/fields.js';
@@ -111,6 +113,7 @@ export const POSTING_PURPOSES = [
   'COUNT_ADJ_IN',
   'COUNT_ADJ_OUT',
   'COST_VARIANCE',
+  'PAYABLE',
 ] as const;
 
 /** Akunnya satu per BU, tanpa kategori item. */
@@ -120,6 +123,7 @@ export const JOB_PURPOSES: readonly string[] = [
   'LABOUR_ABSORBED',
   'OVERHEAD_ABSORBED',
   'PROJECT_COST',
+  'PAYABLE',
 ];
 export type PostingPurpose = (typeof POSTING_PURPOSES)[number];
 
@@ -183,6 +187,56 @@ export class CreatePostingRuleDto {
 }
 
 export class UpdatePostingRuleDto extends VersionDto {
+  @IdField()
+  accountId!: string;
+}
+
+// Pajak
+
+/** PPN masukan dan keluaran, PPh yang dipotong dari vendor, dan PPh yang dipotong customer. */
+export const TAX_KINDS = ['VAT_INPUT', 'VAT_OUTPUT', 'WITHHOLDING', 'WITHHELD'] as const;
+export type TaxKind = (typeof TAX_KINDS)[number];
+
+export class TaxRateDto extends MasterDto {
+  @ApiProperty({ enum: TAX_KINDS, enumName: 'TaxKind' })
+  kind!: TaxKind;
+
+  @ApiProperty({ description: 'Persen dari dasar pengenaan pajak' })
+  rate!: string;
+
+  @ApiProperty({ type: ReferenceDto })
+  account!: ReferenceDto;
+}
+
+export class TaxRatePageDto {
+  @ApiProperty({ type: [TaxRateDto] })
+  items!: TaxRateDto[];
+
+  @ApiProperty()
+  total!: number;
+}
+
+export class ListTaxRatesQuery extends MasterQuery {
+  @ApiPropertyOptional({ enum: TAX_KINDS, enumName: 'TaxKind' })
+  @IsOptional()
+  @IsIn(TAX_KINDS)
+  kind?: TaxKind;
+}
+
+export class CreateTaxRateDto {
+  @CodeField(20)
+  code!: string;
+
+  @TextField()
+  name!: string;
+
+  @ApiProperty({ enum: TAX_KINDS, enumName: 'TaxKind' })
+  @IsIn(TAX_KINDS)
+  kind!: TaxKind;
+
+  @PercentField()
+  rate!: string;
+
   @IdField()
   accountId!: string;
 }
