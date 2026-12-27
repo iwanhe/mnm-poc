@@ -430,8 +430,15 @@ export class JobsService implements OnModuleInit {
   private async reworkTarget(tx: Tx, ctx: ActorContext, lotId: string): Promise<Target> {
     // Dua Job untuk lot yang sama dibuat bergantian.
     await this.documents.lock(tx, 'item_lot', lotId);
+    // Bagian yang ditolak customer menjadi lot baru; pembuatnya tercatat di lot asalnya.
+    const { sourceLotId } = await tx.itemLot.findUniqueOrThrow({ where: { id: lotId } });
     const made = await tx.stockLedger.findFirst({
-      where: { lotId, txnType: 'PROD_RECEIPT', sourceType: 'JO', jobId: { not: null } },
+      where: {
+        lotId: sourceLotId ?? lotId,
+        txnType: 'PROD_RECEIPT',
+        sourceType: 'JO',
+        jobId: { not: null },
+      },
       select: { jobId: true, itemId: true, businessUnitId: true },
       orderBy: { id: 'asc' },
     });

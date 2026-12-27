@@ -7,6 +7,7 @@ export const STOCK_TXN_TYPES = [
   'RETURN',
   'MISC_IN',
   'MISC_OUT',
+  'DELIVERY',
   'TRANSFER_OUT',
   'TRANSFER_IN',
   'CONV_OUT',
@@ -55,8 +56,11 @@ export interface StockMove extends StockPlace {
   lotNo?: string | null | undefined;
   /** Kosong berarti milik perusahaan. */
   ownerCustomerId?: string | null | undefined;
-  /** Tujuan; wajib untuk `TRANSFER_OUT` dan hanya untuk itu. */
-  to?: StockPlace;
+  /**
+   * Tujuan; wajib untuk `TRANSFER_OUT` dan hanya untuk itu. Dengan `heldLotNo`, barangnya menjadi
+   * lot baru yang ditahan QC, supaya sisa lot asalnya tidak ikut ditahan.
+   */
+  to?: StockPlace & { heldLotNo?: string | null | undefined };
   /** Hanya untuk barang masuk. Kosong berarti memakai rata-rata saat ini. */
   unitCost?: string | null | undefined;
   reasonCodeId?: string | null | undefined;

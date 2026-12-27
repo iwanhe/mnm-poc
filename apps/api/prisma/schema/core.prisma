@@ -116,6 +116,8 @@ model AppUser {
   qcSpecs                QcSpec[]
   inspectionInspectedBys Inspection[]            @relation("inspectionInspectedBy")
   inspectionDecidedBys   Inspection[]            @relation("inspectionDecidedBy")
+  deliveryCreatedBys     Delivery[]              @relation("deliveryCreatedBy")
+  deliveryConfirmedBys   Delivery[]              @relation("deliveryConfirmedBy")
 
   @@unique([organizationId, username], map: "app_user_username_uk")
   @@unique([organizationId, id], map: "app_user_organization_id_uk")

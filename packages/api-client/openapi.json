@@ -15776,6 +15776,494 @@
         ]
       }
     },
+    "/api/v1/deliveries": {
+      "get": {
+        "operationId": "listDeliveries",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DeliveryStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Surat jalan di BU user",
+        "tags": [
+          "deliveries"
+        ]
+      },
+      "post": {
+        "operationId": "createDelivery",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDeliveryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat draft surat jalan; stoknya langsung dipesan",
+        "tags": [
+          "deliveries"
+        ]
+      }
+    },
+    "/api/v1/deliveries/deliverable/{orderId}": {
+      "get": {
+        "operationId": "listDeliverable",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeliverableDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sisa Sales Order dan stok lolos QC yang bisa dikirim",
+        "tags": [
+          "deliveries"
+        ]
+      }
+    },
+    "/api/v1/deliveries/{id}": {
+      "get": {
+        "operationId": "getDelivery",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Surat jalan beserta barisnya",
+        "tags": [
+          "deliveries"
+        ]
+      }
+    },
+    "/api/v1/deliveries/{id}/cancel": {
+      "post": {
+        "operationId": "cancelDelivery",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan draft dan lepas stoknya",
+        "tags": [
+          "deliveries"
+        ]
+      }
+    },
+    "/api/v1/deliveries/{id}/ship": {
+      "post": {
+        "operationId": "shipDelivery",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipDeliveryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Berangkat; stoknya pindah ke lokasi dalam perjalanan",
+        "tags": [
+          "deliveries"
+        ]
+      }
+    },
+    "/api/v1/deliveries/{id}/confirm": {
+      "post": {
+        "operationId": "confirmDelivery",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDeliveryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ditandatangani customer; pendapatan dan HPP diakui",
+        "tags": [
+          "deliveries"
+        ]
+      }
+    },
     "/api/v1/estimates/materials": {
       "get": {
         "operationId": "listEstimateMaterials",
@@ -17901,6 +18389,80 @@
         ]
       }
     },
+    "/api/v1/sales-orders/{id}/close": {
+      "post": {
+        "operationId": "closeSalesOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tutup sisa yang masih di dalam toleransi kirim kurang",
+        "tags": [
+          "sales-orders"
+        ]
+      }
+    },
     "/api/v1/sales-orders/{id}/cancel": {
       "post": {
         "operationId": "cancelSalesOrder",
@@ -18532,6 +19094,9 @@
           "sales-order.read",
           "sales-price.read",
           "sales-order.create",
+          "delivery.read",
+          "delivery.create",
+          "delivery.confirm",
           "work-rate.read",
           "work-rate.manage",
           "recipe.read",
@@ -21783,6 +22348,9 @@
           "MACHINE_ABSORBED",
           "LABOUR_ABSORBED",
           "OVERHEAD_ABSORBED",
+          "COGS",
+          "REVENUE",
+          "UNBILLED",
           "ISSUE",
           "MISC_IN",
           "MISC_OUT",
@@ -23493,6 +24061,7 @@
           "RETURN",
           "MISC_IN",
           "MISC_OUT",
+          "DELIVERY",
           "TRANSFER_OUT",
           "TRANSFER_IN",
           "CONV_OUT",
@@ -28669,6 +29238,424 @@
           "total"
         ]
       },
+      "DeliveryStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SHIPPED",
+          "CONFIRMED",
+          "CANCELLED"
+        ]
+      },
+      "DeliveryRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryStatus"
+              }
+            ]
+          },
+          "order": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "shipDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "receivedDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "deliveryNo",
+          "status",
+          "order",
+          "customer",
+          "shipDate",
+          "receivedDate",
+          "version"
+        ]
+      },
+      "DeliveryPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "DeliverableDto": {
+        "type": "object",
+        "properties": {
+          "orderLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string"
+          },
+          "qtyLeft": {
+            "type": "string",
+            "description": "Termasuk toleransi kirim lebih"
+          },
+          "balanceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null untuk jasa"
+          },
+          "lotNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "place": {
+            "type": "string",
+            "nullable": true
+          },
+          "qtyAvailable": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "orderLineId",
+          "description",
+          "uom",
+          "qtyLeft",
+          "balanceId",
+          "lotNo",
+          "place",
+          "qtyAvailable"
+        ]
+      },
+      "DeliveryLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "itemCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "lotNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "place": {
+            "type": "string",
+            "nullable": true,
+            "description": "Lokasi asal di gudang"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string"
+          },
+          "qtyAccepted": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pendapatan tanpa PPN. Null sebelum diterima, atau bila tidak berhak"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "itemCode",
+          "lotNo",
+          "place",
+          "qty",
+          "uom",
+          "qtyAccepted",
+          "amount"
+        ]
+      },
+      "DeliveryDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryStatus"
+              }
+            ]
+          },
+          "order": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "shipDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "receivedDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "version": {
+            "type": "number"
+          },
+          "customerPo": {
+            "type": "string"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "warehouse": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "vehicle": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiverName": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "confirmedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryLineDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ship",
+                "cancel",
+                "confirm"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "deliveryNo",
+          "status",
+          "order",
+          "customer",
+          "shipDate",
+          "receivedDate",
+          "version",
+          "customerPo",
+          "businessUnit",
+          "warehouse",
+          "vehicle",
+          "notes",
+          "receiverName",
+          "receiptNotes",
+          "createdBy",
+          "confirmedBy",
+          "createdAt",
+          "lines",
+          "commands"
+        ]
+      },
+      "DeliveryLineInput": {
+        "type": "object",
+        "properties": {
+          "orderLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "balanceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Kosong untuk jasa"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          }
+        },
+        "required": [
+          "orderLineId",
+          "balanceId",
+          "qty"
+        ]
+      },
+      "CreateDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vehicle": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryLineInput"
+            }
+          }
+        },
+        "required": [
+          "orderId",
+          "vehicle",
+          "notes",
+          "lines"
+        ]
+      },
+      "ShipDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "shipDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "version",
+          "shipDate"
+        ]
+      },
+      "AcceptedLineInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qtyAccepted": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          }
+        },
+        "required": [
+          "id",
+          "qtyAccepted"
+        ]
+      },
+      "ConfirmDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "receivedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "receiverName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcceptedLineInput"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "receivedDate",
+          "receiverName",
+          "notes",
+          "lines"
+        ]
+      },
       "EstimateMaterialDto": {
         "type": "object",
         "properties": {
@@ -30340,6 +31327,10 @@
             "type": "string",
             "nullable": true
           },
+          "qtyDelivered": {
+            "type": "string",
+            "description": "Sudah diterima customer"
+          },
           "jobs": {
             "type": "array",
             "items": {
@@ -30359,7 +31350,32 @@
           "underPct",
           "unitPrice",
           "amount",
+          "qtyDelivered",
           "jobs"
+        ]
+      },
+      "SalesOrderDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "status"
         ]
       },
       "SalesOrderDetailDto": {
@@ -30445,6 +31461,12 @@
               "$ref": "#/components/schemas/SalesOrderLineDto"
             }
           },
+          "deliveries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesOrderDeliveryDto"
+            }
+          },
           "commands": {
             "type": "array",
             "items": {
@@ -30453,7 +31475,9 @@
                 "update",
                 "confirm",
                 "cancel",
-                "job"
+                "job",
+                "deliver",
+                "close"
               ]
             }
           }
@@ -30476,6 +31500,7 @@
           "createdBy",
           "createdAt",
           "lines",
+          "deliveries",
           "commands"
         ]
       },

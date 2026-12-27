@@ -3059,6 +3059,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Surat jalan di BU user */
+        get: operations["listDeliveries"];
+        put?: never;
+        /** Buat draft surat jalan; stoknya langsung dipesan */
+        post: operations["createDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deliveries/deliverable/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sisa Sales Order dan stok lolos QC yang bisa dikirim */
+        get: operations["listDeliverable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deliveries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Surat jalan beserta barisnya */
+        get: operations["getDelivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deliveries/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan draft dan lepas stoknya */
+        post: operations["cancelDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deliveries/{id}/ship": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Berangkat; stoknya pindah ke lokasi dalam perjalanan */
+        post: operations["shipDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deliveries/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ditandatangani customer; pendapatan dan HPP diakui */
+        post: operations["confirmDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/estimates/materials": {
         parameters: {
             query?: never;
@@ -3441,6 +3544,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sales-orders/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tutup sisa yang masih di dalam toleransi kirim kurang */
+        post: operations["closeSalesOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sales-orders/{id}/cancel": {
         parameters: {
             query?: never;
@@ -3591,7 +3711,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -4448,7 +4568,7 @@ export interface components {
             lines: components["schemas"]["JournalLineDto"][];
         };
         /** @enum {string} */
-        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE";
+        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE";
         PostingRuleDto: {
             /** Format: uuid */
             id: string;
@@ -4898,7 +5018,7 @@ export interface components {
             total: number;
         };
         /** @enum {string} */
-        StockTxnType: "RECEIPT" | "PROD_RECEIPT" | "ISSUE" | "RETURN" | "MISC_IN" | "MISC_OUT" | "TRANSFER_OUT" | "TRANSFER_IN" | "CONV_OUT" | "CONV_IN" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "REVERSAL";
+        StockTxnType: "RECEIPT" | "PROD_RECEIPT" | "ISSUE" | "RETURN" | "MISC_IN" | "MISC_OUT" | "DELIVERY" | "TRANSFER_OUT" | "TRANSFER_IN" | "CONV_OUT" | "CONV_IN" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "REVERSAL";
         StockTransactionDto: {
             /** Format: uuid */
             id: string;
@@ -6287,6 +6407,120 @@ export interface components {
             totals: (string | null)[];
             total: number;
         };
+        /** @enum {string} */
+        DeliveryStatus: "DRAFT" | "SHIPPED" | "CONFIRMED" | "CANCELLED";
+        DeliveryRowDto: {
+            /** Format: uuid */
+            id: string;
+            deliveryNo: string;
+            status: components["schemas"]["DeliveryStatus"];
+            order: components["schemas"]["DocumentLinkDto"];
+            customer: components["schemas"]["ReferenceDto"];
+            /** Format: date */
+            shipDate: string | null;
+            /** Format: date */
+            receivedDate: string | null;
+            version: number;
+        };
+        DeliveryPageDto: {
+            items: components["schemas"]["DeliveryRowDto"][];
+            total: number;
+        };
+        DeliverableDto: {
+            /** Format: uuid */
+            orderLineId: string;
+            description: string;
+            uom: string;
+            /** @description Termasuk toleransi kirim lebih */
+            qtyLeft: string;
+            /**
+             * Format: uuid
+             * @description Null untuk jasa
+             */
+            balanceId: string | null;
+            lotNo: string | null;
+            place: string | null;
+            qtyAvailable: string | null;
+        };
+        DeliveryLineDto: {
+            /** Format: uuid */
+            id: string;
+            description: string;
+            itemCode: string | null;
+            lotNo: string | null;
+            /** @description Lokasi asal di gudang */
+            place: string | null;
+            qty: string;
+            uom: string;
+            qtyAccepted: string | null;
+            /** @description Pendapatan tanpa PPN. Null sebelum diterima, atau bila tidak berhak */
+            amount: string | null;
+        };
+        DeliveryDetailDto: {
+            /** Format: uuid */
+            id: string;
+            deliveryNo: string;
+            status: components["schemas"]["DeliveryStatus"];
+            order: components["schemas"]["DocumentLinkDto"];
+            customer: components["schemas"]["ReferenceDto"];
+            /** Format: date */
+            shipDate: string | null;
+            /** Format: date */
+            receivedDate: string | null;
+            version: number;
+            customerPo: string;
+            businessUnit: components["schemas"]["ReferenceDto"];
+            warehouse: components["schemas"]["ReferenceDto"] | null;
+            vehicle: string | null;
+            notes: string | null;
+            receiverName: string | null;
+            receiptNotes: string | null;
+            createdBy: string;
+            confirmedBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            lines: components["schemas"]["DeliveryLineDto"][];
+            commands: ("ship" | "cancel" | "confirm")[];
+        };
+        DeliveryLineInput: {
+            /** Format: uuid */
+            orderLineId: string;
+            /**
+             * Format: uuid
+             * @description Kosong untuk jasa
+             */
+            balanceId: string | null;
+            /** @example 12.5 */
+            qty: string;
+        };
+        CreateDeliveryDto: {
+            /** Format: uuid */
+            orderId: string;
+            vehicle: string | null;
+            notes: string | null;
+            lines: components["schemas"]["DeliveryLineInput"][];
+        };
+        ShipDeliveryDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** Format: date */
+            shipDate: string;
+        };
+        AcceptedLineInput: {
+            /** Format: uuid */
+            id: string;
+            /** @example 12.5 */
+            qtyAccepted: string;
+        };
+        ConfirmDeliveryDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** Format: date */
+            receivedDate: string;
+            receiverName: string;
+            notes: string | null;
+            lines: components["schemas"]["AcceptedLineInput"][];
+        };
         EstimateMaterialDto: {
             item: components["schemas"]["StockItemDto"];
             qty: string;
@@ -6722,7 +6956,15 @@ export interface components {
             underPct: string;
             unitPrice: string | null;
             amount: string | null;
+            /** @description Sudah diterima customer */
+            qtyDelivered: string;
             jobs: components["schemas"]["SalesOrderJobDto"][];
+        };
+        SalesOrderDeliveryDto: {
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+            status: components["schemas"]["DeliveryStatus"];
         };
         SalesOrderDetailDto: {
             /** Format: uuid */
@@ -6750,7 +6992,8 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             lines: components["schemas"]["SalesOrderLineDto"][];
-            commands: ("update" | "confirm" | "cancel" | "job")[];
+            deliveries: components["schemas"]["SalesOrderDeliveryDto"][];
+            commands: ("update" | "confirm" | "cancel" | "job" | "deliver" | "close")[];
         };
         SalesOrderLineInput: {
             /** Format: uuid */
@@ -17505,6 +17748,342 @@ export interface operations {
             };
         };
     };
+    listDeliveries: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["DeliveryStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createDelivery: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDeliveryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listDeliverable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliverableDto"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    shipDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipDeliveryDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    confirmDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmDeliveryDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     listEstimateMaterials: {
         parameters: {
             query: {
@@ -18921,6 +19500,61 @@ export interface operations {
         };
     };
     confirmSalesOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    closeSalesOrder: {
         parameters: {
             query?: never;
             header?: never;

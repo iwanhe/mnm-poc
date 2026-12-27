@@ -76,6 +76,7 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
         permission: 'price-agreement.read',
       },
       { href: '/penjualan/so', label: 'Sales Order', permission: 'sales-order.read' },
+      { href: '/penjualan/pengiriman', label: 'Surat jalan', permission: 'delivery.read' },
     ],
   },
   {

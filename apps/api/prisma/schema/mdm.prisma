@@ -44,6 +44,7 @@ model Warehouse {
   purchaseRequisitions PurchaseRequisition[]
   rfqs                 Rfq[]
   purchaseOrders       PurchaseOrder[]
+  deliverys            Delivery[]
 
   @@unique([organizationId, code], map: "warehouse_code_uk")
   @@unique([organizationId, id], map: "warehouse_organization_id_uk")

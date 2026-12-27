@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
+import { FinanceModule } from '../finance/finance.module.js';
 import { InventoryModule } from '../inventory/inventory.module.js';
 import { MasterDataModule } from '../master-data/master-data.module.js';
 import { ProductionModule } from '../production/production.module.js';
+import { DeliveriesController } from './deliveries.controller.js';
+import { DeliveriesService } from './deliveries.service.js';
 import { EstimatesController } from './estimates.controller.js';
 import { EstimatesService } from './estimates.service.js';
 import { InquiriesController } from './inquiries.controller.js';
@@ -14,8 +17,9 @@ import { SalesOrdersController } from './sales-orders.controller.js';
 import { SalesOrdersService } from './sales-orders.service.js';
 
 @Module({
-  imports: [InventoryModule, MasterDataModule, ProductionModule],
+  imports: [FinanceModule, InventoryModule, MasterDataModule, ProductionModule],
   controllers: [
+    DeliveriesController,
     EstimatesController,
     InquiriesController,
     PriceAgreementsController,
@@ -23,6 +27,7 @@ import { SalesOrdersService } from './sales-orders.service.js';
     SalesOrdersController,
   ],
   providers: [
+    DeliveriesService,
     EstimatesService,
     InquiriesService,
     PriceAgreementsService,

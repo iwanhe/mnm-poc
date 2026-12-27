@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–24 mengikuti [FRS Fase
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), dan langkah 17 (recipe sampai Job Order). Langkah berikutnya adalah 18.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), dan langkah 18 (produksi, QC, dan pengiriman). Langkah berikutnya adalah 19.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -425,7 +425,7 @@ Dikerjakan dalam empat bagian:
 - **18b, jasa vendor (selesai):** PR dan PO jasa untuk Job. Manajer Produksi menyatakan jasanya selesai, dan nilainya langsung menjadi biaya Job, lawannya penerimaan yang belum ditagih. Material yang dikirim ke vendor tetap tercatat sebagai stok di lokasi bertipe subkon.
 - **18c, QC (selesai):** spesifikasi uji berversi per item, dan hasil uji per lot. Lot karantina yang memenuhi semua batas langsung lolos; selain itu ditahan sampai role baru Supervisor QC (`QC_SUPERVISOR`) memutuskan. Penguji sebuah lot tidak bisa memutuskan lot itu. Role `QC` tidak lagi bisa mengubah status lot secara langsung. Sampel penerimaan mengurangi stok dan dibebankan ke departemen QC.
 - **18c, rework (selesai):** lot hasil produksi yang diputuskan dikerjakan ulang menjadi bahan Job rework yang menunjuk Job asalnya. Hasilnya lot baru yang diuji lagi, dan biaya tambahannya terpisah dari Job asal.
-- **18d:** pengiriman sampai surat jalan ditandatangani customer.
+- **18d (selesai):** surat jalan dari Sales Order, hanya dari lot yang lolos QC. Pendapatan dan HPP diakui saat tanda terima customer dicatat (K-16), sebesar qty yang diterima. Yang ditolak customer menjadi lot baru yang ditahan. Sales Order tertutup sendiri bila semua barisnya sudah diterima.
 
 ### Langkah 19. Job costing
 

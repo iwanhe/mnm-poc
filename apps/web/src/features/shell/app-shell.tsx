@@ -70,7 +70,10 @@ export function AppShell({ sections, user, children }: Props) {
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+      <AppBar
+        position="fixed"
+        sx={{ displayPrint: 'none', zIndex: (theme) => theme.zIndex.drawer + 1 }}
+      >
         <Toolbar>
           <IconButton
             color="inherit"
@@ -101,17 +104,25 @@ export function AppShell({ sections, user, children }: Props) {
       </Drawer>
       <Drawer
         variant="permanent"
-        sx={{ display: { xs: 'none', md: 'block' }, width: WIDTH, flexShrink: 0 }}
+        sx={{
+          display: { xs: 'none', md: 'block' },
+          displayPrint: 'none',
+          width: WIDTH,
+          flexShrink: 0,
+        }}
         slotProps={{ paper: { sx: { width: WIDTH } } }}
       >
         {menu}
       </Drawer>
 
       <Box component="main" sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Toolbar />
+        <Toolbar sx={{ displayPrint: 'none' }} />
         <Container sx={{ py: 3 }}>
           {current && current.item.href !== '/' && (
-            <Breadcrumbs aria-label="Breadcrumb" sx={{ mb: 1, typography: 'body2' }}>
+            <Breadcrumbs
+              aria-label="Breadcrumb"
+              sx={{ mb: 1, typography: 'body2', displayPrint: 'none' }}
+            >
               <Link component={NextLink} href="/" color="inherit">
                 Beranda
               </Link>
