@@ -168,6 +168,10 @@ const PERMISSION_ROLES = {
   'job-material.stage': ['WAREHOUSE'],
   'job-material.issue': ['PRODUCTION_OPERATOR'],
   'material-addition.create': ['PPIC', 'PRODUCTION_OPERATOR'],
+  'production-report.create': ['PRODUCTION_OPERATOR'],
+  // Gudang yang menerima, jadi hasil yang dilaporkan dihitung orang kedua.
+  'job-output.receive': ['WAREHOUSE'],
+  'job.complete': ['PPIC', 'PRODUCTION_MANAGER'],
   'recipe.create': ['PPIC', 'PRODUCTION_MANAGER'],
   // Menghentikan recipe yang berlaku sama beratnya dengan menyetujuinya.
   'recipe.retire': ['PRODUCTION_MANAGER'],

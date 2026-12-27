@@ -177,6 +177,8 @@ model Job {
   madeFor        JobMaterial[]         @relation("jobMaterialMadeByJob")
   operations     JobOperation[]
   additions      MaterialAddition[]
+  reports        ProductionReport[]
+  costEstimates  JobCostEstimate[]
 
   @@unique([organizationId, jobNo], map: "job_job_no_uk")
   @@unique([organizationId, id], map: "job_organization_id_uk")
@@ -226,8 +228,9 @@ model JobOperation {
   labourHours    Decimal  @map("labour_hours") @db.Decimal(18, 6)
   subconPrice    Decimal? @map("subcon_price") @db.Decimal(18, 6)
 
-  job        Job         @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_operation_job_fk")
-  workCenter WorkCenter? @relation(fields: [organizationId, workCenterId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_operation_work_center_fk")
+  job        Job                @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_operation_job_fk")
+  workCenter WorkCenter?        @relation(fields: [organizationId, workCenterId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_operation_work_center_fk")
+  reports    ProductionReport[]
 
   @@unique([organizationId, jobId, seqNo], map: "job_operation_seq_no_uk")
   @@unique([organizationId, id], map: "job_operation_organization_id_uk")
@@ -261,5 +264,61 @@ model MaterialAddition {
   @@index([organizationId, itemId], map: "material_addition_item_ix")
   @@index([organizationId, requestedBy], map: "material_addition_requested_by_ix")
   @@map("material_addition")
+  @@schema("production")
+}
+
+/// Hasil kerja satu proses di satu shift, beserta biaya jamnya.
+model ProductionReport {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  reportNo       String   @map("report_no")
+  status         String   @default("POSTED")
+  jobId          String   @map("job_id") @db.Uuid
+  operationId    String   @map("operation_id") @db.Uuid
+  reportDate     DateTime @map("report_date") @db.Date
+  shift          Int
+  qtyGood        Decimal  @map("qty_good") @db.Decimal(18, 6)
+  qtyReject      Decimal  @map("qty_reject") @db.Decimal(18, 6)
+  machineHours   Decimal  @map("machine_hours") @db.Decimal(18, 6)
+  labourHours    Decimal  @map("labour_hours") @db.Decimal(18, 6)
+  machineCost    Decimal  @map("machine_cost") @db.Decimal(18, 2)
+  labourCost     Decimal  @map("labour_cost") @db.Decimal(18, 2)
+  overheadCost   Decimal  @map("overhead_cost") @db.Decimal(18, 2)
+  journalId      String?  @map("journal_id") @db.Uuid
+  notes          String?
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  job       Job          @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "production_report_job_fk")
+  operation JobOperation @relation(fields: [organizationId, operationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "production_report_operation_fk")
+  journal   Journal?     @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "production_report_journal_fk")
+  creator   AppUser      @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "production_report_created_by_fk")
+
+  @@unique([organizationId, reportNo], map: "production_report_report_no_uk")
+  @@unique([organizationId, id], map: "production_report_organization_id_uk")
+  @@index([organizationId, jobId], map: "production_report_job_ix")
+  @@index([organizationId, operationId], map: "production_report_operation_ix")
+  @@index([organizationId, journalId], map: "production_report_journal_ix")
+  @@index([organizationId, createdBy], map: "production_report_created_by_ix")
+  @@map("production_report")
+  @@schema("production")
+}
+
+/// Biaya estimasi Job per jenis, dibekukan saat hasil pertama diterima.
+model JobCostEstimate {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  jobId          String   @map("job_id") @db.Uuid
+  costType       String   @map("cost_type")
+  amount         Decimal  @db.Decimal(18, 2)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  job Job @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "job_cost_estimate_job_fk")
+
+  @@unique([organizationId, jobId, costType], map: "job_cost_estimate_cost_type_uk")
+  @@unique([organizationId, id], map: "job_cost_estimate_organization_id_uk")
+  @@map("job_cost_estimate")
   @@schema("production")
 }

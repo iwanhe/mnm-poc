@@ -25,6 +25,7 @@ import {
   CreatePostingRuleDto,
   ListPostingRulesQuery,
   PostingRulePageDto,
+  JOB_PURPOSES,
   type PostingPurpose,
   UpdatePostingRuleDto,
 } from './finance.dto.js';
@@ -91,10 +92,10 @@ export class PostingRulesController {
         message: 'Kode alasan hanya dipakai transaksi masuk dan keluar lain-lain',
       });
     }
-    if (purpose === 'WIP' && itemCategoryId) {
+    if (JOB_PURPOSES.includes(purpose) && itemCategoryId) {
       throw new BadRequestException({
         code: 'CATEGORY_NOT_APPLICABLE',
-        message: 'Barang dalam proses memakai satu akun per BU, tanpa kategori item',
+        message: 'Akun biaya Job satu per BU, tanpa kategori item',
       });
     }
     const data = { purpose, reasonCodeId, itemCategoryId, businessUnitId, accountId };

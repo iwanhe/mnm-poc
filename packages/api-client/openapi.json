@@ -12665,6 +12665,527 @@
         ]
       }
     },
+    "/api/v1/jobs/{id}/production": {
+      "get": {
+        "operationId": "getJobProduction",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobProductionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Kemajuan proses, laporan produksi, dan hasil yang masuk stok",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/reports": {
+      "post": {
+        "operationId": "createProductionReport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Catat hasil, jam kerja, dan waste satu proses di satu shift",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/production-reports/{id}/cancel": {
+      "post": {
+        "operationId": "cancelProductionReport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan laporan beserta biaya dan waste-nya",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/outputs": {
+      "post": {
+        "operationId": "receiveJobOutput",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveOutputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Terima hasil baik ke stok sebagai lot",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/outputs/cancel": {
+      "post": {
+        "operationId": "cancelJobOutput",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOutputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan penerimaan hasil yang belum dipakai",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/complete": {
+      "post": {
+        "operationId": "completeJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Nyatakan produksinya selesai; sisa pesanan materialnya dilepas",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{id}/resume": {
+      "post": {
+        "operationId": "resumeJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lanjutkan produksi Job yang sudah selesai",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
     "/api/v1/jobs": {
       "get": {
         "operationId": "listJobs",
@@ -17341,6 +17862,9 @@
           "job-material.stage",
           "job-material.issue",
           "material-addition.create",
+          "production-report.create",
+          "job-output.receive",
+          "job.complete",
           "recipe.create",
           "recipe.retire"
         ]
@@ -20576,6 +21100,9 @@
           "INVENTORY",
           "RECEIPT",
           "WIP",
+          "MACHINE_ABSORBED",
+          "LABOUR_ABSORBED",
+          "OVERHEAD_ABSORBED",
           "ISSUE",
           "MISC_IN",
           "MISC_OUT",
@@ -24842,6 +25369,491 @@
         "required": [
           "itemId",
           "qty",
+          "reason"
+        ]
+      },
+      "OperationProgressDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "workCenter": {
+            "nullable": true,
+            "description": "Null: dikerjakan vendor",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "plannedMachineHours": {
+            "type": "string"
+          },
+          "plannedLabourHours": {
+            "type": "string"
+          },
+          "machineHours": {
+            "type": "string"
+          },
+          "labourHours": {
+            "type": "string"
+          },
+          "qtyGood": {
+            "type": "string"
+          },
+          "qtyReject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "workCenter",
+          "plannedMachineHours",
+          "plannedLabourHours",
+          "machineHours",
+          "labourHours",
+          "qtyGood",
+          "qtyReject"
+        ]
+      },
+      "ReportStatus": {
+        "type": "string",
+        "enum": [
+          "POSTED",
+          "CANCELLED"
+        ]
+      },
+      "ReportCostDto": {
+        "type": "object",
+        "properties": {
+          "machine": {
+            "type": "string"
+          },
+          "labour": {
+            "type": "string"
+          },
+          "overhead": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine",
+          "labour",
+          "overhead"
+        ]
+      },
+      "ReportSideOutputDto": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true,
+            "description": "Qty asal sebelum dikonversi"
+          }
+        },
+        "required": [
+          "item",
+          "qty",
+          "location",
+          "reference"
+        ]
+      },
+      "ProductionReportDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reportNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportStatus"
+              }
+            ]
+          },
+          "operation": {
+            "type": "string"
+          },
+          "reportDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "shift": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "qtyGood": {
+            "type": "string"
+          },
+          "qtyReject": {
+            "type": "string"
+          },
+          "machineHours": {
+            "type": "string"
+          },
+          "labourHours": {
+            "type": "string"
+          },
+          "cost": {
+            "nullable": true,
+            "description": "Null bila tidak berhak",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportCostDto"
+              }
+            ]
+          },
+          "sideOutputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportSideOutputDto"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "reportNo",
+          "status",
+          "operation",
+          "reportDate",
+          "shift",
+          "qtyGood",
+          "qtyReject",
+          "machineHours",
+          "labourHours",
+          "cost",
+          "sideOutputs",
+          "notes",
+          "createdBy",
+          "version"
+        ]
+      },
+      "JobOutputDto": {
+        "type": "object",
+        "properties": {
+          "ledgerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "txnNo": {
+            "type": "string"
+          },
+          "txnDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lot": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockLotDto"
+              }
+            ]
+          },
+          "location": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "description": "Sudah dibatalkan"
+          },
+          "createdBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ledgerId",
+          "txnNo",
+          "txnDate",
+          "lot",
+          "location",
+          "qty",
+          "cancelled",
+          "createdBy"
+        ]
+      },
+      "JobProductionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi Job, untuk command berikutnya"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "job": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "lotControl": {
+            "type": "boolean",
+            "description": "Itemnya wajib memakai lot"
+          },
+          "qtyPlanned": {
+            "type": "string"
+          },
+          "qtyGood": {
+            "type": "string",
+            "description": "Hasil baik proses terakhir"
+          },
+          "qtyReceived": {
+            "type": "string",
+            "description": "Sudah masuk stok"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationProgressDto"
+            }
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductionReportDto"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobOutputDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "report",
+                "receive",
+                "complete",
+                "resume"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "warehouseId",
+          "job",
+          "item",
+          "lotControl",
+          "qtyPlanned",
+          "qtyGood",
+          "qtyReceived",
+          "operations",
+          "reports",
+          "outputs",
+          "commands"
+        ]
+      },
+      "SideOutputInput": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "uomId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Kosong: satuan stok"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "binId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "itemId",
+          "qty",
+          "uomId",
+          "locationId",
+          "binId"
+        ]
+      },
+      "CreateReportDto": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reportDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "shift": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "qtyGood": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "qtyReject": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "machineHours": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "labourHours": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "sideOutputs": {
+            "description": "Waste dan hasil samping",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SideOutputInput"
+            }
+          }
+        },
+        "required": [
+          "operationId",
+          "reportDate",
+          "shift",
+          "qtyGood",
+          "qtyReject",
+          "machineHours",
+          "labourHours",
+          "notes",
+          "sideOutputs"
+        ]
+      },
+      "CancelReportDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ]
+      },
+      "ReceiveOutputDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "lotNo": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "binId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "version",
+          "qty",
+          "lotNo",
+          "locationId",
+          "binId"
+        ]
+      },
+      "CancelOutputDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "ledgerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "version",
+          "ledgerId",
           "reason"
         ]
       },

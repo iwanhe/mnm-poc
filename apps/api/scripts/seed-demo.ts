@@ -131,6 +131,9 @@ const ACCOUNTS = [
   ['3-9000', 'Saldo awal persediaan (dummy)', 'EQUITY'],
   ['5-1000', 'Pemakaian bahan (dummy)', 'EXPENSE'],
   ['5-2000', 'Pemakaian sparepart (dummy)', 'EXPENSE'],
+  ['5-9100', 'Biaya mesin diserap (dummy)', 'EXPENSE'],
+  ['5-9200', 'Biaya tenaga kerja diserap (dummy)', 'EXPENSE'],
+  ['5-9300', 'Overhead diserap (dummy)', 'EXPENSE'],
   ['6-9000', 'Selisih dan susut persediaan (dummy)', 'EXPENSE'],
 ];
 const POSTING_RULES = [
@@ -141,6 +144,9 @@ const POSTING_RULES = [
   ['INVENTORY', null, 'SPR', '1-1330'],
   ['RECEIPT', null, null, '2-1190'],
   ['WIP', null, null, '1-1390'],
+  ['MACHINE_ABSORBED', null, null, '5-9100'],
+  ['LABOUR_ABSORBED', null, null, '5-9200'],
+  ['OVERHEAD_ABSORBED', null, null, '5-9300'],
   ['ISSUE', null, null, '5-1000'],
   ['ISSUE', null, 'SPR', '5-2000'],
   ['MISC_IN', null, null, '6-9000'],

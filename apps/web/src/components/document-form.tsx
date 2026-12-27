@@ -166,11 +166,12 @@ export function DocumentForm<L>(props: Props<L>) {
   };
 
   const [only, second] = sections;
+  const titled = Boolean(second ?? only?.title);
   return (
     <Stack component="form" method="post" onSubmit={onSubmit} spacing={2}>
       {problem && <Alert severity="error">{problem.message}</Alert>}
       <Box sx={grid}>{fields.map((field) => render(field))}</Box>
-      {second
+      {titled
         ? sections.map((section) => (
             <Stack
               key={section.name}
@@ -187,7 +188,7 @@ export function DocumentForm<L>(props: Props<L>) {
           ))
         : only && renderLines(only)}
       <Stack direction="row" spacing={1} useFlexGap sx={{ justifyContent: 'flex-end' }}>
-        {!second && only && addButton(only)}
+        {!titled && only && addButton(only)}
         <Button href={cancelPath}>Batal</Button>
         <Button type="submit" variant="contained" loading={pending}>
           Simpan

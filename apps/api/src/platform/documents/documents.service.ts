@@ -31,6 +31,7 @@ const TABLES = {
   price_agreement: 'sales.price_agreement',
   sales_order: 'sales.sales_order',
   job: 'production.job',
+  production_report: 'production.production_report',
   material_addition: 'production.material_addition',
 } as const;
 
