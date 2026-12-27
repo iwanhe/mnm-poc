@@ -17,6 +17,7 @@ model Department {
   toolLoans            ToolLoan[]
   purchaseRequisitions PurchaseRequisition[]
   vendorInvoiceLines   VendorInvoiceLine[]
+  manualJournalLines   ManualJournalLine[]
 
   @@unique([organizationId, code], map: "department_code_uk")
   @@unique([organizationId, id], map: "department_organization_id_uk")

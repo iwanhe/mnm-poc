@@ -2039,6 +2039,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manual-journals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Jurnal manual di BU user */
+        get: operations["listManualJournals"];
+        put?: never;
+        /** Simpan draft jurnal manual */
+        post: operations["createManualJournal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manual-journals/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Akun yang boleh dipakai jurnal manual */
+        get: operations["listManualJournalAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manual-journals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Isi jurnal manual */
+        get: operations["getManualJournal"];
+        /** Ubah draft atau yang ditolak */
+        put: operations["updateManualJournal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manual-journals/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajukan ke Finance lain, ditambah Direktur di atas Rp50 juta */
+        post: operations["submitManualJournal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manual-journals/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik kembali menjadi draft */
+        post: operations["withdrawManualJournal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manual-journals/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan; yang sudah dibukukan dibalik jurnalnya */
+        post: operations["cancelManualJournal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/posting-rules": {
         parameters: {
             query?: never;
@@ -5226,7 +5330,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "payable.read" | "payable.manage" | "receivable.read" | "receivable.manage" | "bank.read" | "bank.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "customer-return.read" | "customer-return.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "project.read" | "project-cost.read" | "project.manage" | "project.close" | "work-order.read" | "work-order.manage" | "work-order.issue" | "work-order.report" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "payable.read" | "payable.manage" | "receivable.read" | "receivable.manage" | "bank.read" | "bank.manage" | "manual-journal.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "customer-return.read" | "customer-return.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "project.read" | "project-cost.read" | "project.manage" | "project.close" | "work-order.read" | "work-order.manage" | "work-order.issue" | "work-order.report" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -6794,6 +6898,95 @@ export interface components {
             /** @description Jurnal pembaliknya */
             reversedBy: components["schemas"]["JournalLinkDto"] | null;
             lines: components["schemas"]["JournalLineDto"][];
+        };
+        /** @enum {string} */
+        ManualJournalStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "POSTED" | "CANCELLED";
+        ManualJournalRowDto: {
+            /** Format: uuid */
+            id: string;
+            documentNo: string;
+            status: components["schemas"]["ManualJournalStatus"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            /** Format: date */
+            journalDate: string;
+            description: string;
+            total: string;
+        };
+        ManualJournalPageDto: {
+            items: components["schemas"]["ManualJournalRowDto"][];
+            total: number;
+        };
+        ManualJournalLineDto: {
+            /** Format: uuid */
+            id: string;
+            account: components["schemas"]["ReferenceDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            department: components["schemas"]["ReferenceDto"] | null;
+            debit: string;
+            credit: string;
+        };
+        /** @enum {string} */
+        ManualJournalCommand: "update" | "submit" | "withdraw" | "cancel";
+        ManualJournalDetailDto: {
+            /** Format: uuid */
+            id: string;
+            documentNo: string;
+            status: components["schemas"]["ManualJournalStatus"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            /** Format: date */
+            journalDate: string;
+            description: string;
+            total: string;
+            journal: components["schemas"]["DocumentLinkDto"] | null;
+            lines: components["schemas"]["ManualJournalLineDto"][];
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            commands: components["schemas"]["ManualJournalCommand"][];
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
+        };
+        ManualJournalLineInput: {
+            /** Format: uuid */
+            accountId: string;
+            /** Format: uuid */
+            businessUnitId: string;
+            /** Format: uuid */
+            departmentId: string | null;
+            /** @example 1500000 */
+            debit: string;
+            /** @example 1500000 */
+            credit: string;
+        };
+        SaveManualJournalDto: {
+            /**
+             * Format: uuid
+             * @description BU yang menyetujui dan menomori jurnalnya
+             */
+            businessUnitId: string;
+            /** Format: date */
+            journalDate: string;
+            description: string;
+            lines: components["schemas"]["ManualJournalLineInput"][];
+        };
+        UpdateManualJournalDto: {
+            /**
+             * Format: uuid
+             * @description BU yang menyetujui dan menomori jurnalnya
+             */
+            businessUnitId: string;
+            /** Format: date */
+            journalDate: string;
+            description: string;
+            lines: components["schemas"]["ManualJournalLineInput"][];
+            version: number;
+        };
+        CancelManualJournalDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            reason: string;
         };
         /** @enum {string} */
         PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "PROJECT_COST" | "COGS" | "REVENUE" | "UNBILLED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE" | "PAYABLE" | "VENDOR_ADVANCE" | "RECEIVABLE" | "RETENTION" | "CONTRACT_BALANCE" | "CUSTOMER_ADVANCE" | "SALES_RETURN";
@@ -17079,6 +17272,391 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listManualJournals: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["ManualJournalStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualJournalPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createManualJournal: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveManualJournalDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listManualJournalAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferenceDto"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getManualJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualJournalDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateManualJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateManualJournalDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    submitManualJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawManualJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelManualJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelManualJournalDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

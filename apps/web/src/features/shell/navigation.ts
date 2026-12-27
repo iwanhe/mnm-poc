@@ -154,6 +154,7 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     label: 'Keuangan',
     items: [
       { href: '/keuangan/jurnal', label: 'Jurnal', permission: 'finance.read' },
+      { href: '/keuangan/jurnal-manual', label: 'Jurnal manual', permission: 'finance.read' },
       { href: '/keuangan/periode', label: 'Periode akuntansi', permission: 'finance.read' },
       { href: '/keuangan/akun', label: 'Akun', permission: 'finance.read' },
       { href: '/keuangan/aturan-posting', label: 'Aturan posting', permission: 'finance.read' },

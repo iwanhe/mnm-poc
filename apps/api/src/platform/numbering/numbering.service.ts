@@ -37,6 +37,7 @@ export const DOC_TYPES = {
   RV: 'Penerimaan kas dari customer',
   RT: 'Retur customer',
   CN: 'Nota kredit',
+  MJ: 'Jurnal manual',
   JV: 'Jurnal',
 } as const;
 

@@ -19,6 +19,7 @@ const PATHS: Record<string, string> = {
   VI: '/utang/faktur',
   VP: '/utang/pembayaran',
   CN: '/piutang/nota-kredit',
+  MJ: '/keuangan/jurnal-manual',
   QT: '/penjualan/quotation',
   PL: '/penjualan/harga',
 };

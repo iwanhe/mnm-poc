@@ -46,6 +46,7 @@ const TABLES = {
   credit_note: 'finance.credit_note',
   bank_account: 'finance.bank_account',
   bank_match: 'finance.bank_match',
+  manual_journal: 'finance.manual_journal',
   production_report: 'production.production_report',
   material_addition: 'production.material_addition',
 } as const;

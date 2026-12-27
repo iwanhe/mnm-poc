@@ -21,6 +21,7 @@ model Account {
   customerInvoiceReceivableAccounts CustomerInvoice[]   @relation("customerInvoiceReceivableAccount")
   customerInvoiceRetentionAccounts  CustomerInvoice[]   @relation("customerInvoiceRetentionAccount")
   customerReceipts                  CustomerReceipt[]
+  manualJournalLines                ManualJournalLine[]
 
   @@unique([organizationId, code], map: "account_code_uk")
   @@unique([organizationId, id], map: "account_organization_id_uk")
@@ -80,6 +81,7 @@ model Journal {
   customerReceipts    CustomerReceipt[]
   receiptAllocations  ReceiptAllocation[]
   creditNotes         CreditNote[]
+  manualJournals      ManualJournal[]
 
   @@unique([organizationId, journalNo], map: "journal_journal_no_uk")
   @@unique([organizationId, sourceType, sourceId], map: "journal_source_uk")
@@ -691,5 +693,61 @@ model BankMatchItem {
   @@unique([organizationId, id], map: "bank_match_item_organization_id_uk")
   @@index([organizationId, bankMatchId], map: "bank_match_item_bank_match_ix")
   @@map("bank_match_item")
+  @@schema("finance")
+}
+
+/// Jurnal yang ditulis Finance sendiri, misalnya gaji, penyusutan, dan biaya bank. Dibukukan setelah disetujui (REQ-24.1).
+model ManualJournal {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  documentNo     String   @map("document_no")
+  status         String   @default("DRAFT")
+  businessUnitId String   @map("business_unit_id") @db.Uuid
+  journalDate    DateTime @map("journal_date") @db.Date
+  description    String
+  total          Decimal  @db.Decimal(18, 2)
+  journalId      String?  @map("journal_id") @db.Uuid
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  businessUnit BusinessUnit        @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "manual_journal_business_unit_fk")
+  journal      Journal?            @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "manual_journal_journal_fk")
+  creator      AppUser             @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "manual_journal_created_by_fk")
+  lines        ManualJournalLine[]
+
+  @@unique([organizationId, documentNo], map: "manual_journal_document_no_uk")
+  @@unique([organizationId, id], map: "manual_journal_organization_id_uk")
+  @@index([organizationId, businessUnitId], map: "manual_journal_business_unit_ix")
+  @@index([organizationId, journalId], map: "manual_journal_journal_ix")
+  @@index([organizationId, createdBy], map: "manual_journal_created_by_ix")
+  @@index([organizationId, status], map: "manual_journal_status_ix")
+  @@map("manual_journal")
+  @@schema("finance")
+}
+
+model ManualJournalLine {
+  id              String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId  String  @map("organization_id") @db.Uuid
+  manualJournalId String  @map("manual_journal_id") @db.Uuid
+  lineNo          Int     @map("line_no")
+  accountId       String  @map("account_id") @db.Uuid
+  businessUnitId  String  @map("business_unit_id") @db.Uuid
+  departmentId    String? @map("department_id") @db.Uuid
+  debit           Decimal @default(0) @db.Decimal(18, 2)
+  credit          Decimal @default(0) @db.Decimal(18, 2)
+
+  manualJournal ManualJournal @relation(fields: [organizationId, manualJournalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "manual_journal_line_manual_journal_fk")
+  account       Account       @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "manual_journal_line_account_fk")
+  businessUnit  BusinessUnit  @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "manual_journal_line_business_unit_fk")
+  department    Department?   @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "manual_journal_line_department_fk")
+
+  @@unique([organizationId, manualJournalId, lineNo], map: "manual_journal_line_line_no_uk")
+  @@unique([organizationId, id], map: "manual_journal_line_organization_id_uk")
+  @@index([organizationId, accountId], map: "manual_journal_line_account_ix")
+  @@index([organizationId, businessUnitId], map: "manual_journal_line_business_unit_ix")
+  @@index([organizationId, departmentId], map: "manual_journal_line_department_ix")
+  @@map("manual_journal_line")
   @@schema("finance")
 }

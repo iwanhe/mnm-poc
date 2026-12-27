@@ -9,6 +9,7 @@ export type PostingRule = Schemas['PostingRuleDto'];
 export type BankAccount = Schemas['BankAccountDto'];
 export type TaxRate = Schemas['TaxRateDto'];
 export type TaxKind = Schemas['TaxKind'];
+export type ManualJournal = Schemas['ManualJournalDetailDto'];
 export type PostingPurpose = Schemas['PostingPurpose'];
 
 export const ACCOUNT_TYPES: Record<AccountType, string> = {
@@ -17,6 +18,14 @@ export const ACCOUNT_TYPES: Record<AccountType, string> = {
   EQUITY: 'Ekuitas',
   REVENUE: 'Pendapatan',
   EXPENSE: 'Beban',
+};
+
+export const MANUAL_JOURNAL_STATUSES: Record<Schemas['ManualJournalStatus'], string> = {
+  DRAFT: 'Draft',
+  SUBMITTED: 'Menunggu persetujuan',
+  REJECTED: 'Ditolak',
+  POSTED: 'Dibukukan',
+  CANCELLED: 'Dibatalkan',
 };
 
 export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
@@ -61,6 +70,7 @@ export const JOURNAL_SOURCES: Record<string, string> = {
   CUSTOMER_RECEIPT: 'Penerimaan dari customer',
   RECEIPT_ALLOCATION: 'Pelunasan faktur customer',
   CREDIT_NOTE: 'Nota kredit',
+  MANUAL_JOURNAL: 'Jurnal manual',
   JOURNAL_REVERSAL: 'Jurnal balik',
 };
 
