@@ -12,9 +12,19 @@ import { PageHeader } from '@/components/page-header';
 import { ApprovalPanel } from '@/features/approvals/approval-panel';
 import { can, requireUser } from '@/features/auth/current-user';
 import { OrderActions } from '@/features/purchasing/order-actions';
+import {
+  CancelServiceButton,
+  ReceiveServiceButton,
+} from '@/features/purchasing/service-receipt-buttons';
 import { type Order, ORDER_STATUSES } from '@/features/purchasing/types';
 import { ItemCell } from '@/features/stock/stock-key-columns';
-import { formatDate, formatDateTime, formatDecimal, formatRupiah } from '@/lib/format';
+import {
+  formatDate,
+  formatDateTime,
+  formatDecimal,
+  formatRupiah,
+  subtractDecimal,
+} from '@/lib/format';
 import { loadDocument } from '@/lib/load-document';
 import { serverApi } from '@/lib/server-api';
 
@@ -34,6 +44,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const order = await loadDocument(
     api.GET('/api/v1/purchase-orders/{id}', { params: { path: { id } } }),
   );
+
+  const receivesService = order.commands.includes('receive-service');
 
   return (
     <>
@@ -92,12 +104,21 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           ]}
         />
         <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
-          Barang yang dipesan
+          Barang dan jasa yang dipesan
         </Typography>
         <DataTable
           rows={order.lines}
           rowKey={(line) => line.id}
           emptyText=""
+          actions={
+            receivesService && order.status === 'APPROVED'
+              ? (line) =>
+                  line.service &&
+                  Number(subtractDecimal(line.qty, line.qtyReceived)) > 0 && (
+                    <ReceiveServiceButton order={order} line={line} />
+                  )
+              : undefined
+          }
           columns={[
             { header: 'Item', render: (line) => <ItemCell item={line.item} /> },
             { header: 'PR', render: (line) => line.requisition.docNo },
@@ -148,6 +169,48 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 { header: 'Tanggal', render: (receipt) => formatDate(receipt.receiptDate) },
                 { header: 'Surat jalan', render: (receipt) => receipt.deliveryNote },
               ]}
+            />
+          </>
+        )}
+        {order.serviceReceipts.length > 0 && (
+          <>
+            <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+              Jasa yang diterima
+            </Typography>
+            <DataTable
+              rows={order.serviceReceipts}
+              rowKey={(receipt) => receipt.id}
+              emptyText=""
+              columns={[
+                {
+                  header: 'Nomor',
+                  render: (receipt) =>
+                    `${receipt.docNo}${receipt.cancelled ? ' (dibatalkan)' : ''}`,
+                },
+                { header: 'Jasa', render: (receipt) => receipt.itemName },
+                { header: 'Tanggal', render: (receipt) => formatDate(receipt.receiptDate) },
+                { header: 'Referensi', render: (receipt) => receipt.reference },
+                {
+                  header: 'Job',
+                  render: ({ job }) =>
+                    can(user, 'job.read') ? (
+                      <Link href={`/produksi/job/${job.id}`}>{job.docNo}</Link>
+                    ) : (
+                      job.docNo
+                    ),
+                },
+                {
+                  header: 'Qty',
+                  align: 'right',
+                  render: (receipt) => formatDecimal(receipt.qty),
+                },
+              ]}
+              actions={
+                receivesService
+                  ? (receipt) =>
+                      !receipt.cancelled && <CancelServiceButton order={order} receipt={receipt} />
+                  : undefined
+              }
             />
           </>
         )}

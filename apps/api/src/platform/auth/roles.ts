@@ -106,11 +106,20 @@ const PERMISSION_ROLES = {
   // Menutup sisa yang tidak jadi dibeli.
   'purchase-requisition.close': ['DEPT_USER', 'DEPT_SUPERVISOR', 'PPIC', 'PROCUREMENT'],
   'rfq.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
-  'purchase-order.read': ['PROCUREMENT', 'WAREHOUSE', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
+  // Manajer Produksi menyatakan jasa vendor selesai.
+  'purchase-order.read': [
+    'PROCUREMENT',
+    'WAREHOUSE',
+    'PRODUCTION_MANAGER',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ],
   // Gudang menerima barang tanpa melihat harganya.
   'purchase-price.read': ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'goods-receipt.read': ['PROCUREMENT', 'WAREHOUSE', 'FINANCE', 'DIRECTOR', 'AUDITOR'],
   'goods-receipt.create': ['WAREHOUSE'],
+  'service-receipt.create': ['PRODUCTION_MANAGER'],
   // Setiap laporan masih memeriksa haknya sendiri, lihat `report-definitions.ts`.
   'report.read': ROLE_CODES.filter((role) => role !== 'SYSTEM_ADMIN'),
   'report-export.read': ['PROCUREMENT', 'WAREHOUSE', 'PPIC', 'FINANCE', 'DIRECTOR', 'AUDITOR'],

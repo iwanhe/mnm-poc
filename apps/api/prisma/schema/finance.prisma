@@ -61,6 +61,7 @@ model Journal {
   reversal          Journal?           @relation("journalReversedJournal")
   lines             JournalLine[]
   productionReports ProductionReport[]
+  serviceReceipts   ServiceReceipt[]
 
   @@unique([organizationId, journalNo], map: "journal_journal_no_uk")
   @@unique([organizationId, sourceType, sourceId], map: "journal_source_uk")

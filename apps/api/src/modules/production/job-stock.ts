@@ -13,6 +13,7 @@ export const RUNNING: readonly string[] = ['APPROVED', 'IN_PROGRESS'];
 export const NOT_FOR_USE: string[] = [
   'IN_TRANSIT',
   'DEPT_LOAN',
+  'SUBCON',
   'HOLD',
   'RETUR',
   'WASTE',
@@ -26,7 +27,7 @@ export const heldBalance = {
   itemId: true,
   item: stockItem,
   locationId: true,
-  location: reference,
+  location: { select: { ...reference.select, type: true } },
   binId: true,
   bin: { select: { code: true } },
   lotId: true,
@@ -34,6 +35,11 @@ export const heldBalance = {
   ownerCustomerId: true,
   ownerCustomer: { select: { name: true } },
 } as const satisfies Prisma.StockBalanceSelect;
+
+/** Sudah keluar dari gudang: di staging Job, atau di vendor yang mengerjakannya. */
+export const outsideStorage = (locationId: string): Prisma.StockBalanceWhereInput => ({
+  OR: [{ locationId }, { location: { type: 'SUBCON' } }],
+});
 
 export type HeldBalance = Prisma.StockBalanceGetPayload<{ select: typeof heldBalance }>;
 

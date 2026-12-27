@@ -104,12 +104,12 @@ export class JobMaterials {
       held: held.map(({ balance, qty }) => ({
         balanceId: balance.id,
         item: toStockItem(balance.item),
-        location: balance.location,
+        location: placeOf(balance),
         binCode: balance.bin?.code ?? null,
         lotNo: balance.lot?.lotNo ?? null,
         owner: balance.ownerCustomer?.name ?? null,
         qty: qty.toFixed(),
-        staged: balance.locationId === row.locationId,
+        staged: isOut(balance, row),
       })),
       issues,
       additions: additions.map(toAdditionRow),
@@ -156,18 +156,35 @@ export class JobMaterials {
     await this.finish(tx, ctx, row, 'materials_released');
   }
 
-  /** Gudang memindahkan yang dipesan ke staging. Pesanannya ikut pindah. */
+  /** Gudang memindahkan yang dipesan ke staging atau ke vendor. Pesanannya ikut pindah. */
   async stage(
     tx: Tx,
     ctx: ActorContext,
     id: string,
     version: number,
-    lines: HeldLineInput[],
+    { lines, toLocationId }: { lines: HeldLineInput[]; toLocationId: string | null },
   ): Promise<void> {
     const row = await this.lock(tx, ctx, id, version);
     const picked = await this.pick(tx, row, lines, 'WAREHOUSE');
-    await this.transfer(tx, ctx, row, picked, { locationId: row.locationId });
-    await this.reservations.reserve(tx, ctx, jobSource(id), await stagedLines(tx, row, picked));
+    const locationId = toLocationId ?? row.locationId;
+    if (locationId !== row.locationId) {
+      const vendor = await tx.location.count({
+        where: { id: locationId, type: 'SUBCON', warehouseId: row.location.warehouseId },
+      });
+      if (vendor === 0) {
+        throw new BadRequestException({
+          code: 'PLACE_UNKNOWN',
+          message: 'Tujuannya staging Job ini, atau lokasi vendor di gudang yang sama',
+        });
+      }
+    }
+    await this.transfer(tx, ctx, row, picked, { locationId });
+    await this.reservations.reserve(
+      tx,
+      ctx,
+      jobSource(id),
+      await arrivedLines(tx, locationId, picked),
+    );
     await this.finish(tx, ctx, row, 'materials_staged');
   }
 
@@ -281,7 +298,7 @@ export class JobMaterials {
   /** Baris yang dipilih, dipastikan dipesan Job ini, di tempat yang sesuai, dan cukup. */
   private async pick(
     tx: Tx,
-    { id, locationId }: Job,
+    row: Job,
     lines: HeldLineInput[],
     place: 'WAREHOUSE' | 'STAGING',
   ): Promise<Held[]> {
@@ -291,11 +308,11 @@ export class JobMaterials {
         message: 'Ada stok yang dipilih dua kali',
       });
     }
-    const held = new Map((await this.heldBy(tx, id)).map((row) => [row.balance.id, row]));
+    const held = new Map((await this.heldBy(tx, row.id)).map((line) => [line.balance.id, line]));
     return lines.map((line) => {
       const found = held.get(line.balanceId);
       const qty = new Decimal(line.qty);
-      if (!found || (found.balance.locationId === locationId) !== (place === 'STAGING')) {
+      if (!found || isOut(found.balance, row) !== (place === 'STAGING')) {
         throw new ConflictException({
           code: 'NOT_HELD',
           message:
@@ -331,6 +348,11 @@ export class JobMaterials {
   }
 }
 
+const isOut = ({ locationId, location }: HeldBalance, row: Job): boolean =>
+  locationId === row.locationId || location.type === 'SUBCON';
+
+const placeOf = ({ location: { id, code, name } }: HeldBalance) => ({ id, code, name });
+
 const moveOf = ({ balance, qty }: Held): Omit<StockMove, 'txnType'> => ({
   itemId: balance.itemId,
   locationId: balance.locationId,
@@ -343,8 +365,8 @@ const moveOf = ({ balance, qty }: Held): Omit<StockMove, 'txnType'> => ({
 const taken = (picked: Held[]) =>
   picked.map(({ balance, qty }) => ({ balanceId: balance.id, qty }));
 
-/** Saldo staging tempat setiap baris tiba. Dua bin asal bisa menjadi satu saldo. */
-async function stagedLines(tx: Tx, { locationId }: Job, picked: Held[]) {
+/** Saldo tujuan tempat setiap baris tiba. Dua bin asal bisa menjadi satu saldo. */
+async function arrivedLines(tx: Tx, locationId: string, picked: Held[]) {
   const arrived = new Map<string, Amount>();
   for (const { balance, qty } of picked) {
     const { itemId, lotId, ownerCustomerId } = balance;
@@ -407,21 +429,21 @@ async function issuesOf(tx: Tx, jobId: string): Promise<JobIssueDto[]> {
 }
 
 function needsOf(
-  { materials, locationId }: Job,
+  row: Job,
   held: Held[],
   issues: JobIssueDto[],
 ): Omit<MaterialNeedDto, 'qtyRequested'>[] {
   const at = (staged: boolean) =>
     totals(
       held
-        .filter(({ balance }) => (balance.locationId === locationId) === staged)
+        .filter(({ balance }) => isOut(balance, row) === staged)
         .map(({ balance, qty }) => ({ itemId: balance.itemId, qty })),
     );
   const [reserved, staged] = [at(false), at(true)];
   const issued = totals(
     issues.map(({ item, qtyLeft }) => ({ itemId: item.id, qty: new Decimal(qtyLeft) })),
   );
-  return materials.map(({ itemId, item, qtyRequired, madeBy }) => {
+  return row.materials.map(({ itemId, item, qtyRequired, madeBy }) => {
     const parts = [reserved, staged, issued].map((map) => map.get(itemId) ?? ZERO);
     const covered = parts.reduce((total, qty) => total.plus(qty), ZERO);
     return {

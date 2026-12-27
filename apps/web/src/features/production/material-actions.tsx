@@ -70,7 +70,7 @@ export function MaterialActions(props: Target & { jobNo: string; materials: JobM
                   outcomeOf(
                     browserApi.POST('/api/v1/jobs/{id}/materials/stage', {
                       params,
-                      body: { version, lines: all(stored) },
+                      body: { version, lines: all(stored), toLocationId: null },
                     }),
                   ),
               },
@@ -98,9 +98,14 @@ export function MaterialActions(props: Target & { jobNo: string; materials: JobM
 
 /** Tombol untuk satu stok yang dipesan, dengan qty yang bisa dikurangi. */
 export function HeldActions(
-  props: Target & { row: Held; commands: JobMaterials['commands']; storage: Option[] },
+  props: Target & {
+    row: Held;
+    commands: JobMaterials['commands'];
+    storage: Option[];
+    vendors: Option[];
+  },
 ) {
-  const { jobId, version, row, commands, storage } = props;
+  const { jobId, version, row, commands, storage, vendors } = props;
   const params = { path: { id: jobId } };
   const note = nameOf(row);
   const common = { note, size: 'small' as const, fields: [qtyField(row.qty, row.item.uom)] };
@@ -126,12 +131,26 @@ export function HeldActions(
         {commands.includes('stage') && (
           <FormButton
             {...common}
-            {...label('Ke staging')}
-            save={async ({ decimal }) =>
+            {...label('Keluarkan')}
+            fields={[
+              ...common.fields,
+              {
+                type: 'select',
+                name: 'place',
+                label: 'Tujuan',
+                value: '',
+                options: [{ value: '', label: 'Staging Job' }, ...vendors],
+              },
+            ]}
+            save={async ({ optional, decimal }) =>
               outcomeOf(
                 browserApi.POST('/api/v1/jobs/{id}/materials/stage', {
                   params,
-                  body: { version, lines: [{ balanceId: row.balanceId, qty: decimal('qty') }] },
+                  body: {
+                    version,
+                    lines: [{ balanceId: row.balanceId, qty: decimal('qty') }],
+                    toLocationId: optional('place'),
+                  },
                 }),
               )
             }

@@ -38,7 +38,7 @@ import type {
   ReportStatus,
   SideOutputInput,
 } from './job-production.dto.js';
-import { jobSource, NOT_FOR_USE, RUNNING } from './job-stock.js';
+import { jobSource, NOT_FOR_USE, outsideStorage, RUNNING } from './job-stock.js';
 import { WorkRates } from './work-rates.service.js';
 
 type Amount = InstanceType<typeof Decimal>;
@@ -83,6 +83,20 @@ const output = {
   reversals: { select: { qty: true } },
 } as const satisfies Prisma.StockLedgerSelect;
 
+const serviceLine = {
+  id: true,
+  receiptNo: true,
+  status: true,
+  receiptDate: true,
+  qty: true,
+  orderLine: {
+    select: {
+      order: { select: { id: true, poNo: true, vendor: { select: { name: true } } } },
+      requisitionLine: { select: { item: { select: { name: true } } } },
+    },
+  },
+} as const satisfies Prisma.ServiceReceiptSelect;
+
 /** Laporan produksi, penerimaan hasil sebagai lot, dan penyelesaian Job. */
 @Injectable()
 export class JobProduction {
@@ -110,6 +124,11 @@ export class JobProduction {
       orderBy: { id: 'desc' },
     });
     const outputs = received.filter(({ sourceType }) => sourceType === 'JO').map(toOutput);
+    const services = await tx.serviceReceipt.findMany({
+      where: { jobId: id },
+      select: serviceLine,
+      orderBy: { receiptNo: 'desc' },
+    });
     const seesCost = permissionsOf(ctx.roles).includes('work-rate.read');
     return {
       version: row.version,
@@ -149,6 +168,16 @@ export class JobProduction {
           })),
       })),
       outputs,
+      services: services.map((line) => ({
+        id: line.id,
+        receiptNo: line.receiptNo,
+        order: { id: line.orderLine.order.id, docNo: line.orderLine.order.poNo },
+        vendor: line.orderLine.order.vendor.name,
+        itemName: line.orderLine.requisitionLine.item.name,
+        receiptDate: line.receiptDate.toISOString().slice(0, 10),
+        qty: line.qty.toFixed(),
+        cancelled: line.status === 'CANCELLED',
+      })),
       commands: commandsFor(ctx, row),
     };
   }
@@ -328,10 +357,12 @@ export class JobProduction {
       throw wrongStatus('Hanya Job berjalan yang bisa diselesaikan');
     const held = await this.reservations.held(tx, jobSource(id));
     const staged = await tx.stockBalance.count({
-      where: { id: { in: [...held.keys()] }, locationId: row.locationId },
+      where: { id: { in: [...held.keys()] }, ...outsideStorage(row.locationId) },
     });
     if (staged > 0) {
-      throw wrongStatus('Masih ada material di staging. Pakai atau kembalikan ke gudang dulu.');
+      throw wrongStatus(
+        'Masih ada material di staging atau vendor. Pakai atau kembalikan ke gudang dulu.',
+      );
     }
     const running = await tx.job.findFirst({
       where: { parentJobId: id, status: { in: [...RUNNING] } },

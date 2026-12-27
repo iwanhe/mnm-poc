@@ -44,6 +44,7 @@ export const LOCATION_TYPES: Record<LocationType, string> = {
   TRIAL_RND: 'Trial RND',
   IN_TRANSIT: 'Dalam perjalanan',
   DEPT_LOAN: 'Dipinjam departemen',
+  SUBCON: 'Di vendor (subkon)',
   GENERAL: 'Umum',
 };
 

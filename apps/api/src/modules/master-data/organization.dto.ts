@@ -34,6 +34,7 @@ export const LOCATION_TYPES = [
   'TRIAL_RND',
   'IN_TRANSIT',
   'DEPT_LOAN',
+  'SUBCON',
   'GENERAL',
 ] as const;
 export type LocationType = (typeof LOCATION_TYPES)[number];

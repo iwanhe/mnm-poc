@@ -14,6 +14,7 @@ import {
   JobMaterialsDto,
   MaterialAdditionDto,
   ReturnIssueDto,
+  StageDto,
   UnstageDto,
 } from './job-materials.dto.js';
 import { JobMaterials } from './job-materials.service.js';
@@ -82,9 +83,9 @@ export class JobMaterialsController {
   stage(
     @Actor() ctx: ActorContext,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() { version, lines }: HeldLinesDto,
+    @Body() { version, ...input }: StageDto,
   ): Promise<void> {
-    return this.db.run(ctx, (tx) => this.materials.stage(tx, ctx, id, version, lines));
+    return this.db.run(ctx, (tx) => this.materials.stage(tx, ctx, id, version, input));
   }
 
   @CommandEndpoint(':id/materials/unstage', {

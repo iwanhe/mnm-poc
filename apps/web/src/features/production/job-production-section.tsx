@@ -1,8 +1,10 @@
 import 'server-only';
 import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { DataTable } from '@/components/data-table';
+import { can, requireUser } from '@/features/auth/current-user';
 import { LotChip } from '@/features/stock/lot-chip';
 import { formatDate, formatDecimal, formatRupiah } from '@/lib/format';
 import { loadDocument } from '@/lib/load-document';
@@ -18,11 +20,13 @@ type Report = JobProduction['reports'][number];
 
 /** Kemajuan setiap proses, laporan per shift, dan hasil yang sudah masuk stok. */
 export async function JobProductionSection({ job }: { job: Job }) {
+  const user = await requireUser();
   const api = await serverApi();
   const production = await loadDocument(
     api.GET('/api/v1/jobs/{id}/production', { params: { path: { id: job.id } } }),
   );
-  const { item, operations, reports, outputs, commands, qtyGood, qtyReceived } = production;
+  const { item, operations, reports, outputs, services, commands, qtyGood, qtyReceived } =
+    production;
   const places = commands.includes('receive')
     ? await loadOptions.places(api, { warehouseId: production.warehouseId }, NOT_FOR_OUTPUT)
     : [];
@@ -138,6 +142,35 @@ export async function JobProductionSection({ job }: { job: Job }) {
                 ? (row) => row.status === 'POSTED' && <CancelReportButton report={row} />
                 : undefined
             }
+          />
+        </>
+      )}
+
+      {services.length > 0 && (
+        <>
+          <Typography {...heading}>Jasa vendor</Typography>
+          <DataTable
+            rows={services}
+            rowKey={(row) => row.id}
+            emptyText=""
+            columns={[
+              {
+                header: 'Nomor',
+                render: (row) => `${row.receiptNo}${row.cancelled ? ' (dibatalkan)' : ''}`,
+              },
+              { header: 'Jasa', render: (row) => `${row.itemName}, ${row.vendor}` },
+              {
+                header: 'PO',
+                render: ({ order }) =>
+                  can(user, 'purchase-order.read') ? (
+                    <Link href={`/pembelian/po/${order.id}`}>{order.docNo}</Link>
+                  ) : (
+                    order.docNo
+                  ),
+              },
+              { header: 'Tanggal', render: (row) => formatDate(row.receiptDate) },
+              { header: 'Qty', align: 'right', render: (row) => formatDecimal(row.qty) },
+            ]}
           />
         </>
       )}

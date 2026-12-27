@@ -149,6 +149,32 @@ export class JobOutputDto {
   createdBy!: string;
 }
 
+export class JobServiceDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty()
+  receiptNo!: string;
+
+  @ApiProperty({ type: DocumentLinkDto })
+  order!: DocumentLinkDto;
+
+  @ApiProperty()
+  vendor!: string;
+
+  @ApiProperty()
+  itemName!: string;
+
+  @ApiProperty({ format: 'date' })
+  receiptDate!: string;
+
+  @ApiProperty()
+  qty!: string;
+
+  @ApiProperty()
+  cancelled!: boolean;
+}
+
 export const PRODUCTION_COMMANDS = ['report', 'receive', 'complete', 'resume'] as const;
 export type ProductionCommand = (typeof PRODUCTION_COMMANDS)[number];
 
@@ -185,6 +211,9 @@ export class JobProductionDto {
 
   @ApiProperty({ type: [JobOutputDto] })
   outputs!: JobOutputDto[];
+
+  @ApiProperty({ type: [JobServiceDto], description: 'Jasa vendor' })
+  services!: JobServiceDto[];
 
   @ApiProperty({ enum: PRODUCTION_COMMANDS, isArray: true })
   commands!: ProductionCommand[];

@@ -23,6 +23,7 @@ const TABLES = {
   purchase_requisition: 'procurement.purchase_requisition',
   rfq: 'procurement.rfq',
   purchase_order: 'procurement.purchase_order',
+  service_receipt: 'procurement.service_receipt',
   goods_receipt: 'procurement.goods_receipt',
   recipe_version: 'production.recipe_version',
   inquiry: 'sales.inquiry',

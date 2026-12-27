@@ -193,6 +193,7 @@ model PurchaseOrderLine {
   order           PurchaseOrder           @relation(fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_line_order_fk")
   requisitionLine PurchaseRequisitionLine @relation(fields: [organizationId, requisitionLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_line_requisition_line_fk")
   receiptLines    GoodsReceiptLine[]
+  serviceReceipts ServiceReceipt[]
 
   @@unique([organizationId, orderId, requisitionLineId], map: "purchase_order_line_requisition_line_uk")
   @@unique([organizationId, id], map: "purchase_order_line_organization_id_uk")
@@ -261,5 +262,38 @@ model GoodsReceiptLine {
   @@index([organizationId, receiptId], map: "goods_receipt_line_receipt_ix")
   @@index([organizationId, orderLineId], map: "goods_receipt_line_order_line_ix")
   @@map("goods_receipt_line")
+  @@schema("procurement")
+}
+
+/// Jasa vendor yang sudah selesai dikerjakan, dibebankan ke Job.
+model ServiceReceipt {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  receiptNo      String   @map("receipt_no")
+  status         String   @default("POSTED")
+  orderLineId    String   @map("order_line_id") @db.Uuid
+  jobId          String   @map("job_id") @db.Uuid
+  receiptDate    DateTime @map("receipt_date") @db.Date
+  reference      String
+  qty            Decimal  @db.Decimal(18, 6)
+  amount         Decimal  @db.Decimal(18, 2)
+  journalId      String   @map("journal_id") @db.Uuid
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  orderLine PurchaseOrderLine @relation(fields: [organizationId, orderLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_order_line_fk")
+  job       Job               @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_job_fk")
+  journal   Journal           @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_journal_fk")
+  creator   AppUser           @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "service_receipt_created_by_fk")
+
+  @@unique([organizationId, receiptNo], map: "service_receipt_receipt_no_uk")
+  @@unique([organizationId, id], map: "service_receipt_organization_id_uk")
+  @@index([organizationId, orderLineId], map: "service_receipt_order_line_ix")
+  @@index([organizationId, jobId], map: "service_receipt_job_ix")
+  @@index([organizationId, journalId], map: "service_receipt_journal_ix")
+  @@index([organizationId, createdBy], map: "service_receipt_created_by_ix")
+  @@map("service_receipt")
   @@schema("procurement")
 }
