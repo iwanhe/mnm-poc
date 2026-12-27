@@ -145,6 +145,8 @@ const ACCOUNTS = [
   ['1-1220', 'Piutang retensi (dummy)', 'ASSET'],
   ['1-1280', 'Aset dan liabilitas kontrak (dummy)', 'ASSET'],
   ['2-1320', 'PPN keluaran (dummy)', 'LIABILITY'],
+  ['2-1200', 'Uang muka customer (dummy)', 'LIABILITY'],
+  ['1-1430', 'PPh dibayar di muka (dummy)', 'ASSET'],
   ['1-1110', 'Bank operasional (dummy)', 'ASSET'],
   ['1-1120', 'Kas kecil (dummy)', 'ASSET'],
   ['6-1000', 'Beban umum dan administrasi (dummy)', 'EXPENSE'],
@@ -184,6 +186,7 @@ const POSTING_RULES = [
   ['RECEIVABLE', null, null, '1-1210'],
   ['RETENTION', null, null, '1-1220'],
   ['CONTRACT_BALANCE', null, null, '1-1280'],
+  ['CUSTOMER_ADVANCE', null, null, '2-1200'],
 ];
 
 if (process.env.NODE_ENV === 'production') {

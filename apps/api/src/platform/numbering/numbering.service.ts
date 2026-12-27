@@ -34,6 +34,7 @@ export const DOC_TYPES = {
   PC: 'Klaim progres proyek',
   VI: 'Faktur vendor',
   VP: 'Pembayaran vendor',
+  RV: 'Penerimaan kas dari customer',
   JV: 'Jurnal',
 } as const;
 

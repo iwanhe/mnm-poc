@@ -496,7 +496,7 @@ Selisih di bawah satu rupiah per baris dianggap pembulatan. Nilai pajak di faktu
 Dikerjakan dalam lima bagian:
 
 - **23a (selesai):** faktur customer dari surat jalan yang ditandatangani, klaim progres, dan retensi. Nomornya 12 digit menurut pola FPM. Pendapatan sudah diakui saat pengiriman atau menurut kemajuan proyek, jadi faktur hanya memindahkannya menjadi piutang. Retensi dicatat terpisah tanpa PPN, dan baru bisa ditagih setelah progres 100% dan masa pemeliharaan lewat. Proyek tidak bisa ditutup selama ada klaim yang belum ditagih. Laporan umur piutang.
-- **23b:** penerimaan kas, alokasi ke faktur, uang muka customer, dan PPh yang dipotong customer.
+- **23b (selesai):** penerimaan kas dari customer. Seluruh uangnya dicatat sebagai uang muka, lalu setiap alokasi memindahkannya ke piutang satu faktur, boleh sebagian dan boleh menyusul. PPh yang dipotong customer mengurangi piutang sebatas tarifnya, juga bila bukti potongnya datang belakangan. Penerimaan yang dibatalkan membuka lagi fakturnya.
 - **23c:** retur fisik dan administratif, dengan nota kredit.
 - **23d:** impor mutasi bank dan pencocokannya.
 - **23e:** penjualan aval dengan berat timbang.

@@ -190,6 +190,23 @@ export class CustomerInvoiceLineDto {
   retentionAmount!: string;
 }
 
+export class InvoiceReceiptDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ type: DocumentLinkDto })
+  receipt!: DocumentLinkDto;
+
+  @ApiProperty({ format: 'date' })
+  date!: string;
+
+  @ApiProperty()
+  amount!: string;
+
+  @ApiProperty({ description: 'PPh yang dipotong customer' })
+  withheldAmount!: string;
+}
+
 export class CustomerInvoiceDetailDto extends CustomerInvoiceRowDto {
   @ApiProperty({ type: DocumentLinkDto, nullable: true })
   project!: DocumentLinkDto | null;
@@ -208,6 +225,9 @@ export class CustomerInvoiceDetailDto extends CustomerInvoiceRowDto {
 
   @ApiProperty({ type: String, nullable: true, description: 'Null bila dibatalkan' })
   outstanding!: string | null;
+
+  @ApiProperty({ type: [InvoiceReceiptDto] })
+  receipts!: InvoiceReceiptDto[];
 
   @ApiProperty({ type: String, nullable: true })
   notes!: string | null;

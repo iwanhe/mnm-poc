@@ -57,6 +57,7 @@ model BusinessUnit {
   vendorInvoices       VendorInvoice[]
   vendorPayments       VendorPayment[]
   customerInvoices     CustomerInvoice[]
+  customerReceipts     CustomerReceipt[]
 
   @@unique([organizationId, code], map: "business_unit_code_uk")
   // Target composite foreign key, supaya referensi tidak bisa menyeberang organisasi.
@@ -136,6 +137,8 @@ model AppUser {
   vendorPayments         VendorPayment[]
   advanceApplications    AdvanceApplication[]
   customerInvoices       CustomerInvoice[]
+  customerReceipts       CustomerReceipt[]
+  receiptAllocations     ReceiptAllocation[]
 
   @@unique([organizationId, username], map: "app_user_username_uk")
   @@unique([organizationId, id], map: "app_user_organization_id_uk")

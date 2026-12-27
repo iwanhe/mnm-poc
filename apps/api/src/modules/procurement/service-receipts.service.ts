@@ -1,3 +1,4 @@
+import { randomUUIDv7 } from 'node:crypto';
 import { BadRequestException, ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { effectiveRoles, ROLES } from '../../platform/auth/roles.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
@@ -60,7 +61,7 @@ export class ServiceReceiptsService {
       'SR',
       order.warehouse.businessUnitId,
     );
-    const id = crypto.randomUUID();
+    const id = randomUUIDv7();
     await this.budgets.guard(tx, [requisition.wbsId], async () => {
       const target = await this.targetOf(tx, ctx, requisition);
       const { businessUnitId } = order.warehouse;

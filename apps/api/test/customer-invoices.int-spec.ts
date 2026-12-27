@@ -55,8 +55,13 @@ describe('faktur surat jalan', () => {
     expect(await balanceOf('PPNK')).toBe('0');
     expect(await i.receivables()).toEqual([0, 0]);
     expect((await i.cancel(id)).body.code).toBe('WRONG_STATUS');
-    await i.invoice('DELIVERY', [one]);
+    const again = await i.invoice('DELIVERY', [one]);
     expect(await i.receivables()).toEqual([40000, 40000]);
+    // Yang terbaru di atas.
+    expect((await get('customer-invoices', users.fina)).items).toMatchObject([
+      { id: again },
+      { id },
+    ]);
   });
 
   it('memakai akun yang didebit saat dikirim, walau aturannya sudah berubah', async () => {
