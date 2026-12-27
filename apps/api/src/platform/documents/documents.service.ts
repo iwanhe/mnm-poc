@@ -36,6 +36,7 @@ const TABLES = {
   job: 'production.job',
   project: 'engineering.project',
   project_budget: 'engineering.budget',
+  work_order: 'engineering.work_order',
   production_report: 'production.production_report',
   material_addition: 'production.material_addition',
 } as const;

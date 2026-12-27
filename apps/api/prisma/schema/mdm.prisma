@@ -348,6 +348,7 @@ model Item {
   qcSpecs                  QcSpec[]
   standardCosts            StandardCost[]
   boqLines                 BoqLine[]
+  workOrderMaterials       WorkOrderMaterial[]
 
   @@unique([organizationId, code], map: "item_code_uk")
   @@unique([organizationId, id], map: "item_organization_id_uk")

@@ -10,11 +10,12 @@ model WorkCenter {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  businessUnit     BusinessUnit      @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_center_business_unit_fk")
-  rates            WorkRate[]
-  recipeOperations RecipeOperation[]
-  estimateLines    EstimateLine[]
-  jobOperations    JobOperation[]
+  businessUnit        BusinessUnit         @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_center_business_unit_fk")
+  rates               WorkRate[]
+  recipeOperations    RecipeOperation[]
+  estimateLines       EstimateLine[]
+  jobOperations       JobOperation[]
+  workOrderOperations WorkOrderOperation[]
 
   @@unique([organizationId, code], map: "work_center_code_uk")
   @@unique([organizationId, id], map: "work_center_organization_id_uk")

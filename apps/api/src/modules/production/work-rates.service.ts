@@ -9,6 +9,8 @@ import type { PageQuery } from '../../platform/http/fields.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
 import type { CreateWorkRateDto, WorkRatePageDto } from './work-centers.dto.js';
 
+type Amount = InstanceType<typeof Decimal>;
+
 export interface Rates {
   machineRate: InstanceType<typeof Decimal>;
   labourRate: InstanceType<typeof Decimal>;
@@ -104,6 +106,26 @@ export class WorkRates {
        where work_center_id = any(${workCenterIds}::uuid[]) and valid_from <= ${date}::date
        order by work_center_id, valid_from desc, id desc`;
     return new Map(rows.map((row) => [row.workCenterId, row]));
+  }
+
+  /** Jam kerja kali tarif di satu tanggal. Mesin yang belum bertarif berbiaya nol (K-10). */
+  async costOf(
+    tx: Tx,
+    workCenterId: string | null,
+    date: string,
+    hours: { machineHours: Amount; labourHours: Amount },
+  ): Promise<{ machineCost: Amount; labourCost: Amount; overheadCost: Amount }> {
+    const rate =
+      workCenterId === null
+        ? undefined
+        : (await this.current(tx, [workCenterId], date)).get(workCenterId);
+    const times = (qty: Amount, price: Amount | undefined) =>
+      qty.times(price ?? 0).toDecimalPlaces(2);
+    return {
+      machineCost: times(hours.machineHours, rate?.machineRate),
+      labourCost: times(hours.labourHours, rate?.labourRate),
+      overheadCost: times(hours.machineHours, rate?.overheadRate),
+    };
   }
 
   /** Seperti `current`, tetapi menolak bila ada mesin yang belum punya tarif. */

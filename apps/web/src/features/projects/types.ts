@@ -28,3 +28,21 @@ export const PROJECT_COST_TYPES: Record<ProjectCostType, string> = {
   MACHINE: 'Mesin',
   OVERHEAD: 'Overhead',
 };
+
+export type WorkOrder = Schemas['WorkOrderDetailDto'];
+export type WorkOrderType = Schemas['WorkOrderType'];
+
+export const WORK_ORDER_TYPES: Record<WorkOrderType, string> = {
+  FABRICATION: 'Fabrikasi',
+  MACHINING: 'Machining',
+  INSTALLATION: 'Instalasi',
+  REWORK: 'Rework',
+};
+
+export const WORK_ORDER_STATUSES: Record<Schemas['WorkOrderStatus'], string> = {
+  DRAFT: 'Draft',
+  RELEASED: 'Dirilis',
+  IN_PROGRESS: 'Berjalan',
+  COMPLETED: 'Selesai',
+  CANCELLED: 'Dibatalkan',
+};

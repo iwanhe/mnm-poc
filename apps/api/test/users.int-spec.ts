@@ -129,6 +129,11 @@ describe('matriks role x endpoint', () => {
     'DIRECTOR',
     'AUDITOR',
   ];
+  const WORK_ORDER_READERS: RoleCode[] = [
+    ...PROJECT_COST_READERS,
+    'PRODUCTION_OPERATOR',
+    'WAREHOUSE',
+  ];
   const PROJECT_READERS: RoleCode[] = [
     ...PROJECT_COST_READERS,
     'SALES',
@@ -316,6 +321,20 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/work-centers': ['MASTER_DATA'],
     'put /api/v1/work-centers/{id}': ['MASTER_DATA'],
     'put /api/v1/work-centers/{id}/active': ['MASTER_DATA'],
+    'get /api/v1/work-orders': WORK_ORDER_READERS,
+    'get /api/v1/work-orders/{id}': WORK_ORDER_READERS,
+    'get /api/v1/work-orders/{id}/stock': ['WAREHOUSE'],
+    'post /api/v1/work-orders': ['PROJECT_MANAGER'],
+    'put /api/v1/work-orders/{id}': ['PROJECT_MANAGER'],
+    'post /api/v1/work-orders/{id}/release': ['PROJECT_MANAGER'],
+    'post /api/v1/work-orders/{id}/cancel': ['PROJECT_MANAGER'],
+    'post /api/v1/work-orders/{id}/materials': ['PROJECT_MANAGER'],
+    'post /api/v1/work-orders/{id}/complete': ['PROJECT_MANAGER'],
+    'post /api/v1/work-orders/{id}/resume': ['PROJECT_MANAGER'],
+    'post /api/v1/work-orders/{id}/issue': ['WAREHOUSE'],
+    'post /api/v1/work-orders/{id}/return': ['WAREHOUSE'],
+    'post /api/v1/work-orders/{id}/reports': ['PRODUCTION_OPERATOR', 'PROJECT_MANAGER'],
+    'post /api/v1/work-orders/{id}/reports/cancel': ['PRODUCTION_OPERATOR', 'PROJECT_MANAGER'],
     'get /api/v1/projects': PROJECT_READERS,
     'get /api/v1/projects/sources': ['PROJECT_MANAGER'],
     'get /api/v1/projects/{id}': PROJECT_READERS,

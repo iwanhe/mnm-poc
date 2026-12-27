@@ -64,6 +64,7 @@ model Wbs {
   serviceReceipts ServiceReceipt[]
   stockLedgers    StockLedger[]
   journalLines    JournalLine[]
+  workOrders      WorkOrder[]
 
   @@unique([organizationId, projectId, code], map: "wbs_code_uk")
   @@unique([organizationId, id], map: "wbs_organization_id_uk")
@@ -140,5 +141,110 @@ model BudgetLine {
   @@unique([organizationId, id], map: "budget_line_organization_id_uk")
   @@index([organizationId, wbsId], map: "budget_line_wbs_ix")
   @@map("budget_line")
+  @@schema("engineering")
+}
+
+/// Work Order fabrikasi, machining, instalasi, atau rework di bawah satu pekerjaan proyek (D-20).
+model WorkOrder {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  woNo           String   @map("wo_no")
+  type           String
+  status         String   @default("DRAFT")
+  wbsId          String   @map("wbs_id") @db.Uuid
+  description    String
+  startDate      DateTime @map("start_date") @db.Date
+  endDate        DateTime @map("end_date") @db.Date
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  wbs        Wbs                  @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_order_wbs_fk")
+  creator    AppUser              @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_order_created_by_fk")
+  operations WorkOrderOperation[]
+  materials  WorkOrderMaterial[]
+
+  @@unique([organizationId, woNo], map: "work_order_wo_no_uk")
+  @@unique([organizationId, id], map: "work_order_organization_id_uk")
+  @@index([organizationId, wbsId], map: "work_order_wbs_ix")
+  @@index([organizationId, createdBy], map: "work_order_created_by_ix")
+  @@index([organizationId, status], map: "work_order_status_ix")
+  @@map("work_order")
+  @@schema("engineering")
+}
+
+/// Biaya rencana diisi saat Work Order dirilis, dengan tarif hari itu.
+model WorkOrderOperation {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  workOrderId    String  @map("work_order_id") @db.Uuid
+  seqNo          Int     @map("seq_no")
+  name           String
+  workCenterId   String  @map("work_center_id") @db.Uuid
+  machineHours   Decimal @map("machine_hours") @db.Decimal(18, 6)
+  labourHours    Decimal @map("labour_hours") @db.Decimal(18, 6)
+  machineCost    Decimal @default(0) @map("machine_cost") @db.Decimal(18, 2)
+  labourCost     Decimal @default(0) @map("labour_cost") @db.Decimal(18, 2)
+  overheadCost   Decimal @default(0) @map("overhead_cost") @db.Decimal(18, 2)
+
+  workOrder  WorkOrder         @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_order_operation_work_order_fk")
+  workCenter WorkCenter        @relation(fields: [organizationId, workCenterId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_order_operation_work_center_fk")
+  reports    WorkOrderReport[]
+
+  @@unique([organizationId, workOrderId, seqNo], map: "work_order_operation_seq_no_uk")
+  @@unique([organizationId, id], map: "work_order_operation_organization_id_uk")
+  @@index([organizationId, workCenterId], map: "work_order_operation_work_center_ix")
+  @@map("work_order_operation")
+  @@schema("engineering")
+}
+
+model WorkOrderMaterial {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  workOrderId    String  @map("work_order_id") @db.Uuid
+  itemId         String  @map("item_id") @db.Uuid
+  qty            Decimal @db.Decimal(18, 6)
+
+  workOrder WorkOrder @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_order_material_work_order_fk")
+  item      Item      @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_order_material_item_fk")
+
+  @@unique([organizationId, workOrderId, itemId], map: "work_order_material_item_uk")
+  @@unique([organizationId, id], map: "work_order_material_organization_id_uk")
+  @@index([organizationId, itemId], map: "work_order_material_item_ix")
+  @@map("work_order_material")
+  @@schema("engineering")
+}
+
+/// Jam kerja satu proses, yang langsung menjadi biaya proyek.
+model WorkOrderReport {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  reportNo       String   @map("report_no")
+  status         String   @default("POSTED")
+  operationId    String   @map("operation_id") @db.Uuid
+  reportDate     DateTime @map("report_date") @db.Date
+  machineHours   Decimal  @map("machine_hours") @db.Decimal(18, 6)
+  labourHours    Decimal  @map("labour_hours") @db.Decimal(18, 6)
+  machineCost    Decimal  @map("machine_cost") @db.Decimal(18, 2)
+  labourCost     Decimal  @map("labour_cost") @db.Decimal(18, 2)
+  overheadCost   Decimal  @map("overhead_cost") @db.Decimal(18, 2)
+  journalId      String?  @map("journal_id") @db.Uuid
+  notes          String?
+  createdBy      String   @map("created_by") @db.Uuid
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  operation WorkOrderOperation @relation(fields: [organizationId, operationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_order_report_operation_fk")
+  journal   Journal?           @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_order_report_journal_fk")
+  creator   AppUser            @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "work_order_report_created_by_fk")
+
+  @@unique([organizationId, reportNo], map: "work_order_report_report_no_uk")
+  @@unique([organizationId, id], map: "work_order_report_organization_id_uk")
+  @@index([organizationId, operationId], map: "work_order_report_operation_ix")
+  @@index([organizationId, journalId], map: "work_order_report_journal_ix")
+  @@index([organizationId, createdBy], map: "work_order_report_created_by_ix")
+  @@map("work_order_report")
   @@schema("engineering")
 }

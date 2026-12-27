@@ -51,7 +51,7 @@ export async function CostControlSection({ projectId }: { projectId: string }) {
           { header: 'Pekerjaan', render: (row) => row.label },
           { header: 'Jenis biaya', render: (row) => row.type },
           money('Anggaran', 'budget'),
-          money('Dipesan', 'committed'),
+          money('Dipesan dan direncanakan', 'committed'),
           money('Diterima, belum dipakai', 'inStock'),
           money('Aktual', 'actual'),
           {
