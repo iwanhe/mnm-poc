@@ -107,12 +107,13 @@ model JournalLine {
   debit           Decimal @default(0) @db.Decimal(18, 2)
   credit          Decimal @default(0) @db.Decimal(18, 2)
 
-  journal      Journal      @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_journal_fk")
-  account      Account      @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_account_fk")
-  businessUnit BusinessUnit @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_business_unit_fk")
-  department   Department?  @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_department_fk")
-  job          Job?         @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_job_fk")
-  wbs          Wbs?         @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_wbs_fk")
+  journal       Journal        @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_journal_fk")
+  account       Account        @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_account_fk")
+  businessUnit  BusinessUnit   @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_business_unit_fk")
+  department    Department?    @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_department_fk")
+  job           Job?           @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_job_fk")
+  wbs           Wbs?           @relation(fields: [organizationId, wbsId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_line_wbs_fk")
+  bankMatchItem BankMatchItem?
 
   @@unique([organizationId, journalId, lineNo], map: "journal_line_line_no_uk")
   @@unique([organizationId, id], map: "journal_line_organization_id_uk")
@@ -304,9 +305,12 @@ model BankAccount {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  account          Account           @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_account_account_fk")
-  vendorPayments   VendorPayment[]
-  customerReceipts CustomerReceipt[]
+  account              Account               @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_account_account_fk")
+  vendorPayments       VendorPayment[]
+  customerReceipts     CustomerReceipt[]
+  bankStatementImports BankStatementImport[]
+  bankStatementLines   BankStatementLine[]
+  bankMatchs           BankMatch[]
 
   @@unique([organizationId, code], map: "bank_account_code_uk")
   @@unique([organizationId, accountId], map: "bank_account_account_uk")
@@ -600,5 +604,92 @@ model CreditNote {
   @@index([organizationId, createdBy], map: "credit_note_created_by_ix")
   @@index([organizationId, status], map: "credit_note_status_ix")
   @@map("credit_note")
+  @@schema("finance")
+}
+
+/// Satu berkas mutasi bank yang diimpor.
+model BankStatementImport {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  bankAccountId  String   @map("bank_account_id") @db.Uuid
+  fileName       String   @map("file_name")
+  importedRows   Int      @map("imported_rows")
+  skippedRows    Int      @map("skipped_rows")
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  bankAccount BankAccount         @relation(fields: [organizationId, bankAccountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_statement_import_bank_account_fk")
+  creator     AppUser             @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_statement_import_created_by_fk")
+  lines       BankStatementLine[]
+
+  @@unique([organizationId, id], map: "bank_statement_import_organization_id_uk")
+  @@index([organizationId, bankAccountId], map: "bank_statement_import_bank_account_ix")
+  @@index([organizationId, createdBy], map: "bank_statement_import_created_by_ix")
+  @@map("bank_statement_import")
+  @@schema("finance")
+}
+
+/// Satu baris mutasi bank. `rowKey` sama untuk baris yang sama, jadi tidak bisa diimpor dua kali (REQ-23.5).
+model BankStatementLine {
+  id                    String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId        String   @map("organization_id") @db.Uuid
+  bankAccountId         String   @map("bank_account_id") @db.Uuid
+  bankStatementImportId String   @map("bank_statement_import_id") @db.Uuid
+  lineNo                Int      @map("line_no")
+  txnDate               DateTime @map("txn_date") @db.Date
+  description           String
+  reference             String?
+  amount                Decimal  @db.Decimal(18, 2)
+  balance               Decimal? @db.Decimal(18, 2)
+  rowKey                String   @map("row_key")
+
+  bankAccount         BankAccount         @relation(fields: [organizationId, bankAccountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_statement_line_bank_account_fk")
+  bankStatementImport BankStatementImport @relation(fields: [organizationId, bankStatementImportId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_statement_line_bank_statement_import_fk")
+  bankMatchItem       BankMatchItem?
+
+  @@unique([organizationId, bankAccountId, rowKey], map: "bank_statement_line_row_key_uk")
+  @@unique([organizationId, id], map: "bank_statement_line_organization_id_uk")
+  @@index([organizationId, bankStatementImportId], map: "bank_statement_line_bank_statement_import_ix")
+  @@index([organizationId, bankAccountId, txnDate], map: "bank_statement_line_txn_date_ix")
+  @@map("bank_statement_line")
+  @@schema("finance")
+}
+
+/// Mutasi bank dan jurnal yang jumlahnya sama. Dihapus bila pencocokannya dibatalkan.
+model BankMatch {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  bankAccountId  String   @map("bank_account_id") @db.Uuid
+  automatic      Boolean  @default(false)
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  bankAccount BankAccount     @relation(fields: [organizationId, bankAccountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_match_bank_account_fk")
+  creator     AppUser         @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_match_created_by_fk")
+  items       BankMatchItem[]
+
+  @@unique([organizationId, id], map: "bank_match_organization_id_uk")
+  @@index([organizationId, bankAccountId], map: "bank_match_bank_account_ix")
+  @@index([organizationId, createdBy], map: "bank_match_created_by_ix")
+  @@map("bank_match")
+  @@schema("finance")
+}
+
+model BankMatchItem {
+  id                  String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId      String  @map("organization_id") @db.Uuid
+  bankMatchId         String  @map("bank_match_id") @db.Uuid
+  bankStatementLineId String? @map("bank_statement_line_id") @db.Uuid
+  journalLineId       String? @map("journal_line_id") @db.Uuid
+
+  bankMatch         BankMatch          @relation(fields: [organizationId, bankMatchId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_match_item_bank_match_fk")
+  bankStatementLine BankStatementLine? @relation(fields: [organizationId, bankStatementLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_match_item_bank_statement_line_fk")
+  journalLine       JournalLine?       @relation(fields: [organizationId, journalLineId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_match_item_journal_line_fk")
+
+  @@unique([organizationId, bankStatementLineId], map: "bank_match_item_statement_line_uk")
+  @@unique([organizationId, journalLineId], map: "bank_match_item_journal_line_uk")
+  @@unique([organizationId, id], map: "bank_match_item_organization_id_uk")
+  @@index([organizationId, bankMatchId], map: "bank_match_item_bank_match_ix")
+  @@map("bank_match_item")
   @@schema("finance")
 }
