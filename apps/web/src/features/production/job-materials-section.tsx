@@ -17,22 +17,10 @@ import {
   MaterialActions,
   ReturnIssueButton,
 } from './material-actions';
-import { ADDITION_STATUSES, type Job, type LocationType } from './types';
+import { NOT_STORAGE } from './places';
+import { ADDITION_STATUSES, type Job } from './types';
 
 const heading = { component: 'h2', variant: 'h6', sx: { mt: 3 } } as const;
-
-/** Bukan tempat menyimpan bahan siap pakai; API juga menolaknya. */
-const NOT_STORAGE = [
-  'WIP_STAGING',
-  'IN_TRANSIT',
-  'DEPT_LOAN',
-  'HOLD',
-  'RETUR',
-  'WASTE',
-  'AVAL',
-  'SPAREPART_2ND',
-  'FG_INSPECTION',
-] satisfies LocationType[];
 
 /** Material Job yang sudah disetujui: kebutuhan, stok yang dipesan, dan pemakaiannya. */
 export async function JobMaterialsSection({ job }: { job: Job }) {

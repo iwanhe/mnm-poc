@@ -2473,6 +2473,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{id}/production": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kemajuan proses, laporan produksi, dan hasil yang masuk stok */
+        get: operations["getJobProduction"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Catat hasil, jam kerja, dan waste satu proses di satu shift */
+        post: operations["createProductionReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production-reports/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan laporan beserta biaya dan waste-nya */
+        post: operations["cancelProductionReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/outputs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terima hasil baik ke stok sebagai lot */
+        post: operations["receiveJobOutput"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/outputs/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan penerimaan hasil yang belum dipakai */
+        post: operations["cancelJobOutput"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nyatakan produksinya selesai; sisa pesanan materialnya dilepas */
+        post: operations["completeJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lanjutkan produksi Job yang sudah selesai */
+        post: operations["resumeJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -3351,7 +3470,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -4208,7 +4327,7 @@ export interface components {
             lines: components["schemas"]["JournalLineDto"][];
         };
         /** @enum {string} */
-        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE";
+        PostingPurpose: "INVENTORY" | "RECEIPT" | "WIP" | "MACHINE_ABSORBED" | "LABOUR_ABSORBED" | "OVERHEAD_ABSORBED" | "ISSUE" | "MISC_IN" | "MISC_OUT" | "COUNT_ADJ_IN" | "COUNT_ADJ_OUT" | "COST_VARIANCE";
         PostingRuleDto: {
             /** Format: uuid */
             id: string;
@@ -5351,6 +5470,141 @@ export interface components {
             itemId: string;
             /** @example 12.5 */
             qty: string;
+            reason: string;
+        };
+        OperationProgressDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Null: dikerjakan vendor */
+            workCenter: components["schemas"]["ReferenceDto"] | null;
+            plannedMachineHours: string;
+            plannedLabourHours: string;
+            machineHours: string;
+            labourHours: string;
+            qtyGood: string;
+            qtyReject: string;
+        };
+        /** @enum {string} */
+        ReportStatus: "POSTED" | "CANCELLED";
+        ReportCostDto: {
+            machine: string;
+            labour: string;
+            overhead: string;
+        };
+        ReportSideOutputDto: {
+            item: components["schemas"]["StockItemDto"];
+            qty: string;
+            location: components["schemas"]["ReferenceDto"];
+            /** @description Qty asal sebelum dikonversi */
+            reference: string | null;
+        };
+        ProductionReportDto: {
+            /** Format: uuid */
+            id: string;
+            reportNo: string;
+            status: components["schemas"]["ReportStatus"];
+            operation: string;
+            /** Format: date */
+            reportDate: string;
+            shift: number;
+            qtyGood: string;
+            qtyReject: string;
+            machineHours: string;
+            labourHours: string;
+            /** @description Null bila tidak berhak */
+            cost: components["schemas"]["ReportCostDto"] | null;
+            sideOutputs: components["schemas"]["ReportSideOutputDto"][];
+            notes: string | null;
+            createdBy: string;
+            version: number;
+        };
+        JobOutputDto: {
+            /** Format: uuid */
+            ledgerId: string;
+            txnNo: string;
+            /** Format: date */
+            txnDate: string;
+            lot: components["schemas"]["StockLotDto"] | null;
+            location: components["schemas"]["ReferenceDto"];
+            qty: string;
+            /** @description Sudah dibatalkan */
+            cancelled: boolean;
+            createdBy: string;
+        };
+        JobProductionDto: {
+            /** @description Versi Job, untuk command berikutnya */
+            version: number;
+            /** Format: uuid */
+            warehouseId: string;
+            job: components["schemas"]["DocumentLinkDto"];
+            item: components["schemas"]["StockItemDto"];
+            /** @description Itemnya wajib memakai lot */
+            lotControl: boolean;
+            qtyPlanned: string;
+            /** @description Hasil baik proses terakhir */
+            qtyGood: string;
+            /** @description Sudah masuk stok */
+            qtyReceived: string;
+            operations: components["schemas"]["OperationProgressDto"][];
+            reports: components["schemas"]["ProductionReportDto"][];
+            outputs: components["schemas"]["JobOutputDto"][];
+            commands: ("report" | "receive" | "complete" | "resume")[];
+        };
+        SideOutputInput: {
+            /** Format: uuid */
+            itemId: string;
+            /** @example 12.5 */
+            qty: string;
+            /**
+             * Format: uuid
+             * @description Kosong: satuan stok
+             */
+            uomId: string | null;
+            /** Format: uuid */
+            locationId: string;
+            /** Format: uuid */
+            binId: string | null;
+        };
+        CreateReportDto: {
+            /** Format: uuid */
+            operationId: string;
+            /** Format: date */
+            reportDate: string;
+            shift: number;
+            /** @example 12.5 */
+            qtyGood: string;
+            /** @example 12.5 */
+            qtyReject: string;
+            /** @example 12.5 */
+            machineHours: string;
+            /** @example 12.5 */
+            labourHours: string;
+            notes: string | null;
+            /** @description Waste dan hasil samping */
+            sideOutputs: components["schemas"]["SideOutputInput"][];
+        };
+        CancelReportDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            reason: string;
+        };
+        ReceiveOutputDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** @example 12.5 */
+            qty: string;
+            lotNo: string | null;
+            /** Format: uuid */
+            locationId: string;
+            /** Format: uuid */
+            binId: string | null;
+        };
+        CancelOutputDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            /** Format: uuid */
+            ledgerId: string;
             reason: string;
         };
         /** @enum {string} */
@@ -14800,6 +15054,385 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CreatedDocumentDto"];
                 };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getJobProduction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobProductionDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createProductionReport: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReportDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelProductionReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelReportDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    receiveJobOutput: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiveOutputDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelJobOutput: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOutputDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    completeJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    resumeJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             400: {
                 headers: {

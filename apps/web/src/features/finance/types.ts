@@ -20,6 +20,9 @@ export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
   INVENTORY: 'Akun persediaan',
   RECEIPT: 'Penerimaan pembelian',
   WIP: 'Barang dalam proses',
+  MACHINE_ABSORBED: 'Biaya mesin yang diserap',
+  LABOUR_ABSORBED: 'Biaya tenaga kerja yang diserap',
+  OVERHEAD_ABSORBED: 'Overhead yang diserap',
   ISSUE: 'Pemakaian barang',
   MISC_IN: 'Barang masuk lain-lain',
   MISC_OUT: 'Barang keluar lain-lain',
@@ -31,5 +34,6 @@ export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
 /** Nama sumber jurnal. Tambahkan saat modul sumbernya dibuat. */
 export const JOURNAL_SOURCES: Record<string, string> = {
   STOCK_POSTING: 'Transaksi stok',
+  PRODUCTION_REPORT: 'Laporan produksi',
   JOURNAL_REVERSAL: 'Jurnal balik',
 };

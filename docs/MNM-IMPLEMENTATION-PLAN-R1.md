@@ -421,7 +421,8 @@ Dikerjakan dalam empat bagian:
 Dikerjakan dalam empat bagian:
 
 - **18a, material Job (selesai):** stok dipesan FIFO, dipindah ke staging, lalu dipakai, dengan nilai masuk barang dalam proses per Job. Yang dipesan ditambah yang dipakai tidak bisa melebihi kebutuhan; kelebihannya lewat permintaan tambahan (kertas ke Direktur, lainnya ke Manajer Produksi). Kekurangannya bisa diminta lewat PR untuk Job. Material customer hanya dipakai untuk Job jasa customer itu.
-- **18b:** laporan produksi, jam mesin dan orang, hasil sebagai lot, dan jasa vendor.
+- **18b, laporan produksi (selesai):** hasil baik, reject, waste, jam mesin, dan jam orang per proses dan shift. Jam kerja masuk barang dalam proses dengan tarif di tanggal laporan; mesin yang belum bertarif berbiaya nol. Gudang menerima hasil baik proses terakhir sebagai lot, dengan biaya estimasi yang dibekukan saat penerimaan pertama. Waste masuk lokasi waste atau aval tanpa nilai.
+- **18b, jasa vendor:** PR dan PO jasa untuk Job, serta material di lokasi vendor.
 - **18c:** spesifikasi dan hasil QC, keputusan lot, dan rework.
 - **18d:** pengiriman sampai surat jalan ditandatangani customer.
 

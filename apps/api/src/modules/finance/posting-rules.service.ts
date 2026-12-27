@@ -7,6 +7,9 @@ export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
   INVENTORY: 'persediaan',
   RECEIPT: 'penerimaan pembelian',
   WIP: 'barang dalam proses',
+  MACHINE_ABSORBED: 'biaya mesin yang diserap',
+  LABOUR_ABSORBED: 'biaya tenaga kerja yang diserap',
+  OVERHEAD_ABSORBED: 'overhead yang diserap',
   ISSUE: 'pemakaian barang',
   MISC_IN: 'barang masuk lain-lain',
   MISC_OUT: 'barang keluar lain-lain',
@@ -17,7 +20,7 @@ export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
 
 export interface PostingKey {
   purpose: PostingPurpose;
-  itemCategoryId: string;
+  itemCategoryId?: string | null | undefined;
   businessUnitId: string;
   reasonCodeId?: string | null | undefined;
 }
@@ -53,20 +56,22 @@ export class PostingRules {
         from finance.posting_rule
        where active and purpose = ${key.purpose}
          and (reason_code_id is null or reason_code_id = ${key.reasonCodeId ?? null}::uuid)
-         and (item_category_id is null or item_category_id = ${key.itemCategoryId}::uuid)
+         and (item_category_id is null or item_category_id = ${key.itemCategoryId ?? null}::uuid)
          and (business_unit_id is null or business_unit_id = ${key.businessUnitId}::uuid)
        order by reason_code_id is null, item_category_id is null, business_unit_id is null
        limit 1`);
     if (rule) return rule.accountId;
 
-    const category = await tx.itemCategory.findUnique({
-      where: { id: key.itemCategoryId },
-      select: { name: true },
-    });
+    const category = key.itemCategoryId
+      ? await tx.itemCategory.findUnique({
+          where: { id: key.itemCategoryId },
+          select: { name: true },
+        })
+      : null;
     throw new ConflictException({
       code: 'POSTING_RULE_MISSING',
       message:
-        `Akun untuk ${PURPOSE_LABELS[key.purpose]} kategori ${category?.name ?? '-'} belum diatur. ` +
+        `Akun untuk ${PURPOSE_LABELS[key.purpose]}${category ? ` kategori ${category.name}` : ''} belum diatur. ` +
         'Minta Finance melengkapi aturan posting.',
     });
   }

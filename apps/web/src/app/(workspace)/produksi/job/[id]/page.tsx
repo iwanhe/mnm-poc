@@ -13,6 +13,7 @@ import { ApprovalPanel } from '@/features/approvals/approval-panel';
 import { can, requireUser } from '@/features/auth/current-user';
 import { JobActions } from '@/features/production/job-actions';
 import { JobMaterialsSection } from '@/features/production/job-materials-section';
+import { JobProductionSection } from '@/features/production/job-production-section';
 import { JOB_STATUSES, JOB_TYPES, type JobStatus } from '@/features/production/types';
 import { ItemCell } from '@/features/stock/stock-key-columns';
 import { formatDate, formatDateTime, formatDecimal } from '@/lib/format';
@@ -97,7 +98,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           ]}
         />
         {STARTED.includes(job.status) ? (
-          <JobMaterialsSection job={job} />
+          <>
+            <JobMaterialsSection job={job} />
+            <JobProductionSection job={job} />
+          </>
         ) : (
           <>
             <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
@@ -123,30 +127,30 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 },
               ]}
             />
+            <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+              Proses
+            </Typography>
+            <DataTable
+              rows={job.operations.map((operation, index) => ({ ...operation, no: index + 1 }))}
+              rowKey={(line) => String(line.no)}
+              emptyText=""
+              columns={[
+                { header: 'Proses', render: (line) => `${line.no}. ${line.name}` },
+                { header: 'Mesin', render: (line) => line.workCenter?.name ?? 'Vendor' },
+                {
+                  header: 'Jam mesin',
+                  align: 'right',
+                  render: (line) => (line.workCenter ? formatDecimal(line.machineHours) : '-'),
+                },
+                {
+                  header: 'Jam orang',
+                  align: 'right',
+                  render: (line) => (line.workCenter ? formatDecimal(line.labourHours) : '-'),
+                },
+              ]}
+            />
           </>
         )}
-        <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
-          Proses
-        </Typography>
-        <DataTable
-          rows={job.operations.map((operation, index) => ({ ...operation, no: index + 1 }))}
-          rowKey={(line) => String(line.no)}
-          emptyText=""
-          columns={[
-            { header: 'Proses', render: (line) => `${line.no}. ${line.name}` },
-            { header: 'Mesin', render: (line) => line.workCenter?.name ?? 'Vendor' },
-            {
-              header: 'Jam mesin',
-              align: 'right',
-              render: (line) => (line.workCenter ? formatDecimal(line.machineHours) : '-'),
-            },
-            {
-              header: 'Jam orang',
-              align: 'right',
-              render: (line) => (line.workCenter ? formatDecimal(line.labourHours) : '-'),
-            },
-          ]}
-        />
       </DocumentLayout>
     </>
   );

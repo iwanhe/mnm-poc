@@ -54,12 +54,13 @@ model Journal {
   createdBy         String   @map("created_by") @db.Uuid
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  fiscalPeriod    FiscalPeriod  @relation(fields: [organizationId, fiscalPeriodId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_fiscal_period_fk")
-  businessUnit    BusinessUnit  @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_business_unit_fk")
-  reversedJournal Journal?      @relation("journalReversedJournal", fields: [organizationId, reversedJournalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_reversed_journal_fk")
-  creator         AppUser       @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_created_by_fk")
-  reversal        Journal?      @relation("journalReversedJournal")
-  lines           JournalLine[]
+  fiscalPeriod      FiscalPeriod       @relation(fields: [organizationId, fiscalPeriodId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_fiscal_period_fk")
+  businessUnit      BusinessUnit       @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_business_unit_fk")
+  reversedJournal   Journal?           @relation("journalReversedJournal", fields: [organizationId, reversedJournalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_reversed_journal_fk")
+  creator           AppUser            @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_created_by_fk")
+  reversal          Journal?           @relation("journalReversedJournal")
+  lines             JournalLine[]
+  productionReports ProductionReport[]
 
   @@unique([organizationId, journalNo], map: "journal_journal_no_uk")
   @@unique([organizationId, sourceType, sourceId], map: "journal_source_uk")

@@ -1,14 +1,13 @@
+import { COST_TYPES, type CostType } from '../production/cost-types.js';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, ValidateNested } from 'class-validator';
 import { IdField, OptionalText } from '../../platform/http/fields.js';
 import { PositiveQuantity, StockItemDto } from '../inventory/stock.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
-import { MATERIAL_GROUPS } from '../master-data/reference.dto.js';
 import { DocumentLinkDto } from '../../platform/documents/document-link.dto.js';
 
-export const COST_TYPES = [...MATERIAL_GROUPS, 'LABOUR', 'MACHINE', 'SUBCON', 'OVERHEAD'] as const;
-export type CostType = (typeof COST_TYPES)[number];
+export { COST_TYPES, type CostType };
 
 export class EstimateMaterialsQuery {
   @IdField()

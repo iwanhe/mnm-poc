@@ -98,6 +98,9 @@ export const POSTING_PURPOSES = [
   'INVENTORY',
   'RECEIPT',
   'WIP',
+  'MACHINE_ABSORBED',
+  'LABOUR_ABSORBED',
+  'OVERHEAD_ABSORBED',
   'ISSUE',
   'MISC_IN',
   'MISC_OUT',
@@ -105,6 +108,14 @@ export const POSTING_PURPOSES = [
   'COUNT_ADJ_OUT',
   'COST_VARIANCE',
 ] as const;
+
+/** Akunnya satu per BU, tanpa kategori item. */
+export const JOB_PURPOSES: readonly string[] = [
+  'WIP',
+  'MACHINE_ABSORBED',
+  'LABOUR_ABSORBED',
+  'OVERHEAD_ABSORBED',
+];
 export type PostingPurpose = (typeof POSTING_PURPOSES)[number];
 
 export class PostingRuleDto {

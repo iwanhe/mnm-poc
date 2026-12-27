@@ -9,6 +9,7 @@ export type Job = Schemas['JobDetailDto'];
 export type JobStatus = Schemas['JobStatus'];
 
 export type LocationType = Schemas['LocationType'];
+export type JobProduction = Schemas['JobProductionDto'];
 export type JobMaterials = Schemas['JobMaterialsDto'];
 export type MaterialAddition = Schemas['MaterialAdditionDto'];
 
