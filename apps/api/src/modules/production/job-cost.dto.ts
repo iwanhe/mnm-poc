@@ -9,6 +9,9 @@ export class JobCostLineDto {
   @ApiProperty({ enum: COST_TYPES, enumName: 'CostType' })
   costType!: CostType;
 
+  @ApiProperty({ type: String, nullable: true, description: 'Null: belum dihitung tahun itu' })
+  standard!: string | null;
+
   @ApiProperty()
   estimate!: string;
 
@@ -45,6 +48,9 @@ export class JobCostDto {
 
   @ApiProperty({ type: [JobCostLineDto] })
   lines!: JobCostLineDto[];
+
+  @ApiProperty({ type: String, nullable: true })
+  standard!: string | null;
 
   @ApiProperty()
   estimate!: string;

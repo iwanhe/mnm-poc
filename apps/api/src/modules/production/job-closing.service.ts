@@ -79,6 +79,7 @@ export class JobClosing implements OnModuleInit {
     if (!row) throw documentNotFound();
     const actual = await actualCost(tx, id);
     const estimate = await this.costing.estimateOf(tx, id);
+    const standard = await standardOf(tx, id);
     const [closing] = row.closings;
     const wip = sumOf(await wipOf(tx, id), ({ balance }) => balance);
     const total = sumOf([...actual.values()], (amount) => amount);
@@ -86,9 +87,11 @@ export class JobClosing implements OnModuleInit {
       version: row.version,
       lines: COST_TYPES.map((costType) => ({
         costType,
+        standard: standard && (standard.get(costType) ?? ZERO).toFixed(2),
         estimate: (estimate.get(costType) ?? ZERO).toFixed(2),
         actual: (actual.get(costType) ?? ZERO).toFixed(2),
       })),
+      standard: standard && sumOf([...standard.values()], (amount) => amount).toFixed(2),
       estimate: sumOf([...estimate.values()], (amount) => amount.toDecimalPlaces(2)).toFixed(2),
       actual: total.toFixed(2),
       received: total
@@ -332,6 +335,20 @@ async function actualCost(tx: Tx, jobId: string): Promise<Map<string, Amount>> {
   const rows = await tx.$queryRaw<{ costType: string; amount: Amount }[]>`
     select cost_type as "costType", amount from reporting.job_cost where job_id = ${jobId}::uuid`;
   return new Map(rows.map(({ costType, amount }) => [costType, amount]));
+}
+
+/** Biaya standar untuk qty Job ini, menurut tahun dibuatnya. Null bila belum dihitung. */
+async function standardOf(tx: Tx, jobId: string): Promise<Map<string, Amount> | null> {
+  const rows = await tx.$queryRaw<{ costType: string | null; amount: Amount }[]>`
+    select l.cost_type as "costType", round(l.unit_cost * j.qty, 2) as amount
+      from production.job j
+      join production.standard_cost s
+        on s.item_id = j.item_id
+       and s.year = extract(year from j.created_at at time zone 'Asia/Jakarta')
+      left join production.standard_cost_line l on l.standard_cost_id = s.id
+     where j.id = ${jobId}::uuid`;
+  if (rows.length === 0) return null;
+  return new Map(rows.flatMap(({ costType, amount }) => (costType ? [[costType, amount]] : [])));
 }
 
 /** Hasil yang sudah masuk stok, dan hasil baik yang belum diterima gudang. */

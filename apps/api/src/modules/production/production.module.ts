@@ -15,6 +15,8 @@ import { MaterialAdditionsService } from './material-additions.service.js';
 import { RecipeExplosion } from './recipe-explosion.service.js';
 import { RecipesController } from './recipes.controller.js';
 import { RecipesService } from './recipes.service.js';
+import { StandardCostsController } from './standard-costs.controller.js';
+import { StandardCosts } from './standard-costs.service.js';
 import { WorkCentersController } from './work-centers.controller.js';
 import { WorkRatesController } from './work-rates.controller.js';
 import { WorkRates } from './work-rates.service.js';
@@ -28,6 +30,7 @@ import { WorkRates } from './work-rates.service.js';
     JobsController,
     MaterialAdditionsController,
     RecipesController,
+    StandardCostsController,
     WorkCentersController,
     WorkRatesController,
   ],
@@ -40,6 +43,7 @@ import { WorkRates } from './work-rates.service.js';
     JobsService,
     RecipeExplosion,
     RecipesService,
+    StandardCosts,
     WorkRates,
   ],
   exports: [JobsService, RecipeExplosion, WorkRates],

@@ -2919,6 +2919,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/standard-costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Biaya standar per satuan setiap produk, per tahun */
+        get: operations["listStandardCosts"];
+        put?: never;
+        /** Hitung standar satu tahun untuk produk yang belum punya, atau yang belum lengkap */
+        post: operations["calculateStandardCosts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/work-centers": {
         parameters: {
             query?: never;
@@ -3779,7 +3797,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "delivery.read" | "delivery.create" | "delivery.confirm" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "job-cost.read" | "job.close" | "standard-cost.manage" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -5716,6 +5734,8 @@ export interface components {
         CostType: "PAPER" | "INK" | "PLATE" | "OTHER" | "LABOUR" | "MACHINE" | "SUBCON" | "OVERHEAD";
         JobCostLineDto: {
             costType: components["schemas"]["CostType"];
+            /** @description Null: belum dihitung tahun itu */
+            standard: string | null;
             estimate: string;
             actual: string;
         };
@@ -5739,6 +5759,7 @@ export interface components {
         JobCostDto: {
             version: number;
             lines: components["schemas"]["JobCostLineDto"][];
+            standard: string | null;
             estimate: string;
             actual: string;
             /** @description Nilai hasil yang sudah masuk stok, dengan biaya estimasi */
@@ -6277,6 +6298,32 @@ export interface components {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
             reason: string;
+        };
+        StandardCostLineDto: {
+            costType: components["schemas"]["CostType"];
+            unitCost: string;
+        };
+        StandardCostDto: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItemDto"];
+            businessUnit: components["schemas"]["ReferenceDto"];
+            year: number;
+            /** @description Hasil satu kali pembuatan menurut recipe */
+            batchQty: string;
+            /** @description Yang dihitung nol */
+            unpriced: string | null;
+            unitCost: string;
+            lines: components["schemas"]["StandardCostLineDto"][];
+        };
+        StandardCostPageDto: {
+            items: components["schemas"]["StandardCostDto"][];
+            total: number;
+        };
+        CalculateStandardCostsDto: {
+            /** Format: uuid */
+            businessUnitId: string;
+            year: number;
         };
         WorkCenterDto: {
             /** Format: uuid */
@@ -17258,6 +17305,91 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listStandardCosts: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardCostPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    calculateStandardCosts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalculateStandardCostsDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

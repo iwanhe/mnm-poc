@@ -1,5 +1,7 @@
 import type { Permission } from '../../platform/auth/roles.js';
 import type { LotQualityStatus, StockTxnType } from '../inventory/stock.types.js';
+import type { CostType } from '../production/cost-types.js';
+import type { JobStatus, JobType } from '../production/jobs.dto.js';
 import type { StockCountStatus } from '../inventory/stock-counts.dto.js';
 
 export const COLUMN_TYPES = [
@@ -68,6 +70,32 @@ const TXN_TYPE: Record<StockTxnType, string> = {
   REVERSAL: 'Transaksi balik',
 };
 
+const JOB_TYPE: Record<JobType, string> = {
+  REGULAR: 'Pesanan',
+  SERVICE: 'Jasa',
+  PROOF: 'Proof',
+  INTERNAL: 'Kebutuhan sendiri',
+  TRIAL: 'Trial',
+  REWORK: 'Kerja ulang',
+};
+
+const JOB_STATUS: Partial<Record<JobStatus, string>> = {
+  IN_PROGRESS: 'Berjalan',
+  COMPLETED: 'Selesai',
+  CLOSED: 'Ditutup',
+};
+
+const COST_TYPE: Record<CostType, string> = {
+  PAPER: 'Kertas',
+  INK: 'Tinta',
+  PLATE: 'Plat',
+  OTHER: 'Material lain',
+  LABOUR: 'Tenaga kerja',
+  MACHINE: 'Mesin',
+  SUBCON: 'Vendor',
+  OVERHEAD: 'Overhead',
+};
+
 const COUNT_STATUS: Record<StockCountStatus, string> = {
   DRAFT: 'Direncanakan',
   COUNTING: 'Sedang dihitung',
@@ -86,6 +114,18 @@ const uom: ReportColumn = { name: 'uom', label: 'Satuan' };
 const item: ReportColumn[] = [
   { name: 'item_code', label: 'Kode item' },
   { name: 'item_name', label: 'Nama item' },
+];
+const job: ReportColumn[] = [
+  { name: 'job_no', label: 'Job' },
+  { name: 'type', label: 'Jenis', labels: JOB_TYPE },
+  { name: 'status', label: 'Status', labels: JOB_STATUS },
+  { name: 'job_date', label: 'Dibuat', type: 'date' },
+];
+const jobCost: ReportColumn[] = [
+  { name: 'standard', label: 'Standar', type: 'money', total: true },
+  { name: 'estimate', label: 'Estimasi', type: 'money', total: true },
+  { name: 'actual', label: 'Aktual', type: 'money', total: true },
+  { name: 'difference', label: 'Aktual - estimasi', type: 'money', total: true },
 ];
 const ITEM_SEARCH = ['item_code', 'item_name'];
 
@@ -298,6 +338,43 @@ export const REPORTS: Record<string, ReportDefinition> = {
       { name: 'gl_value', label: 'GL', type: 'money' },
       { name: 'difference', label: 'Selisih', type: 'money' },
       { name: 'qty_mismatches', label: 'Saldo qty berbeda', type: 'number' },
+    ],
+  },
+  // REQ-19.10. Standar dan estimasi untuk qty yang direncanakan.
+  'biaya-job': {
+    title: 'Biaya Job',
+    description: 'Standar, estimasi, dan aktual setiap Job yang sudah berjalan',
+    view: 'reporting.job_cost_summary',
+    permission: 'job-cost.read',
+    search: ['job_no', ...ITEM_SEARCH],
+    period: 'job_date',
+    order: 'job_no desc',
+    columns: [
+      ...job,
+      unit,
+      ...item,
+      { name: 'qty_planned', label: 'Rencana', type: 'number' },
+      { name: 'qty_received', label: 'Masuk stok', type: 'number' },
+      uom,
+      ...jobCost,
+      { name: 'actual_unit_cost', label: 'Aktual per satuan', type: 'money' },
+      { name: 'closing_date', label: 'Ditutup', type: 'date' },
+    ],
+  },
+  'biaya-job-rinci': {
+    title: 'Biaya Job per Jenis',
+    description: 'Seperti Biaya Job, dirinci menurut jenis biaya',
+    view: 'reporting.job_cost_detail',
+    permission: 'job-cost.read',
+    search: ['job_no', ...ITEM_SEARCH],
+    period: 'job_date',
+    order: 'job_no desc, line_no',
+    columns: [
+      ...job,
+      unit,
+      ...item,
+      { name: 'cost_type', label: 'Jenis biaya', labels: COST_TYPE },
+      ...jobCost,
     ],
   },
 };

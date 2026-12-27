@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–24 mengikuti [FRS Fase
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), dan langkah 18 (produksi, QC, dan pengiriman). Langkah berikutnya adalah 19.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), langkah 18 (produksi, QC, dan pengiriman), dan langkah 19 (job costing). Langkah berikutnya adalah 20.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -436,7 +436,7 @@ Dikerjakan dalam empat bagian:
 Dikerjakan dalam dua PR:
 
 - **19a (selesai):** biaya aktual per jenis, penutupan Job oleh Finance, dan buka kembali dengan approval Direktur di bulan yang sama. Saat ditutup, selisih aktual dan estimasi mengikuti barangnya: ke nilai persediaan untuk yang masih di stok, ke WIP Job lain yang memakainya, dan sisanya ke HPP. Job turunan ditutup sebelum induknya.
-- **19b:** biaya standar tahunan per produk dan laporan biaya Job.
+- **19b (selesai):** biaya standar tahunan per produk, serta laporan Biaya Job dan Biaya Job per Jenis yang membandingkan standar, estimasi, dan aktual.
 
 Alokasi bulanan biaya yang belum terserap (K-10, K-15) dikerjakan bersama tutup buku di langkah 24. Biaya gaji, listrik, dan penyusutan yang sebenarnya baru tercatat setelah AP dan jurnal manual ada.
 

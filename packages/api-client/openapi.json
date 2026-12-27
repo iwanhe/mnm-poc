@@ -14780,6 +14780,140 @@
         ]
       }
     },
+    "/api/v1/standard-costs": {
+      "get": {
+        "operationId": "listStandardCosts",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardCostPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Biaya standar per satuan setiap produk, per tahun",
+        "tags": [
+          "production"
+        ]
+      },
+      "post": {
+        "operationId": "calculateStandardCosts",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateStandardCostsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hitung standar satu tahun untuk produk yang belum punya, atau yang belum lengkap",
+        "tags": [
+          "production"
+        ]
+      }
+    },
     "/api/v1/work-centers": {
       "get": {
         "operationId": "listWorkCenters",
@@ -19344,6 +19478,7 @@
           "job.complete",
           "job-cost.read",
           "job.close",
+          "standard-cost.manage",
           "recipe.create",
           "recipe.retire"
         ]
@@ -26623,6 +26758,11 @@
               }
             ]
           },
+          "standard": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null: belum dihitung tahun itu"
+          },
           "estimate": {
             "type": "string"
           },
@@ -26632,6 +26772,7 @@
         },
         "required": [
           "costType",
+          "standard",
           "estimate",
           "actual"
         ]
@@ -26698,6 +26839,10 @@
               "$ref": "#/components/schemas/JobCostLineDto"
             }
           },
+          "standard": {
+            "type": "string",
+            "nullable": true
+          },
           "estimate": {
             "type": "string"
           },
@@ -26731,6 +26876,7 @@
         "required": [
           "version",
           "lines",
+          "standard",
           "estimate",
           "actual",
           "received",
@@ -28757,6 +28903,105 @@
         "required": [
           "version",
           "reason"
+        ]
+      },
+      "StandardCostLineDto": {
+        "type": "object",
+        "properties": {
+          "costType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CostType"
+              }
+            ]
+          },
+          "unitCost": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "costType",
+          "unitCost"
+        ]
+      },
+      "StandardCostDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "year": {
+            "type": "number"
+          },
+          "batchQty": {
+            "type": "string",
+            "description": "Hasil satu kali pembuatan menurut recipe"
+          },
+          "unpriced": {
+            "type": "string",
+            "nullable": true,
+            "description": "Yang dihitung nol"
+          },
+          "unitCost": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandardCostLineDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "businessUnit",
+          "year",
+          "batchQty",
+          "unpriced",
+          "unitCost",
+          "lines"
+        ]
+      },
+      "StandardCostPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandardCostDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CalculateStandardCostsDto": {
+        "type": "object",
+        "properties": {
+          "businessUnitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "businessUnitId",
+          "year"
         ]
       },
       "WorkCenterDto": {

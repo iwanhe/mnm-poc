@@ -123,6 +123,7 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
       { href: '/keuangan/akun', label: 'Akun', permission: 'finance.read' },
       { href: '/keuangan/aturan-posting', label: 'Aturan posting', permission: 'finance.read' },
       { href: '/keuangan/tarif-mesin', label: 'Tarif mesin', permission: 'work-rate.read' },
+      { href: '/keuangan/biaya-standar', label: 'Biaya standar', permission: 'job-cost.read' },
     ],
   },
   {
