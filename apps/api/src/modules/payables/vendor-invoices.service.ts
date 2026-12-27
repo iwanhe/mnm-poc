@@ -22,12 +22,15 @@ import {
 } from '../../platform/documents/documents.service.js';
 import { lineAmount, needsDirector, totalOf } from '../../platform/money/amounts.js';
 import type { TaxKind } from '../finance/finance.dto.js';
+import { PostingRules } from '../finance/posting-rules.service.js';
 import { reference, stockItem, toStockItem } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
 import { type ReceiptBilling, receiptBilling } from '../procurement/receipt-billing.js';
+import { balancesOf, paymentsOf } from './invoice-balances.js';
 import { expectedFor, InvoicePosting, receiptOf } from './invoice-posting.service.js';
 import type {
+  InvoiceBalanceDto,
   InvoiceCommand,
   InvoiceDetailDto,
   InvoiceKind,
@@ -78,6 +81,7 @@ const full = {
   withholdingRate: taxRate,
   withholdingAmount: true,
   netAmount: true,
+  payableAccountId: true,
   notes: true,
   journal: { select: { id: true, journalNo: true } },
   createdAt: true,
@@ -104,6 +108,7 @@ export class VendorInvoices implements OnModuleInit {
     @Inject(DocumentsService) private readonly documents: DocumentsService,
     @Inject(InvoicePosting) private readonly posting: InvoicePosting,
     @Inject(MasterRecords) private readonly records: MasterRecords,
+    @Inject(PostingRules) private readonly rules: PostingRules,
   ) {}
 
   onModuleInit(): void {
@@ -235,6 +240,8 @@ export class VendorInvoices implements OnModuleInit {
                 .toFixed(2),
         };
       }),
+      balance: await balanceDto(tx, row),
+      payments: await paymentsOf(tx, id),
       journal: row.journal && { id: row.journal.id, docNo: row.journal.journalNo },
       createdBy: row.creator.displayName,
       createdAt: row.createdAt,
@@ -364,7 +371,13 @@ export class VendorInvoices implements OnModuleInit {
     if (!CANCELLABLE.includes(row.status)) {
       throw wrongStatus('Faktur ini tidak bisa dibatalkan sekarang');
     }
-    if (row.status === 'POSTED') await this.posting.cancel(tx, ctx, row, await today(tx));
+    if (row.status === 'POSTED') {
+      const [balance] = await balancesOf(tx, [id]);
+      if (!balance!.outstanding.equals(row.totalAmount) || !balance!.pending.isZero()) {
+        throw wrongStatus('Faktur ini sudah atau sedang dibayar. Batalkan dulu pembayarannya.');
+      }
+      await this.posting.cancel(tx, ctx, row, await today(tx));
+    }
     await tx.vendorInvoice.update({
       where: { id },
       data: { status: 'CANCELLED', version: { increment: 1 } },
@@ -373,10 +386,19 @@ export class VendorInvoices implements OnModuleInit {
   }
 
   private async post(tx: Tx, ctx: ActorContext, row: Full): Promise<void> {
-    const journalId = await this.posting.post(tx, ctx, row, isoDate(row.postingDate));
+    const payableAccountId = await this.rules.accountFor(tx, {
+      purpose: 'PAYABLE',
+      businessUnitId: row.businessUnitId,
+    });
+    const journalId = await this.posting.post(
+      tx,
+      ctx,
+      { ...row, payableAccountId },
+      isoDate(row.postingDate),
+    );
     await tx.vendorInvoice.update({
       where: { id: row.id },
-      data: { status: 'POSTED', journalId, version: { increment: 1 } },
+      data: { status: 'POSTED', journalId, payableAccountId, version: { increment: 1 } },
     });
     await this.documents.record(tx, ctx, 'vendor_invoice', 'posted', row.id);
   }
@@ -588,6 +610,18 @@ function commandsFor(ctx: ActorContext, { status, businessUnitId }: Full): Invoi
   if (EDITABLE.includes(status)) return ['update', 'submit', 'cancel'];
   if (status === 'SUBMITTED') return ['withdraw'];
   return status === 'POSTED' ? ['cancel'] : [];
+}
+
+async function balanceDto(tx: Tx, { id, status }: Full): Promise<InvoiceBalanceDto | null> {
+  if (status !== 'POSTED') return null;
+  const [balance] = await balancesOf(tx, [id]);
+  const { paid, applied, pending, outstanding } = balance!;
+  return {
+    paid: paid.toFixed(2),
+    applied: applied.toFixed(2),
+    pending: pending.toFixed(2),
+    outstanding: outstanding.toFixed(2),
+  };
 }
 
 const toTax = (rate: Full['vatRate'], amount: Amount) =>

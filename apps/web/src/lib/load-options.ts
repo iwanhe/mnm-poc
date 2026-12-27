@@ -143,6 +143,9 @@ export const loadOptions = {
       )
     ).map(optionOf),
 
+  bankAccounts: async (api: Api) =>
+    (await loadAll((page) => api.GET('/api/v1/bank-accounts', firstHundred(page)))).map(optionOf),
+
   expenseAccounts: async (api: Api) =>
     (
       await loadAll((page) =>

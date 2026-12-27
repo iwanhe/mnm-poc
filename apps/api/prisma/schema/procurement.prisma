@@ -162,14 +162,15 @@ model PurchaseOrder {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  vendor      Vendor                  @relation(fields: [organizationId, vendorId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_vendor_fk")
-  warehouse   Warehouse               @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_warehouse_fk")
-  paymentTerm PaymentTerm             @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_payment_term_fk")
-  rfq         Rfq?                    @relation(fields: [organizationId, rfqId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_rfq_fk")
-  creator     AppUser                 @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_created_by_fk")
-  lines       PurchaseOrderLine[]
-  revisions   PurchaseOrderRevision[]
-  receipts    GoodsReceipt[]
+  vendor         Vendor                  @relation(fields: [organizationId, vendorId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_vendor_fk")
+  warehouse      Warehouse               @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_warehouse_fk")
+  paymentTerm    PaymentTerm             @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_payment_term_fk")
+  rfq            Rfq?                    @relation(fields: [organizationId, rfqId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_rfq_fk")
+  creator        AppUser                 @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "purchase_order_created_by_fk")
+  lines          PurchaseOrderLine[]
+  revisions      PurchaseOrderRevision[]
+  receipts       GoodsReceipt[]
+  vendorPayments VendorPayment[]
 
   @@unique([organizationId, poNo], map: "purchase_order_po_no_uk")
   @@unique([organizationId, rfqId], map: "purchase_order_rfq_uk")

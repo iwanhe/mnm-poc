@@ -18,7 +18,7 @@ Langkah 1–16 cukup rinci untuk dikerjakan. Langkah 17–24 mengikuti [FRS Fase
 
 ## Kondisi repo per 26 Desember 2026
 
-Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), langkah 18 (produksi, QC, dan pengiriman), langkah 19 (job costing), langkah 20 (proyek dan anggaran), dan langkah 21 (progres, retensi, dan EAC). Langkah berikutnya adalah 22.
+Repo berisi POC Oracle APEX yang dibekukan, Blueprint R1, serta hasil langkah 1 (monorepo), langkah 2 (role, migrasi, RLS), langkah 3 (`DbService`), langkah 4 (login, role, lingkup BU), langkah 5 (penomoran, idempotency, format error), langkah 6 (approval engine), langkah 7 (kerangka web dan Approval Inbox), langkah 8 (master organisasi dan referensi), langkah 9 (item, customer, dan request-nya), langkah 10 (GL inti dan aturan posting), langkah 11 (posting stok), langkah 12 (transfer dan reservasi), langkah 13 (permintaan barang, tools, opname, dan aval), langkah 14 (Purchase Requisition), langkah 15 (RFQ, PO, dan penerimaan), langkah 16 (laporan Fase 2), langkah 17 (recipe sampai Job Order), langkah 18 (produksi, QC, dan pengiriman), langkah 19 (job costing), langkah 20 (proyek dan anggaran), langkah 21 (progres, retensi, dan EAC), dan langkah 22 (utang usaha dan pembayaran vendor). Langkah berikutnya adalah 23.
 
 | Area | Kondisi | Tindakan |
 | --- | --- | --- |
@@ -483,7 +483,7 @@ Lampiran disimpan di folder `UPLOAD_DIR` server, di luar database. Folder itu wa
 Dikerjakan dalam dua PR:
 
 - **22a (selesai):** master tarif pajak, serta faktur vendor atas penerimaan PO dan atas biaya umum. Faktur yang cocok langsung menjadi utang. Selisih harga, lebih mahal atau lebih murah, menunggu Finance lain, ditambah Direktur bila di atas Rp50 juta. Qty yang melebihi penerimaan tertahan sampai barangnya datang atau fakturnya diperbaiki. Selisih yang disetujui dibagi ke nilai persediaan untuk bagian yang masih di stok, ke biaya Job atau proyek untuk jasa, dan sisanya ke beban.
-- **22b:** uang muka vendor, pembayaran, dan umur utang.
+- **22b (selesai):** uang muka vendor, pembayaran, dan umur utang. Pembayaran disetujui Finance lain, ditambah Direktur bila di atas Rp50 juta, lalu dicatat setelah uangnya keluar. Yang diajukan tidak bisa melebihi sisa utang. Uang muka dicatat terpisah dan dipotong dari faktur vendor dan BU yang sama. Rekening bank dan kas masing-masing punya satu akun.
 
 Selisih di bawah satu rupiah per baris dianggap pembulatan. Nilai pajak di faktur boleh berbeda paling banyak Rp100 dari hitungan tarifnya. PPh dipotong dari nilai jasa saja.
 

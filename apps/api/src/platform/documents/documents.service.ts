@@ -39,6 +39,7 @@ const TABLES = {
   work_order: 'engineering.work_order',
   progress_claim: 'engineering.progress_claim',
   vendor_invoice: 'finance.vendor_invoice',
+  vendor_payment: 'finance.vendor_payment',
   production_report: 'production.production_report',
   material_addition: 'production.material_addition',
 } as const;

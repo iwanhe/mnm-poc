@@ -6,6 +6,7 @@ export type Account = Schemas['AccountDto'];
 export type AccountType = Schemas['AccountType'];
 export type FiscalPeriod = Schemas['FiscalPeriodDto'];
 export type PostingRule = Schemas['PostingRuleDto'];
+export type BankAccount = Schemas['BankAccountDto'];
 export type TaxRate = Schemas['TaxRateDto'];
 export type TaxKind = Schemas['TaxKind'];
 export type PostingPurpose = Schemas['PostingPurpose'];
@@ -36,6 +37,7 @@ export const POSTING_PURPOSES: Record<PostingPurpose, string> = {
   COUNT_ADJ_OUT: 'Selisih kurang opname',
   COST_VARIANCE: 'Selisih harga persediaan',
   PAYABLE: 'Utang usaha',
+  VENDOR_ADVANCE: 'Uang muka vendor',
 };
 
 /** Nama sumber jurnal. Tambahkan saat modul sumbernya dibuat. */
@@ -48,6 +50,8 @@ export const JOURNAL_SOURCES: Record<string, string> = {
   SERVICE_RECEIPT: 'Jasa vendor',
   VENDOR_INVOICE: 'Faktur vendor',
   VENDOR_INVOICE_CANCELLATION: 'Pembatalan faktur vendor',
+  VENDOR_PAYMENT: 'Pembayaran vendor',
+  ADVANCE_APPLICATION: 'Potongan uang muka vendor',
   JOURNAL_REVERSAL: 'Jurnal balik',
 };
 

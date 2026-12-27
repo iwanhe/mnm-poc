@@ -15,6 +15,9 @@ model Account {
   stockLedgers       StockLedger[]
   taxRates           TaxRate[]
   vendorInvoiceLines VendorInvoiceLine[]
+  vendorInvoices     VendorInvoice[]
+  bankAccount        BankAccount?
+  vendorPayments     VendorPayment[]
 
   @@unique([organizationId, code], map: "account_code_uk")
   @@unique([organizationId, id], map: "account_organization_id_uk")
@@ -56,18 +59,20 @@ model Journal {
   createdBy         String   @map("created_by") @db.Uuid
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  fiscalPeriod      FiscalPeriod       @relation(fields: [organizationId, fiscalPeriodId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_fiscal_period_fk")
-  businessUnit      BusinessUnit       @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_business_unit_fk")
-  reversedJournal   Journal?           @relation("journalReversedJournal", fields: [organizationId, reversedJournalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_reversed_journal_fk")
-  creator           AppUser            @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_created_by_fk")
-  reversal          Journal?           @relation("journalReversedJournal")
-  lines             JournalLine[]
-  productionReports ProductionReport[]
-  serviceReceipts   ServiceReceipt[]
-  deliverys         Delivery[]
-  jobClosings       JobClosing[]
-  workOrderReports  WorkOrderReport[]
-  vendorInvoices    VendorInvoice[]
+  fiscalPeriod        FiscalPeriod         @relation(fields: [organizationId, fiscalPeriodId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_fiscal_period_fk")
+  businessUnit        BusinessUnit         @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_business_unit_fk")
+  reversedJournal     Journal?             @relation("journalReversedJournal", fields: [organizationId, reversedJournalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_reversed_journal_fk")
+  creator             AppUser              @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "journal_created_by_fk")
+  reversal            Journal?             @relation("journalReversedJournal")
+  lines               JournalLine[]
+  productionReports   ProductionReport[]
+  serviceReceipts     ServiceReceipt[]
+  deliverys           Delivery[]
+  jobClosings         JobClosing[]
+  workOrderReports    WorkOrderReport[]
+  vendorInvoices      VendorInvoice[]
+  vendorPayments      VendorPayment[]
+  advanceApplications AdvanceApplication[]
 
   @@unique([organizationId, journalNo], map: "journal_journal_no_uk")
   @@unique([organizationId, sourceType, sourceId], map: "journal_source_uk")
@@ -209,18 +214,22 @@ model VendorInvoice {
   notes             String?
   journalId         String?  @map("journal_id") @db.Uuid
   createdBy         String   @map("created_by") @db.Uuid
+  payableAccountId  String?  @map("payable_account_id") @db.Uuid
   version           Int      @default(1)
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  vendor          Vendor              @relation(fields: [organizationId, vendorId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_vendor_fk")
-  businessUnit    BusinessUnit        @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_business_unit_fk")
-  paymentTerm     PaymentTerm         @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_payment_term_fk")
-  vatRate         TaxRate?            @relation("vendorInvoiceVatRate", fields: [organizationId, vatRateId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_vat_rate_fk")
-  withholdingRate TaxRate?            @relation("vendorInvoiceWithholdingRate", fields: [organizationId, withholdingRateId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_withholding_rate_fk")
-  journal         Journal?            @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_journal_fk")
-  creator         AppUser             @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_created_by_fk")
-  lines           VendorInvoiceLine[]
+  vendor              Vendor               @relation(fields: [organizationId, vendorId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_vendor_fk")
+  businessUnit        BusinessUnit         @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_business_unit_fk")
+  paymentTerm         PaymentTerm          @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_payment_term_fk")
+  payableAccount      Account?             @relation(fields: [organizationId, payableAccountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_payable_account_fk")
+  vatRate             TaxRate?             @relation("vendorInvoiceVatRate", fields: [organizationId, vatRateId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_vat_rate_fk")
+  withholdingRate     TaxRate?             @relation("vendorInvoiceWithholdingRate", fields: [organizationId, withholdingRateId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_withholding_rate_fk")
+  journal             Journal?             @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_journal_fk")
+  creator             AppUser              @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_invoice_created_by_fk")
+  lines               VendorInvoiceLine[]
+  vendorPaymentLines  VendorPaymentLine[]
+  advanceApplications AdvanceApplication[]
 
   @@unique([organizationId, invoiceNo], map: "vendor_invoice_invoice_no_uk")
   @@unique([organizationId, id], map: "vendor_invoice_organization_id_uk")
@@ -232,6 +241,7 @@ model VendorInvoice {
   @@index([organizationId, journalId], map: "vendor_invoice_journal_ix")
   @@index([organizationId, createdBy], map: "vendor_invoice_created_by_ix")
   @@index([organizationId, status], map: "vendor_invoice_status_ix")
+  @@index([organizationId, payableAccountId], map: "vendor_invoice_payable_account_ix")
   @@map("vendor_invoice")
   @@schema("finance")
 }
@@ -268,5 +278,121 @@ model VendorInvoiceLine {
   @@index([organizationId, accountId], map: "vendor_invoice_line_account_ix")
   @@index([organizationId, departmentId], map: "vendor_invoice_line_department_ix")
   @@map("vendor_invoice_line")
+  @@schema("finance")
+}
+
+/// Rekening bank dan kas. Satu rekening satu akun, supaya saldonya bisa dicocokkan dengan mutasi bank.
+model BankAccount {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  bankName       String?  @map("bank_name")
+  accountNo      String?  @map("account_no")
+  accountId      String   @map("account_id") @db.Uuid
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account        Account         @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "bank_account_account_fk")
+  vendorPayments VendorPayment[]
+
+  @@unique([organizationId, code], map: "bank_account_code_uk")
+  @@unique([organizationId, accountId], map: "bank_account_account_uk")
+  @@unique([organizationId, id], map: "bank_account_organization_id_uk")
+  @@map("bank_account")
+  @@schema("finance")
+}
+
+/// Pembayaran faktur, atau uang muka vendor. Disetujui dulu, lalu dicatat saat uangnya keluar (K-21).
+model VendorPayment {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  paymentNo       String    @map("payment_no")
+  status          String    @default("DRAFT")
+  kind            String
+  vendorId        String    @map("vendor_id") @db.Uuid
+  businessUnitId  String    @map("business_unit_id") @db.Uuid
+  bankAccountId   String    @map("bank_account_id") @db.Uuid
+  orderId         String?   @map("order_id") @db.Uuid
+  amount          Decimal   @db.Decimal(18, 2)
+  paymentDate     DateTime? @map("payment_date") @db.Date
+  reference       String?
+  notes           String?
+  contraAccountId String?   @map("contra_account_id") @db.Uuid
+  journalId       String?   @map("journal_id") @db.Uuid
+  createdBy       String    @map("created_by") @db.Uuid
+  version         Int       @default(1)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  vendor        Vendor               @relation(fields: [organizationId, vendorId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_vendor_fk")
+  businessUnit  BusinessUnit         @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_business_unit_fk")
+  bankAccount   BankAccount          @relation(fields: [organizationId, bankAccountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_bank_account_fk")
+  order         PurchaseOrder?       @relation(fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_order_fk")
+  contraAccount Account?             @relation(fields: [organizationId, contraAccountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_contra_account_fk")
+  journal       Journal?             @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_journal_fk")
+  creator       AppUser              @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_created_by_fk")
+  lines         VendorPaymentLine[]
+  applications  AdvanceApplication[]
+
+  @@unique([organizationId, paymentNo], map: "vendor_payment_payment_no_uk")
+  @@unique([organizationId, id], map: "vendor_payment_organization_id_uk")
+  @@index([organizationId, vendorId], map: "vendor_payment_vendor_ix")
+  @@index([organizationId, businessUnitId], map: "vendor_payment_business_unit_ix")
+  @@index([organizationId, bankAccountId], map: "vendor_payment_bank_account_ix")
+  @@index([organizationId, orderId], map: "vendor_payment_order_ix")
+  @@index([organizationId, contraAccountId], map: "vendor_payment_contra_account_ix")
+  @@index([organizationId, journalId], map: "vendor_payment_journal_ix")
+  @@index([organizationId, createdBy], map: "vendor_payment_created_by_ix")
+  @@index([organizationId, status], map: "vendor_payment_status_ix")
+  @@map("vendor_payment")
+  @@schema("finance")
+}
+
+model VendorPaymentLine {
+  id              String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId  String  @map("organization_id") @db.Uuid
+  vendorPaymentId String  @map("vendor_payment_id") @db.Uuid
+  vendorInvoiceId String  @map("vendor_invoice_id") @db.Uuid
+  amount          Decimal @db.Decimal(18, 2)
+
+  vendorPayment VendorPayment @relation(fields: [organizationId, vendorPaymentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_line_vendor_payment_fk")
+  vendorInvoice VendorInvoice @relation(fields: [organizationId, vendorInvoiceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "vendor_payment_line_vendor_invoice_fk")
+
+  @@unique([organizationId, vendorPaymentId, vendorInvoiceId], map: "vendor_payment_line_invoice_uk")
+  @@unique([organizationId, id], map: "vendor_payment_line_organization_id_uk")
+  @@index([organizationId, vendorInvoiceId], map: "vendor_payment_line_vendor_invoice_ix")
+  @@map("vendor_payment_line")
+  @@schema("finance")
+}
+
+/// Uang muka vendor yang dipotong dari satu faktur (REQ-22.7).
+model AdvanceApplication {
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  vendorPaymentId String   @map("vendor_payment_id") @db.Uuid
+  vendorInvoiceId String   @map("vendor_invoice_id") @db.Uuid
+  amount          Decimal  @db.Decimal(18, 2)
+  applicationDate DateTime @map("application_date") @db.Date
+  status          String   @default("POSTED")
+  journalId       String   @map("journal_id") @db.Uuid
+  createdBy       String   @map("created_by") @db.Uuid
+  version         Int      @default(1)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  vendorPayment VendorPayment @relation(fields: [organizationId, vendorPaymentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "advance_application_vendor_payment_fk")
+  vendorInvoice VendorInvoice @relation(fields: [organizationId, vendorInvoiceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "advance_application_vendor_invoice_fk")
+  journal       Journal       @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "advance_application_journal_fk")
+  creator       AppUser       @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "advance_application_created_by_fk")
+
+  @@unique([organizationId, id], map: "advance_application_organization_id_uk")
+  @@index([organizationId, vendorPaymentId], map: "advance_application_vendor_payment_ix")
+  @@index([organizationId, vendorInvoiceId], map: "advance_application_vendor_invoice_ix")
+  @@index([organizationId, journalId], map: "advance_application_journal_ix")
+  @@index([organizationId, createdBy], map: "advance_application_created_by_ix")
+  @@map("advance_application")
   @@schema("finance")
 }

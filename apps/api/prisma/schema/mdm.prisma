@@ -301,6 +301,7 @@ model Vendor {
   vendorQuotations VendorQuotation[]
   purchaseOrders   PurchaseOrder[]
   vendorInvoices   VendorInvoice[]
+  vendorPayments   VendorPayment[]
 
   @@unique([organizationId, code], map: "vendor_code_uk")
   @@unique([organizationId, id], map: "vendor_organization_id_uk")

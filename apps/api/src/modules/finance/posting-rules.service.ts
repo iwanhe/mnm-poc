@@ -21,6 +21,7 @@ export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
   COUNT_ADJ_OUT: 'selisih kurang opname',
   COST_VARIANCE: 'selisih harga persediaan',
   PAYABLE: 'utang usaha',
+  VENDOR_ADVANCE: 'uang muka vendor',
 };
 
 export interface PostingKey {

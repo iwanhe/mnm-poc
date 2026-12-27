@@ -285,6 +285,52 @@ export class InvoiceLineDto {
   variance!: string;
 }
 
+export const PAYMENT_STATUSES = [
+  'DRAFT',
+  'SUBMITTED',
+  'REJECTED',
+  'APPROVED',
+  'PAID',
+  'CANCELLED',
+] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export const SETTLEMENT_KINDS = ['PAYMENT', 'ADVANCE'] as const;
+
+export class InvoiceBalanceDto {
+  @ApiProperty()
+  paid!: string;
+
+  @ApiProperty({ description: 'Dipotong dari uang muka' })
+  applied!: string;
+
+  @ApiProperty({ description: 'Sudah diajukan untuk dibayar, dan uangnya belum keluar' })
+  pending!: string;
+
+  @ApiProperty()
+  outstanding!: string;
+}
+
+export class InvoicePaymentDto {
+  @ApiProperty({ format: 'uuid', description: 'Id potongan, bila dari uang muka' })
+  id!: string;
+
+  @ApiProperty({ enum: SETTLEMENT_KINDS, enumName: 'SettlementKind' })
+  kind!: (typeof SETTLEMENT_KINDS)[number];
+
+  @ApiProperty({ type: DocumentLinkDto })
+  payment!: DocumentLinkDto;
+
+  @ApiProperty({ enum: PAYMENT_STATUSES, enumName: 'PaymentStatus' })
+  status!: PaymentStatus;
+
+  @ApiProperty({ type: String, format: 'date', nullable: true })
+  date!: string | null;
+
+  @ApiProperty()
+  amount!: string;
+}
+
 export class InvoiceDetailDto extends InvoiceRowDto {
   @ApiProperty({ format: 'date' })
   postingDate!: string;
@@ -306,6 +352,16 @@ export class InvoiceDetailDto extends InvoiceRowDto {
 
   @ApiProperty({ type: [InvoiceLineDto] })
   lines!: InvoiceLineDto[];
+
+  @ApiProperty({
+    type: InvoiceBalanceDto,
+    nullable: true,
+    description: 'Null bila belum dibukukan',
+  })
+  balance!: InvoiceBalanceDto | null;
+
+  @ApiProperty({ type: [InvoicePaymentDto] })
+  payments!: InvoicePaymentDto[];
 
   @ApiProperty({ type: DocumentLinkDto, nullable: true })
   journal!: DocumentLinkDto | null;
