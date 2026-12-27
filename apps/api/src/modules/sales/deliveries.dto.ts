@@ -99,6 +99,9 @@ export const DELIVERY_COMMANDS = ['ship', 'cancel', 'confirm', 'return'] as cons
 export type DeliveryCommand = (typeof DELIVERY_COMMANDS)[number];
 
 export class DeliveryDetailDto extends DeliveryRowDto {
+  @ApiProperty({ description: 'Aval: yang diterima diisi berat timbangnya' })
+  weighed!: boolean;
+
   @ApiProperty()
   customerPo!: string;
 

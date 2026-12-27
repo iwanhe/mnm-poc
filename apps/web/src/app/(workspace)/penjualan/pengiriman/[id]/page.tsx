@@ -104,12 +104,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           { header: 'Lot', render: (line) => line.lotNo ?? '-' },
           { header: 'Dari', render: (line) => line.place ?? '-' },
           {
-            header: 'Dikirim',
+            header: delivery.weighed ? 'Menurut catatan' : 'Dikirim',
             align: 'right',
             render: (line) => `${formatDecimal(line.qty)} ${line.uom}`,
           },
           {
-            header: 'Diterima',
+            header: delivery.weighed ? 'Berat timbang' : 'Diterima',
             align: 'right',
             render: (line) => (line.qtyAccepted ? formatDecimal(line.qtyAccepted) : '-'),
           },
