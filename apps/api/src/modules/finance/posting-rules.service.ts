@@ -29,6 +29,27 @@ export const PURPOSE_LABELS: Record<PostingPurpose, string> = {
   SALES_RETURN: 'retur dan potongan penjualan',
 };
 
+/**
+ * Akun dengan kegunaan ini punya buku pembantu di modul lain, jadi hanya boleh berubah lewat
+ * modulnya (REQ-24.1).
+ */
+export const CONTROLLED_PURPOSES: readonly PostingPurpose[] = [
+  'INVENTORY',
+  'RECEIPT',
+  'WIP',
+  'MACHINE_ABSORBED',
+  'LABOUR_ABSORBED',
+  'OVERHEAD_ABSORBED',
+  'PROJECT_COST',
+  'UNBILLED',
+  'PAYABLE',
+  'VENDOR_ADVANCE',
+  'RECEIVABLE',
+  'RETENTION',
+  'CONTRACT_BALANCE',
+  'CUSTOMER_ADVANCE',
+];
+
 export interface PostingKey {
   purpose: PostingPurpose;
   itemCategoryId?: string | null | undefined;

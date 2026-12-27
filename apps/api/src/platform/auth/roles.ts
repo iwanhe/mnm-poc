@@ -72,6 +72,7 @@ const PERMISSION_ROLES = {
   // Rekening bisa dipakai bersama beberapa BU, jadi mutasinya tidak disaring per BU.
   'bank.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'bank.manage': ['FINANCE'],
+  'manual-journal.manage': ['FINANCE'],
   // Role mana yang memutuskan dokumen tertentu ditentukan langkah approval-nya.
   'approval.decide': BUSINESS_ROLES,
   'stock.read': ROLE_CODES,

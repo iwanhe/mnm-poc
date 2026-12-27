@@ -506,6 +506,13 @@ Dikerjakan dalam lima bagian:
 1. Jurnal manual dengan approval, checklist tutup periode, dan pembukaan ulang periode oleh peran khusus.
 2. Neraca saldo, laba rugi, neraca, arus kas, serta umur AP dan AR.
 
+Dikerjakan dalam empat PR:
+
+- **24a (selesai):** jurnal manual. Disetujui Finance lain, ditambah Direktur bila di atas Rp50 juta. Akun yang punya buku pembantu di modul lain (persediaan, WIP, biaya proyek, utang, piutang, uang muka, dan biaya yang diserap) tidak bisa dipakai. Pembatalannya membuat jurnal balik.
+- **24b:** proses akhir bulan per BU: membagi biaya yang belum terserap tarif (K-10, K-15), lalu mengakui pendapatan proyek menurut persentase penyelesaian dan cadangan ruginya (K-17).
+- **24c:** checklist rekonsiliasi, tutup periode, buka kembali dengan approval Direktur (K-23), dan jurnal penutup tahunan.
+- **24d:** neraca saldo, laba rugi per BU, neraca, dan arus kas, sampai ke jurnal dan dokumen sumbernya.
+
 **Fase 5 selesai bila** setiap subledger cocok dengan GL dan setiap angka bisa ditelusuri ke dokumen sumber.
 
 ## Fase 6 – Kesiapan produksi
