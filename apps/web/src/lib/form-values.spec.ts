@@ -25,3 +25,19 @@ describe('readForm', () => {
     expect(outcome).toMatchObject({ ok: false, fields: { 'lines.0.qty': expect.any(String) } });
   });
 });
+
+describe('optionalMeasure', () => {
+  const read = (value: string) => {
+    const form = new FormData();
+    form.set('suhu', value);
+    return readForm(form, 'kunci');
+  };
+
+  it('menerima angka negatif, yang ditolak isian qty', () => {
+    expect(read('-5,5').optionalMeasure('suhu')).toBe('-5.5');
+    expect(read('80').optionalMeasure('suhu')).toBe('80');
+    expect(read('').optionalMeasure('suhu')).toBeNull();
+    expect(() => read('--5').optionalMeasure('suhu')).toThrow();
+    expect(() => read('-5').decimal('suhu')).toThrow();
+  });
+});

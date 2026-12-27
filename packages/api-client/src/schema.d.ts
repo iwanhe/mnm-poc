@@ -2921,6 +2921,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/qc-specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Spesifikasi uji yang berlaku per item */
+        get: operations["listQcSpecs"];
+        put?: never;
+        /** Buat versi baru; langsung berlaku untuk uji berikutnya */
+        post: operations["createQcSpec"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qc-specs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Satu versi spesifikasi uji */
+        get: operations["getQcSpec"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hasil uji lot di BU user */
+        get: operations["listInspections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lots/{id}/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Spesifikasi yang berlaku dan semua hasil uji satu lot */
+        get: operations["getLotInspections"];
+        put?: never;
+        /** Catat hasil uji; lolos otomatis atau ditahan menunggu keputusan */
+        post: operations["createInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inspections/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Putuskan lot yang ditahan (K-11) */
+        post: operations["decideInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports": {
         parameters: {
             query?: never;
@@ -3498,13 +3585,13 @@ export interface components {
             correlationId: string;
         };
         /** @enum {string} */
-        RoleCode: "SYSTEM_ADMIN" | "AUDITOR" | "DIRECTOR" | "MASTER_DATA" | "SALES" | "PROCUREMENT" | "WAREHOUSE" | "PPIC" | "PRODUCTION_MANAGER" | "PRODUCTION_OPERATOR" | "QC" | "PROJECT_MANAGER" | "ENGINEERING_MANAGER" | "FINANCE" | "DEPT_SUPERVISOR" | "DEPT_USER";
+        RoleCode: "SYSTEM_ADMIN" | "AUDITOR" | "DIRECTOR" | "MASTER_DATA" | "SALES" | "PROCUREMENT" | "WAREHOUSE" | "PPIC" | "PRODUCTION_MANAGER" | "PRODUCTION_OPERATOR" | "QC" | "QC_SUPERVISOR" | "PROJECT_MANAGER" | "ENGINEERING_MANAGER" | "FINANCE" | "DEPT_SUPERVISOR" | "DEPT_USER";
         RoleDto: {
             code: components["schemas"]["RoleCode"];
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "qc-spec.manage" | "inspection.create" | "inspection.read" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "service-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "job.read" | "job.create" | "job-material.reserve" | "job-material.stage" | "job-material.issue" | "material-addition.create" | "production-report.create" | "job-output.receive" | "job.complete" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -6019,6 +6106,147 @@ export interface components {
              * @example 150000
              */
             overheadRate: string;
+        };
+        SpecParameterDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit: string | null;
+            minValue: string | null;
+            maxValue: string | null;
+        };
+        SpecDto: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItemDto"];
+            versionNo: number;
+            notes: string | null;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            parameters: components["schemas"]["SpecParameterDto"][];
+        };
+        SpecPageDto: {
+            /** @description Hanya versi yang berlaku */
+            items: components["schemas"]["SpecDto"][];
+            total: number;
+        };
+        SpecDetailDto: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItemDto"];
+            versionNo: number;
+            notes: string | null;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            parameters: components["schemas"]["SpecParameterDto"][];
+            /** @description Versi terakhir, yang dipakai untuk uji berikutnya */
+            current: boolean;
+        };
+        SpecParameterInput: {
+            name: string;
+            unit: string | null;
+            minValue: string | null;
+            maxValue: string | null;
+        };
+        CreateSpecDto: {
+            /** Format: uuid */
+            itemId: string;
+            notes: string | null;
+            parameters: components["schemas"]["SpecParameterInput"][];
+        };
+        /** @enum {string} */
+        InspectionState: "WAITING" | "DECIDED";
+        /** @enum {string} */
+        QcDecision: "PASS" | "PASS_WITH_NOTE" | "HOLD" | "REWORK" | "REJECT";
+        InspectionRowDto: {
+            /** Format: uuid */
+            id: string;
+            inspectionNo: string;
+            /** Format: uuid */
+            lotId: string;
+            lotNo: string;
+            item: components["schemas"]["StockItemDto"];
+            passed: boolean;
+            decision: components["schemas"]["QcDecision"] | null;
+            inspectedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        InspectionPageDto: {
+            items: components["schemas"]["InspectionRowDto"][];
+            total: number;
+        };
+        InspectionResultDto: {
+            name: string;
+            unit: string | null;
+            minValue: string | null;
+            maxValue: string | null;
+            value: string | null;
+            ok: boolean;
+            note: string | null;
+        };
+        InspectionDto: {
+            /** Format: uuid */
+            id: string;
+            inspectionNo: string;
+            /** @description Versi spesifikasi yang dipakai */
+            specVersion: number | null;
+            /** @description Semua parameter memenuhi batas */
+            passed: boolean;
+            decision: components["schemas"]["QcDecision"] | null;
+            decisionNote: string | null;
+            /** @description Null: menunggu, atau lolos otomatis */
+            decidedBy: string | null;
+            /** @description Sampel yang mengurangi stok */
+            sampleQty: string | null;
+            notes: string | null;
+            inspectedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            results: components["schemas"]["InspectionResultDto"][];
+        };
+        LotInspectionsDto: {
+            /** @description Spesifikasi yang berlaku */
+            spec: components["schemas"]["SpecDto"] | null;
+            /** @description Hasil produksi: sampelnya tidak mengurangi stok */
+            produced: boolean;
+            inspections: components["schemas"]["InspectionDto"][];
+            commands: ("inspect" | "decide" | "change")[];
+        };
+        InspectionResultInput: {
+            /**
+             * Format: uuid
+             * @description Null hanya untuk lot yang itemnya belum punya spesifikasi
+             */
+            parameterId: string | null;
+            value: string | null;
+            /** @description Hanya untuk yang dinilai dengan mata; yang diukur dihitung sistem */
+            ok: boolean | null;
+            note: string | null;
+        };
+        SampleInput: {
+            /** Format: uuid */
+            balanceId: string;
+            /** @example 12.5 */
+            qty: string;
+            /** Format: uuid */
+            departmentId: string;
+        };
+        CreateInspectionDto: {
+            /** @description Versi lot */
+            version: number;
+            notes: string | null;
+            results: components["schemas"]["InspectionResultInput"][];
+            sample: components["schemas"]["SampleInput"] | null;
+        };
+        DecideInspectionDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            decision: components["schemas"]["QcDecision"];
+            note: string | null;
         };
         ReportSummaryDto: {
             key: string;
@@ -16773,6 +17001,340 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listQcSpecs: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpecPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createQcSpec: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSpecDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getQcSpec: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpecDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listInspections: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["InspectionState"];
+                /** @description Hanya item ini */
+                itemId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getLotInspections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotInspectionsDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createInspection: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInspectionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    decideInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideInspectionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

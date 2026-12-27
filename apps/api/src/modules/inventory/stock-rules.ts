@@ -118,12 +118,13 @@ function assertPlace({ binId }: { binId?: string | null | undefined }, place: Pl
 
 /** REQ-5.8. Lot yang ditolak masih bisa dikeluarkan dengan alasan, misalnya untuk dimusnahkan. */
 function assertLotStatus(
-  { txnType }: StockMove,
+  { txnType, alsoStatuses = [] }: StockMove,
   { lotNo, qualityStatus }: NonNullable<MoveFacts['lot']>,
   to: PlaceFacts | undefined,
 ): void {
   const restricted: readonly StockMoveType[] = ['ISSUE', 'MISC_OUT', 'TRANSFER_OUT', 'CONV_OUT'];
   if (qualityStatus === 'PASS' || !restricted.includes(txnType)) return;
+  if (alsoStatuses.includes(qualityStatus as LotQualityStatus)) return;
   if (txnType === 'TRANSFER_OUT' && to?.type === 'HOLD') return;
   if (txnType === 'MISC_OUT' && qualityStatus === 'REJECT') return;
   throw conflict(

@@ -342,6 +342,7 @@ model Item {
   jobs                     Job[]
   jobMaterials             JobMaterial[]
   materialAdditions        MaterialAddition[]
+  qcSpecs                  QcSpec[]
 
   @@unique([organizationId, code], map: "item_code_uk")
   @@unique([organizationId, id], map: "item_organization_id_uk")

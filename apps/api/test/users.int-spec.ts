@@ -94,11 +94,24 @@ describe('matriks role x endpoint', () => {
   ];
   const BUY_READERS: RoleCode[] = ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'];
   const ORDER_READERS: RoleCode[] = [...BUY_READERS, 'WAREHOUSE'];
+  const QC_READERS: RoleCode[] = [
+    'QC',
+    'QC_SUPERVISOR',
+    'WAREHOUSE',
+    'PPIC',
+    'PRODUCTION_MANAGER',
+    'PRODUCTION_OPERATOR',
+    'PROCUREMENT',
+    'SALES',
+    'DIRECTOR',
+    'AUDITOR',
+  ];
   const RECIPE_READERS: RoleCode[] = [
     'PPIC',
     'PRODUCTION_MANAGER',
     'PRODUCTION_OPERATOR',
     'QC',
+    'QC_SUPERVISOR',
     'SALES',
     'FINANCE',
     'DIRECTOR',
@@ -207,7 +220,14 @@ describe('matriks role x endpoint', () => {
     'put /api/v1/posting-rules/{id}/active': ['FINANCE'],
     'get /api/v1/lots': ROLE_CODES,
     'get /api/v1/lots/{id}': ROLE_CODES,
-    'post /api/v1/lots/{id}/status': ['QC'],
+    'post /api/v1/lots/{id}/status': ['QC_SUPERVISOR'],
+    'get /api/v1/qc-specs': QC_READERS,
+    'post /api/v1/qc-specs': ['QC_SUPERVISOR'],
+    'get /api/v1/qc-specs/{id}': QC_READERS,
+    'get /api/v1/inspections': QC_READERS,
+    'get /api/v1/lots/{id}/inspections': QC_READERS,
+    'post /api/v1/lots/{id}/inspections': ['QC'],
+    'post /api/v1/inspections/{id}/decide': ['QC_SUPERVISOR'],
     'get /api/v1/stock-balances': ROLE_CODES,
     'get /api/v1/stock-transactions': ROLE_CODES,
     'post /api/v1/stock-transactions': ['WAREHOUSE'],

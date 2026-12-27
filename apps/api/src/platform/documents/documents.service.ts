@@ -19,6 +19,7 @@ const TABLES = {
   tool_loan: 'inventory.tool_loan',
   stock_count: 'inventory.stock_count',
   aval_conversion: 'inventory.aval_conversion',
+  inspection: 'inventory.inspection',
   item_lot: 'inventory.item_lot',
   purchase_requisition: 'procurement.purchase_requisition',
   rfq: 'procurement.rfq',

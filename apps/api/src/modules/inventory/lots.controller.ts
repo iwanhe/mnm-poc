@@ -10,11 +10,11 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { Actor } from '../../platform/auth/auth.decorators.js';
-import { assertCanActIn } from '../../platform/auth/bu-access.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import { DbService, type Tx } from '../../platform/db/db.service.js';
-import { documentNotFound, DocumentsService } from '../../platform/documents/documents.service.js';
+import { documentNotFound, wrongStatus } from '../../platform/documents/documents.service.js';
 import { CommandEndpoint, ReadEndpoint } from '../../platform/http/endpoints.js';
+import { LotQuality } from './lot-quality.service.js';
 import {
   ChangeLotStatusDto,
   ListLotsQuery,
@@ -39,7 +39,7 @@ const summary = {
 export class LotsController {
   constructor(
     @Inject(DbService) private readonly db: DbService,
-    @Inject(DocumentsService) private readonly documents: DocumentsService,
+    @Inject(LotQuality) private readonly quality: LotQuality,
   ) {}
 
   @ReadEndpoint('', {
@@ -122,36 +122,17 @@ export class LotsController {
     @Body() { version, status, note }: ChangeLotStatusDto,
   ): Promise<void> {
     return this.db.run(ctx, async (tx) => {
-      await this.documents.lock(tx, 'item_lot', id, version);
-      const { qualityStatus } = await tx.itemLot.findUniqueOrThrow({ where: { id } });
-      // Status berlaku untuk seluruh lot, jadi QC harus bertugas di semua BU yang menyimpannya.
-      const units = await tx.warehouse.findMany({
-        where: {
-          locations: { some: { stockBalances: { some: { lotId: id, qtyOnHand: { gt: 0 } } } } },
-        },
-        select: { businessUnitId: true },
-      });
-      for (const { businessUnitId } of units) assertCanActIn(ctx, businessUnitId);
-      if (qualityStatus === status) {
+      const lot = await this.quality.lock(tx, ctx, id, version);
+      await this.quality.assertNotInspector(tx, ctx, id);
+      if (lot.qualityStatus === status) {
         throw new ConflictException({
           code: 'STATUS_UNCHANGED',
           message: 'Lot ini sudah berstatus itu',
         });
       }
-      await tx.itemLot.update({
-        where: { id },
-        data: { qualityStatus: status, version: { increment: 1 } },
-      });
-      await tx.lotStatusChange.create({
-        data: {
-          organizationId: ctx.organizationId,
-          lotId: id,
-          oldStatus: qualityStatus,
-          newStatus: status,
-          note: note ?? null,
-          changedBy: ctx.userId,
-        },
-      });
+      const waiting = await tx.inspection.count({ where: { lotId: id, decision: null } });
+      if (waiting > 0) throw wrongStatus('Putuskan dulu hasil uji lot ini yang masih menunggu');
+      await this.quality.change(tx, ctx, lot, status, note ?? null);
     });
   }
 }

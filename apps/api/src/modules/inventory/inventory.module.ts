@@ -12,6 +12,7 @@ import { ToolLoansService } from './tool-loans.service.js';
 import { AvalConversionsController } from './aval-conversions.controller.js';
 import { StockCountsController } from './stock-counts.controller.js';
 import { StockCountsService } from './stock-counts.service.js';
+import { LotQuality } from './lot-quality.service.js';
 import { LotsController } from './lots.controller.js';
 import { StockController } from './stock.controller.js';
 import { StockPostingService } from './stock-posting.service.js';
@@ -29,6 +30,7 @@ import { StockPostingService } from './stock-posting.service.js';
   ],
   providers: [
     ItemCosts,
+    LotQuality,
     StockCountsService,
     IssueRequestsService,
     ToolLoansService,
@@ -36,6 +38,6 @@ import { StockPostingService } from './stock-posting.service.js';
     StockPostingService,
     TransfersService,
   ],
-  exports: [ItemCosts, ReservationService, StockPostingService],
+  exports: [ItemCosts, LotQuality, ReservationService, StockPostingService],
 })
 export class InventoryModule {}

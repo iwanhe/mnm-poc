@@ -180,7 +180,7 @@ export function stockFixture() {
     }
     users.gudang = await user('gudang', ['WAREHOUSE'], ['PRT', 'LEM']);
     users.gudangEng = await user('gudang-eng', ['WAREHOUSE'], ['ENG']);
-    users.qc = await user('qcuser', ['QC'], ['PRT', 'LEM']);
+    users.qc = await user('qcuser', ['QC_SUPERVISOR'], ['PRT', 'LEM']);
     users.fina = await user('fina', ['FINANCE'], ['PRT', 'LEM', 'ENG']);
   });
 

@@ -23,6 +23,7 @@ export const DOC_TYPES = {
   QT: 'Quotation',
   JO: 'Job Order',
   SR: 'Penerimaan jasa',
+  QC: 'Hasil uji',
   LP: 'Laporan produksi',
   XM: 'Tambahan material Job',
   PRJ: 'Proyek',

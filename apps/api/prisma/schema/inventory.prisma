@@ -13,6 +13,7 @@ model ItemLot {
   stockBalances    StockBalance[]
   stockLedgers     StockLedger[]
   avalConversions  AvalConversion[]
+  inspections      Inspection[]
 
   @@unique([organizationId, itemId, lotNo], map: "item_lot_lot_no_uk")
   @@unique([organizationId, id], map: "item_lot_organization_id_uk")
@@ -138,6 +139,7 @@ model StockLedger {
   creator          AppUser           @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stock_ledger_created_by_fk")
   reversals        StockLedger[]     @relation("stockLedgerReversedLedger")
   goodsReceiptLine GoodsReceiptLine?
+  inspections      Inspection[]
 
   @@unique([organizationId, txnNo], map: "stock_ledger_txn_no_uk")
   @@unique([organizationId, id], map: "stock_ledger_organization_id_uk")
@@ -418,5 +420,104 @@ model AvalConversion {
   @@index([organizationId, targetLotId], map: "aval_conversion_target_lot_ix")
   @@index([organizationId, createdBy], map: "aval_conversion_created_by_ix")
   @@map("aval_conversion")
+  @@schema("inventory")
+}
+
+/// Spesifikasi uji berversi per item. Versi terakhir yang berlaku.
+model QcSpec {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  itemId         String   @map("item_id") @db.Uuid
+  versionNo      Int      @map("version_no")
+  notes          String?
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  item        Item              @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "qc_spec_item_fk")
+  creator     AppUser           @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "qc_spec_created_by_fk")
+  parameters  QcSpecParameter[]
+  inspections Inspection[]
+
+  @@unique([organizationId, itemId, versionNo], map: "qc_spec_version_uk")
+  @@unique([organizationId, id], map: "qc_spec_organization_id_uk")
+  @@index([organizationId, createdBy], map: "qc_spec_created_by_ix")
+  @@map("qc_spec")
+  @@schema("inventory")
+}
+
+/// Batas dalam satuan ukurnya. Tanpa batas berarti dinilai dengan mata.
+model QcSpecParameter {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  specId         String   @map("spec_id") @db.Uuid
+  lineNo         Int      @map("line_no")
+  name           String
+  unit           String?
+  minValue       Decimal? @map("min_value") @db.Decimal(18, 6)
+  maxValue       Decimal? @map("max_value") @db.Decimal(18, 6)
+
+  spec              QcSpec             @relation(fields: [organizationId, specId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "qc_spec_parameter_spec_fk")
+  inspectionResults InspectionResult[]
+
+  @@unique([organizationId, specId, lineNo], map: "qc_spec_parameter_line_no_uk")
+  @@unique([organizationId, id], map: "qc_spec_parameter_organization_id_uk")
+  @@map("qc_spec_parameter")
+  @@schema("inventory")
+}
+
+/// Satu kali pengujian satu lot.
+model Inspection {
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  inspectionNo   String    @map("inspection_no")
+  lotId          String    @map("lot_id") @db.Uuid
+  specId         String?   @map("spec_id") @db.Uuid
+  passed         Boolean
+  decision       String?
+  decisionNote   String?   @map("decision_note")
+  sampleLedgerId String?   @map("sample_ledger_id") @db.Uuid
+  notes          String?
+  inspectedBy    String    @map("inspected_by") @db.Uuid
+  decidedBy      String?   @map("decided_by") @db.Uuid
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz(6)
+  version        Int       @default(1)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  lot       ItemLot            @relation(fields: [organizationId, lotId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "inspection_lot_fk")
+  spec      QcSpec?            @relation(fields: [organizationId, specId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "inspection_spec_fk")
+  sample    StockLedger?       @relation(fields: [organizationId, sampleLedgerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "inspection_sample_ledger_fk")
+  inspector AppUser            @relation("inspectionInspectedBy", fields: [organizationId, inspectedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "inspection_inspected_by_fk")
+  decider   AppUser?           @relation("inspectionDecidedBy", fields: [organizationId, decidedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "inspection_decided_by_fk")
+  results   InspectionResult[]
+
+  @@unique([organizationId, inspectionNo], map: "inspection_inspection_no_uk")
+  @@unique([organizationId, id], map: "inspection_organization_id_uk")
+  @@index([organizationId, lotId], map: "inspection_lot_ix")
+  @@index([organizationId, specId], map: "inspection_spec_ix")
+  @@index([organizationId, sampleLedgerId], map: "inspection_sample_ledger_ix")
+  @@index([organizationId, inspectedBy], map: "inspection_inspected_by_ix")
+  @@index([organizationId, decidedBy], map: "inspection_decided_by_ix")
+  @@map("inspection")
+  @@schema("inventory")
+}
+
+model InspectionResult {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  inspectionId   String   @map("inspection_id") @db.Uuid
+  parameterId    String?  @map("parameter_id") @db.Uuid
+  lineNo         Int      @map("line_no")
+  value          Decimal? @db.Decimal(18, 6)
+  ok             Boolean
+  note           String?
+
+  inspection Inspection       @relation(fields: [organizationId, inspectionId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "inspection_result_inspection_fk")
+  parameter  QcSpecParameter? @relation(fields: [organizationId, parameterId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "inspection_result_parameter_fk")
+
+  @@unique([organizationId, inspectionId, lineNo], map: "inspection_result_line_no_uk")
+  @@unique([organizationId, id], map: "inspection_result_organization_id_uk")
+  @@index([organizationId, parameterId], map: "inspection_result_parameter_ix")
+  @@map("inspection_result")
   @@schema("inventory")
 }
