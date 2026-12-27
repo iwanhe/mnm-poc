@@ -44,6 +44,8 @@ const TABLES = {
   customer_receipt: 'finance.customer_receipt',
   customer_return: 'sales.customer_return',
   credit_note: 'finance.credit_note',
+  bank_account: 'finance.bank_account',
+  bank_match: 'finance.bank_match',
   production_report: 'production.production_report',
   material_addition: 'production.material_addition',
 } as const;

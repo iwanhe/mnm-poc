@@ -19816,6 +19816,461 @@
         ]
       }
     },
+    "/api/v1/bank-accounts/{id}/reconciliation": {
+      "get": {
+        "operationId": "getBankReconciliation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Saldo buku dan bank, serta yang belum cocok",
+        "tags": [
+          "cash"
+        ]
+      }
+    },
+    "/api/v1/bank-accounts/{id}/matches": {
+      "get": {
+        "operationId": "listBankMatches",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankMatchPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Yang sudah dicocokkan, dari yang terbaru",
+        "tags": [
+          "cash"
+        ]
+      },
+      "post": {
+        "operationId": "matchBankLines",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchBankDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cocokkan mutasi dan jurnal yang jumlahnya sama",
+        "tags": [
+          "cash"
+        ]
+      }
+    },
+    "/api/v1/bank-accounts/{id}/statements": {
+      "post": {
+        "operationId": "importBankStatement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Impor mutasi bank dari CSV; baris yang sudah ada dilewati",
+        "tags": [
+          "cash"
+        ]
+      }
+    },
+    "/api/v1/bank-accounts/{id}/matches/auto": {
+      "post": {
+        "operationId": "matchBankAutomatically",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cocokkan pasangan yang tidak meragukan",
+        "tags": [
+          "cash"
+        ]
+      }
+    },
+    "/api/v1/bank-matches/{id}/cancel": {
+      "post": {
+        "operationId": "cancelBankMatch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnmatchBankDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan pencocokan",
+        "tags": [
+          "cash"
+        ]
+      }
+    },
     "/api/v1/goods-receipts": {
       "get": {
         "operationId": "listGoodsReceipts",
@@ -26185,6 +26640,8 @@
           "payable.manage",
           "receivable.read",
           "receivable.manage",
+          "bank.read",
+          "bank.manage",
           "approval.decide",
           "stock.read",
           "stock-value.read",
@@ -39281,6 +39738,262 @@
         },
         "required": [
           "version",
+          "reason"
+        ]
+      },
+      "LastImportDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "importedRows": {
+            "type": "number"
+          },
+          "skippedRows": {
+            "type": "number",
+            "description": "Baris yang sudah pernah diimpor"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileName",
+          "importedRows",
+          "skippedRows",
+          "createdBy",
+          "createdAt"
+        ]
+      },
+      "StatementLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string",
+            "description": "Positif uang masuk, negatif uang keluar"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "description",
+          "reference",
+          "amount"
+        ]
+      },
+      "BankEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Baris jurnalnya"
+          },
+          "journal": {
+            "$ref": "#/components/schemas/DocumentLinkDto"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null untuk BU yang bukan tugas user"
+          },
+          "amount": {
+            "type": "string",
+            "description": "Positif uang masuk, negatif uang keluar"
+          }
+        },
+        "required": [
+          "id",
+          "journal",
+          "date",
+          "businessUnit",
+          "description",
+          "amount"
+        ]
+      },
+      "ReconciliationDto": {
+        "type": "object",
+        "properties": {
+          "bankAccount": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "bookBalance": {
+            "type": "string",
+            "description": "Saldo akunnya di buku besar"
+          },
+          "bankBalance": {
+            "type": "string",
+            "nullable": true,
+            "description": "Saldo di mutasi terakhir"
+          },
+          "bankDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Mutasi terakhir"
+          },
+          "difference": {
+            "type": "string",
+            "nullable": true,
+            "description": "Beda yang tidak dijelaskan oleh yang belum cocok. Null bila saldo bank tidak ada"
+          },
+          "lastImport": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LastImportDto"
+              }
+            ]
+          },
+          "statementLines": {
+            "description": "Mutasi yang belum ada jurnalnya",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementLineDto"
+            }
+          },
+          "entries": {
+            "description": "Jurnal yang belum ada mutasinya",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankEntryDto"
+            }
+          },
+          "canManage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bankAccount",
+          "bookBalance",
+          "bankBalance",
+          "bankDate",
+          "difference",
+          "lastImport",
+          "statementLines",
+          "entries",
+          "canManage"
+        ]
+      },
+      "BankMatchDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "automatic": {
+            "type": "boolean"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "statementLines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementLineDto"
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankEntryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "automatic",
+          "createdBy",
+          "createdAt",
+          "statementLines",
+          "entries"
+        ]
+      },
+      "BankMatchPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankMatchDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "MatchBankDto": {
+        "type": "object",
+        "properties": {
+          "statementLineIds": {
+            "description": "Baris mutasi bank",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "journalLineIds": {
+            "description": "Baris jurnal",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "statementLineIds",
+          "journalLineIds"
+        ]
+      },
+      "UnmatchBankDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
           "reason"
         ]
       },

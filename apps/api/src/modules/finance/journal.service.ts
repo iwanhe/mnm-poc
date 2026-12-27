@@ -56,12 +56,24 @@ export class JournalService {
   ): Promise<PostedJournal> {
     const original = await tx.journal.findUniqueOrThrow({
       where: { id: journalId },
-      include: { lines: { orderBy: { lineNo: 'asc' } }, reversal: true },
+      include: {
+        lines: {
+          include: { bankMatchItem: { select: { id: true } } },
+          orderBy: { lineNo: 'asc' },
+        },
+        reversal: true,
+      },
     });
     if (original.reversal) {
       throw new ConflictException({
         code: 'ALREADY_REVERSED',
         message: `Jurnal ${original.journalNo} sudah dibalik oleh ${original.reversal.journalNo}`,
+      });
+    }
+    if (original.lines.some(({ bankMatchItem }) => bankMatchItem)) {
+      throw new ConflictException({
+        code: 'RECONCILED',
+        message: `Jurnal ${original.journalNo} sudah dicocokkan dengan mutasi bank. Batalkan dulu pencocokannya.`,
       });
     }
     return this.write(

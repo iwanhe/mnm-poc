@@ -134,6 +134,10 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
     ],
   },
   {
+    label: 'Kas dan bank',
+    items: [{ href: '/kas/rekonsiliasi', label: 'Rekonsiliasi bank', permission: 'bank.read' }],
+  },
+  {
     label: 'Utang usaha',
     items: [
       { href: '/utang/faktur', label: 'Faktur vendor', permission: 'payable.read' },

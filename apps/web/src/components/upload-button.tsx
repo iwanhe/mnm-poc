@@ -13,9 +13,15 @@ const MAX_BYTES = 10 * 1024 * 1024;
 /** Memilih lalu langsung mengunggah satu berkas. Isinya tetap diperiksa API. */
 export function UploadButton(props: {
   label: string;
+  /** Bila bukan PDF atau gambar. */
+  accept?: { types: string; hint: string };
   send: (file: File) => Promise<Outcome<unknown>>;
 }) {
   const { label, send } = props;
+  const { types, hint } = props.accept ?? {
+    types: '.pdf,.jpg,.jpeg,.png',
+    hint: 'PDF, JPG, atau PNG, paling besar 10 MB.',
+  };
   const router = useRouter();
   const [problem, setProblem] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -39,10 +45,10 @@ export function UploadButton(props: {
       {problem && <Alert severity="error">{problem}</Alert>}
       <Button component="label" variant="outlined" loading={pending}>
         {label}
-        <input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onChange={onChange} />
+        <input type="file" hidden accept={types} onChange={onChange} />
       </Button>
       <Typography variant="body2" color="textSecondary">
-        PDF, JPG, atau PNG, paling besar 10 MB.
+        {hint}
       </Typography>
     </Stack>
   );

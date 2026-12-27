@@ -63,7 +63,7 @@ export const downloadOf = (file: { fileName: string; mimeType: string }) => ({
 });
 
 /** Multer membaca nama berkas sebagai latin1. */
-function cleanName(name: string): string {
+export function cleanName(name: string): string {
   const text = Buffer.from(name, 'latin1').toString('utf8');
   const base = text.split(/[\\/]/).at(-1)!;
   return (
