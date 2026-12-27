@@ -10,6 +10,7 @@ import {
   today,
   wrongStatus,
 } from '../../platform/documents/documents.service.js';
+import { rupiah } from '../../platform/money/amounts.js';
 import type { ProjectForecastDto, SaveEstimateDto } from './project-forecasts.dto.js';
 import { notLeaf } from './projects.service.js';
 import { compareCodes } from './wbs.js';
@@ -174,6 +175,7 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
       budgets: number;
       claims: string | null;
       unfinished: string | null;
+      unbilled: string | null;
       undivided: boolean;
       committed: Amount;
       gap: Amount;
@@ -189,6 +191,8 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
            (select string_agg(c.claim_no, ', ') from engineering.progress_claim c
              where c.project_id = ${projectId}::uuid and c.status not in ('ACCEPTED', 'CANCELLED'))
              as claims,
+           (select string_agg(b.doc_no, ', ' order by b.doc_no) from finance.billable_document b
+             where b.project_id = ${projectId}::uuid and b.kind = 'PROGRESS') as unbilled,
            (select string_agg(w.code || ' ' || w.name, ', ' order by w.code) from w
              where w.contract_amount > 0 and coalesce((
                select l.pct from engineering.progress_claim_line l
@@ -213,7 +217,7 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
                 join engineering.work_order_operation p on p.id = r.operation_id
                 join engineering.work_order o on o.id = p.work_order_id
                where o.wbs_id in (select id from w) and r.status = 'POSTED') as gap`;
-  const { orders, budgets, claims, unfinished, undivided, committed, gap } = row!;
+  const { orders, budgets, claims, unfinished, unbilled, undivided, committed, gap } = row!;
   return [
     ...(orders ? [`Work Order belum selesai: ${orders}.`] : []),
     ...(committed.isZero() ? [] : [`Masih ada pesanan terbuka ${rupiah(committed)}.`]),
@@ -221,6 +225,7 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
     ...(claims ? [`Klaim progres belum selesai: ${claims}.`] : []),
     ...(undivided ? ['Progresnya belum pernah diklaim ke customer.'] : []),
     ...(unfinished ? [`Belum disetujui customer 100%: ${unfinished}.`] : []),
+    ...(unbilled ? [`Belum ditagih ke customer: ${unbilled}.`] : []),
     ...(gap.isZero() ? [] : [`Biaya proyek berbeda ${rupiah(gap)} dari buku besar.`]),
   ];
 }
@@ -244,8 +249,5 @@ const sumOf = <T>(rows: readonly T[], value: (row: T) => Amount): Amount =>
 const monthOf = (date: string) => `${date.slice(0, 7)}-01`;
 
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
-
-const rupiah = (amount: Amount) =>
-  `Rp${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(amount.toNumber())}`;
 
 const invalid = (code: string, message: string) => new BadRequestException({ code, message });

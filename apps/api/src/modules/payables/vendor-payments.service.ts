@@ -20,14 +20,14 @@ import {
   today,
   wrongStatus,
 } from '../../platform/documents/documents.service.js';
-import { lineAmount, needsDirector, totalOf } from '../../platform/money/amounts.js';
+import { lineAmount, needsDirector, totalOf, rupiah } from '../../platform/money/amounts.js';
 import { JournalService } from '../finance/journal.service.js';
 import { PostingRules } from '../finance/posting-rules.service.js';
+import { SignedLines } from '../finance/signed-lines.js';
 import { reference } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
 import { balancesOf, lockInvoices } from './invoice-balances.js';
-import { SignedLines } from './signed-lines.js';
 import type { PaymentStatus } from './vendor-invoices.dto.js';
 import type {
   ApplyAdvanceDto,
@@ -640,8 +640,5 @@ const toRow = (row: Row): PaymentRowDto => ({
 });
 
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
-
-const rupiah = (amount: Amount) =>
-  `Rp${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(amount.toNumber())}`;
 
 const invalid = (code: string, message: string) => new BadRequestException({ code, message });

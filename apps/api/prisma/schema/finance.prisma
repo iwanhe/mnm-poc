@@ -9,15 +9,17 @@ model Account {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "account_organization_fk")
-  journalLines       JournalLine[]
-  postingRules       PostingRule[]
-  stockLedgers       StockLedger[]
-  taxRates           TaxRate[]
-  vendorInvoiceLines VendorInvoiceLine[]
-  vendorInvoices     VendorInvoice[]
-  bankAccount        BankAccount?
-  vendorPayments     VendorPayment[]
+  organization                      Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "account_organization_fk")
+  journalLines                      JournalLine[]
+  postingRules                      PostingRule[]
+  stockLedgers                      StockLedger[]
+  taxRates                          TaxRate[]
+  vendorInvoiceLines                VendorInvoiceLine[]
+  vendorInvoices                    VendorInvoice[]
+  bankAccount                       BankAccount?
+  vendorPayments                    VendorPayment[]
+  customerInvoiceReceivableAccounts CustomerInvoice[]   @relation("customerInvoiceReceivableAccount")
+  customerInvoiceRetentionAccounts  CustomerInvoice[]   @relation("customerInvoiceRetentionAccount")
 
   @@unique([organizationId, code], map: "account_code_uk")
   @@unique([organizationId, id], map: "account_organization_id_uk")
@@ -73,6 +75,7 @@ model Journal {
   vendorInvoices      VendorInvoice[]
   vendorPayments      VendorPayment[]
   advanceApplications AdvanceApplication[]
+  customerInvoices    CustomerInvoice[]
 
   @@unique([organizationId, journalNo], map: "journal_journal_no_uk")
   @@unique([organizationId, sourceType, sourceId], map: "journal_source_uk")
@@ -180,9 +183,10 @@ model TaxRate {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  account                       Account         @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "tax_rate_account_fk")
-  vendorInvoiceVatRates         VendorInvoice[] @relation("vendorInvoiceVatRate")
-  vendorInvoiceWithholdingRates VendorInvoice[] @relation("vendorInvoiceWithholdingRate")
+  account                       Account           @relation(fields: [organizationId, accountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "tax_rate_account_fk")
+  vendorInvoiceVatRates         VendorInvoice[]   @relation("vendorInvoiceVatRate")
+  vendorInvoiceWithholdingRates VendorInvoice[]   @relation("vendorInvoiceWithholdingRate")
+  customerInvoices              CustomerInvoice[]
 
   @@unique([organizationId, code], map: "tax_rate_code_uk")
   @@unique([organizationId, id], map: "tax_rate_organization_id_uk")
@@ -394,5 +398,88 @@ model AdvanceApplication {
   @@index([organizationId, journalId], map: "advance_application_journal_ix")
   @@index([organizationId, createdBy], map: "advance_application_created_by_ix")
   @@map("advance_application")
+  @@schema("finance")
+}
+
+/// Faktur ke customer atas surat jalan, klaim progres, atau retensi (REQ-23.1, REQ-23.3).
+model CustomerInvoice {
+  id                  String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId      String   @map("organization_id") @db.Uuid
+  invoiceNo           String   @map("invoice_no")
+  kind                String
+  status              String   @default("POSTED")
+  customerId          String   @map("customer_id") @db.Uuid
+  businessUnitId      String   @map("business_unit_id") @db.Uuid
+  projectId           String?  @map("project_id") @db.Uuid
+  invoiceDate         DateTime @map("invoice_date") @db.Date
+  paymentTermId       String   @map("payment_term_id") @db.Uuid
+  dueDate             DateTime @map("due_date") @db.Date
+  taxInvoiceNo        String?  @map("tax_invoice_no")
+  netAmount           Decimal  @map("net_amount") @db.Decimal(18, 2)
+  vatRateId           String?  @map("vat_rate_id") @db.Uuid
+  vatAmount           Decimal  @default(0) @map("vat_amount") @db.Decimal(18, 2)
+  retentionAmount     Decimal  @default(0) @map("retention_amount") @db.Decimal(18, 2)
+  totalAmount         Decimal  @map("total_amount") @db.Decimal(18, 2)
+  receivableAccountId String   @map("receivable_account_id") @db.Uuid
+  retentionAccountId  String?  @map("retention_account_id") @db.Uuid
+  notes               String?
+  journalId           String   @map("journal_id") @db.Uuid
+  createdBy           String   @map("created_by") @db.Uuid
+  version             Int      @default(1)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  customer          Customer              @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_customer_fk")
+  businessUnit      BusinessUnit          @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_business_unit_fk")
+  project           Project?              @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_project_fk")
+  paymentTerm       PaymentTerm           @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_payment_term_fk")
+  vatRate           TaxRate?              @relation(fields: [organizationId, vatRateId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_vat_rate_fk")
+  receivableAccount Account               @relation("customerInvoiceReceivableAccount", fields: [organizationId, receivableAccountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_receivable_account_fk")
+  retentionAccount  Account?              @relation("customerInvoiceRetentionAccount", fields: [organizationId, retentionAccountId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_retention_account_fk")
+  journal           Journal               @relation(fields: [organizationId, journalId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_journal_fk")
+  creator           AppUser               @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_created_by_fk")
+  lines             CustomerInvoiceLine[] @relation("customerInvoiceLineCustomerInvoice")
+  retentionLines    CustomerInvoiceLine[] @relation("customerInvoiceLineRetainedInvoice")
+
+  @@unique([organizationId, invoiceNo], map: "customer_invoice_invoice_no_uk")
+  @@unique([organizationId, id], map: "customer_invoice_organization_id_uk")
+  @@index([organizationId, customerId], map: "customer_invoice_customer_ix")
+  @@index([organizationId, businessUnitId], map: "customer_invoice_business_unit_ix")
+  @@index([organizationId, projectId], map: "customer_invoice_project_ix")
+  @@index([organizationId, paymentTermId], map: "customer_invoice_payment_term_ix")
+  @@index([organizationId, vatRateId], map: "customer_invoice_vat_rate_ix")
+  @@index([organizationId, receivableAccountId], map: "customer_invoice_receivable_account_ix")
+  @@index([organizationId, retentionAccountId], map: "customer_invoice_retention_account_ix")
+  @@index([organizationId, journalId], map: "customer_invoice_journal_ix")
+  @@index([organizationId, createdBy], map: "customer_invoice_created_by_ix")
+  @@index([organizationId, status], map: "customer_invoice_status_ix")
+  @@index([organizationId, dueDate], map: "customer_invoice_due_date_ix")
+  @@map("customer_invoice")
+  @@schema("finance")
+}
+
+model CustomerInvoiceLine {
+  id                String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId    String  @map("organization_id") @db.Uuid
+  customerInvoiceId String  @map("customer_invoice_id") @db.Uuid
+  lineNo            Int     @map("line_no")
+  deliveryId        String? @map("delivery_id") @db.Uuid
+  progressClaimId   String? @map("progress_claim_id") @db.Uuid
+  retainedInvoiceId String? @map("retained_invoice_id") @db.Uuid
+  amount            Decimal @db.Decimal(18, 2)
+  retentionAmount   Decimal @default(0) @map("retention_amount") @db.Decimal(18, 2)
+  active            Boolean @default(true)
+
+  customerInvoice CustomerInvoice  @relation("customerInvoiceLineCustomerInvoice", fields: [organizationId, customerInvoiceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_line_customer_invoice_fk")
+  delivery        Delivery?        @relation(fields: [organizationId, deliveryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_line_delivery_fk")
+  progressClaim   ProgressClaim?   @relation(fields: [organizationId, progressClaimId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_line_progress_claim_fk")
+  retainedInvoice CustomerInvoice? @relation("customerInvoiceLineRetainedInvoice", fields: [organizationId, retainedInvoiceId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_invoice_line_retained_invoice_fk")
+
+  @@unique([organizationId, customerInvoiceId, lineNo], map: "customer_invoice_line_line_no_uk")
+  @@unique([organizationId, id], map: "customer_invoice_line_organization_id_uk")
+  @@index([organizationId, deliveryId], map: "customer_invoice_line_delivery_ix")
+  @@index([organizationId, progressClaimId], map: "customer_invoice_line_progress_claim_ix")
+  @@index([organizationId, retainedInvoiceId], map: "customer_invoice_line_retained_invoice_ix")
+  @@map("customer_invoice_line")
   @@schema("finance")
 }

@@ -46,6 +46,7 @@ interface Props<L> extends Pick<LineSection<L>, 'lines' | 'fixedLines'> {
   /** Alamat setelah tersimpan, dari jawaban API. */
   nextPath: (data: unknown) => string;
   cancelPath: string;
+  saveLabel?: string;
 }
 
 interface Row {
@@ -191,7 +192,7 @@ export function DocumentForm<L>(props: Props<L>) {
         {!titled && only && addButton(only)}
         <Button href={cancelPath}>Batal</Button>
         <Button type="submit" variant="contained" loading={pending}>
-          Simpan
+          {props.saveLabel ?? 'Simpan'}
         </Button>
       </Stack>
     </Stack>

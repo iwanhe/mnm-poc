@@ -274,6 +274,7 @@ model PaymentTerm {
   salesOrders      SalesOrder[]
   projects         Project[]
   vendorInvoices   VendorInvoice[]
+  customerInvoices CustomerInvoice[]
 
   @@unique([organizationId, code], map: "payment_term_code_uk")
   @@unique([organizationId, id], map: "payment_term_organization_id_uk")
@@ -424,15 +425,16 @@ model Customer {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "customer_organization_fk")
-  paymentTerm     PaymentTerm       @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_payment_term_fk")
-  requests        CustomerRequest[]
-  stockBalances   StockBalance[]
-  stockLedgers    StockLedger[]
-  inquirys        Inquiry[]
-  priceAgreements PriceAgreement[]
-  salesOrders     SalesOrder[]
-  projects        Project[]
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "customer_organization_fk")
+  paymentTerm      PaymentTerm       @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "customer_payment_term_fk")
+  requests         CustomerRequest[]
+  stockBalances    StockBalance[]
+  stockLedgers     StockLedger[]
+  inquirys         Inquiry[]
+  priceAgreements  PriceAgreement[]
+  salesOrders      SalesOrder[]
+  projects         Project[]
+  customerInvoices CustomerInvoice[]
 
   @@unique([organizationId, code], map: "customer_code_uk")
   @@unique([organizationId, id], map: "customer_organization_id_uk")

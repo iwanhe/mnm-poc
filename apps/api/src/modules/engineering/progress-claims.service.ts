@@ -20,6 +20,7 @@ import {
   today,
   wrongStatus,
 } from '../../platform/documents/documents.service.js';
+import { rupiah } from '../../platform/money/amounts.js';
 import type { Upload } from '../../platform/files/upload.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import type {
@@ -531,8 +532,5 @@ const sumOf = <T>(rows: readonly T[], value: (row: T) => Amount): Amount =>
   rows.reduce((total, row) => total.plus(value(row)), ZERO);
 
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
-
-const rupiah = (amount: Amount) =>
-  `Rp${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(amount.toNumber())}`;
 
 const invalid = (code: string, message: string) => new BadRequestException({ code, message });

@@ -21,8 +21,8 @@ import {
   wrongStatus,
 } from '../../platform/documents/documents.service.js';
 import { lineAmount, needsDirector, totalOf } from '../../platform/money/amounts.js';
-import type { TaxKind } from '../finance/finance.dto.js';
 import { PostingRules } from '../finance/posting-rules.service.js';
+import { taxOf } from '../finance/tax-amount.js';
 import { reference, stockItem, toStockItem } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
@@ -48,8 +48,6 @@ import type {
 type Amount = InstanceType<typeof Decimal>;
 
 const ZERO = new Decimal(0);
-/** Beda pembulatan pajak yang masih wajar antara faktur dan hitungan tarif. */
-const TAX_ROUNDING = 100;
 /** Selisih per baris di bawah satu rupiah adalah pembulatan, bukan beda harga. */
 const PRICE_ROUNDING = 1;
 
@@ -552,38 +550,6 @@ async function itemsOf(tx: Tx, rows: ReceiptBilling[]) {
   return new Map(items.map((item) => [item.id, toStockItem(item)]));
 }
 
-/** Pajak dari tarif di master. Yang tertulis di faktur boleh berbeda sebatas pembulatan. */
-async function taxOf(
-  tx: Tx,
-  kind: TaxKind,
-  rateId: string | null,
-  written: string | null,
-  base: Amount,
-): Promise<Amount> {
-  if (!rateId) {
-    if (written && Number(written) > 0) {
-      throw invalid('TAX_RATE_REQUIRED', 'Pilih tarif pajaknya');
-    }
-    return ZERO;
-  }
-  const rate = await tx.taxRate.findUnique({ where: { id: rateId } });
-  if (!rate?.active || rate.kind !== kind) {
-    throw invalid('TAX_RATE_INVALID', 'Tarif pajak tidak dikenal, nonaktif, atau bukan jenisnya');
-  }
-  if (base.isZero()) {
-    throw invalid('TAX_NOT_APPLICABLE', 'PPh dipotong dari jasa, dan faktur ini tidak memuat jasa');
-  }
-  const computed = base.times(rate.rate).dividedBy(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
-  if (written === null) return computed;
-  if (computed.minus(written).abs().greaterThan(TAX_ROUNDING)) {
-    throw invalid(
-      'TAX_MISMATCH',
-      `${rate.name} seharusnya sekitar ${rupiah(computed)}, tetapi tertulis ${rupiah(new Decimal(written))}`,
-    );
-  }
-  return new Decimal(written);
-}
-
 /** Nomor yang sama tetap terbaca sama walau beda spasi atau huruf besar. */
 async function assertUnique(
   tx: Tx,
@@ -650,8 +616,5 @@ const sumOf = (lines: { amount: Amount }[]): Amount =>
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
 const local = (value: Amount) => value.toFixed().replace('.', ',');
-
-const rupiah = (amount: Amount) =>
-  `Rp${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(amount.toNumber())}`;
 
 const invalid = (code: string, message: string) => new BadRequestException({ code, message });

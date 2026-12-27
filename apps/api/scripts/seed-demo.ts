@@ -141,6 +141,10 @@ const ACCOUNTS = [
   ['2-1310', 'Utang PPh dipotong (dummy)', 'LIABILITY'],
   ['1-1410', 'PPN masukan (dummy)', 'ASSET'],
   ['1-1420', 'Uang muka vendor (dummy)', 'ASSET'],
+  ['1-1210', 'Piutang usaha (dummy)', 'ASSET'],
+  ['1-1220', 'Piutang retensi (dummy)', 'ASSET'],
+  ['1-1280', 'Aset dan liabilitas kontrak (dummy)', 'ASSET'],
+  ['2-1320', 'PPN keluaran (dummy)', 'LIABILITY'],
   ['1-1110', 'Bank operasional (dummy)', 'ASSET'],
   ['1-1120', 'Kas kecil (dummy)', 'ASSET'],
   ['6-1000', 'Beban umum dan administrasi (dummy)', 'EXPENSE'],
@@ -177,6 +181,9 @@ const POSTING_RULES = [
   ['COST_VARIANCE', null, null, '6-9000'],
   ['PAYABLE', null, null, '2-1100'],
   ['VENDOR_ADVANCE', null, null, '1-1420'],
+  ['RECEIVABLE', null, null, '1-1210'],
+  ['RETENTION', null, null, '1-1220'],
+  ['CONTRACT_BALANCE', null, null, '1-1280'],
 ];
 
 if (process.env.NODE_ENV === 'production') {
