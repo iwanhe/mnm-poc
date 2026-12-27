@@ -25,9 +25,12 @@ export async function JobCostSection({ job }: { job: Job }) {
   const { closing } = cost;
   const rows = [
     ...cost.lines
-      .filter(({ estimate, actual }) => Number(estimate) !== 0 || Number(actual) !== 0)
+      .filter(
+        ({ standard, estimate, actual }) =>
+          Number(standard) !== 0 || Number(estimate) !== 0 || Number(actual) !== 0,
+      )
       .map(({ costType, ...line }) => ({ ...line, label: COST_TYPES[costType] })),
-    { label: 'Jumlah', estimate: cost.estimate, actual: cost.actual },
+    { label: 'Jumlah', standard: cost.standard, estimate: cost.estimate, actual: cost.actual },
   ];
   return (
     <>
@@ -43,6 +46,11 @@ export async function JobCostSection({ job }: { job: Job }) {
         emptyText=""
         columns={[
           { header: 'Jenis biaya', render: (line) => line.label },
+          {
+            header: 'Standar',
+            align: 'right',
+            render: (line) => (line.standard ? formatRupiah(line.standard) : '-'),
+          },
           { header: 'Estimasi', align: 'right', render: (line) => formatRupiah(line.estimate) },
           { header: 'Aktual', align: 'right', render: (line) => formatRupiah(line.actual) },
           {

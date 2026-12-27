@@ -309,6 +309,8 @@ describe('matriks role x endpoint', () => {
     'post /api/v1/work-centers': ['MASTER_DATA'],
     'put /api/v1/work-centers/{id}': ['MASTER_DATA'],
     'put /api/v1/work-centers/{id}/active': ['MASTER_DATA'],
+    'get /api/v1/standard-costs': FINANCE_READERS,
+    'post /api/v1/standard-costs': ['FINANCE'],
     'get /api/v1/work-rates': FINANCE_READERS,
     'post /api/v1/work-rates': ['FINANCE'],
     'get /api/v1/recipes': RECIPE_READERS,

@@ -214,6 +214,7 @@ const PERMISSION_ROLES = {
   // Biaya aktual per Job. Yang menutup Job adalah Finance, karena hasilnya jurnal.
   'job-cost.read': ['FINANCE', 'DIRECTOR', 'AUDITOR'],
   'job.close': ['FINANCE'],
+  'standard-cost.manage': ['FINANCE'],
   'recipe.create': ['PPIC', 'PRODUCTION_MANAGER'],
   // Menghentikan recipe yang berlaku sama beratnya dengan menyetujuinya.
   'recipe.retire': ['PRODUCTION_MANAGER'],
