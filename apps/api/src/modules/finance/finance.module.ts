@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MasterDataModule } from '../master-data/master-data.module.js';
 import { AccountsController } from './accounts.controller.js';
+import { BankAccountsController } from './bank-accounts.controller.js';
 import { FiscalPeriodsController } from './fiscal-periods.controller.js';
 import { JournalService } from './journal.service.js';
 import { JournalsController } from './journals.controller.js';
@@ -12,6 +13,7 @@ import { PostingRules } from './posting-rules.service.js';
   imports: [MasterDataModule],
   controllers: [
     AccountsController,
+    BankAccountsController,
     FiscalPeriodsController,
     JournalsController,
     PostingRulesController,

@@ -131,6 +131,8 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
         label: 'Penerimaan belum difaktur',
         permission: 'payable.read',
       },
+      { href: '/utang/jatuh-tempo', label: 'Utang yang belum dibayar', permission: 'payable.read' },
+      { href: '/utang/pembayaran', label: 'Pembayaran vendor', permission: 'payable.read' },
     ],
   },
   {
@@ -140,6 +142,11 @@ const SECTIONS: { label: string; items: Entry[] }[] = [
       { href: '/keuangan/periode', label: 'Periode akuntansi', permission: 'finance.read' },
       { href: '/keuangan/akun', label: 'Akun', permission: 'finance.read' },
       { href: '/keuangan/aturan-posting', label: 'Aturan posting', permission: 'finance.read' },
+      {
+        href: '/keuangan/rekening',
+        label: 'Rekening bank dan kas',
+        permission: 'finance.read',
+      },
       { href: '/keuangan/pajak', label: 'Tarif pajak', permission: 'finance.read' },
       { href: '/keuangan/tarif-mesin', label: 'Tarif mesin', permission: 'work-rate.read' },
       { href: '/keuangan/biaya-standar', label: 'Biaya standar', permission: 'job-cost.read' },

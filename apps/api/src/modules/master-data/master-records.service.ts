@@ -30,6 +30,7 @@ const MASTERS = {
   item: { table: 'mdm.item', label: 'Item' },
   work_center: { table: 'production.work_center', label: 'Mesin' },
   account: { table: 'finance.account', label: 'Akun' },
+  bank_account: { table: 'finance.bank_account', label: 'Rekening' },
   tax_rate: { table: 'finance.tax_rate', label: 'Tarif pajak' },
   posting_rule: { table: 'finance.posting_rule', label: 'Aturan posting' },
 } as const;

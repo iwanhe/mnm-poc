@@ -13,7 +13,13 @@ import { PageHeader } from '@/components/page-header';
 import { ApprovalPanel } from '@/features/approvals/approval-panel';
 import { can, requireUser } from '@/features/auth/current-user';
 import { InvoiceActions } from '@/features/payables/invoice-actions';
-import { INVOICE_KINDS, INVOICE_STATUSES, type VendorInvoice } from '@/features/payables/types';
+import { ApplyAdvanceButton, CancelApplicationButton } from '@/features/payables/payment-actions';
+import {
+  INVOICE_KINDS,
+  INVOICE_STATUSES,
+  PAYMENT_STATUSES,
+  type VendorInvoice,
+} from '@/features/payables/types';
 import { formatDate, formatDateTime, formatDecimal, formatRupiah } from '@/lib/format';
 import { loadDocument } from '@/lib/load-document';
 import { serverApi } from '@/lib/server-api';
@@ -28,7 +34,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const invoice = await loadDocument(
     api.GET('/api/v1/vendor-invoices/{id}', { params: { path: { id } } }),
   );
-  const { commands, vat, withholding, journal } = invoice;
+  const { commands, vat, withholding, journal, balance } = invoice;
+  const settles =
+    can(user, 'payable.manage') && balance !== null && Number(balance.outstanding) > 0;
+  const { data: advances = [] } = settles
+    ? await api.GET('/api/v1/vendor-advances', {
+        params: {
+          query: { vendorId: invoice.vendor.id, businessUnitId: invoice.businessUnit.id },
+        },
+      })
+    : {};
   const matched = invoice.kind === 'ORDER';
   const over = invoice.lines.some(
     ({ qty, openQty }) => openQty !== null && Number(qty) > Number(openQty),
@@ -46,6 +61,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               </Button>
             )}
             <InvoiceActions invoice={invoice} />
+            <ApplyAdvanceButton invoice={invoice} advances={advances} />
           </DocumentActions>
         }
       />
@@ -89,6 +105,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 ]
               : []),
             ['Harus dibayar', formatRupiah(invoice.totalAmount)],
+            ...(balance ? [['Sisa utang', formatRupiah(balance.outstanding)] as const] : []),
             ...(journal
               ? [
                   [
@@ -181,6 +198,42 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               : []),
           ]}
         />
+        {invoice.payments.length > 0 && (
+          <>
+            <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
+              Pembayaran
+            </Typography>
+            <DataTable
+              rows={invoice.payments}
+              rowKey={(line) => line.id}
+              emptyText=""
+              columns={[
+                {
+                  header: 'Nomor',
+                  render: (line) => (
+                    <Link href={`/utang/pembayaran/${line.payment.id}`}>{line.payment.docNo}</Link>
+                  ),
+                },
+                {
+                  header: 'Jenis',
+                  render: (line) =>
+                    line.kind === 'ADVANCE' ? 'Potongan uang muka' : PAYMENT_STATUSES[line.status],
+                },
+                { header: 'Tanggal', render: (line) => (line.date ? formatDate(line.date) : '-') },
+                { header: 'Jumlah', align: 'right', render: (line) => formatRupiah(line.amount) },
+              ]}
+              actions={
+                can(user, 'payable.manage') &&
+                invoice.payments.some((line) => line.kind === 'ADVANCE')
+                  ? (line) =>
+                      line.kind === 'ADVANCE' && (
+                        <CancelApplicationButton invoice={invoice} line={line} />
+                      )
+                  : undefined
+              }
+            />
+          </>
+        )}
       </DocumentLayout>
     </>
   );

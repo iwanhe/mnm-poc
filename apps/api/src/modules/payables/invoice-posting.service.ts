@@ -40,6 +40,7 @@ export interface PostableInvoice {
   withholdingAmount: Amount;
   withholdingRate: { accountId: string } | null;
   totalAmount: Amount;
+  payableAccountId: string | null;
   lines: PostableLine[];
 }
 
@@ -217,7 +218,7 @@ export class InvoicePosting {
       const { accountId } = invoice.withholdingRate;
       lines.add(accountId, { businessUnitId }, invoice.withholdingAmount.times(-sign));
     }
-    const payable = await this.rules.accountFor(tx, { purpose: 'PAYABLE', businessUnitId });
+    const payable = invoice.payableAccountId!;
     lines.add(payable, { businessUnitId }, invoice.totalAmount.times(-sign));
 
     const entries = [...revalued]

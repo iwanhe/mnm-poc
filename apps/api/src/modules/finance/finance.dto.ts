@@ -8,6 +8,7 @@ import {
   IdFilter,
   MasterQuery,
   OptionalId,
+  OptionalText,
   PageQuery,
   PercentField,
   TextField,
@@ -114,6 +115,7 @@ export const POSTING_PURPOSES = [
   'COUNT_ADJ_OUT',
   'COST_VARIANCE',
   'PAYABLE',
+  'VENDOR_ADVANCE',
 ] as const;
 
 /** Akunnya satu per BU, tanpa kategori item. */
@@ -124,6 +126,7 @@ export const JOB_PURPOSES: readonly string[] = [
   'OVERHEAD_ABSORBED',
   'PROJECT_COST',
   'PAYABLE',
+  'VENDOR_ADVANCE',
 ];
 export type PostingPurpose = (typeof POSTING_PURPOSES)[number];
 
@@ -239,6 +242,52 @@ export class CreateTaxRateDto {
 
   @IdField()
   accountId!: string;
+}
+
+// Rekening bank dan kas
+
+export class BankAccountDto extends MasterDto {
+  @ApiProperty({ type: String, nullable: true })
+  bankName!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  accountNo!: string | null;
+
+  @ApiProperty({ type: ReferenceDto })
+  account!: ReferenceDto;
+}
+
+export class BankAccountPageDto {
+  @ApiProperty({ type: [BankAccountDto] })
+  items!: BankAccountDto[];
+
+  @ApiProperty()
+  total!: number;
+}
+
+class BankAccountContentDto {
+  @TextField()
+  name!: string;
+
+  @OptionalText(100)
+  bankName!: string | null;
+
+  @OptionalText(40)
+  accountNo!: string | null;
+}
+
+export class CreateBankAccountDto extends BankAccountContentDto {
+  @CodeField(20)
+  code!: string;
+
+  @IdField()
+  accountId!: string;
+}
+
+export class UpdateBankAccountDto extends BankAccountContentDto {
+  @ApiProperty()
+  @IsInt()
+  version!: number;
 }
 
 // Jurnal

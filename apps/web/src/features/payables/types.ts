@@ -18,3 +18,21 @@ export const INVOICE_STATUSES: Record<Schemas['InvoiceStatus'], string> = {
   POSTED: 'Dibukukan',
   CANCELLED: 'Dibatalkan',
 };
+
+export type VendorPayment = Schemas['PaymentDetailDto'];
+export type OpenAdvance = Schemas['OpenAdvanceDto'];
+export type PayableInvoice = Schemas['PayableInvoiceDto'];
+
+export const PAYMENT_KINDS: Record<Schemas['PaymentKind'], string> = {
+  INVOICE: 'Pembayaran faktur',
+  ADVANCE: 'Uang muka',
+};
+
+export const PAYMENT_STATUSES: Record<Schemas['PaymentStatus'], string> = {
+  DRAFT: 'Draft',
+  SUBMITTED: 'Menunggu persetujuan',
+  REJECTED: 'Ditolak',
+  APPROVED: 'Siap dibayar',
+  PAID: 'Dibayar',
+  CANCELLED: 'Dibatalkan',
+};
