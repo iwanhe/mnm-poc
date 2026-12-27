@@ -12,6 +12,10 @@ import {
 } from '../../platform/http/fields.js';
 import { MasterDto, ReferenceDto } from './organization.dto.js';
 
+/** Pengelompokan biaya material di estimasi dan costing. */
+export const MATERIAL_GROUPS = ['PAPER', 'INK', 'PLATE', 'OTHER'] as const;
+export type MaterialGroup = (typeof MATERIAL_GROUPS)[number];
+
 export const LOT_STATUSES = ['QUARANTINE', 'PASS'] as const;
 export const REASON_DIRECTIONS = ['IN', 'OUT', 'BOTH'] as const;
 export const VENDOR_TYPES = ['GOODS', 'SUBCON', 'SERVICE'] as const;
@@ -160,6 +164,9 @@ export class ItemCategoryDto extends MasterDto {
 
   @ApiProperty({ description: 'Kelebihan kiriman vendor yang masih diterima, dalam persen' })
   overReceiptPct!: string;
+
+  @ApiProperty({ enum: MATERIAL_GROUPS, enumName: 'MaterialGroup' })
+  materialGroup!: MaterialGroup;
 }
 
 export class ItemCategoryPageDto {
@@ -190,6 +197,10 @@ class ItemCategoryFieldsDto {
 
   @PercentField()
   overReceiptPct!: string;
+
+  @ApiProperty({ enum: MATERIAL_GROUPS, enumName: 'MaterialGroup' })
+  @IsIn(MATERIAL_GROUPS)
+  materialGroup!: MaterialGroup;
 }
 
 export class CreateItemCategoryDto extends ItemCategoryFieldsDto {

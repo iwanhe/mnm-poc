@@ -12070,6 +12070,1006 @@
         ]
       }
     },
+    "/api/v1/recipes": {
+      "get": {
+        "operationId": "listRecipes",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RecipeStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipePageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Recipe di BU user, satu per item",
+        "tags": [
+          "recipes"
+        ]
+      },
+      "post": {
+        "operationId": "createRecipe",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRecipeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat recipe beserta versi pertamanya. Hasilnya id versi itu",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/recipe-versions/{id}": {
+      "get": {
+        "operationId": "getRecipeVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeVersionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Isi satu versi beserta riwayat approval",
+        "tags": [
+          "recipes"
+        ]
+      },
+      "put": {
+        "operationId": "updateRecipeVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRecipeVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah draft atau yang ditolak; seluruh isinya diganti",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/recipe-versions/{id}/submit": {
+      "post": {
+        "operationId": "submitRecipeVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan ke Manajer Produksi",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/recipe-versions/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawRecipeVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik kembali menjadi draft",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/recipe-versions/{id}/revise": {
+      "post": {
+        "operationId": "reviseRecipeVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat versi baru dengan isi yang sama",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/recipe-versions/{id}/retire": {
+      "post": {
+        "operationId": "retireRecipeVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetireRecipeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hentikan versi yang berlaku",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/work-centers": {
+      "get": {
+        "operationId": "listWorkCenters",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "Hanya yang aktif, atau hanya yang nonaktif",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "`-` berarti menurun",
+            "schema": {
+              "default": "code",
+              "type": "string",
+              "enum": [
+                "code",
+                "-code",
+                "name",
+                "-name"
+              ]
+            }
+          },
+          {
+            "name": "businessUnitId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkCenterPageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Daftar, disaring menurut BU user",
+        "tags": [
+          "production"
+        ]
+      },
+      "post": {
+        "operationId": "createWorkCenter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkCenterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat",
+        "tags": [
+          "production"
+        ]
+      }
+    },
+    "/api/v1/work-centers/{id}": {
+      "put": {
+        "operationId": "updateWorkCenter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkCenterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah. Kode dan induknya tidak bisa diubah",
+        "tags": [
+          "production"
+        ]
+      }
+    },
+    "/api/v1/work-centers/{id}/active": {
+      "put": {
+        "operationId": "setWorkCenterActive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetActiveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aktifkan atau nonaktifkan",
+        "tags": [
+          "production"
+        ]
+      }
+    },
+    "/api/v1/work-rates": {
+      "get": {
+        "operationId": "listWorkRates",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkRatePageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Riwayat tarif per jam setiap mesin",
+        "tags": [
+          "production"
+        ]
+      },
+      "post": {
+        "operationId": "createWorkRate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkRateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tetapkan tarif mulai satu tanggal. Tarif lama tetap tersimpan",
+        "tags": [
+          "production"
+        ]
+      }
+    },
     "/api/v1/reports": {
       "get": {
         "operationId": "listReports",
@@ -12824,7 +13824,7 @@
           "PROCUREMENT",
           "WAREHOUSE",
           "PPIC",
-          "PRINTING_MANAGER",
+          "PRODUCTION_MANAGER",
           "PRODUCTION_OPERATOR",
           "QC",
           "PROJECT_MANAGER",
@@ -12897,7 +13897,12 @@
           "goods-receipt.create",
           "report.read",
           "report-export.read",
-          "purchase-order.create"
+          "purchase-order.create",
+          "work-rate.read",
+          "work-rate.manage",
+          "recipe.read",
+          "recipe.create",
+          "recipe.retire"
         ]
       },
       "CurrentUserDto": {
@@ -13504,6 +14509,15 @@
           "PASS"
         ]
       },
+      "MaterialGroup": {
+        "type": "string",
+        "enum": [
+          "PAPER",
+          "INK",
+          "PLATE",
+          "OTHER"
+        ]
+      },
       "ItemCategoryDto": {
         "type": "object",
         "properties": {
@@ -13539,6 +14553,13 @@
           "overReceiptPct": {
             "type": "string",
             "description": "Kelebihan kiriman vendor yang masih diterima, dalam persen"
+          },
+          "materialGroup": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaterialGroup"
+              }
+            ]
           }
         },
         "required": [
@@ -13550,7 +14571,8 @@
           "itemType",
           "defaultLotStatus",
           "costClass",
-          "overReceiptPct"
+          "overReceiptPct",
+          "materialGroup"
         ]
       },
       "ItemCategoryPageDto": {
@@ -13594,6 +14616,13 @@
             "pattern": "^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$",
             "example": "2.5"
           },
+          "materialGroup": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaterialGroup"
+              }
+            ]
+          },
           "code": {
             "type": "string",
             "pattern": "^[A-Z0-9]{3}$"
@@ -13608,6 +14637,7 @@
           "defaultLotStatus",
           "costClass",
           "overReceiptPct",
+          "materialGroup",
           "code",
           "itemTypeId"
         ]
@@ -13635,6 +14665,13 @@
             "pattern": "^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$",
             "example": "2.5"
           },
+          "materialGroup": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaterialGroup"
+              }
+            ]
+          },
           "version": {
             "type": "number",
             "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
@@ -13645,6 +14682,7 @@
           "defaultLotStatus",
           "costClass",
           "overReceiptPct",
+          "materialGroup",
           "version"
         ]
       },
@@ -19970,6 +21008,698 @@
           "version",
           "quotationId",
           "reason"
+        ]
+      },
+      "RecipeStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SUBMITTED",
+          "REJECTED",
+          "APPROVED",
+          "OBSOLETE"
+        ]
+      },
+      "RecipeVersionLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionNo": {
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecipeStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "versionNo",
+          "status"
+        ]
+      },
+      "RecipeRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipeNo": {
+            "type": "string"
+          },
+          "item": {
+            "description": "Item yang dibuat",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockItemDto"
+              }
+            ]
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "approved": {
+            "nullable": true,
+            "description": "Versi yang berlaku",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecipeVersionLinkDto"
+              }
+            ]
+          },
+          "latest": {
+            "description": "Versi terbaru",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecipeVersionLinkDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "recipeNo",
+          "item",
+          "businessUnit",
+          "approved",
+          "latest"
+        ]
+      },
+      "RecipePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "RecipeMaterialInput": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "scrapPct": {
+            "type": "string",
+            "pattern": "^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$",
+            "example": "2.5"
+          },
+          "setupQty": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          }
+        },
+        "required": [
+          "itemId",
+          "qty",
+          "scrapPct",
+          "setupQty"
+        ]
+      },
+      "RecipeByProductInput": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          }
+        },
+        "required": [
+          "itemId",
+          "qty"
+        ]
+      },
+      "RecipeOperationInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "workCenterId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "setupHours": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "outputPerHour": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$"
+          },
+          "workers": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "subconPrice": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$"
+          }
+        },
+        "required": [
+          "name",
+          "workCenterId",
+          "setupHours",
+          "outputPerHour",
+          "workers",
+          "subconPrice"
+        ]
+      },
+      "CreateRecipeDto": {
+        "type": "object",
+        "properties": {
+          "outputQty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeMaterialInput"
+            }
+          },
+          "byProducts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeByProductInput"
+            }
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeOperationInput"
+            }
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "businessUnitId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "outputQty",
+          "notes",
+          "materials",
+          "byProducts",
+          "operations",
+          "itemId",
+          "businessUnitId"
+        ]
+      },
+      "RecipeMaterialDto": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "scrapPct": {
+            "type": "string"
+          },
+          "setupQty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "qty",
+          "scrapPct",
+          "setupQty"
+        ]
+      },
+      "RecipeByProductDto": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "qty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "qty"
+        ]
+      },
+      "RecipeOperationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "workCenter": {
+            "nullable": true,
+            "description": "Null: dikerjakan vendor",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "setupHours": {
+            "type": "string"
+          },
+          "outputPerHour": {
+            "type": "string",
+            "nullable": true
+          },
+          "workers": {
+            "type": "number"
+          },
+          "subconPrice": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "workCenter",
+          "setupHours",
+          "outputPerHour",
+          "workers",
+          "subconPrice"
+        ]
+      },
+      "RecipeVersionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionNo": {
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecipeStatus"
+              }
+            ]
+          },
+          "recipeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipeNo": {
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "outputQty": {
+            "type": "string",
+            "description": "Jumlah hasil untuk qty material di bawah"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number"
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeMaterialDto"
+            }
+          },
+          "byProducts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeByProductDto"
+            }
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeOperationDto"
+            }
+          },
+          "versions": {
+            "description": "Semua versi, yang terbaru dulu",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeVersionLinkDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "update",
+                "submit",
+                "withdraw",
+                "revise",
+                "retire"
+              ]
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "versionNo",
+          "status",
+          "recipeId",
+          "recipeNo",
+          "item",
+          "businessUnit",
+          "outputQty",
+          "notes",
+          "createdBy",
+          "createdAt",
+          "version",
+          "materials",
+          "byProducts",
+          "operations",
+          "versions",
+          "commands",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "UpdateRecipeVersionDto": {
+        "type": "object",
+        "properties": {
+          "outputQty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeMaterialInput"
+            }
+          },
+          "byProducts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeByProductInput"
+            }
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeOperationInput"
+            }
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "outputQty",
+          "notes",
+          "materials",
+          "byProducts",
+          "operations",
+          "version"
+        ]
+      },
+      "RetireRecipeDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ]
+      },
+      "WorkCenterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "active",
+          "version",
+          "businessUnit"
+        ]
+      },
+      "WorkCenterPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkCenterDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateWorkCenterDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_-]{1,20}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "businessUnitId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "businessUnitId"
+        ]
+      },
+      "UpdateWorkCenterDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "version",
+          "name"
+        ]
+      },
+      "WorkRateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workCenter": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "machineRate": {
+            "type": "string"
+          },
+          "labourRate": {
+            "type": "string"
+          },
+          "overheadRate": {
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Tarif yang dipakai untuk transaksi hari ini"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "workCenter",
+          "validFrom",
+          "machineRate",
+          "labourRate",
+          "overheadRate",
+          "current",
+          "createdBy",
+          "createdAt"
+        ]
+      },
+      "WorkRatePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkRateDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateWorkRateDto": {
+        "type": "object",
+        "properties": {
+          "workCenterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "machineRate": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "example": "150000",
+            "description": "Rupiah per jam mesin"
+          },
+          "labourRate": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "example": "150000",
+            "description": "Rupiah per jam orang"
+          },
+          "overheadRate": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "example": "150000",
+            "description": "Overhead, Rupiah per jam mesin"
+          }
+        },
+        "required": [
+          "workCenterId",
+          "validFrom",
+          "machineRate",
+          "labourRate",
+          "overheadRate"
         ]
       },
       "ReportSummaryDto": {

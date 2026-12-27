@@ -43,6 +43,18 @@ export const loadOptions = {
   customers: async (api: Api) =>
     (await loadAll((page) => api.GET('/api/v1/customers', firstHundred(page)))).map(optionOf),
 
+  /** Mesin aktif beserta BU-nya, supaya form hanya menawarkan mesin di BU yang sama. */
+  workCenters: async (api: Api, businessUnitId?: string) =>
+    (
+      await loadAll((page) =>
+        api.GET('/api/v1/work-centers', {
+          params: {
+            query: { active: true, page, pageSize: 100, ...(businessUnitId && { businessUnitId }) },
+          },
+        }),
+      )
+    ).map((center) => ({ ...optionOf(center), businessUnitId: center.businessUnit.id })),
+
   paymentTerms: async (api: Api) =>
     (await loadAll((page) => api.GET('/api/v1/payment-terms', firstHundred(page)))).map(optionOf),
 

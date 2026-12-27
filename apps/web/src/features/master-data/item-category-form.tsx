@@ -5,7 +5,14 @@ import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
 import { formatDecimal } from '@/lib/format';
 import { codeField, MasterFormButton, nameField } from './master-form-button';
-import { type ItemCategory, LOT_STATUSES, type LotStatus, optionsOf } from './types';
+import {
+  type ItemCategory,
+  LOT_STATUSES,
+  type LotStatus,
+  MATERIAL_GROUPS,
+  type MaterialGroup,
+  optionsOf,
+} from './types';
 
 interface Props {
   record?: ItemCategory;
@@ -45,6 +52,15 @@ export function ItemCategoryForm({ record, itemTypes }: Props) {
           required: true,
         },
         {
+          type: 'select',
+          name: 'materialGroup',
+          label: 'Kelompok biaya material',
+          value: record?.materialGroup ?? 'OTHER',
+          options: optionsOf(MATERIAL_GROUPS),
+          required: true,
+          helperText: 'Untuk rincian estimasi dan biaya Job',
+        },
+        {
           type: 'text',
           name: 'costClass',
           label: 'Kelas biaya',
@@ -70,6 +86,7 @@ export function ItemCategoryForm({ record, itemTypes }: Props) {
           defaultLotStatus: text('defaultLotStatus') as LotStatus,
           costClass: text('costClass'),
           overReceiptPct: decimal('overReceiptPct'),
+          materialGroup: text('materialGroup') as MaterialGroup,
         };
         return record
           ? outcomeOf(

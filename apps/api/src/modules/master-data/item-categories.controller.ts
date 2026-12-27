@@ -13,6 +13,7 @@ import {
   ListItemCategoriesQuery,
   UpdateItemCategoryDto,
   type LotStatus,
+  type MaterialGroup,
 } from './reference.dto.js';
 
 @ApiTags('master-data')
@@ -41,6 +42,7 @@ export class ItemCategoriesController {
           defaultLotStatus: true,
           costClass: true,
           overReceiptPct: true,
+          materialGroup: true,
           itemType: { select: { id: true, code: true, name: true } },
         },
         ...pageOf(query),
@@ -50,6 +52,7 @@ export class ItemCategoriesController {
           ...row,
           defaultLotStatus: row.defaultLotStatus as LotStatus,
           overReceiptPct: row.overReceiptPct.toFixed(),
+          materialGroup: row.materialGroup as MaterialGroup,
         })),
         total: await tx.itemCategory.count({ where }),
       };

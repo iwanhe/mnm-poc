@@ -10,6 +10,7 @@ const PATHS: Record<string, string> = {
   SC: '/stok/opname',
   PR: '/pembelian/pr',
   PO: '/pembelian/po',
+  RC: '/produksi/recipe',
 };
 
 export function DocumentLink(props: { docType: string; docId: string; docNo: string }) {

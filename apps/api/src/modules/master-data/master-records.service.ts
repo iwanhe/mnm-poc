@@ -28,6 +28,7 @@ const MASTERS = {
   vendor: { table: 'mdm.vendor', label: 'Vendor' },
   customer: { table: 'mdm.customer', label: 'Customer' },
   item: { table: 'mdm.item', label: 'Item' },
+  work_center: { table: 'production.work_center', label: 'Mesin' },
   account: { table: 'finance.account', label: 'Akun' },
   posting_rule: { table: 'finance.posting_rule', label: 'Aturan posting' },
 } as const;

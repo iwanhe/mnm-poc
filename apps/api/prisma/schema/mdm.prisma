@@ -187,6 +187,7 @@ model ItemCategory {
   defaultLotStatus String   @default("PASS") @map("default_lot_status")
   costClass        String   @default("UNM") @map("cost_class")
   /// Kelebihan kiriman vendor yang masih diterima, dalam persen.
+  materialGroup    String   @default("OTHER") @map("material_group")
   overReceiptPct   Decimal  @default(0) @map("over_receipt_pct") @db.Decimal(5, 2)
   active           Boolean  @default(true)
   version          Int      @default(1)
@@ -324,6 +325,8 @@ model Item {
   issueRequestLines        IssueRequestLine[]
   avalConversions          AvalConversion[]
   purchaseRequisitionLines PurchaseRequisitionLine[]
+  recipe                   Recipe?
+  recipeComponents         RecipeComponent[]
 
   @@unique([organizationId, code], map: "item_code_uk")
   @@unique([organizationId, id], map: "item_organization_id_uk")

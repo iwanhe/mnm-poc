@@ -121,6 +121,7 @@ describe('Tipe dan kategori item', () => {
       defaultLotStatus: 'PASS',
       costClass: 'UNM',
       overReceiptPct: '0',
+      materialGroup: 'OTHER',
       ...fields,
     });
 
@@ -275,7 +276,10 @@ it('ubah dan nonaktif menolak versi usang di semua master referensi, dan tercata
   const cases: [string, object][] = [
     ['uoms', {}],
     ['item-types', { stockable: false, lotControl: true }],
-    ['item-categories', { defaultLotStatus: 'PASS', costClass: 'UNM', overReceiptPct: '2.5' }],
+    [
+      'item-categories',
+      { defaultLotStatus: 'PASS', costClass: 'UNM', overReceiptPct: '2.5', materialGroup: 'INK' },
+    ],
     ['reason-codes', { direction: 'OUT', zeroValue: false, customerOwned: false }],
     ['currencies', {}],
     ['payment-terms', { days: 1 }],

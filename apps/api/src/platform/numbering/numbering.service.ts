@@ -16,6 +16,7 @@ export const DOC_TYPES = {
   RFQ: 'Permintaan penawaran',
   PO: 'Purchase Order',
   GR: 'Goods Receipt',
+  RC: 'Recipe',
   QT: 'Quotation',
   JO: 'Job Order',
   PRJ: 'Proyek',

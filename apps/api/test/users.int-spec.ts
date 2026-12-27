@@ -93,6 +93,16 @@ describe('matriks role x endpoint', () => {
   ];
   const BUY_READERS: RoleCode[] = ['PROCUREMENT', 'FINANCE', 'DIRECTOR', 'AUDITOR'];
   const ORDER_READERS: RoleCode[] = [...BUY_READERS, 'WAREHOUSE'];
+  const RECIPE_READERS: RoleCode[] = [
+    'PPIC',
+    'PRODUCTION_MANAGER',
+    'PRODUCTION_OPERATOR',
+    'QC',
+    'SALES',
+    'FINANCE',
+    'DIRECTOR',
+    'AUDITOR',
+  ];
   const COUNT_READERS: RoleCode[] = ['FINANCE', 'PPIC', 'WAREHOUSE', 'DIRECTOR', 'AUDITOR'];
   const ALLOWED: Record<string, readonly RoleCode[]> = {
     'get /api/v1/approvals/delegations': BUSINESS_ROLES,
@@ -266,6 +276,20 @@ describe('matriks role x endpoint', () => {
     'get /api/v1/goods-receipts/{id}': ORDER_READERS,
     'post /api/v1/goods-receipts/{id}/return': ['WAREHOUSE'],
     'post /api/v1/purchase-orders/{id}/cancel': ['PROCUREMENT'],
+    'get /api/v1/work-centers': READERS,
+    'post /api/v1/work-centers': ['MASTER_DATA'],
+    'put /api/v1/work-centers/{id}': ['MASTER_DATA'],
+    'put /api/v1/work-centers/{id}/active': ['MASTER_DATA'],
+    'get /api/v1/work-rates': FINANCE_READERS,
+    'post /api/v1/work-rates': ['FINANCE'],
+    'get /api/v1/recipes': RECIPE_READERS,
+    'post /api/v1/recipes': ['PPIC', 'PRODUCTION_MANAGER'],
+    'get /api/v1/recipe-versions/{id}': RECIPE_READERS,
+    'put /api/v1/recipe-versions/{id}': ['PPIC', 'PRODUCTION_MANAGER'],
+    'post /api/v1/recipe-versions/{id}/submit': ['PPIC', 'PRODUCTION_MANAGER'],
+    'post /api/v1/recipe-versions/{id}/withdraw': ['PPIC', 'PRODUCTION_MANAGER'],
+    'post /api/v1/recipe-versions/{id}/revise': ['PPIC', 'PRODUCTION_MANAGER'],
+    'post /api/v1/recipe-versions/{id}/retire': ['PRODUCTION_MANAGER'],
     'get /api/v1/reports': READERS,
     'get /api/v1/reports/{key}': READERS,
     'get /api/v1/reports/{key}/export': [
