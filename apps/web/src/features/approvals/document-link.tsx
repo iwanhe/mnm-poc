@@ -12,6 +12,7 @@ const PATHS: Record<string, string> = {
   PO: '/pembelian/po',
   RC: '/produksi/recipe',
   QT: '/penjualan/quotation',
+  PL: '/penjualan/harga',
 };
 
 export function DocumentLink(props: { docType: string; docId: string; docNo: string }) {

@@ -64,6 +64,8 @@ describe('matriks hak akses', () => {
     ['REQ-17.10 biaya', 'estimate.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'SALES']],
     ['REQ-17.10 margin', 'quotation.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'SALES']],
     ['quotation', 'quotation.create', ['SALES']],
+    ['harga jual', 'sales-price.read', ['AUDITOR', 'DIRECTOR', 'FINANCE', 'SALES']],
+    ['SO', 'sales-order.create', ['SALES']],
     ['laporan', 'report.read', everyoneExcept('SYSTEM_ADMIN')],
     [
       'ekspor laporan',

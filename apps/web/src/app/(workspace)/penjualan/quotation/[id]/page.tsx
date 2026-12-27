@@ -41,6 +41,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               </Button>
             )}
             <QuotationActions quotation={quotation} />
+            {quotation.commands.includes('order') && (
+              <Button variant="contained" href={`/penjualan/so/baru?quotation=${id}`}>
+                Buat Sales Order
+              </Button>
+            )}
           </DocumentActions>
         }
       />
@@ -119,6 +124,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               header: 'Qty',
               align: 'right',
               render: (line) => `${formatDecimal(line.qty)} ${line.uom}`,
+            },
+            {
+              header: 'Sudah dipesan',
+              align: 'right',
+              render: (line) => formatDecimal(line.orderedQty),
             },
             { header: 'Harga', align: 'right', render: (line) => formatRupiah(line.unitPrice) },
             { header: 'Nilai', align: 'right', render: (line) => formatRupiah(line.amount) },

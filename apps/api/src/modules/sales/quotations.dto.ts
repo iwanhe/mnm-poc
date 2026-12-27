@@ -76,6 +76,9 @@ export class SalesQuotationPageDto {
 
 export class SalesQuotationLineDto {
   @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ format: 'uuid' })
   inquiryLineId!: string;
 
   @ApiProperty({ type: ReferenceDto, nullable: true })
@@ -95,6 +98,9 @@ export class SalesQuotationLineDto {
 
   @ApiProperty()
   amount!: string;
+
+  @ApiProperty({ description: 'Qty di Sales Order yang tidak dibatalkan' })
+  orderedQty!: string;
 
   @ApiProperty({ type: DocumentLinkDto, nullable: true })
   estimate!: DocumentLinkDto | null;
@@ -116,6 +122,7 @@ export const QUOTATION_COMMANDS = [
   'accept',
   'decline',
   'cancel',
+  'order',
 ] as const;
 export type QuotationCommand = (typeof QUOTATION_COMMANDS)[number];
 

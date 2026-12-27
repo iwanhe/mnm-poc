@@ -28,6 +28,8 @@ const TABLES = {
   inquiry: 'sales.inquiry',
   estimate: 'sales.estimate',
   quotation: 'sales.quotation',
+  price_agreement: 'sales.price_agreement',
+  sales_order: 'sales.sales_order',
 } as const;
 
 export type DocumentTable = keyof typeof TABLES;

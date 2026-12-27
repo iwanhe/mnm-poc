@@ -23,6 +23,36 @@ export const QUOTED_TYPES = Object.entries(SALES_TYPES)
   .filter(([code]) => code !== '104' && code !== '105')
   .map(([value, label]) => ({ value, label }));
 
+export type PriceAgreement = Schemas['PriceAgreementDetailDto'];
+export type PriceKind = Schemas['PriceKind'];
+export type SalesOrder = Schemas['SalesOrderDetailDto'];
+
+export const PRICE_KINDS: Record<PriceKind, string> = {
+  PRICE_LIST: 'Price list',
+  AGREEMENT: 'Agreement',
+};
+
+export const PRICE_STATUSES: Record<Schemas['PriceStatus'], string> = {
+  DRAFT: 'Draft',
+  SUBMITTED: 'Menunggu approval',
+  REJECTED: 'Ditolak',
+  APPROVED: 'Disetujui',
+  CLOSED: 'Ditutup',
+};
+
+export const SALES_ORDER_STATUSES: Record<Schemas['SalesOrderStatus'], string> = {
+  DRAFT: 'Draft',
+  CONFIRMED: 'Dikonfirmasi',
+  CLOSED: 'Selesai',
+  CANCELLED: 'Dibatalkan',
+};
+
+export const PRICE_SOURCES: Record<Schemas['PriceSource'], string> = {
+  QUOTATION: 'Quotation',
+  AGREEMENT: 'Agreement',
+  PRICE_LIST: 'Price list',
+};
+
 export const INQUIRY_STATUSES: Record<Schemas['InquiryStatus'], string> = {
   OPEN: 'Terbuka',
   CLOSED: 'Ditutup',

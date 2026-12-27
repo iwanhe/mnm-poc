@@ -18,6 +18,7 @@ export const DOC_TYPES = {
   GR: 'Goods Receipt',
   RC: 'Recipe',
   INQ: 'Inquiry',
+  PL: 'Price list dan agreement',
   ES: 'Estimasi biaya',
   QT: 'Quotation',
   JO: 'Job Order',

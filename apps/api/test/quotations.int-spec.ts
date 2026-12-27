@@ -314,7 +314,7 @@ describe('quotation', () => {
       status: 'ACCEPTED',
       response: 'Email 5 Januari',
       respondedAt: expect.any(String),
-      commands: [],
+      commands: ['order'],
     });
   });
 

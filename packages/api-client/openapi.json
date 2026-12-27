@@ -13913,6 +13913,573 @@
         ]
       }
     },
+    "/api/v1/price-agreements": {
+      "get": {
+        "operationId": "listPriceAgreements",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/PriceStatus"
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/PriceKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceAgreementPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Price list dan agreement di BU user",
+        "tags": [
+          "price-agreements"
+        ]
+      },
+      "post": {
+        "operationId": "createPriceAgreement",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePriceAgreementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Simpan draft",
+        "tags": [
+          "price-agreements"
+        ]
+      }
+    },
+    "/api/v1/price-agreements/current": {
+      "get": {
+        "operationId": "listCurrentPrices",
+        "parameters": [
+          {
+            "name": "salesType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SalesType"
+            }
+          },
+          {
+            "name": "customerId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CurrentPriceDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Harga price list yang berlaku hari ini untuk satu customer",
+        "tags": [
+          "price-agreements"
+        ]
+      }
+    },
+    "/api/v1/price-agreements/{id}": {
+      "get": {
+        "operationId": "getPriceAgreement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceAgreementDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Harga per item beserta qty yang sudah dipesan",
+        "tags": [
+          "price-agreements"
+        ]
+      },
+      "put": {
+        "operationId": "updatePriceAgreement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePriceAgreementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah draft atau yang ditolak; semua baris diganti",
+        "tags": [
+          "price-agreements"
+        ]
+      }
+    },
+    "/api/v1/price-agreements/{id}/submit": {
+      "post": {
+        "operationId": "submitPriceAgreement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ajukan ke Direktur",
+        "tags": [
+          "price-agreements"
+        ]
+      }
+    },
+    "/api/v1/price-agreements/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawPriceAgreement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik kembali menjadi draft",
+        "tags": [
+          "price-agreements"
+        ]
+      }
+    },
+    "/api/v1/price-agreements/{id}/close": {
+      "post": {
+        "operationId": "closePriceAgreement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hentikan harga yang berlaku",
+        "tags": [
+          "price-agreements"
+        ]
+      }
+    },
     "/api/v1/quotations": {
       "get": {
         "operationId": "listSalesQuotations",
@@ -14557,6 +15124,438 @@
         ]
       }
     },
+    "/api/v1/sales-orders": {
+      "get": {
+        "operationId": "listSalesOrders",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SalesOrderStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sales Order di BU user",
+        "tags": [
+          "sales-orders"
+        ]
+      },
+      "post": {
+        "operationId": "createSalesOrder",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSalesOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDocumentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buat draft dari quotation, agreement, atau price list",
+        "tags": [
+          "sales-orders"
+        ]
+      }
+    },
+    "/api/v1/sales-orders/{id}": {
+      "get": {
+        "operationId": "getSalesOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sales Order. Harga hanya untuk role yang berhak",
+        "tags": [
+          "sales-orders"
+        ]
+      },
+      "put": {
+        "operationId": "updateSalesOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSalesOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ubah draft; semua baris diganti",
+        "tags": [
+          "sales-orders"
+        ]
+      }
+    },
+    "/api/v1/sales-orders/{id}/confirm": {
+      "post": {
+        "operationId": "confirmSalesOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Konfirmasi, sehingga bisa diproduksi dan dikirim",
+        "tags": [
+          "sales-orders"
+        ]
+      }
+    },
+    "/api/v1/sales-orders/{id}/cancel": {
+      "post": {
+        "operationId": "cancelSalesOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelSalesOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batalkan beserta alasannya",
+        "tags": [
+          "sales-orders"
+        ]
+      }
+    },
     "/api/v1/users": {
       "get": {
         "operationId": "listUsers",
@@ -15104,6 +16103,11 @@
           "estimate.create",
           "quotation.read",
           "quotation.create",
+          "price-agreement.read",
+          "price-agreement.create",
+          "sales-order.read",
+          "sales-price.read",
+          "sales-order.create",
           "work-rate.read",
           "work-rate.manage",
           "recipe.read",
@@ -23681,6 +24685,446 @@
           "reason"
         ]
       },
+      "PriceStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SUBMITTED",
+          "REJECTED",
+          "APPROVED",
+          "CLOSED"
+        ]
+      },
+      "PriceKind": {
+        "type": "string",
+        "enum": [
+          "PRICE_LIST",
+          "AGREEMENT"
+        ]
+      },
+      "PriceAgreementRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriceKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriceStatus"
+              }
+            ]
+          },
+          "salesType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesType"
+              }
+            ]
+          },
+          "customer": {
+            "nullable": true,
+            "description": "Null: semua customer",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "kind",
+          "status",
+          "salesType",
+          "customer",
+          "validFrom",
+          "validUntil",
+          "version"
+        ]
+      },
+      "PriceAgreementPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceAgreementRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CurrentPriceDto": {
+        "type": "object",
+        "properties": {
+          "priceLineId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Baris price list asal harganya"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "unitPrice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "priceLineId",
+          "docNo",
+          "item",
+          "unitPrice"
+        ]
+      },
+      "PriceAgreementLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item": {
+            "$ref": "#/components/schemas/StockItemDto"
+          },
+          "unitPrice": {
+            "type": "string"
+          },
+          "maxQty": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderedQty": {
+            "type": "string",
+            "description": "Qty di Sales Order yang tidak dibatalkan"
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "unitPrice",
+          "maxQty",
+          "orderedQty"
+        ]
+      },
+      "PriceAgreementDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriceKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriceStatus"
+              }
+            ]
+          },
+          "salesType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesType"
+              }
+            ]
+          },
+          "customer": {
+            "nullable": true,
+            "description": "Null: semua customer",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "version": {
+            "type": "number"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "customerPo": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentTerm": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceAgreementLineDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "update",
+                "submit",
+                "withdraw",
+                "close",
+                "order"
+              ]
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "kind",
+          "status",
+          "salesType",
+          "customer",
+          "validFrom",
+          "validUntil",
+          "version",
+          "businessUnit",
+          "customerPo",
+          "paymentTerm",
+          "notes",
+          "createdBy",
+          "createdAt",
+          "lines",
+          "commands",
+          "decidableStepId",
+          "approvals"
+        ]
+      },
+      "PriceLineInput": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "maxQty": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "description": "Hanya untuk agreement. Kosong berarti tidak dibatasi"
+          }
+        },
+        "required": [
+          "itemId",
+          "unitPrice",
+          "maxQty"
+        ]
+      },
+      "CreatePriceAgreementDto": {
+        "type": "object",
+        "properties": {
+          "salesType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesType"
+              }
+            ]
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "customerPo": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "paymentTermId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceLineInput"
+            }
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriceKind"
+              }
+            ]
+          }
+        },
+        "required": [
+          "salesType",
+          "customerId",
+          "validFrom",
+          "validUntil",
+          "customerPo",
+          "paymentTermId",
+          "notes",
+          "lines",
+          "kind"
+        ]
+      },
+      "UpdatePriceAgreementDto": {
+        "type": "object",
+        "properties": {
+          "salesType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesType"
+              }
+            ]
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "customerPo": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "paymentTermId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceLineInput"
+            }
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "salesType",
+          "customerId",
+          "validFrom",
+          "validUntil",
+          "customerPo",
+          "paymentTermId",
+          "notes",
+          "lines",
+          "version"
+        ]
+      },
       "QuotationStatus": {
         "type": "string",
         "enum": [
@@ -23768,6 +25212,10 @@
       "SalesQuotationLineDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
           "inquiryLineId": {
             "type": "string",
             "format": "uuid"
@@ -23796,6 +25244,10 @@
           "amount": {
             "type": "string"
           },
+          "orderedQty": {
+            "type": "string",
+            "description": "Qty di Sales Order yang tidak dibatalkan"
+          },
           "estimate": {
             "nullable": true,
             "type": "object",
@@ -23820,6 +25272,7 @@
           }
         },
         "required": [
+          "id",
           "inquiryLineId",
           "item",
           "description",
@@ -23827,6 +25280,7 @@
           "uom",
           "unitPrice",
           "amount",
+          "orderedQty",
           "estimate",
           "costNote",
           "cost",
@@ -23925,7 +25379,8 @@
                 "withdraw",
                 "accept",
                 "decline",
-                "cancel"
+                "cancel",
+                "order"
               ]
             }
           },
@@ -24088,6 +25543,427 @@
         "required": [
           "version",
           "response"
+        ]
+      },
+      "SalesOrderStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "CONFIRMED",
+          "CLOSED",
+          "CANCELLED"
+        ]
+      },
+      "SalesOrderRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesOrderStatus"
+              }
+            ]
+          },
+          "salesType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesType"
+              }
+            ]
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "customerPo": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Tanggal kirim yang paling awal"
+          },
+          "amount": {
+            "type": "string",
+            "nullable": true,
+            "description": "Rupiah, tanpa PPN. Null untuk role yang tidak melihat harga"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "orderNo",
+          "status",
+          "salesType",
+          "customer",
+          "customerPo",
+          "dueDate",
+          "amount",
+          "version"
+        ]
+      },
+      "SalesOrderPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesOrderRowDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "PriceSource": {
+        "type": "string",
+        "enum": [
+          "QUOTATION",
+          "AGREEMENT",
+          "PRICE_LIST"
+        ]
+      },
+      "SalesOrderLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priceLineId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Baris quotation, agreement, atau price list"
+          },
+          "item": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceDto"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "overPct": {
+            "type": "string"
+          },
+          "underPct": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "priceLineId",
+          "item",
+          "description",
+          "qty",
+          "uom",
+          "dueDate",
+          "overPct",
+          "underPct",
+          "unitPrice",
+          "amount"
+        ]
+      },
+      "SalesOrderDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNo": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesOrderStatus"
+              }
+            ]
+          },
+          "salesType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesType"
+              }
+            ]
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "customerPo": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Tanggal kirim yang paling awal"
+          },
+          "amount": {
+            "type": "string",
+            "nullable": true,
+            "description": "Rupiah, tanpa PPN. Null untuk role yang tidak melihat harga"
+          },
+          "version": {
+            "type": "number"
+          },
+          "businessUnit": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "paymentTerm": {
+            "$ref": "#/components/schemas/ReferenceDto"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriceSource"
+              }
+            ]
+          },
+          "sourceDocument": {
+            "nullable": true,
+            "description": "Quotation atau agreement",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesOrderLineDto"
+            }
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "update",
+                "confirm",
+                "cancel"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "orderNo",
+          "status",
+          "salesType",
+          "customer",
+          "customerPo",
+          "dueDate",
+          "amount",
+          "version",
+          "businessUnit",
+          "paymentTerm",
+          "source",
+          "sourceDocument",
+          "notes",
+          "createdBy",
+          "createdAt",
+          "lines",
+          "commands"
+        ]
+      },
+      "SalesOrderLineInput": {
+        "type": "object",
+        "properties": {
+          "priceLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "type": "string",
+            "pattern": "^(?=.*[1-9])\\d{1,12}(\\.\\d{1,6})?$",
+            "example": "12.5"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "overPct": {
+            "type": "string",
+            "pattern": "^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$",
+            "example": "2.5"
+          },
+          "underPct": {
+            "type": "string",
+            "pattern": "^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$",
+            "example": "2.5"
+          }
+        },
+        "required": [
+          "priceLineId",
+          "qty",
+          "dueDate",
+          "overPct",
+          "underPct"
+        ]
+      },
+      "CreateSalesOrderDto": {
+        "type": "object",
+        "properties": {
+          "customerPo": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "paymentTermId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Hanya untuk price list; quotation dan agreement sudah punya termin"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesOrderLineInput"
+            }
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriceSource"
+              }
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Quotation atau agreement. Kosong untuk price list"
+          },
+          "salesType": {
+            "nullable": true,
+            "description": "Hanya untuk price list",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesType"
+              }
+            ]
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "customerPo",
+          "paymentTermId",
+          "notes",
+          "lines",
+          "source",
+          "sourceId",
+          "salesType",
+          "customerId"
+        ]
+      },
+      "UpdateSalesOrderDto": {
+        "type": "object",
+        "properties": {
+          "customerPo": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "paymentTermId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Hanya untuk price list; quotation dan agreement sudah punya termin"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesOrderLineInput"
+            }
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "customerPo",
+          "paymentTermId",
+          "notes",
+          "lines",
+          "version"
+        ]
+      },
+      "CancelSalesOrderDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "version",
+          "reason"
         ]
       },
       "UserDto": {

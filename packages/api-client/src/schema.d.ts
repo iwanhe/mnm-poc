@@ -2666,6 +2666,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/price-agreements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Price list dan agreement di BU user */
+        get: operations["listPriceAgreements"];
+        put?: never;
+        /** Simpan draft */
+        post: operations["createPriceAgreement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-agreements/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Harga price list yang berlaku hari ini untuk satu customer */
+        get: operations["listCurrentPrices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-agreements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Harga per item beserta qty yang sudah dipesan */
+        get: operations["getPriceAgreement"];
+        /** Ubah draft atau yang ditolak; semua baris diganti */
+        put: operations["updatePriceAgreement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-agreements/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajukan ke Direktur */
+        post: operations["submitPriceAgreement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-agreements/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik kembali menjadi draft */
+        post: operations["withdrawPriceAgreement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-agreements/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hentikan harga yang berlaku */
+        post: operations["closePriceAgreement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/quotations": {
         parameters: {
             query?: never;
@@ -2781,6 +2885,76 @@ export interface paths {
         put?: never;
         /** Batalkan sebelum dijawab customer */
         post: operations["cancelSalesQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sales Order di BU user */
+        get: operations["listSalesOrders"];
+        put?: never;
+        /** Buat draft dari quotation, agreement, atau price list */
+        post: operations["createSalesOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sales Order. Harga hanya untuk role yang berhak */
+        get: operations["getSalesOrder"];
+        /** Ubah draft; semua baris diganti */
+        put: operations["updateSalesOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Konfirmasi, sehingga bisa diproduksi dan dikirim */
+        post: operations["confirmSalesOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batalkan beserta alasannya */
+        post: operations["cancelSalesOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2920,7 +3094,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "recipe.create" | "recipe.retire";
+        Permission: "user.read" | "user.manage" | "master-data.read" | "master-data.manage" | "tax-id.read" | "item-request.read" | "item-request-all.read" | "item-request.create" | "customer-tax-id.read" | "customer-request.read" | "customer-request-all.read" | "customer-request.create" | "finance.read" | "finance-setup.manage" | "approval.decide" | "stock.read" | "stock-value.read" | "stock.post" | "stock-transfer.read" | "stock-transfer.receive" | "stock-transfer.create" | "goods-request.read" | "goods-request-all.read" | "goods-request.create" | "goods-request.close" | "stock-count.read" | "stock-count.plan" | "stock-count.snapshot" | "stock-count.enter" | "lot-quality.update" | "purchase-requisition.read" | "purchase-requisition-all.read" | "purchase-requisition.create" | "purchase-requisition.close" | "rfq.read" | "purchase-order.read" | "purchase-price.read" | "goods-receipt.read" | "goods-receipt.create" | "report.read" | "report-export.read" | "purchase-order.create" | "inquiry.read" | "inquiry.create" | "estimate.read" | "estimate.create" | "quotation.read" | "quotation.create" | "price-agreement.read" | "price-agreement.create" | "sales-order.read" | "sales-price.read" | "sales-order.create" | "work-rate.read" | "work-rate.manage" | "recipe.read" | "recipe.create" | "recipe.retire";
         CurrentUserDto: {
             /** Format: uuid */
             id: string;
@@ -5199,6 +5373,113 @@ export interface components {
             reason: string;
         };
         /** @enum {string} */
+        PriceStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "APPROVED" | "CLOSED";
+        /** @enum {string} */
+        PriceKind: "PRICE_LIST" | "AGREEMENT";
+        PriceAgreementRowDto: {
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+            kind: components["schemas"]["PriceKind"];
+            status: components["schemas"]["PriceStatus"];
+            salesType: components["schemas"]["SalesType"];
+            /** @description Null: semua customer */
+            customer: components["schemas"]["ReferenceDto"] | null;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string | null;
+            version: number;
+        };
+        PriceAgreementPageDto: {
+            items: components["schemas"]["PriceAgreementRowDto"][];
+            total: number;
+        };
+        CurrentPriceDto: {
+            /**
+             * Format: uuid
+             * @description Baris price list asal harganya
+             */
+            priceLineId: string;
+            docNo: string;
+            item: components["schemas"]["StockItemDto"];
+            unitPrice: string;
+        };
+        PriceAgreementLineDto: {
+            /** Format: uuid */
+            id: string;
+            item: components["schemas"]["StockItemDto"];
+            unitPrice: string;
+            maxQty: string | null;
+            /** @description Qty di Sales Order yang tidak dibatalkan */
+            orderedQty: string;
+        };
+        PriceAgreementDetailDto: {
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+            kind: components["schemas"]["PriceKind"];
+            status: components["schemas"]["PriceStatus"];
+            salesType: components["schemas"]["SalesType"];
+            /** @description Null: semua customer */
+            customer: components["schemas"]["ReferenceDto"] | null;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string | null;
+            version: number;
+            businessUnit: components["schemas"]["ReferenceDto"];
+            customerPo: string | null;
+            paymentTerm: components["schemas"]["ReferenceDto"] | null;
+            notes: string | null;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            lines: components["schemas"]["PriceAgreementLineDto"][];
+            commands: ("update" | "submit" | "withdraw" | "close" | "order")[];
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
+        };
+        PriceLineInput: {
+            /** Format: uuid */
+            itemId: string;
+            /** @example 12.5 */
+            unitPrice: string;
+            /** @description Hanya untuk agreement. Kosong berarti tidak dibatasi */
+            maxQty: string | null;
+        };
+        CreatePriceAgreementDto: {
+            salesType: components["schemas"]["SalesType"];
+            /** Format: uuid */
+            customerId: string | null;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string | null;
+            customerPo: string | null;
+            /** Format: uuid */
+            paymentTermId: string | null;
+            notes: string | null;
+            lines: components["schemas"]["PriceLineInput"][];
+            kind: components["schemas"]["PriceKind"];
+        };
+        UpdatePriceAgreementDto: {
+            salesType: components["schemas"]["SalesType"];
+            /** Format: uuid */
+            customerId: string | null;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string | null;
+            customerPo: string | null;
+            /** Format: uuid */
+            paymentTermId: string | null;
+            notes: string | null;
+            lines: components["schemas"]["PriceLineInput"][];
+            version: number;
+        };
+        /** @enum {string} */
         QuotationStatus: "DRAFT" | "SUBMITTED" | "REJECTED" | "SENT" | "ACCEPTED" | "DECLINED" | "CANCELLED";
         SalesQuotationRowDto: {
             /** Format: uuid */
@@ -5220,6 +5501,8 @@ export interface components {
         };
         SalesQuotationLineDto: {
             /** Format: uuid */
+            id: string;
+            /** Format: uuid */
             inquiryLineId: string;
             item: components["schemas"]["ReferenceDto"] | null;
             description: string;
@@ -5227,6 +5510,8 @@ export interface components {
             uom: string;
             unitPrice: string;
             amount: string;
+            /** @description Qty di Sales Order yang tidak dibatalkan */
+            orderedQty: string;
             estimate: components["schemas"]["DocumentLinkDto"] | null;
             /** @description Dasar biaya tanpa estimasi */
             costNote: string | null;
@@ -5261,7 +5546,7 @@ export interface components {
             margin: string;
             marginPct: string;
             lines: components["schemas"]["SalesQuotationLineDto"][];
-            commands: ("update" | "submit" | "withdraw" | "accept" | "decline" | "cancel")[];
+            commands: ("update" | "submit" | "withdraw" | "accept" | "decline" | "cancel" | "order")[];
             /** Format: uuid */
             decidableStepId: string | null;
             approvals: components["schemas"]["ApprovalHistoryDto"][];
@@ -5300,6 +5585,126 @@ export interface components {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
             version: number;
             response: string;
+        };
+        /** @enum {string} */
+        SalesOrderStatus: "DRAFT" | "CONFIRMED" | "CLOSED" | "CANCELLED";
+        SalesOrderRowDto: {
+            /** Format: uuid */
+            id: string;
+            orderNo: string;
+            status: components["schemas"]["SalesOrderStatus"];
+            salesType: components["schemas"]["SalesType"];
+            customer: components["schemas"]["ReferenceDto"];
+            customerPo: string;
+            /**
+             * Format: date
+             * @description Tanggal kirim yang paling awal
+             */
+            dueDate: string;
+            /** @description Rupiah, tanpa PPN. Null untuk role yang tidak melihat harga */
+            amount: string | null;
+            version: number;
+        };
+        SalesOrderPageDto: {
+            items: components["schemas"]["SalesOrderRowDto"][];
+            total: number;
+        };
+        /** @enum {string} */
+        PriceSource: "QUOTATION" | "AGREEMENT" | "PRICE_LIST";
+        SalesOrderLineDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Baris quotation, agreement, atau price list
+             */
+            priceLineId: string;
+            item: components["schemas"]["ReferenceDto"] | null;
+            description: string;
+            qty: string;
+            uom: string;
+            /** Format: date */
+            dueDate: string;
+            overPct: string;
+            underPct: string;
+            unitPrice: string | null;
+            amount: string | null;
+        };
+        SalesOrderDetailDto: {
+            /** Format: uuid */
+            id: string;
+            orderNo: string;
+            status: components["schemas"]["SalesOrderStatus"];
+            salesType: components["schemas"]["SalesType"];
+            customer: components["schemas"]["ReferenceDto"];
+            customerPo: string;
+            /**
+             * Format: date
+             * @description Tanggal kirim yang paling awal
+             */
+            dueDate: string;
+            /** @description Rupiah, tanpa PPN. Null untuk role yang tidak melihat harga */
+            amount: string | null;
+            version: number;
+            businessUnit: components["schemas"]["ReferenceDto"];
+            paymentTerm: components["schemas"]["ReferenceDto"];
+            source: components["schemas"]["PriceSource"];
+            /** @description Quotation atau agreement */
+            sourceDocument: components["schemas"]["DocumentLinkDto"] | null;
+            notes: string | null;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            lines: components["schemas"]["SalesOrderLineDto"][];
+            commands: ("update" | "confirm" | "cancel")[];
+        };
+        SalesOrderLineInput: {
+            /** Format: uuid */
+            priceLineId: string;
+            /** @example 12.5 */
+            qty: string;
+            /** Format: date */
+            dueDate: string;
+            /** @example 2.5 */
+            overPct: string;
+            /** @example 2.5 */
+            underPct: string;
+        };
+        CreateSalesOrderDto: {
+            customerPo: string;
+            /**
+             * Format: uuid
+             * @description Hanya untuk price list; quotation dan agreement sudah punya termin
+             */
+            paymentTermId: string | null;
+            notes: string | null;
+            lines: components["schemas"]["SalesOrderLineInput"][];
+            source: components["schemas"]["PriceSource"];
+            /**
+             * Format: uuid
+             * @description Quotation atau agreement. Kosong untuk price list
+             */
+            sourceId: string | null;
+            /** @description Hanya untuk price list */
+            salesType: components["schemas"]["SalesType"] | null;
+            /** Format: uuid */
+            customerId: string | null;
+        };
+        UpdateSalesOrderDto: {
+            customerPo: string;
+            /**
+             * Format: uuid
+             * @description Hanya untuk price list; quotation dan agreement sudah punya termin
+             */
+            paymentTermId: string | null;
+            notes: string | null;
+            lines: components["schemas"]["SalesOrderLineInput"][];
+            version: number;
+        };
+        CancelSalesOrderDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            reason: string;
         };
         UserDto: {
             /** Format: uuid */
@@ -14683,6 +15088,395 @@ export interface operations {
             };
         };
     };
+    listPriceAgreements: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["PriceStatus"];
+                kind?: components["schemas"]["PriceKind"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceAgreementPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createPriceAgreement: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePriceAgreementDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listCurrentPrices: {
+        parameters: {
+            query: {
+                salesType: components["schemas"]["SalesType"];
+                customerId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentPriceDto"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getPriceAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceAgreementDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updatePriceAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePriceAgreementDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    submitPriceAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawPriceAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    closePriceAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
     listSalesQuotations: {
         parameters: {
             query?: {
@@ -15100,6 +15894,305 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    listSalesOrders: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["SalesOrderStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    createSalesOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSalesOrderDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDocumentDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    getSalesOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    updateSalesOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSalesOrderDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    confirmSalesOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    cancelSalesOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelSalesOrderDto"];
             };
         };
         responses: {
