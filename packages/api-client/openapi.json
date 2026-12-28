@@ -30758,6 +30758,10 @@
             "type": "string",
             "description": "Bagian nilai kontrak pekerjaan ini"
           },
+          "claimed": {
+            "type": "boolean",
+            "description": "Sudah pernah diklaim, jadi bagiannya tidak bisa diubah"
+          },
           "pct": {
             "type": "string",
             "description": "Persen yang sudah disetujui customer"
@@ -30772,6 +30776,7 @@
           "code",
           "name",
           "contractAmount",
+          "claimed",
           "pct",
           "accepted"
         ]
@@ -31943,6 +31948,34 @@
           "weightKg"
         ]
       },
+      "ContractAdditionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "acceptedOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Tanggal diterima customer"
+          },
+          "amount": {
+            "type": "string",
+            "nullable": true,
+            "description": "Rupiah, tanpa PPN"
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "acceptedOn",
+          "amount"
+        ]
+      },
       "ProjectBudgetLinkDto": {
         "type": "object",
         "properties": {
@@ -32079,6 +32112,13 @@
               "$ref": "#/components/schemas/BoqLineDto"
             }
           },
+          "additions": {
+            "description": "Quotation tambahan yang sudah termasuk di nilai kontrak",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContractAdditionDto"
+            }
+          },
           "budgets": {
             "description": "Terbaru lebih dulu",
             "type": "array",
@@ -32117,6 +32157,7 @@
           "budget",
           "wbs",
           "boq",
+          "additions",
           "budgets",
           "commands"
         ]
@@ -45367,6 +45408,26 @@
           "estimates"
         ]
       },
+      "InquiryProjectDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "name"
+        ]
+      },
       "InquiryQuotationDto": {
         "type": "object",
         "properties": {
@@ -45456,6 +45517,13 @@
               "$ref": "#/components/schemas/InquiryLineDto"
             }
           },
+          "projects": {
+            "description": "Proyek customer ini yang berjalan, untuk quotation tambahan",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InquiryProjectDto"
+            }
+          },
           "quotations": {
             "type": "array",
             "items": {
@@ -45491,6 +45559,7 @@
           "closeReason",
           "paymentTermId",
           "lines",
+          "projects",
           "quotations",
           "commands"
         ]
@@ -46288,6 +46357,16 @@
               }
             ]
           },
+          "additionalProject": {
+            "nullable": true,
+            "description": "Proyek berjalan yang nilai kontraknya ditambah quotation ini",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentLinkDto"
+              }
+            ]
+          },
           "response": {
             "type": "string",
             "nullable": true
@@ -46360,6 +46439,7 @@
           "paymentTerm",
           "notes",
           "project",
+          "additionalProject",
           "response",
           "respondedAt",
           "createdBy",
@@ -46421,6 +46501,11 @@
             "type": "string",
             "format": "date"
           },
+          "additionalProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "notes": {
             "type": "string",
             "maxLength": 1000,
@@ -46440,6 +46525,7 @@
         "required": [
           "paymentTermId",
           "validUntil",
+          "additionalProjectId",
           "notes",
           "lines",
           "inquiryId"
@@ -46455,6 +46541,11 @@
           "validUntil": {
             "type": "string",
             "format": "date"
+          },
+          "additionalProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "notes": {
             "type": "string",
@@ -46474,6 +46565,7 @@
         "required": [
           "paymentTermId",
           "validUntil",
+          "additionalProjectId",
           "notes",
           "lines",
           "version"

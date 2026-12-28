@@ -456,6 +456,8 @@ async function projectsOf(tx: Tx, period: Period, businessUnitId: string): Promi
   return tx.$queryRaw<ProjectRow[]>`
     select p.id, p.project_no as "projectNo", p.name,
            p.contract_value - (
+             select coalesce(sum(a.amount), 0) from engineering.contract_addition a
+              where a.project_id = p.id and a.accepted_on > ${period.end}::date) - (
              select coalesce(sum(n.net_amount), 0)
                from finance.credit_note n
                join finance.customer_invoice i on i.id = n.customer_invoice_id

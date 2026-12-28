@@ -475,6 +475,14 @@ Lampiran disimpan di folder `UPLOAD_DIR` server, di luar database. Folder itu wa
 
 **Fase 4 selesai bila** proyek tidak bisa melewati anggaran tanpa revisi yang disetujui, dan biayanya cocok dengan GL.
 
+**Tambahan, nilai kontrak bertambah (selesai):** pekerjaan tambahan ditawarkan lewat quotation yang menunjuk proyek berjalan, disetujui Direktur seperti quotation lain. Saat customer menerimanya, nilai kontrak proyek bertambah.
+
+- Customer, BU, dan termin pembayarannya harus sama dengan proyeknya. Quotation itu tidak bisa menjadi SO atau proyek baru.
+- Tambahannya dibagi ke pekerjaan yang belum pernah diklaim, atau ke pekerjaan baru. Nilai pekerjaan yang sudah diklaim tetap. Klaim berikutnya menunggu pembagian ini.
+- Pendapatan proyek memakai nilai kontrak pada akhir bulan yang dihitung, jadi tambahan baru terhitung mulai bulan diterima customer.
+- Proyek belum bisa ditutup selama quotation tambahannya menunggu Direktur atau customer, atau nilai kontraknya belum habis dibagi.
+- Pengurangan nilai kontrak belum ada.
+
 ## Fase 5 – Finance
 
 ### Langkah 22. Accounts Payable

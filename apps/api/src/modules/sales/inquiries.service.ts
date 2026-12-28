@@ -115,6 +115,15 @@ export class InquiriesService {
       },
       select: { itemId: true },
     });
+    const projects = await tx.project.findMany({
+      where: {
+        customerId: row.customer.id,
+        businessUnitId: row.businessUnitId,
+        status: 'ACTIVE',
+      },
+      select: { id: true, projectNo: true, name: true },
+      orderBy: { id: 'desc' },
+    });
     const estimable = new Set(withRecipe.map(({ itemId }) => itemId));
     const costs = permissions.includes('estimate.read');
     return {
@@ -134,6 +143,7 @@ export class InquiriesService {
             }))
           : [],
       })),
+      projects: projects.map(({ projectNo, ...project }) => ({ ...project, docNo: projectNo })),
       quotations: permissions.includes('quotation.read')
         ? row.quotations.map(({ quotationNo, ...quotation }) => ({
             ...quotation,

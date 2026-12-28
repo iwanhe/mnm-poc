@@ -21,6 +21,7 @@ import {
   wrongStatus,
 } from '../../platform/documents/documents.service.js';
 import { lineAmount, totalOf } from '../../platform/money/amounts.js';
+import { addToContract, lockRunning } from '../engineering/contract-additions.js';
 import { reference } from '../inventory/stock-select.js';
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
@@ -65,6 +66,7 @@ const summary = {
 const full = {
   ...summary,
   paymentTerm: reference,
+  additionalProject: { select: { id: true, projectNo: true } },
   notes: true,
   response: true,
   respondedAt: true,
@@ -150,15 +152,20 @@ export class QuotationsService implements OnModuleInit {
     const amount = amountOf(row);
     const cost = totalOf(row.lines.map(costOf));
     const ordered = await orderedQty(tx, 'quotation', id);
-    const project = await projectOf(tx, id);
+    const project = row.additionalProject ? null : await projectOf(tx, id);
     const open =
       !project &&
+      !row.additionalProject &&
       row.lines.some((line) => line.inquiryLine.qty.greaterThan(ordered.get(line.id) ?? 0));
     return {
       ...toRow(row),
       inquiry: { id: row.inquiry.id, docNo: row.inquiry.inquiryNo },
       paymentTerm: row.paymentTerm,
       project: project && { id: project.id, docNo: project.projectNo },
+      additionalProject: row.additionalProject && {
+        id: row.additionalProject.id,
+        docNo: row.additionalProject.projectNo,
+      },
       notes: row.notes,
       response: row.response,
       respondedAt: row.respondedAt,
@@ -234,11 +241,16 @@ export class QuotationsService implements OnModuleInit {
     const row = await this.lock(tx, ctx, id, version);
     assertEditable(row.status);
     await this.assertNotExpired(tx, row.validUntil);
+    const { additionalProject: project } = row;
+    if (project) await lockRunning(tx, this.documents, project.id);
     await this.approvals.submit(tx, ctx, {
       docType: 'QT',
       docId: id,
       docNo: row.quotationNo,
-      title: `Quotation ${row.inquiry.customer.name}`.slice(0, 200),
+      title: (project
+        ? `Quotation tambahan ${project.projectNo}, ${row.inquiry.customer.name}`
+        : `Quotation ${row.inquiry.customer.name}`
+      ).slice(0, 200),
       amount: amountOf(row).toFixed(),
       businessUnitId: row.inquiry.businessUnitId,
       steps: [{ role: 'DIRECTOR' }],
@@ -263,7 +275,15 @@ export class QuotationsService implements OnModuleInit {
     if (row.status !== 'SENT') {
       throw wrongStatus('Jawaban customer hanya bisa dicatat setelah quotation disetujui');
     }
-    if (status === 'ACCEPTED') await this.assertNotExpired(tx, row.validUntil);
+    if (status === 'ACCEPTED') {
+      await this.assertNotExpired(tx, row.validUntil);
+      if (row.additionalProject) {
+        await addToContract(tx, ctx, this.documents, row.additionalProject.id, {
+          quotationNo: row.quotationNo,
+          amount: amountOf(row),
+        });
+      }
+    }
     await tx.quotation.update({
       where: { id },
       data: { status, response, respondedAt: new Date(), version: { increment: 1 } },
@@ -307,9 +327,22 @@ export class QuotationsService implements OnModuleInit {
     tx: Tx,
     ctx: ActorContext,
     inquiryId: string,
-    { lines, paymentTermId, validUntil, notes }: SalesQuotationContentDto,
+    { lines, paymentTermId, validUntil, additionalProjectId, notes }: SalesQuotationContentDto,
   ) {
     const inquiry = await this.inquiries.lockOpen(tx, ctx, inquiryId);
+    if (additionalProjectId) {
+      const project = await lockRunning(tx, this.documents, additionalProjectId);
+      if (
+        project.customerId !== inquiry.customer.id ||
+        project.businessUnitId !== inquiry.businessUnitId
+      ) {
+        throw invalid('PROJECT_MISMATCH', 'Proyeknya bukan milik customer dan BU inquiry ini');
+      }
+      // Tagihannya memakai termin proyek, jadi yang ditawarkan tidak boleh berbeda.
+      if (project.paymentTermId !== paymentTermId) {
+        throw invalid('TERM_MISMATCH', 'Termin pembayarannya harus sama dengan proyeknya');
+      }
+    }
     await this.records.requireActive(tx, 'payment_term', paymentTermId);
     await this.assertNotExpired(tx, new Date(validUntil));
     if (new Set(lines.map((line) => line.inquiryLineId)).size !== lines.length) {
@@ -348,7 +381,12 @@ export class QuotationsService implements OnModuleInit {
         lineAmount(inquiry.lines.find(({ id }) => id === line.inquiryLineId)!.qty, line.unitPrice),
       ),
     );
-    return { paymentTermId, validUntil: new Date(validUntil), notes: notes ?? null };
+    return {
+      paymentTermId,
+      validUntil: new Date(validUntil),
+      additionalProjectId: additionalProjectId ?? null,
+      notes: notes ?? null,
+    };
   }
 
   private async writeLines(

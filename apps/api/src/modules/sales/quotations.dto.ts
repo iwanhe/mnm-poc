@@ -139,6 +139,13 @@ export class SalesQuotationDetailDto extends SalesQuotationRowDto {
   @ApiProperty({ type: DocumentLinkDto, nullable: true, description: 'Proyek yang memakainya' })
   project!: DocumentLinkDto | null;
 
+  @ApiProperty({
+    type: DocumentLinkDto,
+    nullable: true,
+    description: 'Proyek berjalan yang nilai kontraknya ditambah quotation ini',
+  })
+  additionalProject!: DocumentLinkDto | null;
+
   @ApiProperty({ type: String, nullable: true })
   response!: string | null;
 
@@ -213,6 +220,9 @@ export class SalesQuotationContentDto {
 
   @DateField()
   validUntil!: string;
+
+  @OptionalId()
+  additionalProjectId!: string | null;
 
   @OptionalText(1000)
   notes!: string | null;

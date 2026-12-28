@@ -81,6 +81,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 {quotation.inquiry.docNo}
               </Link>,
             ],
+            ...(quotation.additionalProject
+              ? [
+                  [
+                    'Tambahan untuk proyek',
+                    can(user, 'project.read') ? (
+                      <Link key="addition" href={`/proyek/${quotation.additionalProject.id}`}>
+                        {quotation.additionalProject.docNo}
+                      </Link>
+                    ) : (
+                      quotation.additionalProject.docNo
+                    ),
+                  ] as const,
+                ]
+              : []),
             ...(quotation.project ? [['Proyek', quotation.project.docNo] as const] : []),
             ['Berlaku sampai', formatDate(quotation.validUntil)],
             ['Termin pembayaran', quotation.paymentTerm.name],

@@ -24,8 +24,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <PageHeader title={`Nilai kontrak per pekerjaan ${project.projectNo}`} />
       <Typography sx={{ mb: 2 }}>
-        Jumlahnya harus sama dengan nilai kontrak, {formatRupiah(progress.contractValue)}. Setelah
-        ada klaim progres, pembagian ini tidak bisa diubah.
+        Jumlahnya harus sama dengan nilai kontrak, {formatRupiah(progress.contractValue)}.{' '}
+        {progress.lines.some(({ claimed }) => claimed)
+          ? 'Yang sudah pernah diklaim tidak bisa diubah. Masukkan tambahannya ke pekerjaan lain, atau tambahkan dulu pekerjaan baru.'
+          : 'Setelah ada klaim progres, pembagian ini tidak bisa diubah.'}
       </Typography>
       <ContractAmountsForm projectId={id} version={project.version} lines={progress.lines} />
     </>

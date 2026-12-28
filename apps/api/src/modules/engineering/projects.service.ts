@@ -15,6 +15,7 @@ import { reference, stockItem, toStockItem } from '../inventory/stock-select.js'
 import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
 import { BudgetControl } from './budget-control.service.js';
+import { additionsOf } from './contract-additions.js';
 import { type BudgetStatus, PROJECT_COST_TYPES } from './project-budgets.dto.js';
 import type {
   BoqLineInput,
@@ -135,6 +136,7 @@ export class ProjectsService {
     const rows = await tx.quotation.findMany({
       where: {
         status: 'ACCEPTED',
+        additionalProjectId: null,
         inquiry: { businessUnitId: { in: [...ctx.buIds] }, businessUnit: { code: PROJECT_UNIT } },
         projects: { none: { status: { not: 'CANCELLED' } } },
         salesOrders: { none: { status: { not: 'CANCELLED' } } },
@@ -199,6 +201,10 @@ export class ProjectsService {
         density: line.density?.toFixed() ?? null,
         weightKg: weightOf(line),
       })),
+      additions: (await additionsOf(tx, id)).map((addition) => ({
+        ...addition,
+        amount: priced ? addition.amount.toFixed(2) : null,
+      })),
       budgets: row.budgets.map(({ id: budgetId, versionNo, status, reason, lines }) => ({
         id: budgetId,
         versionNo,
@@ -255,11 +261,12 @@ export class ProjectsService {
       include: {
         inquiry: { include: { businessUnit: true } },
         lines: { include: { inquiryLine: true } },
+        additionalProject: { select: { projectNo: true } },
         projects: { where: { status: { not: 'CANCELLED' } } },
         salesOrders: { where: { status: { not: 'CANCELLED' } } },
       },
     });
-    const { inquiry, projects, salesOrders } = quotation;
+    const { inquiry, projects, salesOrders, additionalProject } = quotation;
     assertCanActIn(ctx, inquiry.businessUnitId);
     if (inquiry.businessUnit.code !== PROJECT_UNIT) {
       throw invalid('NOT_ENGINEERING', 'Proyek hanya untuk quotation Engineering');
@@ -267,7 +274,7 @@ export class ProjectsService {
     if (quotation.status !== 'ACCEPTED') {
       throw wrongStatus('Proyek hanya dibuat dari quotation yang sudah diterima customer');
     }
-    const used = projects[0]?.projectNo ?? salesOrders[0]?.orderNo;
+    const used = additionalProject?.projectNo ?? projects[0]?.projectNo ?? salesOrders[0]?.orderNo;
     if (used) throw wrongStatus(`Quotation ini sudah dipakai ${used}`);
     await this.records.requireActive(tx, 'customer', inquiry.customerId);
 

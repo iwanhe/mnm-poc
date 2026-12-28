@@ -126,6 +126,9 @@ export class ProgressLineDto {
   @ApiProperty({ description: 'Bagian nilai kontrak pekerjaan ini' })
   contractAmount!: string;
 
+  @ApiProperty({ description: 'Sudah pernah diklaim, jadi bagiannya tidak bisa diubah' })
+  claimed!: boolean;
+
   @ApiProperty({ description: 'Persen yang sudah disetujui customer' })
   pct!: string;
 

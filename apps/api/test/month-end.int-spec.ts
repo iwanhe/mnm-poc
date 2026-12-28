@@ -368,6 +368,24 @@ describe('pendapatan proyek', () => {
     expect((await books()).slice(0, 2)).toEqual(['1000000', '-1000000']);
   });
 
+  it('tambahan nilai kontrak dihitung mulai bulan customer menerimanya', async () => {
+    f.allowMismatch();
+    await charge('Potong', '3000000');
+    await ok(run('ENG'));
+    expect((await books())[1]).toBe('-5000000');
+    const added = await e.addition();
+    // Lewat tengah malam di Jakarta, tetapi masih 31 Maret menurut UTC.
+    await f.query(`update sales.quotation set responded_at = $2 where id = $1`, [
+      added,
+      `${YEAR}-03-31T18:00:00Z`,
+    ]);
+    expect(await row()).toMatchObject({ contractPrice: '10000000.00', revenueChange: '0.00' });
+    expect(await row(`${YEAR}-04`)).toMatchObject({
+      contractPrice: '12000000.00',
+      revenueChange: '1000000.00',
+    });
+  });
+
   it('kerugian yang diperkirakan dicadangkan, lalu dilepas bila membaik', async () => {
     f.allowMismatch();
     await charge('Potong', '3000000');
