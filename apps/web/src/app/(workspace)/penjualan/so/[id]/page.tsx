@@ -7,8 +7,10 @@ import { AccessDenied } from '@/components/access-denied';
 import { DataTable } from '@/components/data-table';
 import { DocumentActions } from '@/components/document-actions';
 import { DocumentChip } from '@/components/document-chip';
+import { DocumentLayout } from '@/components/document-layout';
 import { FactList } from '@/components/fact-list';
 import { PageHeader } from '@/components/page-header';
+import { ApprovalPanel } from '@/features/approvals/approval-panel';
 import { can, requireUser } from '@/features/auth/current-user';
 import { JOB_STATUSES, type JobStatus } from '@/features/production/types';
 import { SalesOrderActions } from '@/features/sales/sales-order-actions';
@@ -37,6 +39,35 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { source, sourceDocument } = order;
   const sourcePath = source === 'QUOTATION' ? '/penjualan/quotation' : '/penjualan/harga';
 
+  const facts = (
+    <FactList
+      facts={[
+        [
+          'Status',
+          <DocumentChip key="status" status={order.status} labels={SALES_ORDER_STATUSES} />,
+        ],
+        ['Customer', order.customer.name],
+        ['PO customer', order.customerPo],
+        ['Tipe penjualan', SALES_TYPES[order.salesType]],
+        [
+          'Asal harga',
+          sourceDocument && priced ? (
+            <Link key="source" href={`${sourcePath}/${sourceDocument.id}`}>
+              {PRICE_SOURCES[source]} {sourceDocument.docNo}
+            </Link>
+          ) : (
+            PRICE_SOURCES[source]
+          ),
+        ],
+        ['Termin pembayaran', order.paymentTerm.name],
+        ['Dibuat', `${order.createdBy}, ${formatDateTime(order.createdAt)}`],
+        ['Catatan', order.notes ?? '-'],
+        ...(order.closeReason ? [['Alasan ditutup kurang kirim', order.closeReason] as const] : []),
+        ...(order.amount ? [['Nilai, tanpa PPN', formatRupiah(order.amount)] as const] : []),
+      ]}
+    />
+  );
+
   return (
     <>
       <PageHeader
@@ -57,31 +88,22 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </DocumentActions>
         }
       />
-      <FactList
-        facts={[
-          [
-            'Status',
-            <DocumentChip key="status" status={order.status} labels={SALES_ORDER_STATUSES} />,
-          ],
-          ['Customer', order.customer.name],
-          ['PO customer', order.customerPo],
-          ['Tipe penjualan', SALES_TYPES[order.salesType]],
-          [
-            'Asal harga',
-            sourceDocument && priced ? (
-              <Link key="source" href={`${sourcePath}/${sourceDocument.id}`}>
-                {PRICE_SOURCES[source]} {sourceDocument.docNo}
-              </Link>
-            ) : (
-              PRICE_SOURCES[source]
-            ),
-          ],
-          ['Termin pembayaran', order.paymentTerm.name],
-          ['Dibuat', `${order.createdBy}, ${formatDateTime(order.createdAt)}`],
-          ['Catatan', order.notes ?? '-'],
-          ...(order.amount ? [['Nilai, tanpa PPN', formatRupiah(order.amount)] as const] : []),
-        ]}
-      />
+      {order.approvals.length > 0 ? (
+        <DocumentLayout
+          side={
+            <ApprovalPanel
+              docNo={order.orderNo}
+              title={`Tutup SO ${order.customer.name}`}
+              approvals={order.approvals}
+              decidableStepId={order.decidableStepId}
+            />
+          }
+        >
+          {facts}
+        </DocumentLayout>
+      ) : (
+        facts
+      )}
       <Typography component="h2" variant="h6" sx={{ mt: 3 }}>
         Yang dipesan
       </Typography>

@@ -5,6 +5,7 @@ import {
   Injectable,
   type OnModuleInit,
 } from '@nestjs/common';
+import { assertNotClosing } from '../sales/order-closing.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { ApprovalService } from '../../platform/approval/approval.service.js';
 import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-access.js';
@@ -411,6 +412,7 @@ export class JobsService implements OnModuleInit {
     if (line.order.status !== 'CONFIRMED') {
       throw wrongStatus('Job hanya dibuat dari Sales Order yang sudah dikonfirmasi');
     }
+    assertNotClosing(line.order);
     const { _sum } = await tx.job.aggregate({
       where: {
         salesOrderLineId: lineId,

@@ -1,5 +1,12 @@
-import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  type OnModuleInit,
+} from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { ApprovalService } from '../../platform/approval/approval.service.js';
 import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-access.js';
 import { permissionsOf } from '../../platform/auth/roles.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
@@ -16,6 +23,7 @@ import type { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import { MasterRecords } from '../master-data/master-records.service.js';
 import type { DeliveryStatus } from './deliveries.dto.js';
 import { acceptedQty, hasOpen } from './deliveries.service.js';
+import { assertNotClosing, isClosing } from './order-closing.js';
 import { unitOf } from './inquiries.service.js';
 import { orderedQty, PriceAgreementsService } from './price-agreements.service.js';
 import type {
@@ -52,6 +60,7 @@ const full = {
   businessUnit: reference,
   paymentTerm: reference,
   notes: true,
+  closeReason: true,
   createdAt: true,
   creator: { select: { displayName: true } },
   quotation: { select: { id: true, quotationNo: true } },
@@ -101,12 +110,27 @@ interface PricedLine {
 
 /** Harga SO selalu diambil dari sumber yang disetujui, tidak pernah diketik (REQ-17.11). */
 @Injectable()
-export class SalesOrdersService {
+export class SalesOrdersService implements OnModuleInit {
   constructor(
+    @Inject(ApprovalService) private readonly approvals: ApprovalService,
     @Inject(DocumentsService) private readonly documents: DocumentsService,
     @Inject(PriceAgreementsService) private readonly prices: PriceAgreementsService,
     @Inject(MasterRecords) private readonly records: MasterRecords,
   ) {}
+
+  onModuleInit(): void {
+    const reopen = async (tx: Tx, id: string) => {
+      await tx.salesOrder.update({
+        where: { id },
+        data: { closeReason: null, version: { increment: 1 } },
+      });
+    };
+    this.approvals.register('CS', {
+      onApproved: (tx, ctx, { docId }) => this.closeShort(tx, ctx, docId),
+      onRejected: (tx, _, { docId }) => reopen(tx, docId),
+      onWithdrawn: (tx, _, { docId }) => reopen(tx, docId),
+    });
+  }
 
   async list(tx: Tx, ctx: ActorContext, query: ListSalesOrdersQuery): Promise<SalesOrderPageDto> {
     const { search, status, page, pageSize } = query;
@@ -144,8 +168,15 @@ export class SalesOrdersService {
     if (!row) throw documentNotFound();
     const priced = seesPrices(ctx);
     const permissions = permissionsOf(ctx.roles);
-    const running = row.status === 'CONFIRMED' && ctx.buIds.includes(row.businessUnitId);
+    // Selama menunggu Direktur, tidak ada kiriman atau Job baru.
+    const waiting = isClosing(row);
+    const running =
+      row.status === 'CONFIRMED' && !waiting && ctx.buIds.includes(row.businessUnitId);
     const accepted = await acceptedQty(tx, id);
+    const decidableStepId = await this.approvals.decidableStepOf(tx, ctx, id);
+    const sells =
+      permissions.includes('sales-order.create') && ctx.buIds.includes(row.businessUnitId);
+    const settled = !row.deliveries.some(({ status }) => OPEN_DELIVERY.includes(status));
     return {
       ...toRow(ctx, row),
       businessUnit: row.businessUnit,
@@ -155,6 +186,7 @@ export class SalesOrdersService {
         ? { id: row.quotation.id, docNo: row.quotation.quotationNo }
         : row.agreement,
       notes: row.notes,
+      closeReason: row.closeReason,
       createdBy: row.creator.displayName,
       createdAt: row.createdAt,
       lines: row.lines.map((line) => ({
@@ -183,15 +215,19 @@ export class SalesOrdersService {
       })),
       commands: [
         ...commandsFor(ctx, row),
-        ...(running &&
-        permissions.includes('sales-order.create') &&
-        !row.deliveries.some(({ status }) => OPEN_DELIVERY.includes(status)) &&
-        !shortLine(row, accepted)
-          ? (['close'] as const)
+        ...(running && sells && settled
+          ? shortLine(row, accepted)
+            ? untouched(row) || unfinishedJob(row)
+              ? []
+              : (['closeShort'] as const)
+            : (['close'] as const)
           : []),
+        ...(waiting && sells && !decidableStepId ? (['withdrawClose'] as const) : []),
         ...(running && permissions.includes('job.create') ? (['job'] as const) : []),
         ...(running && permissions.includes('delivery.create') ? (['deliver'] as const) : []),
       ],
+      decidableStepId,
+      approvals: await this.approvals.history(tx, 'CS', id),
     };
   }
 
@@ -320,6 +356,76 @@ export class SalesOrdersService {
       data: { status: 'CLOSED', version: { increment: 1 } },
     });
     await this.documents.record(tx, ctx, 'sales_order', 'closed', id);
+  }
+
+  /**
+   * Kiriman yang kurang dari toleransinya hanya ditutup dengan persetujuan Direktur. Sisanya tidak
+   * kembali ke quotation atau agreement asalnya.
+   */
+  async requestClose(
+    tx: Tx,
+    ctx: ActorContext,
+    id: string,
+    version: number,
+    reason: string,
+  ): Promise<void> {
+    const row = await this.lock(tx, ctx, id, version);
+    assertNotClosing(row);
+    await this.assertSettled(tx, row);
+    if (untouched(row)) {
+      throw wrongStatus(
+        'Belum ada yang diproduksi atau dikirim, jadi Sales Order ini cukup dibatalkan',
+      );
+    }
+    const accepted = await acceptedQty(tx, id);
+    if (!shortLine(row, accepted)) {
+      throw wrongStatus('Kirimannya masih di dalam toleransi, jadi bisa langsung ditutup');
+    }
+    const left = row.lines.map(({ id: lineId, qty, unitPrice }) =>
+      lineAmount(Decimal.max(qty.minus(accepted.get(lineId) ?? 0), 0), unitPrice),
+    );
+    await this.approvals.submit(tx, ctx, {
+      docType: 'CS',
+      docId: id,
+      docNo: row.orderNo,
+      title: `Tutup SO ${row.customer.name} yang kirimannya kurang: ${reason}`.slice(0, 200),
+      // Nilai yang batal dikirim.
+      amount: totalOf(left).toFixed(),
+      businessUnitId: row.businessUnitId,
+      steps: [{ role: 'DIRECTOR' }],
+    });
+    await tx.salesOrder.update({
+      where: { id },
+      data: { closeReason: reason, version: { increment: 1 } },
+    });
+  }
+
+  withdrawClose(tx: Tx, ctx: ActorContext, id: string): Promise<void> {
+    return this.approvals.withdraw(tx, ctx, 'CS', id);
+  }
+
+  private async closeShort(tx: Tx, ctx: ActorContext, id: string): Promise<void> {
+    await this.documents.lock(tx, 'sales_order', id);
+    const row = await tx.salesOrder.findUniqueOrThrow({ where: { id }, select: full });
+    // Job yang sudah selesai bisa saja dilanjutkan lagi selama menunggu keputusan.
+    await this.assertSettled(tx, row);
+    await tx.salesOrder.update({
+      where: { id },
+      data: { status: 'CLOSED', version: { increment: 1 } },
+    });
+    await this.documents.record(tx, ctx, 'sales_order', 'closed', id, {
+      reason: row.closeReason,
+    });
+  }
+
+  /** Tidak ada barang yang masih dikirim atau diproduksi untuk SO ini. */
+  private async assertSettled(tx: Tx, row: Full): Promise<void> {
+    if (row.status !== 'CONFIRMED') {
+      throw wrongStatus('Hanya Sales Order berjalan yang bisa ditutup');
+    }
+    if (await hasOpen(tx, row.id)) throw wrongStatus('Masih ada surat jalan yang belum selesai');
+    const job = unfinishedJob(row);
+    if (job) throw wrongStatus(`Selesaikan atau batalkan dulu Job ${job.jobNo}`);
   }
 
   private async lock(tx: Tx, ctx: ActorContext, id: string, version: number): Promise<Full> {
@@ -547,6 +653,17 @@ const shortLine = (row: Full, accepted: Map<string, Amount>) =>
       .greaterThan(accepted.get(id) ?? 0),
   );
 
+/** Belum pernah diproduksi atau dikirim, jadi cukup dibatalkan. */
+const untouched = (row: Full) =>
+  [...row.deliveries, ...row.lines.flatMap(({ jobs }) => jobs)].every(
+    ({ status }) => status === 'CANCELLED',
+  );
+
+const FINISHED_JOB = ['COMPLETED', 'CLOSED', 'CANCELLED'];
+
+const unfinishedJob = (row: Full) =>
+  row.lines.flatMap(({ jobs }) => jobs).find(({ status }) => !FINISHED_JOB.includes(status));
+
 function commandsFor(ctx: ActorContext, row: Full): SalesOrderCommand[] {
   const sells =
     permissionsOf(ctx.roles).includes('sales-order.create') &&
@@ -554,10 +671,7 @@ function commandsFor(ctx: ActorContext, row: Full): SalesOrderCommand[] {
   if (!sells) return [];
   return [
     ...(row.status === 'DRAFT' ? (['update', 'confirm'] as const) : []),
-    ...(CANCELLABLE.includes(row.status) &&
-    row.deliveries.every(({ status }) => status === 'CANCELLED')
-      ? (['cancel'] as const)
-      : []),
+    ...(CANCELLABLE.includes(row.status) && untouched(row) ? (['cancel'] as const) : []),
   ];
 }
 

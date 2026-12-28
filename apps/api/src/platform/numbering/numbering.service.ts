@@ -20,6 +20,7 @@ export const DOC_TYPES = {
   INQ: 'Inquiry',
   PL: 'Price list dan agreement',
   ES: 'Estimasi biaya',
+  CS: 'Tutup Sales Order',
   QT: 'Quotation',
   JO: 'Job Order',
   SR: 'Penerimaan jasa',

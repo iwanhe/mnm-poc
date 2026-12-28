@@ -248,6 +248,8 @@ model SalesOrder {
   quotationId    String?  @map("quotation_id") @db.Uuid
   agreementId    String?  @map("agreement_id") @db.Uuid
   notes          String?
+  /// Alasan menutup walau kirimannya kurang. Terisi sejak diajukan ke Direktur.
+  closeReason    String?  @map("close_reason")
   createdBy      String   @map("created_by") @db.Uuid
   version        Int      @default(1)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)

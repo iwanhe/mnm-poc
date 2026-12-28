@@ -491,6 +491,8 @@ describe('matriks role x endpoint', () => {
     'put /api/v1/sales-orders/{id}': ['SALES'],
     'post /api/v1/sales-orders/{id}/confirm': ['SALES'],
     'post /api/v1/sales-orders/{id}/cancel': ['SALES'],
+    'post /api/v1/sales-orders/{id}/close-short': ['SALES'],
+    'post /api/v1/sales-orders/{id}/withdraw-close': ['SALES'],
     'post /api/v1/sales-orders/{id}/close': ['SALES'],
     'get /api/v1/deliveries': SO_READERS,
     'post /api/v1/deliveries': ['WAREHOUSE'],

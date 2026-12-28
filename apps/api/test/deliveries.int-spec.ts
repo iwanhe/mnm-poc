@@ -60,7 +60,7 @@ const balance = (code: string) =>
       where a.code = $1`,
     [code],
   );
-const orderOf = (id: string) => get(`sales-orders/${id}`);
+const orderOf = (id: string, user = as.sela) => get(`sales-orders/${id}`, user);
 
 /** 1.000 BOX seharga 300 di lot B-1 yang lolos QC. */
 beforeEach(async () => {
@@ -355,5 +355,108 @@ describe('lot yang ditolak customer', () => {
       as.ppic,
     );
     expect((await get(`jobs/${rework}`)).origin.id).toBe(job);
+  });
+});
+
+describe('menutup SO yang kirimannya kurang', () => {
+  const reason = { reason: 'Customer berhenti memesan' };
+  const request = (id: string, user = as.sela) =>
+    command(`sales-orders/${id}`, 'close-short', reason, user);
+
+  it('hanya dengan persetujuan Direktur, dan sisanya berhenti di situ', async () => {
+    const order = await confirmedOrder('600', { underPct: '10' });
+    const sent = await shipped(order.id, [line(order.line, '200')]);
+    expect((await request(order.id)).body.message).toMatch(/surat jalan/);
+    expect((await orderOf(order.id)).commands).not.toContain('closeShort');
+    await ok(confirm(sent, ['200']));
+    expect((await orderOf(order.id)).commands).toEqual(['closeShort', 'job']);
+    expect((await get(`sales-orders/${order.id}`, users.gudang)).commands).toEqual(['deliver']);
+    await ok(request(order.id));
+
+    // Selama menunggu, tidak ada yang bisa mengubah sisanya.
+    expect(await orderOf(order.id)).toMatchObject({
+      status: 'CONFIRMED',
+      closeReason: reason.reason,
+      commands: ['withdrawClose'],
+    });
+    expect((await get(`sales-orders/${order.id}`, users.gudang)).commands).toEqual([]);
+    expect((await deliver(order.id, [line(order.line, '1')])).body.message).toMatch(/Direktur/);
+    expect((await request(order.id)).body.message).toMatch(/Direktur/);
+    expect((await command(`sales-orders/${order.id}`, 'cancel', reason)).status).toBe(409);
+    const [waiting] = (await http(as.dira, 'get', 'approvals/inbox')).body;
+    expect(waiting).toMatchObject({ docType: 'CS', docId: order.id });
+
+    await ok(f.approve(order.id, as.dira));
+    const closed = await orderOf(order.id);
+    expect(closed).toMatchObject({
+      status: 'CLOSED',
+      closeReason: reason.reason,
+      commands: [],
+      approvals: [{ status: 'APPROVED' }],
+    });
+    expect(closed.lines[0].qtyDelivered).toBe('200');
+    expect((await deliver(order.id, [line(order.line, '1')])).body.code).toBe('WRONG_STATUS');
+  });
+
+  it('nilai yang diputuskan Direktur adalah yang batal dikirim', async () => {
+    const order = await confirmedOrder('600');
+    const { lines } = await orderOf(order.id);
+    await ok(confirm(await shipped(order.id, [line(order.line, '200')]), ['200']));
+    await ok(request(order.id));
+    const [{ amount }] = (await http(as.dira, 'get', 'approvals/inbox')).body;
+    expect(Number(amount)).toBe(400 * Number(lines[0].unitPrice));
+  });
+
+  it('ditolak atau ditarik berarti bisa dikirim lagi', async () => {
+    const order = await confirmedOrder('600');
+    // Yang belum tersentuh cukup dibatalkan.
+    expect((await request(order.id)).body.message).toMatch(/dibatalkan/);
+    expect((await orderOf(order.id)).commands).toEqual(['cancel', 'job']);
+    await ok(confirm(await shipped(order.id, [line(order.line, '200')]), ['200']));
+    await ok(request(order.id));
+    const { decidableStepId, commands } = await orderOf(order.id, as.dira);
+    expect(commands).toEqual([]);
+    const reject = `approvals/steps/${decidableStepId}/reject`;
+    await ok(http(as.dira, 'post', reject, { reason: 'Tagih dulu' }));
+    expect(await orderOf(order.id)).toMatchObject({ status: 'CONFIRMED', closeReason: null });
+    await ok(request(order.id));
+    await ok(command(`sales-orders/${order.id}`, 'withdraw-close'));
+    expect((await orderOf(order.id)).closeReason).toBeNull();
+    await shipped(order.id, [line(order.line, '1')]);
+  });
+
+  it('yang masih di dalam toleransi langsung ditutup, tanpa Direktur', async () => {
+    const order = await confirmedOrder('600', { underPct: '10' });
+    await ok(confirm(await shipped(order.id, [line(order.line, '540')]), ['540']));
+    expect((await request(order.id)).body.message).toMatch(/toleransi/);
+    expect((await orderOf(order.id)).commands).toEqual(['close', 'job']);
+  });
+
+  it('menunggu Job-nya selesai atau dibatalkan, juga saat diputuskan', async () => {
+    const order = await confirmedOrder('600');
+    await s.boxRecipes();
+    const body = s.jobBody({
+      source: 'SALES_ORDER',
+      sourceLineId: order.line,
+      itemId: null,
+      qty: '600',
+    });
+    const job = await make('jobs', body, as.ppic);
+    const { body: refused } = await request(order.id);
+    expect(refused).toMatchObject({ code: 'WRONG_STATUS', message: expect.stringMatching(/Job/) });
+    const status = (value: string) =>
+      f.query('update production.job set status = $2 where id = $1', [job, value]);
+    expect((await orderOf(order.id)).commands).toEqual(['job']);
+    await status('COMPLETED');
+    expect((await orderOf(order.id)).commands).toEqual(['closeShort', 'job']);
+    await ok(request(order.id));
+    const second = await http(as.ppic, 'post', 'jobs', body);
+    expect(second.body.message).toMatch(/Direktur/);
+    await status('IN_PROGRESS');
+    expect((await f.approve(order.id, as.dira)).body.code).toBe('WRONG_STATUS');
+    expect((await orderOf(order.id)).status).toBe('CONFIRMED');
+    await status('COMPLETED');
+    await ok(f.approve(order.id, as.dira));
+    expect((await request(order.id)).body.code).toBe('WRONG_STATUS');
   });
 });
