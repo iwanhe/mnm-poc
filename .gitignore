@@ -9,6 +9,7 @@ coverage/
 .turbo/
 *.tsbuildinfo
 next-env.d.ts
+.netlify/
 apps/api/var/
 apps/api/src/generated/
 

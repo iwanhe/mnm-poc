@@ -1,0 +1,12 @@
+# Pilihan hosting demo: Netlify dan Neon. Pilihan Docker tidak membaca berkas ini.
+# Penjelasannya di docs/DEPLOY-NETLIFY-NEON.md. Alamat di bawah dihitung dari `base`.
+[build]
+  base = "apps/web"
+  command = "cd ../.. && pnpm turbo run build --filter=@mbms/web --filter=@mbms/api && pnpm --filter @mbms/api build:netlify"
+  publish = ".next"
+
+[functions]
+  directory = "netlify/functions"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

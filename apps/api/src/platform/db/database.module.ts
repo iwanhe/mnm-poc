@@ -14,7 +14,11 @@ import { DbService } from './db.service.js';
       useFactory: (config: AppConfig) => {
         const logger = new Logger('Database');
         const adapter = new PrismaPg(
-          { connectionString: config.databaseUrl, connectionTimeoutMillis: 2_000, max: 10 },
+          {
+            connectionString: config.databaseUrl,
+            connectionTimeoutMillis: config.databaseConnectTimeoutMs,
+            max: config.databasePoolMax,
+          },
           { onPoolError: (error) => logger.error(error.message) },
         );
         return new PrismaClient({ adapter });
