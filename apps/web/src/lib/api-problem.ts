@@ -1,6 +1,7 @@
 import type { components } from '@mbms/api-client';
 
 const OFFLINE = 'Server tidak bisa dihubungi. Periksa koneksi, lalu coba lagi.';
+const TOO_LARGE = 'Berkasnya terlalu besar untuk dikirim.';
 const UNEXPECTED = 'Terjadi kesalahan di server. Coba lagi beberapa saat.';
 
 type ApiError = components['schemas']['ErrorDto'];
@@ -37,7 +38,7 @@ export async function outcomeOf<T>(sending: Promise<ApiResult<T>>): Promise<Outc
 
 function problemOf(status: number, error: unknown): string {
   // Jawaban dari proxy, bukan dari API, tidak berbentuk ApiError.
-  const { message = UNEXPECTED, correlationId } = (
+  const { message = status === 413 ? TOO_LARGE : UNEXPECTED, correlationId } = (
     error && typeof error === 'object' ? error : {}
   ) as Partial<ApiError>;
   // Kode ini dicari tim IT di log API.
