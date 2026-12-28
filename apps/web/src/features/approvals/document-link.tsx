@@ -21,6 +21,7 @@ const PATHS: Record<string, string> = {
   CN: '/piutang/nota-kredit',
   MJ: '/keuangan/jurnal-manual',
   FP: '/keuangan/periode',
+  CS: '/penjualan/so',
   QT: '/penjualan/quotation',
   PL: '/penjualan/harga',
 };

@@ -10,6 +10,7 @@ import { IdempotencyService } from '../../platform/idempotency/idempotency.servi
 import { CreatedDocumentDto } from '../inventory/transfers.dto.js';
 import {
   CancelSalesOrderDto,
+  CloseShortDto,
   CreateSalesOrderDto,
   ListSalesOrdersQuery,
   SalesOrderDetailDto,
@@ -110,6 +111,28 @@ export class SalesOrdersController {
     @Body() { version }: VersionDto,
   ): Promise<void> {
     return this.db.run(ctx, (tx) => this.orders.close(tx, ctx, id, version));
+  }
+
+  @CommandEndpoint(':id/close-short', {
+    operationId: 'closeShortSalesOrder',
+    summary: 'Minta ditutup walau kirimannya kurang dari toleransi. Diputuskan Direktur',
+    permission: CREATE,
+  })
+  closeShort(
+    @Actor() ctx: ActorContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() { version, reason }: CloseShortDto,
+  ): Promise<void> {
+    return this.db.run(ctx, (tx) => this.orders.requestClose(tx, ctx, id, version, reason));
+  }
+
+  @CommandEndpoint(':id/withdraw-close', {
+    operationId: 'withdrawCloseSalesOrder',
+    summary: 'Tarik permintaan tutup, sehingga bisa dikirim lagi',
+    permission: CREATE,
+  })
+  withdrawClose(@Actor() ctx: ActorContext, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.db.run(ctx, (tx) => this.orders.withdrawClose(tx, ctx, id));
   }
 
   @CommandEndpoint(':id/cancel', {

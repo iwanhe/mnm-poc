@@ -5232,6 +5232,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sales-orders/{id}/close-short": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Minta ditutup walau kirimannya kurang dari toleransi. Diputuskan Direktur */
+        post: operations["closeShortSalesOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-orders/{id}/withdraw-close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tarik permintaan tutup, sehingga bisa dikirim lagi */
+        post: operations["withdrawCloseSalesOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sales-orders/{id}/cancel": {
         parameters: {
             query?: never;
@@ -10512,12 +10546,17 @@ export interface components {
             /** @description Quotation atau agreement */
             sourceDocument: components["schemas"]["DocumentLinkDto"] | null;
             notes: string | null;
+            /** @description Alasan ditutup walau kirimannya kurang. Terisi sejak diajukan ke Direktur */
+            closeReason: string | null;
             createdBy: string;
             /** Format: date-time */
             createdAt: string;
             lines: components["schemas"]["SalesOrderLineDto"][];
             deliveries: components["schemas"]["SalesOrderDeliveryDto"][];
-            commands: ("update" | "confirm" | "cancel" | "job" | "deliver" | "close")[];
+            commands: ("update" | "confirm" | "cancel" | "job" | "deliver" | "close" | "closeShort" | "withdrawClose")[];
+            /** Format: uuid */
+            decidableStepId: string | null;
+            approvals: components["schemas"]["ApprovalHistoryDto"][];
         };
         SalesOrderLineInput: {
             /** Format: uuid */
@@ -10561,6 +10600,11 @@ export interface components {
             notes: string | null;
             lines: components["schemas"]["SalesOrderLineInput"][];
             version: number;
+        };
+        CloseShortDto: {
+            /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
+            version: number;
+            reason: string;
         };
         CancelSalesOrderDto: {
             /** @description Versi yang terakhir dibaca; ditolak bila data sudah berubah */
@@ -28974,6 +29018,112 @@ export interface operations {
                 "application/json": components["schemas"]["VersionDto"];
             };
         };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    closeShortSalesOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseShortDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+        };
+    };
+    withdrawCloseSalesOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             204: {
                 headers: {

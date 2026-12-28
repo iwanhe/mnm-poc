@@ -21,6 +21,7 @@ import {
 } from '../../platform/http/fields.js';
 import { PositiveQuantity } from '../inventory/stock.dto.js';
 import { ReferenceDto } from '../master-data/organization.dto.js';
+import { ApprovalHistoryDto } from '../../platform/approval/approvals.dto.js';
 import { DocumentLinkDto } from '../../platform/documents/document-link.dto.js';
 import { DELIVERY_STATUSES, type DeliveryStatus } from './deliveries.dto.js';
 import { SALES_TYPES, type SalesType } from './sales-types.js';
@@ -133,6 +134,8 @@ export const SALES_ORDER_COMMANDS = [
   'job',
   'deliver',
   'close',
+  'closeShort',
+  'withdrawClose',
 ] as const;
 export type SalesOrderCommand = (typeof SALES_ORDER_COMMANDS)[number];
 
@@ -152,6 +155,13 @@ export class SalesOrderDetailDto extends SalesOrderRowDto {
   @ApiProperty({ type: String, nullable: true })
   notes!: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Alasan ditutup walau kirimannya kurang. Terisi sejak diajukan ke Direktur',
+  })
+  closeReason!: string | null;
+
   @ApiProperty()
   createdBy!: string;
 
@@ -166,6 +176,12 @@ export class SalesOrderDetailDto extends SalesOrderRowDto {
 
   @ApiProperty({ enum: SALES_ORDER_COMMANDS, isArray: true })
   commands!: SalesOrderCommand[];
+
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  decidableStepId!: string | null;
+
+  @ApiProperty({ type: [ApprovalHistoryDto] })
+  approvals!: ApprovalHistoryDto[];
 }
 
 export class ListSalesOrdersQuery extends PageQuery {
@@ -250,6 +266,11 @@ export class UpdateSalesOrderDto extends SalesOrderContentDto {
   @ApiProperty()
   @IsInt()
   version!: number;
+}
+
+export class CloseShortDto extends VersionDto {
+  @TextField(500)
+  reason!: string;
 }
 
 export class CancelSalesOrderDto extends VersionDto {

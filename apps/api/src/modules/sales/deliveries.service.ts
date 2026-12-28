@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
+import { assertNotClosing } from './order-closing.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-access.js';
 import { permissionsOf } from '../../platform/auth/roles.js';
@@ -254,6 +255,7 @@ export class DeliveriesService {
     if (order.status !== 'CONFIRMED') {
       throw wrongStatus('Surat jalan hanya untuk Sales Order yang sudah dikonfirmasi');
     }
+    assertNotClosing(order);
     const sent = await sentQty(tx, orderId);
     for (const { orderLineId, qty } of lines) {
       sent.set(orderLineId, new Decimal(qty).plus(sent.get(orderLineId) ?? 0));

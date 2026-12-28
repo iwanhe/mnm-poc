@@ -412,6 +412,8 @@ Dikerjakan dalam empat bagian:
 - **17c (selesai):** price list dan agreement dengan approval Direktur, dan Sales Order yang harganya selalu diambil dari sumber yang disetujui.
 - **17d (selesai):** Job Order dari Sales Order, proof, atau kebutuhan sendiri. Job turunan untuk barang setengah jadi dibuat otomatis saat Job induk disetujui. Larangan mengeluarkan material sebelum approval diuji di langkah 18, bersama pengeluaran materialnya.
 
+**Tambahan, SO yang kirimannya kurang (selesai):** SO yang kirimannya di bawah toleransi hanya ditutup dengan persetujuan Direktur, disertai alasan. Yang dilihat Direktur adalah nilai yang batal dikirim. Selama menunggu, surat jalan dan Job baru ditolak. Job yang masih berjalan harus diselesaikan dulu, dan SO yang belum pernah diproduksi atau dikirim cukup dibatalkan.
+
 ### Langkah 18. Perencanaan, produksi, dan QC
 
 1. BOM dan routing berversi; kebutuhan material membuat reservasi, kekurangannya menjadi PR tujuan `JOB`.

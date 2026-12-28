@@ -26787,6 +26787,144 @@
         ]
       }
     },
+    "/api/v1/sales-orders/{id}/close-short": {
+      "post": {
+        "operationId": "closeShortSalesOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseShortDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Minta ditutup walau kirimannya kurang dari toleransi. Diputuskan Direktur",
+        "tags": [
+          "sales-orders"
+        ]
+      }
+    },
+    "/api/v1/sales-orders/{id}/withdraw-close": {
+      "post": {
+        "operationId": "withdrawCloseSalesOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tarik permintaan tutup, sehingga bisa dikirim lagi",
+        "tags": [
+          "sales-orders"
+        ]
+      }
+    },
     "/api/v1/sales-orders/{id}/cancel": {
       "post": {
         "operationId": "cancelSalesOrder",
@@ -46642,6 +46780,11 @@
             "type": "string",
             "nullable": true
           },
+          "closeReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Alasan ditutup walau kirimannya kurang. Terisi sejak diajukan ke Direktur"
+          },
           "createdBy": {
             "type": "string"
           },
@@ -46671,8 +46814,21 @@
                 "cancel",
                 "job",
                 "deliver",
-                "close"
+                "close",
+                "closeShort",
+                "withdrawClose"
               ]
+            }
+          },
+          "decidableStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryDto"
             }
           }
         },
@@ -46691,11 +46847,14 @@
           "source",
           "sourceDocument",
           "notes",
+          "closeReason",
           "createdBy",
           "createdAt",
           "lines",
           "deliveries",
-          "commands"
+          "commands",
+          "decidableStepId",
+          "approvals"
         ]
       },
       "SalesOrderLineInput": {
@@ -46830,6 +46989,23 @@
           "notes",
           "lines",
           "version"
+        ]
+      },
+      "CloseShortDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Versi yang terakhir dibaca; ditolak bila data sudah berubah"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "version",
+          "reason"
         ]
       },
       "CancelSalesOrderDto": {

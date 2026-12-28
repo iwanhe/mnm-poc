@@ -32,6 +32,27 @@ export function SalesOrderActions({ order }: { order: SalesOrder }) {
           browserApi.POST('/api/v1/sales-orders/{id}/close', { params, body: { version } }),
         ),
     },
+    closeShort: {
+      label: 'Minta tutup',
+      explanation:
+        'Kirimannya kurang dari toleransi, jadi penutupannya diputuskan Direktur. Selama menunggu, tidak ada kiriman atau Job baru.',
+      secondary: true,
+      note: { label: 'Alasan', required: true },
+      send: (reason: string) =>
+        outcomeOf(
+          browserApi.POST('/api/v1/sales-orders/{id}/close-short', {
+            params,
+            body: { version, reason },
+          }),
+        ),
+    },
+    withdrawClose: {
+      label: 'Tarik permintaan tutup',
+      explanation: 'Sales Order ini bisa dikirim lagi.',
+      secondary: true,
+      send: () =>
+        outcomeOf(browserApi.POST('/api/v1/sales-orders/{id}/withdraw-close', { params })),
+    },
     confirm: {
       label: 'Konfirmasi',
       explanation: 'Isinya tidak bisa diubah lagi, dan barangnya bisa mulai diproduksi.',
@@ -44,7 +65,7 @@ export function SalesOrderActions({ order }: { order: SalesOrder }) {
   return (
     <CommandButtons
       docNo={order.orderNo}
-      commands={(['cancel', 'close', 'confirm'] as const)
+      commands={(['cancel', 'close', 'closeShort', 'withdrawClose', 'confirm'] as const)
         .filter((name) => order.commands.includes(name))
         .map((name) => commands[name])}
     />
