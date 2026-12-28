@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",
+    "build:netlify": "node scripts/build-netlify.ts",
     "generate:prisma": "prisma generate",
     "start": "node dist/main.js",
     "openapi": "node dist/openapi.js ../../packages/api-client/openapi.json",
@@ -25,6 +26,7 @@
     "@nestjs/core": "12.7.6",
     "@nestjs/platform-express": "12.7.6",
     "@nestjs/swagger": "12.2.0",
+    "@netlify/blobs": "11.1.15",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "class-transformer": "0.5.1",
@@ -44,6 +46,7 @@
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "@types/supertest": "7.2.1",
+    "esbuild": "0.28.2",
     "prisma": "7.10.1",
     "supertest": "7.3.2",
     "typescript": "6.0.3",

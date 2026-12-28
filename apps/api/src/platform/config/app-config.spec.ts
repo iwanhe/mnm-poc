@@ -29,7 +29,18 @@ describe('loadConfig', () => {
     expect(loadConfig({}).secureCookies).toBe(false);
   });
 
+  it('tidak butuh folder lampiran bila memakai Netlify Blobs', () => {
+    const { UPLOAD_DIR: _, ...rest } = production;
+    expect(loadConfig({ ...rest, UPLOAD_STORE: 'netlify-blobs' }).uploadStore).toBe(
+      'netlify-blobs',
+    );
+    expect(loadConfig(production).uploadStore).toBe('disk');
+  });
+
   it.each([
+    ['UPLOAD_STORE', 's3'],
+    ['DATABASE_POOL_MAX', '0'],
+    ['DATABASE_CONNECT_TIMEOUT_MS', 'lama'],
     ['DATABASE_URL', undefined],
     ['UPLOAD_DIR', undefined],
     ['ORGANIZATION_ID', undefined],

@@ -56,7 +56,7 @@ Angkanya ada di `apps/api/src/platform/auth/auth.policy.ts`.
 
 - Request selain GET wajib membawa header `Origin` yang sama dengan `WEB_ORIGIN`. Browser mengirimnya sendiri; di curl atau Postman, tambahkan manual.
 - Di UAT dan produksi, satu reverse proxy melayani web dan meneruskan `/api` ke API. Proxy harus memakai HTTPS, dan alamatnya diisi di `TRUST_PROXY`.
-- Lampiran disimpan di folder `UPLOAD_DIR`, bawaannya `apps/api/var/uploads`. Di produksi folder ini wajib diisi, tidak boleh bisa dibuka dari web, dan ikut dicadangkan bersama database. Reverse proxy harus menerima request sampai 11 MB.
+- Lampiran disimpan di folder `UPLOAD_DIR`, bawaannya `apps/api/var/uploads`. Di produksi folder ini wajib diisi, tidak boleh bisa dibuka dari web, dan ikut dicadangkan bersama database. Reverse proxy harus menerima request sampai 11 MB. Dengan `UPLOAD_STORE=netlify-blobs`, lampiran masuk ke Netlify Blobs dan folder ini tidak dipakai.
 
 ### Role dan lingkup BU
 
@@ -247,6 +247,16 @@ Semua data di repo ini **dummy**. Jangan memasukkan data nyata MNMM ke sandbox.
 Rancangan lengkap ada di [`docs/MBMS-MVP-APEXlang.md`](docs/MBMS-MVP-APEXlang.md): modul, model data, business rule, dan known issue.
 
 ---
+
+## Pilihan hosting
+
+Kodenya sama untuk semua pilihan. Yang berbeda hanya variabel lingkungannya.
+
+| Pilihan | Database | API dan web | Lampiran | Status |
+| --- | --- | --- | --- | --- |
+| Lokal | PostgreSQL di Docker | `pnpm dev` | Folder | Dipakai untuk development |
+| Netlify dan Neon | Neon | Netlify Functions dan Next.js | Netlify Blobs | Untuk demo, lihat [panduannya](docs/DEPLOY-NETLIFY-NEON.md) |
+| Docker di OCI | PostgreSQL | Container | Folder di volume | Image dan compose produksinya belum dibuat |
 
 ## Isi repository
 
