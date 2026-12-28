@@ -5,6 +5,7 @@
 >
 > - Arsitektur dan lingkup: [Solution Blueprint R1](docs/MNM-ERP-SOLUTION-BLUEPRINT-NEXTJS-NESTJS-POSTGRESQL-R1.md)
 > - Langkah kerja: [Rencana implementasi R1](docs/MNM-IMPLEMENTATION-PLAN-R1.md)
+> - Cara pakai: [Panduan pengguna](docs/PANDUAN-PENGGUNA.md)
 >
 > Panduan mulai bagian "Isi repository" berlaku untuk POC APEX.
 
