@@ -3,7 +3,7 @@
 import { DocumentForm } from '@/components/document-form';
 import { outcomeOf } from '@/lib/api-problem';
 import { browserApi } from '@/lib/browser-api';
-import { formatDecimal } from '@/lib/format';
+import { formatDecimal, formatRupiah } from '@/lib/format';
 import type { ProjectProgress } from './types';
 
 interface Props {
@@ -28,15 +28,33 @@ export function ContractAmountsForm({ projectId, version, lines }: Props) {
           value: `${line?.code} ${line?.name}`,
           wide: true,
         },
-        {
-          type: 'text',
-          name: 'amount',
-          label: 'Nilai kontrak (Rupiah)',
-          value: line && Number(line.contractAmount) > 0 ? formatDecimal(line.contractAmount) : '',
-          maxLength: 24,
-          inputMode: 'decimal',
-          helperText: 'Kosongkan bila tidak ditagih tersendiri',
-        },
+        ...(line?.claimed
+          ? [
+              {
+                type: 'hidden' as const,
+                name: 'amount',
+                label: '',
+                value: formatDecimal(line.contractAmount),
+              },
+              {
+                type: 'fixed' as const,
+                name: 'claimed',
+                label: 'Nilai kontrak, sudah diklaim',
+                value: formatRupiah(line.contractAmount),
+              },
+            ]
+          : [
+              {
+                type: 'text' as const,
+                name: 'amount',
+                label: 'Nilai kontrak (Rupiah)',
+                value:
+                  line && Number(line.contractAmount) > 0 ? formatDecimal(line.contractAmount) : '',
+                maxLength: 24,
+                inputMode: 'decimal' as const,
+                helperText: 'Kosongkan bila tidak ditagih tersendiri',
+              },
+            ]),
       ]}
       save={async (_, rows) =>
         outcomeOf(

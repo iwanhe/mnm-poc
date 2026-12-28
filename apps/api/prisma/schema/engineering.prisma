@@ -23,7 +23,7 @@ model Project {
   updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   businessUnit     BusinessUnit      @relation(fields: [organizationId, businessUnitId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_business_unit_fk")
-  quotation        Quotation         @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_quotation_fk")
+  quotation        Quotation         @relation("ProjectQuotation", fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_quotation_fk")
   customer         Customer          @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_customer_fk")
   paymentTerm      PaymentTerm       @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_payment_term_fk")
   creator          AppUser           @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "project_created_by_fk")
@@ -32,6 +32,7 @@ model Project {
   budgets          Budget[]
   progressClaims   ProgressClaim[]
   projectEstimates ProjectEstimate[]
+  additions        Quotation[]       @relation("AdditionalQuotation")
   customerInvoices CustomerInvoice[]
   projectRevenues  ProjectRevenue[]
 

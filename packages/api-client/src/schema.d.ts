@@ -6236,6 +6236,8 @@ export interface components {
             name: string;
             /** @description Bagian nilai kontrak pekerjaan ini */
             contractAmount: string;
+            /** @description Sudah pernah diklaim, jadi bagiannya tidak bisa diubah */
+            claimed: boolean;
             /** @description Persen yang sudah disetujui customer */
             pct: string;
             /** @description Nilai yang sudah disetujui customer */
@@ -6567,6 +6569,18 @@ export interface components {
             /** @description Kilogram untuk seluruh qty */
             weightKg: string | null;
         };
+        ContractAdditionDto: {
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+            /**
+             * Format: date
+             * @description Tanggal diterima customer
+             */
+            acceptedOn: string;
+            /** @description Rupiah, tanpa PPN */
+            amount: string | null;
+        };
         ProjectBudgetLinkDto: {
             /** Format: uuid */
             id: string;
@@ -6609,6 +6623,8 @@ export interface components {
             budget: string | null;
             wbs: components["schemas"]["WbsDto"][];
             boq: components["schemas"]["BoqLineDto"][];
+            /** @description Quotation tambahan yang sudah termasuk di nilai kontrak */
+            additions: components["schemas"]["ContractAdditionDto"][];
             /** @description Terbaru lebih dulu */
             budgets: components["schemas"]["ProjectBudgetLinkDto"][];
             commands: components["schemas"]["ProjectCommand"][];
@@ -10179,6 +10195,12 @@ export interface components {
             /** @description Yang terbaru dulu. Kosong untuk role yang tidak melihat biaya */
             estimates: components["schemas"]["InquiryEstimateDto"][];
         };
+        InquiryProjectDto: {
+            /** Format: uuid */
+            id: string;
+            docNo: string;
+            name: string;
+        };
         InquiryQuotationDto: {
             /** Format: uuid */
             id: string;
@@ -10209,6 +10231,8 @@ export interface components {
              */
             paymentTermId: string | null;
             lines: components["schemas"]["InquiryLineDto"][];
+            /** @description Proyek customer ini yang berjalan, untuk quotation tambahan */
+            projects: components["schemas"]["InquiryProjectDto"][];
             quotations: components["schemas"]["InquiryQuotationDto"][];
             commands: ("update" | "close" | "estimate" | "quote")[];
         };
@@ -10414,6 +10438,8 @@ export interface components {
             notes: string | null;
             /** @description Proyek yang memakainya */
             project: components["schemas"]["DocumentLinkDto"] | null;
+            /** @description Proyek berjalan yang nilai kontraknya ditambah quotation ini */
+            additionalProject: components["schemas"]["DocumentLinkDto"] | null;
             response: string | null;
             /** Format: date-time */
             respondedAt: string | null;
@@ -10445,6 +10471,8 @@ export interface components {
             paymentTermId: string;
             /** Format: date */
             validUntil: string;
+            /** Format: uuid */
+            additionalProjectId: string | null;
             notes: string | null;
             lines: components["schemas"]["SalesQuotationLineInput"][];
             /** Format: uuid */
@@ -10455,6 +10483,8 @@ export interface components {
             paymentTermId: string;
             /** Format: date */
             validUntil: string;
+            /** Format: uuid */
+            additionalProjectId: string | null;
             notes: string | null;
             lines: components["schemas"]["SalesQuotationLineInput"][];
             version: number;

@@ -167,6 +167,14 @@ export class BoqLineDto extends BoqSizeDto {
   weightKg!: string | null;
 }
 
+export class ContractAdditionDto extends DocumentLinkDto {
+  @ApiProperty({ format: 'date', description: 'Tanggal diterima customer' })
+  acceptedOn!: string;
+
+  @ApiProperty({ type: String, nullable: true, description: 'Rupiah, tanpa PPN' })
+  amount!: string | null;
+}
+
 export class ProjectDetailDto extends ProjectRowDto {
   @ApiProperty({ type: ReferenceDto })
   businessUnit!: ReferenceDto;
@@ -206,6 +214,12 @@ export class ProjectDetailDto extends ProjectRowDto {
 
   @ApiProperty({ type: [BoqLineDto] })
   boq!: BoqLineDto[];
+
+  @ApiProperty({
+    type: [ContractAdditionDto],
+    description: 'Quotation tambahan yang sudah termasuk di nilai kontrak',
+  })
+  additions!: ContractAdditionDto[];
 
   @ApiProperty({ type: [ProjectBudgetLinkDto], description: 'Terbaru lebih dulu' })
   budgets!: ProjectBudgetLinkDto[];

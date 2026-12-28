@@ -77,7 +77,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           ['Kontrak', `${project.contractNo}, ${formatDate(project.contractDate)}`],
           ...(priced
             ? [
-                ['Nilai kontrak, tanpa PPN', formatRupiah(project.contractValue!)] as const,
+                [
+                  'Nilai kontrak, tanpa PPN',
+                  `${formatRupiah(project.contractValue!)}${project.additions.length > 0 ? ', termasuk tambahan' : ''}`,
+                ] as const,
                 [
                   'Anggaran yang berlaku',
                   project.budget ? formatRupiah(project.budget) : 'Belum ada',
@@ -94,6 +97,41 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           ['Catatan', project.notes ?? '-'],
         ]}
       />
+      {project.additions.length > 0 && (
+        <>
+          <Typography {...heading}>Tambahan nilai kontrak</Typography>
+          <DataTable
+            rows={project.additions}
+            rowKey={(addition) => addition.id}
+            emptyText=""
+            columns={[
+              {
+                header: 'Quotation',
+                render: (addition) =>
+                  can(user, 'quotation.read') ? (
+                    <Link href={`/penjualan/quotation/${addition.id}`}>{addition.docNo}</Link>
+                  ) : (
+                    addition.docNo
+                  ),
+              },
+              {
+                header: 'Diterima customer',
+                render: (addition) => formatDate(addition.acceptedOn),
+              },
+              ...(priced
+                ? [
+                    {
+                      header: 'Nilai, tanpa PPN',
+                      align: 'right' as const,
+                      render: (addition: Project['additions'][number]) =>
+                        formatRupiah(addition.amount!),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        </>
+      )}
       <Typography {...heading}>Pekerjaan (WBS)</Typography>
       {plans && (
         <Stack direction="row" sx={{ my: 1 }}>

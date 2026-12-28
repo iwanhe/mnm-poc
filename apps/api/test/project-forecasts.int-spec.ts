@@ -216,7 +216,7 @@ describe('penutupan proyek', () => {
   const blockers = async () => (await forecast(finance)).blockers.join(' ');
 
   beforeEach(async () => {
-    expect(await blockers()).toContain('belum pernah diklaim');
+    expect(await blockers()).toContain('belum habis dibagi');
     await ok(
       http(team.pima, 'put', `projects/${state.project}/contract-amounts`, {
         version: (await project()).version,
@@ -268,6 +268,18 @@ describe('penutupan proyek', () => {
     expect(await blockers()).toBe('');
     await e.submitBudget([['Potong', 'MATERIAL', '9000000']]);
     expect(await blockers()).toMatch(/^Masih ada revisi anggaran/);
+    expect((await close()).body.code).toBe('PROJECT_NOT_READY');
+  });
+
+  it('juga menunggu jawaban atas quotation tambahan dan tagihannya', async () => {
+    await ok(act('cancel', { reason: 'Batal' }));
+    await claimAll();
+    await make('quotations', await e.additionBody());
+    expect(await blockers()).toBe('');
+    const id = await e.offered();
+    expect(await blockers()).toMatch(/^Quotation tambahan belum dijawab customer: \S+\.$/);
+    await ok(e.accept(id));
+    expect(await blockers()).toBe('Nilai kontraknya belum habis dibagi ke pekerjaan.');
     expect((await close()).body.code).toBe('PROJECT_NOT_READY');
   });
 

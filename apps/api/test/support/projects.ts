@@ -93,5 +93,47 @@ export function engineering(f: ReturnType<typeof stockFixture>, s: ReturnType<ty
     return ['budget', 'committed', 'inStock', 'actual', 'available'].map((key) => Number(row[key]));
   };
 
-  return { team, wbs, state, submitBudget, budget, requisitionBody, requisition, control };
+  /** Draft quotation untuk pekerjaan tambahan di proyek ini, dari inquiry baru. */
+  const additionBody = async (unitPrice = '200000', more: object = {}) => {
+    const source = await s.inquiry({
+      lines: [{ itemId: null, description: 'Pagar tambahan', qty: '10', uomId: other.kg }],
+      salesType: '103',
+    });
+    return {
+      inquiryId: source.id,
+      ...s.quotationBody(
+        source.line,
+        { unitPrice, manualCost: '1000000', costNote: 'Taksiran' },
+        { additionalProjectId: state.project, ...more },
+      ),
+    };
+  };
+  /** Tambahan 10 x harga yang sudah disetujui Direktur, tinggal dijawab customer. */
+  const offered = async (unitPrice?: string) => {
+    const id = await make('quotations', await additionBody(unitPrice));
+    await ok(s.command(`quotations/${id}`, 'submit'));
+    await ok(f.approve(id, as.dira));
+    return id;
+  };
+  const accept = (id: string) => s.command(`quotations/${id}`, 'accept', { response: 'Email' });
+  const addition = async (unitPrice?: string) => {
+    const id = await offered(unitPrice);
+    await ok(accept(id));
+    return id;
+  };
+
+  return {
+    additionBody,
+    offered,
+    accept,
+    addition,
+    team,
+    wbs,
+    state,
+    submitBudget,
+    budget,
+    requisitionBody,
+    requisition,
+    control,
+  };
 }

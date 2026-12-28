@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
 import { assertCanActIn, readableBusinessUnits } from '../../platform/auth/bu-access.js';
+import { additionsOf } from './contract-additions.js';
 import { type Permission, permissionsOf } from '../../platform/auth/roles.js';
 import type { ActorContext } from '../../platform/db/actor-context.js';
 import type { Tx } from '../../platform/db/db.service.js';
@@ -47,6 +48,7 @@ export class ProjectForecasts {
     });
     if (!project) throw documentNotFound();
     const { contractValue, businessUnitId, status } = project;
+    const additions = await additionsOf(tx, projectId);
     const month = monthOf(await today(tx));
     const rows = await forecastOf(tx, projectId);
     const total = (name: 'budget' | 'actual' | 'committed' | 'eac') =>
@@ -83,10 +85,18 @@ export class ProjectForecasts {
       })),
       history: project.projectEstimates.map((estimate) => {
         const then = sumOf(estimate.lines, (line) => line.eac);
+        const period = isoDate(estimate.period);
+        // Tambahan yang diterima setelah bulan itu belum menjadi nilai kontraknya.
+        const later = additions.filter(
+          ({ acceptedOn }) => acceptedOn.slice(0, 7) > period.slice(0, 7),
+        );
         return {
-          period: isoDate(estimate.period),
+          period,
           eac: then.toFixed(2),
-          margin: contractValue.minus(then).toFixed(2),
+          margin: contractValue
+            .minus(sumOf(later, ({ amount }) => amount))
+            .minus(then)
+            .toFixed(2),
           createdBy: estimate.creator.displayName,
           updatedAt: estimate.updatedAt,
         };
@@ -175,6 +185,7 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
       orders: string | null;
       budgets: number;
       claims: string | null;
+      additions: string | null;
       unfinished: string | null;
       unbilled: string | null;
       undivided: boolean;
@@ -192,6 +203,9 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
            (select string_agg(c.claim_no, ', ') from engineering.progress_claim c
              where c.project_id = ${projectId}::uuid and c.status not in ('ACCEPTED', 'CANCELLED'))
              as claims,
+           (select string_agg(q.quotation_no, ', ' order by q.quotation_no) from sales.quotation q
+             where q.additional_project_id = ${projectId}::uuid
+               and q.status in ('SUBMITTED', 'SENT')) as additions,
            (select string_agg(b.doc_no, ', ' order by b.doc_no) from finance.billable_document b
              where b.project_id = ${projectId}::uuid and b.kind = 'PROGRESS'
             -- Koreksi turun dan naik yang saling menghapus tidak menyisakan tagihan.
@@ -202,7 +216,9 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
                  join engineering.progress_claim c on c.id = l.progress_claim_id
                 where l.wbs_id = w.id and c.status = 'ACCEPTED'
                 order by c.id desc limit 1), 0) < 100) as unfinished,
-           not exists (select from w where contract_amount > 0) as undivided,
+           (select coalesce(sum(contract_amount), 0) from w)
+             <> (select contract_value from engineering.project where id = ${projectId}::uuid)
+             as undivided,
            (select coalesce(sum(committed), 0) from engineering.cost_control
              where project_id = ${projectId}::uuid) as committed,
            (select coalesce(sum(debit - credit), 0) from finance.journal_line
@@ -222,13 +238,15 @@ async function blockersOf(tx: Tx, projectId: string): Promise<string[]> {
                where o.wbs_id in (select id from w) and r.status = 'POSTED')
            - (select coalesce(sum(amount), 0) from finance.cost_allocation
                where wbs_id in (select id from w)) as gap`;
-  const { orders, budgets, claims, unfinished, unbilled, undivided, committed, gap } = row!;
+  const { orders, budgets, claims, unfinished, additions, unbilled, undivided, committed, gap } =
+    row!;
   return [
     ...(orders ? [`Work Order belum selesai: ${orders}.`] : []),
     ...(committed.isZero() ? [] : [`Masih ada pesanan terbuka ${rupiah(committed)}.`]),
     ...(budgets > 0 ? ['Masih ada revisi anggaran yang menunggu keputusan.'] : []),
     ...(claims ? [`Klaim progres belum selesai: ${claims}.`] : []),
-    ...(undivided ? ['Progresnya belum pernah diklaim ke customer.'] : []),
+    ...(additions ? [`Quotation tambahan belum dijawab customer: ${additions}.`] : []),
+    ...(undivided ? ['Nilai kontraknya belum habis dibagi ke pekerjaan.'] : []),
     ...(unfinished ? [`Belum disetujui customer 100%: ${unfinished}.`] : []),
     ...(unbilled ? [`Belum ditagih ke customer: ${unbilled}.`] : []),
     ...(gap.isZero() ? [] : [`Biaya proyek berbeda ${rupiah(gap)} dari buku besar.`]),

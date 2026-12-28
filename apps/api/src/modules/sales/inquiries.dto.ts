@@ -112,6 +112,11 @@ export class InquiryQuotationDto extends DocumentLinkDto {
   status!: string;
 }
 
+export class InquiryProjectDto extends DocumentLinkDto {
+  @ApiProperty()
+  name!: string;
+}
+
 export class InquiryDetailDto extends InquiryRowDto {
   @ApiProperty({ type: String, nullable: true })
   notes!: string | null;
@@ -124,6 +129,12 @@ export class InquiryDetailDto extends InquiryRowDto {
 
   @ApiProperty({ type: [InquiryLineDto] })
   lines!: InquiryLineDto[];
+
+  @ApiProperty({
+    type: [InquiryProjectDto],
+    description: 'Proyek customer ini yang berjalan, untuk quotation tambahan',
+  })
+  projects!: InquiryProjectDto[];
 
   @ApiProperty({ type: [InquiryQuotationDto] })
   quotations!: InquiryQuotationDto[];

@@ -30,6 +30,7 @@ export function QuotationForm({ inquiry, quotation, paymentTerms }: Props) {
     const body = {
       paymentTermId: text('paymentTermId'),
       validUntil: text('validUntil'),
+      additionalProjectId: optional('additionalProjectId'),
       notes: optional('notes'),
       lines: values.map((value) => ({
         inquiryLineId: value.text('inquiryLineId'),
@@ -114,6 +115,25 @@ export function QuotationForm({ inquiry, quotation, paymentTerms }: Props) {
           value: quotation?.validUntil ?? '',
           required: true,
         },
+        ...(inquiry.projects.length > 0
+          ? [
+              {
+                type: 'select' as const,
+                name: 'additionalProjectId',
+                label: 'Tambahan untuk proyek',
+                value: quotation?.additionalProject?.id ?? '',
+                options: [
+                  { value: '', label: 'Bukan, ini pekerjaan baru' },
+                  ...inquiry.projects.map(({ id, docNo, name }) => ({
+                    value: id,
+                    label: `${docNo} ${name}`,
+                  })),
+                ],
+                helperText:
+                  'Bila diterima customer, nilainya menambah nilai kontrak proyek itu. Terminnya harus sama dengan proyeknya.',
+              },
+            ]
+          : []),
         {
           type: 'text',
           name: 'notes',

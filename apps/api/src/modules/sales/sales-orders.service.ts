@@ -636,7 +636,10 @@ function toLine(source: PriceSource, price: PricedLine, line: SalesOrderLineInpu
 /** Proyek yang memakai quotation ini. Quotation yang sama tidak bisa menjadi SO. */
 export const projectOf = (tx: Tx, quotationId: string) =>
   tx.project.findFirst({
-    where: { quotationId, status: { not: 'CANCELLED' } },
+    where: {
+      OR: [{ quotationId }, { additions: { some: { id: quotationId } } }],
+      status: { not: 'CANCELLED' },
+    },
     select: { id: true, projectNo: true },
   });
 

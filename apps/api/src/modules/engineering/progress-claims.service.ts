@@ -101,6 +101,7 @@ export class ProgressClaims implements OnModuleInit {
     });
     if (!project) throw documentNotFound();
     const pcts = await acceptedPcts(tx, projectId);
+    const claimed = await claimedWbs(tx, projectId);
     const accepted = project.progressClaims.filter(({ status }) => status === 'ACCEPTED');
     const total = sumOf(accepted, (claim) => claim.grossAmount);
     const manages = managesIn(ctx, project.businessUnitId) && project.status === 'ACTIVE';
@@ -119,18 +120,23 @@ export class ProgressClaims implements OnModuleInit {
             code,
             name,
             contractAmount: contractAmount.toFixed(2),
+            claimed: claimed.has(id),
             pct: pct.toFixed(),
             accepted: valueAt(contractAmount, pct).toFixed(2),
           };
         }),
       claims: project.progressClaims.map(toRow),
       canSetAmounts:
-        manages && project.progressClaims.every(({ status }) => status === 'CANCELLED'),
+        manages &&
+        (!priced || project.progressClaims.every(({ status }) => status === 'CANCELLED')),
       canClaim: manages && priced && !project.progressClaims.some(isOpen),
     };
   }
 
-  /** Membagi nilai kontrak ke setiap pekerjaan. Terkunci sejak ada klaim. */
+  /**
+   * Membagi nilai kontrak ke setiap pekerjaan. Terkunci sejak ada klaim, kecuali nilai kontraknya
+   * bertambah: tambahannya dibagi ke pekerjaan yang belum pernah diklaim.
+   */
   async saveAmounts(
     tx: Tx,
     ctx: ActorContext,
@@ -138,10 +144,14 @@ export class ProgressClaims implements OnModuleInit {
     { version, lines }: SaveContractAmountsDto,
   ): Promise<void> {
     const project = await this.lockProject(tx, ctx, projectId, version);
+    const before = await tx.wbs.findMany({ where: { projectId } });
     const used = await tx.progressClaim.count({
       where: { projectId, status: { not: 'CANCELLED' } },
     });
-    if (used > 0) {
+    if (
+      used > 0 &&
+      sumOf(before, ({ contractAmount }) => contractAmount).equals(project.contractValue)
+    ) {
       throw wrongStatus('Pembagian nilai kontrak tidak bisa diubah setelah ada klaim progres');
     }
     const leaves = await leavesOf(tx, projectId);
@@ -152,6 +162,18 @@ export class ProgressClaims implements OnModuleInit {
       throw invalid(
         'CONTRACT_AMOUNTS_MISMATCH',
         `Jumlahnya ${rupiah(total)}, padahal nilai kontrak ${rupiah(project.contractValue)}`,
+      );
+    }
+    // Yang sudah diklaim memakai nilai lamanya, jadi mengubahnya membuat sebagian tidak tertagih.
+    const claimed = await claimedWbs(tx, projectId);
+    const changed = before.find(
+      ({ id, contractAmount }) =>
+        claimed.has(id) &&
+        !contractAmount.equals(lines.find(({ wbsId }) => wbsId === id)?.amount ?? 0),
+    );
+    if (changed) {
+      throw wrongStatus(
+        `${changed.code} ${changed.name} sudah pernah diklaim, jadi nilainya tidak bisa diubah. Masukkan tambahannya ke pekerjaan lain atau pekerjaan baru.`,
       );
     }
     await tx.wbs.updateMany({ where: { projectId }, data: { contractAmount: 0 } });
@@ -441,6 +463,15 @@ async function acceptedPcts(tx: Tx, projectId: string): Promise<Map<string, Amou
     orderBy: { progressClaimId: 'asc' },
   });
   return new Map(lines.map(({ wbsId, pct }) => [wbsId, pct]));
+}
+
+/** Pekerjaan yang ada di klaim yang tidak dibatalkan. */
+async function claimedWbs(tx: Tx, projectId: string): Promise<Set<string>> {
+  const lines = await tx.progressClaimLine.findMany({
+    where: { progressClaim: { projectId, status: { not: 'CANCELLED' } } },
+    select: { wbsId: true },
+  });
+  return new Set(lines.map(({ wbsId }) => wbsId));
 }
 
 /** Memeriksa isi klaim, lalu menghitung nilai tambahannya dan retensinya. */

@@ -118,31 +118,35 @@ model EstimateLine {
 }
 
 model Quotation {
-  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId String    @map("organization_id") @db.Uuid
-  quotationNo    String    @map("quotation_no")
-  status         String    @default("DRAFT")
-  inquiryId      String    @map("inquiry_id") @db.Uuid
-  paymentTermId  String    @map("payment_term_id") @db.Uuid
-  validUntil     DateTime  @map("valid_until") @db.Date
-  notes          String?
-  response       String?
-  respondedAt    DateTime? @map("responded_at") @db.Timestamptz(6)
-  createdBy      String    @map("created_by") @db.Uuid
-  version        Int       @default(1)
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                  String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId      String    @map("organization_id") @db.Uuid
+  quotationNo         String    @map("quotation_no")
+  status              String    @default("DRAFT")
+  inquiryId           String    @map("inquiry_id") @db.Uuid
+  paymentTermId       String    @map("payment_term_id") @db.Uuid
+  validUntil          DateTime  @map("valid_until") @db.Date
+  /// Proyek berjalan yang nilai kontraknya bertambah bila quotation ini diterima.
+  additionalProjectId String?   @map("additional_project_id") @db.Uuid
+  notes               String?
+  response            String?
+  respondedAt         DateTime? @map("responded_at") @db.Timestamptz(6)
+  createdBy           String    @map("created_by") @db.Uuid
+  version             Int       @default(1)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  inquiry     Inquiry         @relation(fields: [organizationId, inquiryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_inquiry_fk")
-  paymentTerm PaymentTerm     @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_payment_term_fk")
-  creator     AppUser         @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_created_by_fk")
-  lines       QuotationLine[]
-  salesOrders SalesOrder[]
-  projects    Project[]
+  inquiry           Inquiry         @relation(fields: [organizationId, inquiryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_inquiry_fk")
+  paymentTerm       PaymentTerm     @relation(fields: [organizationId, paymentTermId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_payment_term_fk")
+  creator           AppUser         @relation(fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_created_by_fk")
+  lines             QuotationLine[]
+  salesOrders       SalesOrder[]
+  projects          Project[]       @relation("ProjectQuotation")
+  additionalProject Project?        @relation("AdditionalQuotation", fields: [organizationId, additionalProjectId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "quotation_additional_project_fk")
 
   @@unique([organizationId, quotationNo], map: "quotation_quotation_no_uk")
   @@unique([organizationId, id], map: "quotation_organization_id_uk")
   @@index([organizationId, inquiryId], map: "quotation_inquiry_ix")
+  @@index([organizationId, additionalProjectId], map: "quotation_additional_project_ix")
   @@index([organizationId, paymentTermId], map: "quotation_payment_term_ix")
   @@index([organizationId, createdBy], map: "quotation_created_by_ix")
   @@index([organizationId, status], map: "quotation_status_ix")
